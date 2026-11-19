@@ -248,8 +248,9 @@ class ProjektDaoNumberRangeTest : AbstractTestBase() {
     }
 
     @Test
-    fun `next free local number starts at the configured first project number`() {
-        ConfigurationJsonValues.internalSetForTest(ConfigurationParam.FIBU_ACCOUNTING, """{"firstProjectNumbers":{"5":1}}""")
+    fun `next free local number starts at the project-min of the range`() {
+        val range = numberRangeService.numberRanges.rangeForPrefix(5)!!
+        range.projectMin = 1
         try {
             persistenceService.runInTransaction { _ ->
                 logon(TEST_FINANCE_USER)
@@ -264,17 +265,8 @@ class ProjektDaoNumberRangeTest : AbstractTestBase() {
                 null
             }
         } finally {
-            ConfigurationJsonValues.internalSetForTest(ConfigurationParam.FIBU_ACCOUNTING, null)
+            range.projectMin = null
         }
-    }
-
-    @Test
-    fun `first project numbers are validated against the number ranges`() {
-        fun errors(json: String) = ConfigurationJsonValidators.validate(ConfigurationParam.FIBU_ACCOUNTING.key, json)
-        assertEquals(emptyList<String>(), errors("""{"firstProjectNumbers":{"5":1,"1":9}}"""))
-        assertEquals(1, errors("""{"firstProjectNumbers":{"5":100}}""").size, "Only 2 project digits.")
-        assertEquals(1, errors("""{"firstProjectNumbers":{"1":10}}""").size, "Only 1 project digit.")
-        assertEquals(1, errors("""{"firstProjectNumbers":{"7":1}}""").size, "No range 7.")
     }
 
     @Test

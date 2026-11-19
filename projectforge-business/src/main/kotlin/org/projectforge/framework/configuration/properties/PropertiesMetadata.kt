@@ -134,6 +134,34 @@ class PropertiesMetadata(
     companion object {
         private val indexRegex = Regex("""\[\d+]""")
 
+        /** A key of a list entry: the list before its last index, the index, the field after it (`a.list[2].iban`). */
+        private val listEntryRegex = Regex("""^(.*)\[(\d+)]([^\[\]]*)$""")
+
+        /**
+         * The keys of indexed lists entry by entry (`list[0].name`, `list[0].iban`, `list[1].name`, …) instead of field
+         * by field, as other indices following their documented key would be. The fields of an entry keep the order of
+         * their first appearance; keys of no list keep their positions.
+         */
+        fun <T> sortListEntries(items: List<T>, keyOf: (T) -> String): List<T> {
+            val entries = items.mapNotNull { item ->
+                listEntryRegex.matchEntire(keyOf(item))?.groupValues?.let { (_, list, index, field) ->
+                    ListEntry(item, list, index.toInt(), field)
+                }
+            }
+            if (entries.isEmpty()) {
+                return items
+            }
+            val listOrder = entries.map { it.list }.distinct()
+            val fieldOrder = entries.map { it.list to it.field }.distinct()
+            val sorted = entries.sortedWith(
+                compareBy({ listOrder.indexOf(it.list) }, { it.index }, { fieldOrder.indexOf(it.list to it.field) })
+            ).iterator()
+            val entryItems = entries.map { it.item }.toSet()
+            return items.map { if (it in entryItems) sorted.next().item else it }
+        }
+
+        private class ListEntry<T>(val item: T, val list: String, val index: Int, val field: String)
+
         private const val EXPERT_MARKER = "[expert]"
 
         private const val MAP_MARKER = "@map "
@@ -162,13 +190,27 @@ class PropertiesMetadata(
         fun typeOf(value: String?): Type =
             if (value != null && (value.equals("true", true) || value.equals("false", true))) Type.BOOLEAN else Type.STRING
 
-        /** The parsed bundled `application.properties`. */
+        /**
+         * The files of the plugins documenting their settings, in the format of `application.properties` (their own
+         * groups): `META-INF/projectforge/plugin-application.properties` of the plugin jars. Not read by Spring.
+         */
+        const val PLUGIN_RESOURCE = "META-INF/projectforge/plugin-application.properties"
+
+        /** The parsed bundled `application.properties`, followed by the groups the plugins on the class path bring. */
         val instance: PropertiesMetadata by lazy {
             val content = PropertiesMetadata::class.java.getResourceAsStream("/application.properties")
                 ?.use { String(it.readBytes(), Charsets.ISO_8859_1) }
                 ?: throw IllegalStateException("application.properties not found in the class path.")
-            parse(content)
+            val plugins = (PropertiesMetadata::class.java.classLoader ?: ClassLoader.getSystemClassLoader())
+                .getResources(PLUGIN_RESOURCE).toList()
+                .sortedBy { it.toString() }
+                .map { url -> url.openStream().use { String(it.readBytes(), Charsets.ISO_8859_1) } }
+            parse(combine(content, plugins))
         }
+
+        /** The content of `application.properties` followed by the files of the plugins (each starts with its own group). */
+        internal fun combine(content: String, plugins: List<String>): String =
+            (listOf(content) + plugins).joinToString("\n\n")
 
         fun parse(content: String): PropertiesMetadata {
             val groups = mutableListOf<Group>()

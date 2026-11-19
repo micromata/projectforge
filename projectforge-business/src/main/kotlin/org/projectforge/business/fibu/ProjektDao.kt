@@ -24,7 +24,6 @@
 package org.projectforge.business.fibu
 
 import org.hibernate.Hibernate
-import org.projectforge.business.fibu.kost.AccountingConfig
 import org.projectforge.business.fibu.kost.Kost2DO
 import org.projectforge.business.fibu.kost.KostCache
 import org.projectforge.business.fibu.numberrange.NumberRangeService
@@ -239,7 +238,7 @@ open class ProjektDao : BaseDao<ProjektDO>(ProjektDO::class.java) {
         }
         val other = persistenceService.selectSingleResult(
             "SELECT p.id FROM ProjektDO p WHERE p.projektnummer = :projektnummer",
-            java.lang.Long::class.java,
+            Long::class.javaObjectType,
             Pair("projektnummer", obj.projektnummer),
         )
         // Scalar query: doesn't load (and detach) another project instance inside the update.
@@ -289,7 +288,7 @@ open class ProjektDao : BaseDao<ProjektDO>(ProjektDO::class.java) {
      * The next free local number of a project within the number range of its customer [kunde] (or, without customer,
      * of the range without customers), null without such a range or if it is exhausted. Taken are the local numbers
      * of the customer's other projects (deleted ones included) and the project numbers used in the range. The search
-     * starts at the first proposed number of the range (`fibu.accounting`, [AccountingConfig.getFirstProjectNumber]).
+     * starts at the `project-min` of the range ([NumberRange.projectMin]), or else at 0.
      *
      * @param projectId The project itself, whose own number doesn't count as taken.
      */
@@ -311,7 +310,7 @@ open class ProjektDao : BaseDao<ProjektDO>(ProjektDO::class.java) {
             .filter { !range.hasCustomers || numberRanges.customerNumber(it) == kundeNummer }
             .mapNotNull { numberRanges.localNumber(it) }
         val used = usedInRange + localNumbersOfCustomer(kunde?.id, projectId)
-        val start = AccountingConfig.getInstance().getFirstProjectNumber(range.prefix)
+        val start = range.projectMin ?: 0
         return numberRanges.nextFreeLocalNumber(range, used, start)
     }
 
@@ -328,8 +327,8 @@ open class ProjektDao : BaseDao<ProjektDO>(ProjektDO::class.java) {
         }
         val used = persistenceService.executeQuery(
             "SELECT p.projektnummer FROM ProjektDO p WHERE p.projektnummer IS NOT NULL",
-            Integer::class.java,
-        ).map { it.toInt() }
+            Int::class.javaObjectType,
+        )
         var next = (used.filter { numberRanges.rangeForProjectNumber(it) == null }.maxOrNull() ?: 0) + 1
         val localNumbers = localNumbersOfCustomer(obj)
         while (localNumbers.contains(next)) {
