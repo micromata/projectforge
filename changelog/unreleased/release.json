@@ -4,12 +4,14 @@
       "**Order book**: reference date shows a past state",
       "**Data transfer**: new uploads counted in the menu",
       "**Own icon** per installation",
+      "**CVE-Pilot**: larger uploads with an API key",
       "**Monthly report**: PDF export of the shown month"
     ],
     "de": [
       "**Auftragsbuch**: Stichtag zeigt einen vergangenen Stand",
       "**Datentransfer**: neue Uploads im Menü gezählt",
       "**Eigenes Icon** je Installation",
+      "**CVE-Pilot**: größere Uploads mit einem API-Key",
       "**Monatsbericht**: PDF-Export des angezeigten Monats"
     ]
   },
@@ -18,6 +20,7 @@
       "**Order book:** the filter \"Reference date\" shows the order book of a past day from the daily snapshots, marked as historical state; orders open read only and the Excel and forecast exports use that day's state.",
       "**Data transfer:** observed areas with new uploads of others are counted in the menu and marked in the list; new files are marked as \"new\" until the area is opened.",
       "**Own icon per installation:** projectforge.faviconFile replaces the ProjectForge flame in the browser tab, bookmarks and on the home screen, so several installations can be told apart.",
+      "**CVE-Pilot upload:** files and zips with an API key up to the SBOM import limit of the area, read as a stream; the tab \"API keys\" shows the component codes and the folder structure of a zip.",
       "**Outgoing invoice list:** the summary row shows the gross sum of the planned invoices separately.",
       "**Monthly employee report:** the PDF export always contains the month and user shown on the page."
     ],
@@ -25,6 +28,7 @@
       "**Auftragsbuch:** Der Filter „Stichtag“ zeigt das Auftragsbuch eines vergangenen Tages aus den täglichen Snapshots, gekennzeichnet als historischer Stand; Aufträge öffnen sich nur lesbar, und Excel- und Forecast-Export verwenden den Stand dieses Tages.",
       "**Datentransfer:** Beobachtete Bereiche mit neuen Uploads anderer werden im Menü gezählt und in der Liste markiert; neue Dateien sind als „Neu“ markiert, bis der Bereich geöffnet wird.",
       "**Eigenes Icon je Installation:** projectforge.faviconFile ersetzt die ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen.",
+      "**CVE-Pilot-Upload:** Dateien und Zips mit einem API-Key bis zum SBOM-Importlimit des Bereichs, als Stream gelesen; der Tab „API-Keys“ zeigt die Komponenten-Codes und die Ordnerstruktur eines Zips.",
       "**Debitorenrechnungsliste:** Die Summenzeile zeigt die Brutto-Summe der geplanten Rechnungen getrennt.",
       "**Monatsbericht:** Der PDF-Export enthält immer den auf der Seite angezeigten Monat und Benutzer."
     ]
