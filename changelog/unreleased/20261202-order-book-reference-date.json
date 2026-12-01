@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "en": "Order book: filter \"Reference date\" shows the order book as it was on a past day (from the daily snapshots), clearly marked as a historical state; an order opens read only as of that day, and the Excel and forecast exports use the state of that day.",
+  "de": "Auftragsbuch: Filter „Stichtag“ zeigt das Auftragsbuch, wie es an einem vergangenen Tag war (aus den täglichen Snapshots), deutlich als historischer Stand gekennzeichnet; ein Auftrag öffnet sich nur lesbar mit dem Stand dieses Tages, und Excel- und Forecast-Export verwenden den Stand dieses Tages."
+}

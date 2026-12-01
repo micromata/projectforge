@@ -223,6 +223,11 @@ export interface OrderListRow extends RowWithEditors {
   zuFakturierenSum?: number | null;
   /** Amount the forecast expects in the period of the forecast filter; only while that filter is active. */
   forecastSumInPeriod?: number | null;
+  /**
+   * The day of the order book snapshot the row was read from (the Stichtag filter), absent for the current order
+   * book. Such a row is a historical state: its click opens the read-only snapshot view, not the edit form.
+   */
+  snapshotDate?: string | null;
   /** Not invoiced, although marked as fully invoiced (`OrderInfo.fehlbetrag`); absent if none. */
   fehlbetrag?: number | null;
   periodOfPerformanceBegin?: string | null;

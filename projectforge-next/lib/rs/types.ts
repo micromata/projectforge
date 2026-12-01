@@ -327,6 +327,8 @@ export interface MenuData {
 export type FilterType =
   | "STRING"
   | "DATE"
+  /** One single day, no range: `value.value` as `yyyy-MM-dd` (the order book's Stichtag). */
+  | "DAY"
   | "MONTH"
   | "TIMESTAMP"
   | "BOOLEAN"

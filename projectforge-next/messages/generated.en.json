@@ -1907,6 +1907,17 @@
         "tooltip": "Recalculates the invoiced sums and invoice links of all orders from the current invoices."
       },
       "showInactivePosition": "Show inactive positions",
+      "snapshotBackToCurrent": "Show current order book",
+      "snapshotBanner": "Historical state: the order book as it was at the beginning of {arg0} – not the current state",
+      "snapshotBannerNearest": "No snapshot exists for {arg0}, so the newest one before it, from {arg1}, is shown.",
+      "snapshotDate": "Reference date (historical state)",
+      "snapshotForecast": "Forecast of that day",
+      "snapshotIgnoredFilters": "The order book snapshot does not know these filters, they are ignored:",
+      "snapshotMissing": "No order book snapshot exists for this date or earlier. The oldest one is from {arg0}.",
+      "snapshotNone": "No order book snapshot exists yet: they are stored daily, the first one after the next run of the snapshot job.",
+      "snapshotOpenCurrent": "Open current order",
+      "snapshotViewBanner": "Order as of {arg0} – read only, not the current order",
+      "snapshotViewHint": "Only the data of the order book snapshot is shown: no description, contacts, attachments or comments.",
       "statistics": {
         "forecast": "Forecast charts",
         "open": {
@@ -2784,6 +2795,7 @@
       "skonto": "Discount",
       "statistics": {
         "currentPeriod": "Current",
+        "geplant": "Planned",
         "previousYear": "Previous year",
         "previousYearComparison": "Previous-year comparison (same period)",
         "previousYearComparisonHint": "Only for a bounded invoice-date range.",

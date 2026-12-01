@@ -44,11 +44,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * For excel export.
@@ -139,8 +141,31 @@ public class OrderExport {
         return group != null ? group.getName() : null;
     }
 
+    /**
+     * The info of the order: the one of its snapshot if the order was restored from an order book snapshot (the
+     * Stichtag filter of the order book), otherwise the current one of the cache.
+     */
+    private OrderInfo orderInfoOf(final AuftragDO order) {
+        return order.getInfo().getSnapshotDate() != null ? order.getInfo() : auftragsCache.getOrderInfo(order);
+    }
+
+    /**
+     * The invoices as known on the day of the order's snapshot (those dated before it), all of them for a current order.
+     */
+    private List<RechnungPosInfo> invoicesAsOf(final AuftragDO order, final Collection<RechnungPosInfo> invoices) {
+        if (invoices == null) {
+            return null;
+        }
+        final LocalDate snapshotDate = order.getInfo().getSnapshotDate();
+        return invoices.stream()
+                .filter(it -> snapshotDate == null
+                        || (it.getRechnungInfo() != null && it.getRechnungInfo().getDate() != null
+                        && it.getRechnungInfo().getDate().isBefore(snapshotDate)))
+                .collect(Collectors.toList());
+    }
+
     private void addOrderMapping(final PropertyMapping mapping, final AuftragDO order, final CustomerGroupIndex groupIndex) {
-        var orderInfo = auftragsCache.getOrderInfo(order);
+        var orderInfo = orderInfoOf(order);
         mapping.add(OrderCol.NUMMER, order.getNummer());
         mapping.add(OrderCol.NUMBER_OF_POSITIONS,
                 "#" + (order.getPositionenExcludingDeleted() != null ? order.getPositionenExcludingDeleted().size() : "0"));
@@ -167,8 +192,8 @@ public class OrderExport {
         addCurrency(mapping, OrderCol.TO_BE_INVOICED, toBeInvoicedSum);
         mapping.add(OrderCol.COMPLETELY_INVOICED, orderInfo.isVollstaendigFakturiert() ? "x" : "");
         addCurrency(mapping, OrderCol.FEHLBETRAG, orderInfo.getFehlbetrag());
-        final List<RechnungPosInfo> invoicePositions = rechnungCache
-                .getRechnungsPosInfosByAuftragId(order.getId());
+        final List<RechnungPosInfo> invoicePositions = invoicesAsOf(order, rechnungCache
+                .getRechnungsPosInfosByAuftragId(order.getId()));
         mapping.add(OrderCol.INVOICES, getInvoices(invoicePositions));
         mapping.add(OrderCol.PERIOD_OF_PERFORMANCE_BEGIN, order.getPeriodOfPerformanceBegin());
         mapping.add(OrderCol.PERIOD_OF_PERFORMANCE_END, order.getPeriodOfPerformanceEnd());
@@ -231,8 +256,14 @@ public class OrderExport {
                 pos.getStatus() != null ? ThreadLocalUserContext.getLocalizedString(pos.getStatus().getI18nKey()) :
                         (order.getStatus() != null ? ThreadLocalUserContext.getLocalizedString(order.getStatus().getI18nKey()) : ""));
         mapping.add(PosCol.PERSON_DAYS, pos.getPersonDays());
-        var orderInfo = auftragsCache.getOrderInfo(order);
+        var orderInfo = orderInfoOf(order);
+        // A snapshot's position infos may carry no id; the number is the key of a position inside its order.
         var posInfo = orderInfo.getInfoPosition(pos.getId());
+        if (posInfo == null && orderInfo.getInfoPositions() != null) {
+            posInfo = orderInfo.getInfoPositions().stream()
+                    .filter(it -> it.getNumber() != null && it.getNumber().equals(pos.getNumber()))
+                    .findFirst().orElse(null);
+        }
         final BigDecimal netSum = pos.getNettoSumme() != null ? pos.getNettoSumme() : BigDecimal.ZERO;
         BigDecimal invoicedSum = posInfo != null ? posInfo.getInvoicedSum() : BigDecimal.ZERO;
         BigDecimal toBeInvoicedSum = netSum.subtract(invoicedSum);
@@ -247,8 +278,8 @@ public class OrderExport {
         addCurrency(mapping, PosCol.TO_BE_INVOICED, toBeInvoicedSum);
         mapping.add(PosCol.COMPLETELY_INVOICED, pos.getVollstaendigFakturiert() ? "x" : "");
         addCurrency(mapping, PosCol.FEHLBETRAG, posInfo != null ? orderInfo.getFehlbetrag(posInfo) : null);
-        final Collection<RechnungPosInfo> invoicePositions = rechnungCache
-                .getRechnungsPosInfosByAuftragsPositionId(pos.getId());
+        final Collection<RechnungPosInfo> invoicePositions = invoicesAsOf(order, rechnungCache
+                .getRechnungsPosInfosByAuftragsPositionId(pos.getId()));
         mapping.add(PosCol.INVOICES, getInvoices(invoicePositions));
         if (PeriodOfPerformanceType.OWN.equals(pos.getPeriodOfPerformanceType())) {
             // use "own" period -> from pos

@@ -102,7 +102,8 @@ class AuftragsStatistik() : Serializable {
     fun add(auftrag: AuftragDO) {
         // From the cache singleton rather than through SpringBeans: the statistics are built for the
         // rest list (see OrderEntityRest.postProcessResultSet).
-        add(AuftragsCache.instance.getOrderInfo(auftrag))
+        // An order restored from a snapshot carries its own state, the cache only knows the current one.
+        add(if (auftrag.info.snapshotDate != null) auftrag.info else AuftragsCache.instance.getOrderInfo(auftrag))
     }
 
     /**
