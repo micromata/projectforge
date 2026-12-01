@@ -653,7 +653,7 @@ release() {
       echo "Warning: $version is lower than $older."
     fi
   done
-  confirm "Release $version from $(git branch --show-current) (then $next)?" || exit 1
+  confirm_yes "Release $version from $(git branch --show-current) (then $next)?" || exit 1
   # The tests run first, on the unchanged tree: a failure stops the release before anything is changed.
   if ! $skip_tests; then
     "$GRADLEW" -p "$ROOT" clean test
