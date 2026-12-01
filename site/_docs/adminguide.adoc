@@ -228,7 +228,7 @@ image::/uploads/adminguide/properties-editor.png[Properties editor]
 * Changes take effect only after a restart of ProjectForge, except for the parameters marked as _live_: they apply on
   saving. These are:
 ** the logos and the logo height (`projectforge.logoFile`, `projectforge.logoFileDark`, `projectforge.logoHeight`,
-   `projectforge.export.logoFile`, `wallet.logoFile`),
+   `projectforge.export.logoFile`, `wallet.logoFile`) and the icon (`projectforge.faviconFile`),
 ** the availability types (`projectforge.availability.types`),
 ** the mail server (`mail.session.pfmailsession.*`),
 ** the expectations of invoices (`projectforge.fibu.invoices.*`),
@@ -360,6 +360,26 @@ projectforge.logoHeight=28
 # Logo used in exports:
 projectforge.export.logoFile=logo-export.png
 ----
+
+[[favicon]]
+==== Icon in the browser tab
+
+If several installations of ProjectForge are used side by side, each one can get its own icon instead of the
+ProjectForge flame, shown in the browser tab, in bookmarks and on the home screen:
+
+[source,properties,linenums]
+----
+# Icon of this installation (resources/images or absolute path):
+projectforge.faviconFile=favicon.png
+----
+
+* A *png* (square, recommended 512 x 512 px with a transparent background) is scaled to every size: the tab
+  (32 px), the home screen of iOS (180 px, on a white background, as iOS would fill transparent parts black) and
+  Android (192 and 512 px). An image that isn't square is centered.
+* An *ico* is used for the browser tab (`/favicon.ico`) only; the other icons stay those of ProjectForge.
+* Without the parameter, or if the file can't be read (see the log), the icons of ProjectForge are shown.
+* The icon takes effect on saving, but browsers keep the old icon for up to two hours (and often longer in bookmarks
+  and on the home screen); a reload of the page while bypassing the cache shows the new one at once.
 
 [[customizing_i18n_translations]]
 ==== Customizing i18n translations

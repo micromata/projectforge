@@ -3,14 +3,14 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.16",
-    "date" : "2026-11-25",
+    "date" : "2026-12-01",
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
+      "items" : [ "Eigenes Icon je Installation (projectforge.faviconFile): erscheint statt der ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen; ein png wird auf alle Größen skaliert (Adminguide, „Icon im Browser-Tab“).", "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
       "type" : "fixed",
-      "items" : [ "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung." ]
+      "items" : [ "Monatsbericht: Der PDF-Export enthält jetzt immer den angezeigten Monat und Benutzer; vorher konnte er den aktuellen Monat enthalten, wenn die Seite mit dem zuletzt gewählten Monat geöffnet wurde.", "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung." ]
     } ]
   },
   "groups" : [ {

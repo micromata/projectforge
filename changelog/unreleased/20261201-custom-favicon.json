@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "en": "Own icon per installation (projectforge.faviconFile): shown instead of the ProjectForge flame in the browser tab, in bookmarks and on the home screen, so that several installations can be told apart; a png is scaled to every size (adminguide, “Icon in the browser tab”).",
+  "de": "Eigenes Icon je Installation (projectforge.faviconFile): erscheint statt der ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen; ein png wird auf alle Größen skaliert (Adminguide, „Icon im Browser-Tab“)."
+}
