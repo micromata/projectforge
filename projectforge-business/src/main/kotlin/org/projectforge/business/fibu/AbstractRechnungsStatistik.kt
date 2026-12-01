@@ -50,6 +50,13 @@ abstract class AbstractRechnungsStatistik<T : AbstractRechnungDO?> : Serializabl
         protected set
 
     /**
+     * Gross sum of the planned invoices ([RechnungInfo.isPlanned]). They count in no other sum (not issued yet),
+     * this one only shows what is still to come.
+     */
+    var geplant: BigDecimal = BigDecimal.ZERO
+        protected set
+
+    /**
      * Fehlbeträge, die der Kunde weniger überwiesen hat und die akzeptiert wurden, d. h. die Rechnung gilt als bezahlt.
      */
     var skonto: BigDecimal
@@ -104,15 +111,19 @@ abstract class AbstractRechnungsStatistik<T : AbstractRechnungDO?> : Serializabl
             // list showing only one of them doesn't show its amount either.
             return
         }
-        if (rechnungInfo.isPlanned) {
-            // Not issued yet, so no revenue (same as RechnungDO.isValid).
-            return
-        }
         // Get system default currency
         val systemCurrency = configurationService.currency ?: "EUR"
         val rechnungCurrency = rechnungInfo.currency ?: systemCurrency
         val validAtDate = rechnungInfo.date // Use invoice date for conversion
         val invoiceRef = "${rechnungInfo.nummer ?: rechnungInfo.id} (${validAtDate?.formatForUser() ?: "?"})"
+        if (rechnungInfo.isPlanned) {
+            // Not issued yet, so no revenue (same as RechnungDO.isValid): only the separate planned sum.
+            geplant = add(
+                geplant,
+                convertToSystemCurrency(invoiceRef, rechnungInfo.grossSum, rechnungCurrency, systemCurrency, validAtDate),
+            )
+            return
+        }
 
         // Convert amounts to system currency if needed
         val netto = convertToSystemCurrency(invoiceRef, rechnungInfo.netSum, rechnungCurrency, systemCurrency, validAtDate) // Das dauert

@@ -341,6 +341,7 @@ open class IncomingInvoiceEntityRest : // open: autowired by the mass-select pag
         val paid: BigDecimal = statistics.gezahlt
         val open: BigDecimal = statistics.offen
         val overdue: BigDecimal = statistics.ueberfaellig
+        val planned: BigDecimal = statistics.geplant
         val discount: BigDecimal = statistics.skonto
         val paymentTargetAverage: Int = statistics.zahlungszielAverage
         val actualPaymentTargetAverage: Int = statistics.tatsaechlichesZahlungzielAverage
