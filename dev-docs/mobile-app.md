@@ -212,11 +212,10 @@ app has only its token:
   "more" menu (⋮) of the navigation, above the account entries, so the bar keeps its slots on every tab (`browserMenuEntries`, driven by a
   `WebScreenController` per tab): back, forward, reload, find in the page, share the link, open the page in the system browser (no web session there, it may ask for the login) and
   "Restart page" (a new WebView with a new web session).
-  - **Back button:** besides the iOS swipe and Android's back, next shows a back button at the start of its top
-    navigation in the app (`app-back-button.tsx`), only if the WebView can go back: the app tells the page after every
-    navigation and commit (`navigationStateScript`: `window.__pfAppNavigation`, event `pf-app-navigation`, a boolean
-    only). The button goes back with `history.back()`, handled by the app as any back navigation. An older app tells
-    nothing, so no button; legacy pages have none.
+  - **Back and forward** also in the bar itself, before the bell, on the web tabs (`TabBar`): back always, forward only
+    if the bar has room for it (else it stays in the menu); dimmed if there is nothing to go to, an empty place on the
+    other tabs, so the bell doesn't move. The fields get narrower down to 44 pt for that. Besides the iOS swipe and
+    Android's back.
   - **Pull to refresh:** next scrolls in columns inside a box of the window's height (`page-shell.tsx`), the document
     never. The WebView's own control would never fire there (iOS) or on every downward swipe (Android), so the app
     switches it off on `/next` pages (`WebNavigation.isNextPage`) and next does it itself in app mode

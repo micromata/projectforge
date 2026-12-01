@@ -24,7 +24,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { ComponentProps, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CompatibilityIssue } from '../../core/compat/compatibility';
@@ -35,9 +35,16 @@ import { chatEnabled, userStatus, useUserStatus } from '../../core/status/userSt
 import { severityColor, useColors } from '../../core/ui/colors';
 import { buttonOf, tabSheets, useTabSheet } from '../../core/ui/tabSheets';
 import { TIMESHEETS_TAB_ENABLED } from '../../core/web/nativePage';
-import { CHAT_PATH, useWebMenuOpen, WebTab, webTabs } from '../web/webTabs';
+import { CHAT_PATH, useWebMenuOpen, useWebTabStates, WebTab, webTabs } from '../web/webTabs';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** The width of a field of the bar, narrower down to Apple's touch target if the window is too narrow for all. */
+const ITEM_WIDTH = 52;
+const MIN_ITEM_WIDTH = 44;
+/** The horizontal padding of the bar, the top padding of the rail. */
+const BAR_PADDING = 8;
+const RAIL_PADDING = 4;
 
 /** The props of a tab bar of expo-router's Tabs (its React Navigation is bundled, not a dependency of its own). */
 export type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -60,8 +67,10 @@ export function compatibilityText(issue: CompatibilityIssue): string {
 /**
  * The navigation of the app: slim, icons only (the label is their accessibility label), with the bell and the "more"
  * menu at its end (on a web tab with the browser functions first), so they are there on every tab (the pages bring
- * their own header). Both open a sheet over the tabs ([tabSheets]), the bar stays below it (also below the settings and
- * the server switch of the menu); the button again or a tab closes it. The "more" button counts the open notifications of the other logins (their servers push too).
+ * their own header). Before the bell, on a web tab, back and forward of its pages (the WebView has no browser buttons;
+ * forward only if the bar has room for it, else it stays in the menu), dimmed if there is nothing to go to; on the
+ * other tabs their place stays empty, so the bell doesn't move. The bell and the menu open a sheet over the tabs
+ * ([tabSheets]), the bar stays below it (also below the settings and the server switch of the menu); the button again or a tab closes it. The "more" button counts the open notifications of the other logins (their servers push too).
  * The chat tab is missing if the chat is switched off on the server; tapped again it leads back to its rooms. The
  * pages tab shows its page (the globe turns into a menu icon, which opens the menu; the globe then closes it again).
  * [rail]: in landscape a column at this side (as the Flutter app's navigation rail; left or right as chosen in the
@@ -84,6 +93,9 @@ export function TabBar({
   const webMenu = useWebMenuOpen();
   const sheet = buttonOf(useTabSheet());
   const focused = state.routes[state.index]?.name;
+  const webTab = focused ? TABS[focused]?.webTab : undefined;
+  const webState = useWebTabStates()[webTab ?? 'pages'];
+  const { width, height } = useWindowDimensions();
   const unread = status?.chatUnread ?? 0;
   const openNotifications = status?.notifications?.openCount ?? 0;
   // The other logins' open notifications, at the menu with the server switch.
@@ -109,6 +121,49 @@ export function TabBar({
       (route.name !== 'timesheets' || TIMESHEETS_TAB_ENABLED),
   );
 
+  // Back always; forward only if all fields fit with it (tabs, back, forward, bell, menu): side by side in the bar (the
+  // fields narrower down to MIN_ITEM_WIDTH), one below the other in the rail (44 high each).
+  const withForward =
+    rail != null
+      ? (routes.length + 4) * 44 + RAIL_PADDING + insets.bottom <= height
+      : (routes.length + 4) * MIN_ITEM_WIDTH + BAR_PADDING <= width;
+  const fields = routes.length + (withForward ? 4 : 3);
+  const itemWidth =
+    rail != null
+      ? ITEM_WIDTH
+      : Math.max(MIN_ITEM_WIDTH, Math.min(ITEM_WIDTH, Math.floor((width - BAR_PADDING) / fields)));
+  const item = [styles.item, { minWidth: itemWidth }];
+  const browserButton = (key: 'back' | 'forward') => {
+    const back = key === 'back';
+    if (webTab == null) return <View key={key} style={item} />;
+    const enabled = back ? webState.canGoBack : webState.canGoForward;
+    return (
+      <Pressable
+        key={key}
+        style={item}
+        accessibilityRole="button"
+        accessibilityLabel={back ? t('back') : t('app.web.forward')}
+        accessibilityState={{ disabled: !enabled }}
+        disabled={!enabled}
+        onPress={() => {
+          // Not behind a menu or sheet: they close, the page is shown.
+          tabSheets.close();
+          if (webTab === 'pages') webTabs.setMenu(false);
+          const handle = webTabs.handle(webTab);
+          if (back) handle?.goBack();
+          else handle?.goForward();
+        }}
+      >
+        <Ionicons
+          name={back ? 'chevron-back' : 'chevron-forward'}
+          size={24}
+          color={colors.textMuted}
+          style={enabled ? undefined : styles.disabled}
+        />
+      </Pressable>
+    );
+  };
+
   return (
     <View
       style={[
@@ -123,7 +178,7 @@ export function TabBar({
         return (
           <Pressable
             key={route.key}
-            style={styles.item}
+            style={item}
             accessibilityRole="tab"
             accessibilityLabel={route.name === 'pages' && active && !webMenu ? t('menu.main.title') : tab.label()}
             accessibilityState={{ selected: active }}
@@ -163,8 +218,10 @@ export function TabBar({
         );
       })}
       <View style={styles.spacer} />
+      {browserButton('back')}
+      {withForward && browserButton('forward')}
       <Pressable
-        style={styles.item}
+        style={item}
         accessibilityLabel={t('notification.center')}
         onPress={() => tabSheets.toggle('notifications')}
       >
@@ -184,7 +241,7 @@ export function TabBar({
           </View>
         )}
       </Pressable>
-      <Pressable style={styles.item} accessibilityLabel={t('app.menu.more')} onPress={() => tabSheets.toggle('more')}>
+      <Pressable style={item} accessibilityLabel={t('app.menu.more')} onPress={() => tabSheets.toggle('more')}>
         <Ionicons
           name="ellipsis-horizontal-circle-outline"
           size={24}
@@ -201,11 +258,17 @@ export function TabBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 4 },
-  rail: { flexDirection: 'column', alignItems: 'center', paddingTop: 4 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: BAR_PADDING / 2,
+  },
+  rail: { flexDirection: 'column', alignItems: 'center', paddingTop: RAIL_PADDING },
   railLeft: { borderRightWidth: StyleSheet.hairlineWidth },
   railRight: { borderLeftWidth: StyleSheet.hairlineWidth },
-  item: { height: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center' },
+  item: { height: 44, minWidth: ITEM_WIDTH, alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.35 },
   spacer: { flex: 1 },
   badge: {
     position: 'absolute',
