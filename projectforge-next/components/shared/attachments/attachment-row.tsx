@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { attachmentDownloadUrl, type Attachment } from "@/lib/rs/attachments";
 import { useAttachmentService } from "./attachment-service";
 import { AttachmentEncryptedBadge } from "./attachment-encrypted-badge";
+import { AttachmentNewBadge } from "./attachment-new-badge";
 import { AttachmentViewButton } from "./attachment-view-button";
 
 interface Props {
@@ -127,6 +128,7 @@ export function AttachmentRow({
           {attachment.encrypted && (
             <AttachmentEncryptedBadge attachment={attachment} />
           )}
+          {attachment.isNew && <AttachmentNewBadge />}
         </div>
         {attachment.description && (
           <p className="truncate text-[11px] text-muted-foreground">

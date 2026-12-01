@@ -637,6 +637,10 @@
     },
     "info": "Info",
     "list": "List of attachments",
+    "new": {
+      "_": "New",
+      "tooltip": "Uploaded by somebody else since the last visit"
+    },
     "onlyAvailableAfterSave": "Uploading of attachments is only available after saving this new object.",
     "password": {
       "info": "This password will only be used for encryption and will not be stored or logged anywhere in ProjectForge. Please remember this password on your own."
@@ -4287,6 +4291,10 @@
         "add": "Add new data transfer area",
         "heading": "Data transfer area",
         "list": "List of data transfer areas"
+      },
+      "unread": {
+        "_": "New uploads",
+        "tooltip": "Observed areas with new uploads"
       },
       "userWantsToObserve": {
         "_": "Observe",

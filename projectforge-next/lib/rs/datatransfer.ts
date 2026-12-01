@@ -8,7 +8,7 @@
  */
 
 import type { Attachment } from "./attachments";
-import { request } from "./client";
+import { rawRequest, request, RsError } from "./client";
 import type { InactiveFlags } from "@/lib/page-def/reference";
 
 /** A user or group as the area references it: the id is what the backend stores. */
@@ -42,6 +42,8 @@ export interface DataTransferArea {
   observersAsString?: string | null;
   /** Whether the logged-in user observes the area (file view only). */
   userWantsToObserve?: boolean | null;
+  /** The logged-in user observes the area and didn't see uploads of others yet (list only). */
+  unread?: boolean | null;
   accessGroups?: DataTransferRef[] | null;
   /** The groups' names, in the file view followed by their members. */
   accessGroupsAsString?: string | null;
@@ -96,6 +98,11 @@ export interface DataTransferView {
   personalBoxUserId?: number | null;
   /** Unread messages in the chat of the area, or in the direct message with the owner of another one's box. */
   chatUnread?: number;
+  /**
+   * When the logged-in observer opened the area before (`yyyy-MM-dd HH:mm:ss`, UTC, as `Attachment.created`):
+   * the files uploaded since by others are new. Absent for who doesn't observe the area.
+   */
+  lastSeen?: string | null;
 }
 
 /** One entry of the activities, `DataTransferAuditDO` with its computed fields. */
@@ -167,6 +174,16 @@ export function observeDataTransferArea(
     method: "POST",
     body: JSON.stringify({ observe }),
   });
+}
+
+/** The logged-in observer opened the area: its uploads are read (menu badge). Answers 204. */
+export async function markDataTransferRead(id: number): Promise<void> {
+  const res = await rawRequest(`/rs/datatransferfiles/markRead/${id}`, {
+    method: "POST",
+  });
+  if (!res.ok) {
+    throw new RsError(res.status, `${res.status} ${res.statusText}`);
+  }
 }
 
 /** All files of an area as one ZIP. A plain URL, like the other downloads (see attachmentDownloadUrl). */

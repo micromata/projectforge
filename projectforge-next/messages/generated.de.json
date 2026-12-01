@@ -637,6 +637,10 @@
     },
     "info": "Info",
     "list": "Anhänge",
+    "new": {
+      "_": "Neu",
+      "tooltip": "Seit dem letzten Besuch von jemand anderem hochgeladen"
+    },
     "onlyAvailableAfterSave": "Anhänge können erst hochgeladen werden, nachdem dieses Objekt gespeichert wurde.",
     "password": {
       "info": "Dieses Passwort wird ausschließlich zur Verschlüsselung verwendet und nirgends im System gespeichert oder protokolliert."
@@ -4287,6 +4291,10 @@
         "add": "Neuen Bereich für Datentransfer anlegen",
         "heading": "Bereich für Datentransfer",
         "list": "Liste aller Bereiche für Datentransfer"
+      },
+      "unread": {
+        "_": "Neue Uploads",
+        "tooltip": "Beobachtete Bereiche mit neuen Uploads"
       },
       "userWantsToObserve": {
         "_": "Beobachten",

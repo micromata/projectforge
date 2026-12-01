@@ -1031,6 +1031,7 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
         val paid: BigDecimal = statistics.gezahlt
         val open: BigDecimal = statistics.offen
         val overdue: BigDecimal = statistics.ueberfaellig
+        val planned: BigDecimal = statistics.geplant
         val discount: BigDecimal = statistics.skonto
 
         /** Agreed payment target in days, averaged over the invoices - what was asked for. */

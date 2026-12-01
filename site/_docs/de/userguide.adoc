@@ -1545,6 +1545,9 @@ auszutauschen:
 nach 60 Tagen gelöscht.
 * *Gemeinsame Bereiche* sind für die zugeordneten Admins, Benutzer und Gruppen zugänglich. Beobachter
 werden per E-Mail über Uploads und externe Downloads benachrichtigt.
+* Beobachtete Bereiche mit neuen Uploads anderer werden am Menüeintrag gezählt (die persönliche Box an ihrem
+eigenen Eintrag) und in der Liste markiert, bis sie geöffnet werden; die seit dem letzten Besuch hochgeladenen
+Dateien sind als *Neu* markiert.
 * Ein gemeinsamer Bereich lässt sich für externe Downloads und/oder Uploads freigeben: Externe Partner
 erhalten einen Link und ein Passwort (beide lassen sich jederzeit erneuern).
 * Jeder Bereich hat eine Ablauffrist (z. B. 7 Tage), nach der Dateien automatisch gelöscht werden. Bei

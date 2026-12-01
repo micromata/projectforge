@@ -114,6 +114,8 @@ export interface Attachment {
    * file (see AttachmentList's `lockedDescription`).
    */
   renameLocked?: boolean;
+  /** Client side only, never sent: uploaded by somebody else since the last visit (see AttachmentList's `newSince`). */
+  isNew?: boolean;
 }
 
 /** What a write returns: the entity's full attachment list, or the reason it was refused. */
