@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Monthly employee report: the PDF export now always contains the month and user shown on the page; before, it could contain the current month when the page had reopened on the last selected month.",
+  "de": "Monatsbericht: Der PDF-Export enthält jetzt immer den angezeigten Monat und Benutzer; vorher konnte er den aktuellen Monat enthalten, wenn die Seite mit dem zuletzt gewählten Monat geöffnet wurde."
+}
