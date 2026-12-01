@@ -63,6 +63,30 @@ was designed for 2026-10-13; all dates are shifted relative to the day of the se
 
 To start over with fresh data: `bin/pfDev.sh reset 5`, then step 1.
 
+## App store screenshots
+
+The screenshots of the App Store and of Google Play show the same instance, logged in as `ann` (Ann Ville, UX
+designer) in the dark theme: calendar (week, workdays), chat, structure tree, time sheets of the current week and, on
+the tablet, my account. The seeder fills the current week, so take them soon after the setup.
+
+1. Steps 1–3 above (the mail settings and the dashboard problems are not needed), and append
+   `projectforge.2fa.exemptUsers=ann`: connecting the app asks for a second factor, and without development mode
+   and a mail server the mail code is never accepted (it is only stored once the mail has been sent).
+2. Start the instance and create the chat: a direct conversation of `admin` and `ann` with a rendered city map and
+   a sample proposal as PDF. `PF_ADMIN_NAME="First Last"` renames `admin` (the setup's name otherwise):
+   ```
+   node app-chat-seed.mjs
+   ```
+3. Log in as `ann` in the browser and upload an avatar (my account), a portrait free of third-party rights.
+4. Start the app with the server of the slot preset, log in as `ann` / `Screenshots-2026!`:
+   - iOS: `projectforge-app/bin/pfApp.sh run 5` (iPhone), `… run 5 --ipad` (iPad Pro 13-inch).
+   - Android: `projectforge-app/bin/pfApp.sh run 5 --android`; the emulator reaches the server as
+     `http://10.0.2.2:8085`. Phone and tablet AVDs from the Device Manager of Android Studio (e.g. Pixel 9, Pixel
+     Tablet); take the pictures with the camera button of the emulator or `adb exec-out screencap -p > x.png`.
+5. Sizes: App Store iPhone 6.9" (1320×2868 or 1290×2796) and iPad 13" (2064×2752); Google Play 320–3840 px per side,
+   the long side at most twice the short one: phone e.g. 1080×1920 (a Pixel's 1080×2400 is too tall, crop or scale
+   it to 1080×2160), 7" and 10" tablets (`projectforge-app/ANDROID-SETUP.md`).
+
 ## Scenes
 
 `scenes.mjs` defines name, page and interactions per picture. The calendar scene replaces the raw i18n key
