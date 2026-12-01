@@ -145,14 +145,7 @@ class MonthlyEmployeeReportRest {
         @RequestParam("month", required = false) month: Int?,
         @RequestParam("showInvoicingQuota", required = false) showInvoicingQuota: Boolean?,
     ): MonthlyEmployeeReportData {
-        val now = PFDay.now()
-        // Fall back to the last selection (persisted per user, like the legacy page's user-pref filter): the
-        // report reopens on the user/month last looked at. A persisted foreign user is only honored while the
-        // access still holds, so a stale pref never locks the own report behind a 403.
-        val effectiveUserId = userId ?: restoredUserId()
-        val user = resolveUser(effectiveUserId)
-        val reportYear = year ?: userPrefService.getEntry(PREF_AREA, PREF_YEAR, Int::class.java) ?: now.year
-        val reportMonth = month ?: userPrefService.getEntry(PREF_AREA, PREF_MONTH, Int::class.java) ?: now.monthValue
+        val (user, reportYear, reportMonth) = effectiveSelection(userId, year, month)
         val report = monthlyEmployeeReportDao.getReport(reportYear, reportMonth, user)
             ?: throw AccessException("access.exception.noAccess")
         userPrefService.putEntry(PREF_AREA, PREF_USER_ID, user.id, true)
@@ -163,6 +156,20 @@ class MonthlyEmployeeReportRest {
             ?: false
         userPrefService.putEntry(PREF_AREA, PREF_SHOW_INVOICING_QUOTA, showQuota, true)
         return toDto(report, user, showQuota)
+    }
+
+    /**
+     * The user, year and month a request means, used by the report and the PDF alike so both always show the
+     * same month. A missing value falls back to the last selection (persisted per user, like the legacy page's
+     * user-pref filter), then to the logged-in user / the current month. A persisted foreign user is only
+     * honored while the access still holds, so a stale pref never locks the own report behind a 403.
+     */
+    private fun effectiveSelection(userId: Long?, year: Int?, month: Int?): Triple<PFUserDO, Int, Int> {
+        val now = PFDay.now()
+        val user = resolveUser(userId ?: restoredUserId())
+        val reportYear = year ?: userPrefService.getEntry(PREF_AREA, PREF_YEAR, Int::class.java) ?: now.year
+        val reportMonth = month ?: userPrefService.getEntry(PREF_AREA, PREF_MONTH, Int::class.java) ?: now.monthValue
+        return Triple(user, reportYear, reportMonth)
     }
 
     /**
@@ -227,10 +234,7 @@ class MonthlyEmployeeReportRest {
     @AccessChecked("Own user or access to timesheets of other users (resolveUser)")
     @PostMapping("exportPdf")
     fun exportPdf(@RequestBody request: ExportRequest): ResponseEntity<Resource> {
-        val user = resolveUser(request.userId)
-        val now = PFDay.now()
-        val year = request.year ?: now.year
-        val month = request.month ?: now.monthValue
+        val (user, year, month) = effectiveSelection(request.userId, request.year, request.month)
         val report = monthlyEmployeeReportDao.getReport(year, month, user)
             ?: throw AccessException("access.exception.noAccess")
         log.info { "Monthly employee report for ${user.getFullname()}: $year-${report.formmattedMonth}" }

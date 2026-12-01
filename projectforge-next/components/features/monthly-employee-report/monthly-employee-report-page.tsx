@@ -21,7 +21,7 @@ import { ReportHeader } from "./report-header";
 import { ReportMatrix } from "./report-matrix";
 import { ReportTitleStats } from "./report-title-stats";
 import { readQueryFromUrl, writeQueryToUrl } from "./report-url";
-import type { MonthlyReportQuery } from "./types";
+import type { MonthlyReport, MonthlyReportQuery } from "./types";
 
 /**
  * The monthly employee report ("Monatsbericht"), a hand-built standalone page (like the global search).
@@ -52,8 +52,14 @@ export function MonthlyEmployeeReportPage() {
     queryKey: ["monthlyEmployeeReport", query],
     queryFn: ({ signal }) => fetchMonthlyEmployeeReport(query, signal),
   });
+  // The PDF exports what is shown: the query may lack values the server restored from the last selection.
   const pdf = useMutation({
-    mutationFn: () => downloadMonthlyEmployeeReportPdf(query),
+    mutationFn: (shown: MonthlyReport) =>
+      downloadMonthlyEmployeeReportPdf({
+        userId: shown.user.id,
+        year: shown.year,
+        month: shown.month,
+      }),
   });
 
   const data = report.data;
@@ -76,7 +82,7 @@ export function MonthlyEmployeeReportPage() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => pdf.mutate()}
+          onClick={() => data && pdf.mutate(data)}
           disabled={pdf.isPending || !data}
         >
           <HugeiconsIcon icon={PdfIcon} size={14} aria-hidden />
