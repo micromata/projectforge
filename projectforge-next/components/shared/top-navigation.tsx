@@ -7,7 +7,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { useThemeSync } from "@/hooks/use-theme-sync";
 import { logout } from "@/lib/rs/client";
 import { Menubar } from "@/components/ui/menubar";
-import { AppBackButton } from "@/components/shared/app-back-button";
 import { MainMenuDropdown } from "@/components/shared/main-menu-dropdown";
 import { FavoritesBar } from "@/components/shared/favorites-bar";
 import { UserMenu } from "@/components/shared/user-menu";
@@ -38,7 +37,6 @@ export function TopNavigation() {
       className="h-12 shrink-0 gap-0.5 rounded-none border-x-0 border-t-0 bg-background px-2"
     >
       <nav>
-        <AppBackButton />
         <MainMenuDropdown
           categories={menu?.mainMenu?.menuItems ?? []}
           badge={menu?.mainMenu?.badge}

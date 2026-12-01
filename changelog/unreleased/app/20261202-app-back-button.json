@@ -1,5 +1,5 @@
 {
   "type": "added",
-  "en": "{app} The pages in the app have a back button at the start of the top bar, shown whenever there is a page to go back to (the app has no browser buttons).",
-  "de": "{app} Die Seiten in der App haben einen Zurück-Button am Anfang der oberen Leiste, sichtbar, sobald es eine Seite gibt, zu der es zurückgeht (die App hat keine Browser-Buttons)."
+  "en": "{app} The pages and the chat have a back button in the bottom bar, and on wider screens a forward button too (the app has no browser buttons).",
+  "de": "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück-Button, auf breiteren Bildschirmen auch einen Vor-Button (die App hat keine Browser-Buttons)."
 }

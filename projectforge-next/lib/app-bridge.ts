@@ -45,18 +45,3 @@ export function confirm2FAInApp(
 export function openPageInBrowser(path?: string): boolean {
   return postToApp({ pf: "openInBrowser", path: path ?? null });
 }
-
-/**
- * The event the app dispatches in the page after every navigation (`detail.canGoBack`); it also keeps the state in
- * `window.__pfAppNavigation` for components mounted later (navigationStateScript of the app). An older app tells
- * nothing.
- */
-export const APP_NAVIGATION_EVENT = "pf-app-navigation";
-
-/** True if the app showing these pages told that its WebView can go back. */
-export function appCanGoBack(): boolean {
-  if (typeof window === "undefined") return false;
-  const state = (window as { __pfAppNavigation?: { canGoBack?: unknown } })
-    .__pfAppNavigation;
-  return state?.canGoBack === true;
-}
