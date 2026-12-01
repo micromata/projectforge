@@ -35,7 +35,8 @@ class AuftragFakturiertFilter(val values: List<AuftragFakturiertFilterStatus>) :
         if (values.isEmpty() || values.contains(AuftragFakturiertFilterStatus.ALL)) {
             return true
         }
-        val orderInfo = AuftragsCache.instance.getOrderInfo(element)
+        // A snapshot order carries its own state, the cache only knows the current one.
+        val orderInfo = if (element.info.snapshotDate != null) element.info else AuftragsCache.instance.getOrderInfo(element)
         return values.any { status ->
             when (status) {
                 AuftragFakturiertFilterStatus.FAKTURIERT -> orderInfo.isVollstaendigFakturiert

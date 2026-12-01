@@ -26,6 +26,8 @@ import { NextInvoiceCell } from "./next-invoice-cell";
 import { OrderGearMenuActions } from "./order-gear-menu-actions";
 import { OrderListActions } from "./order-list-actions";
 import { OrderStatisticsLine } from "./order-statistics-line";
+import { OrderListSnapshotBanner } from "./snapshot/order-snapshot-banner";
+import { orderSnapshotUrl } from "@/lib/rs/order";
 import type { OrderStatistics } from "./order-statistics";
 import { emptyOrderValues, toFormValues } from "./order-values";
 import type { OrderDetail, OrderListRow } from "./types";
@@ -40,6 +42,9 @@ export const ORDER_LIST_QUERY_KEY = ["order"] as const;
 const OrderAdditionalContactsField = makeAdditionalContactsField(
   "fibu.auftrag.contacts.info"
 );
+
+/** Id of the Stichtag filter, `OrderEntityRest.SNAPSHOT_DATE_FILTER`. */
+const SNAPSHOT_DATE_FILTER = "snapshotDate";
 
 /** Id of the forecast tab — what the URL carries as `?tab=forecast`. */
 export const FORECAST_TAB_ID = "forecast";
@@ -286,12 +291,26 @@ export const ORDER_PAGE = definePage<
     if (row.status === "ESKALATION") return "row-red";
     return undefined;
   },
-  statistics: ({ statistics, isFetching }) => (
-    <OrderStatisticsLine
-      statistics={statistics as OrderStatistics | undefined}
-      isFetching={isFetching}
-    />
-  ),
+  // While the Stichtag filter is set, the list is a historical state of the order book: a band above the sums says
+  // so (with the day of the snapshot the backend chose) and offers the way back to the current one.
+  statistics: ({ statistics, isFetching, clearFilterField }) => {
+    const stats = statistics as OrderStatistics | undefined;
+    return (
+      <>
+        {stats?.snapshotDate && (
+          <OrderListSnapshotBanner
+            snapshotDate={stats.snapshotDate}
+            requestedDate={stats.requestedSnapshotDate}
+            onBackToCurrent={() => clearFilterField(SNAPSHOT_DATE_FILTER)}
+          />
+        )}
+        <OrderStatisticsLine statistics={stats} isFetching={isFetching} />
+      </>
+    );
+  },
+  // A row of a historical state is no order to edit: it opens the read-only view of that day.
+  onRowClick: (row) =>
+    row.snapshotDate ? orderSnapshotUrl(row.snapshotDate, row.id) : undefined,
   listActions: OrderListActions,
   gearMenuActions: OrderGearMenuActions,
   edit: {

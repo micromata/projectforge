@@ -117,6 +117,10 @@ export function describeFilterValue(
   if (!value) return "";
   const labels = filterValueLabels(value, element);
   if (labels) return labels.join(", ");
+  // One day: the date alone, in the user's layout (not the ISO string it travels as).
+  if (element?.filterType === "DAY" && value.value) {
+    return formatDate(value.value, ctx);
+  }
   if ((value.from || value.to) && element?.filterType === "MONTH") {
     return formatMonthRange(value.from, value.to, ctx);
   }

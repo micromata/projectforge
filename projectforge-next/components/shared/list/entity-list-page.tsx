@@ -475,6 +475,11 @@ function DeclaredList<
         filter: list.filter,
         previousYearComparison,
         setPreviousYearComparison,
+        clearFilterField: (field) => {
+          const rest = { ...list.filters.values };
+          delete rest[field];
+          list.applyValues(rest);
+        },
       })}
       selectionBar={
         page.massUpdate &&

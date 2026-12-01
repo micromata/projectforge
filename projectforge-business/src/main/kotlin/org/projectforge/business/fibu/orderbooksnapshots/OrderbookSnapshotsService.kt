@@ -237,6 +237,20 @@ class OrderbookSnapshotsService {
         }
     }
 
+    /**
+     * The newest snapshot taken on [date] or before: the state of the order book at the beginning of that day, or the
+     * last one known before it. Null if the order book was not stored that early. Unlike [findClosestSnapshotDate] it
+     * never answers a later state than asked for.
+     */
+    fun findSnapshotDateOnOrBefore(date: LocalDate): LocalDate? {
+        return selectMetas(onlyFullBackups = false).mapNotNull { it.date }.filter { it <= date }.maxOrNull()
+    }
+
+    /** The day of the oldest stored snapshot, null if there is none. */
+    fun findOldestSnapshotDate(): LocalDate? {
+        return selectMetas(onlyFullBackups = false).mapNotNull { it.date }.minOrNull()
+    }
+
     fun readSnapshot(date: LocalDate): List<AuftragDO>? {
         return orderConverterService.convertFromOrder(parsedSnapshot(date), date).also {
             log.info { "${it?.size} orders restored from snapshot of $date." }

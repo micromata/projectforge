@@ -1099,6 +1099,22 @@ Monat: Forecast-Typ des Auftrags (aktueller oder Folgemonat), Zahlungsplan und E
 Monate vor dem aktuellen zeigen nur, was Zahlungsplan oder eine überfällige Position beitragen. Wie bei jedem anderen
 Filter umfassen die Forecast-Statistiken dann nur die gefilterten Aufträge.
 
+[[order_book_reference_date]]
+=== Stichtag: das Auftragsbuch eines vergangenen Tages
+
+Der Filter *Stichtag (historischer Stand)* zeigt das Auftragsbuch, wie es zu Beginn dieses Tages war, aus den
+täglichen Snapshots des Auftragsbuchs. Er ist ein einzelner Tag; gibt es für genau diesen Tag keinen Snapshot, wird
+der letzte davor verwendet. Der Stichtag 1. Dezember zeigt also, was Ende November noch offen war,
+samt dem Forecast dieses Tages, den der aktuelle Forecast für vergangene Monate nicht mehr zeigt.
+
+Die Liste ist durch ein farbiges Band über der Statistikzeile als historischer Stand gekennzeichnet; es nennt den Tag
+des Snapshots und führt zurück zum aktuellen Auftragsbuch. Ein Auftrag einer solchen Liste öffnet sich nur lesbar mit
+dem Stand dieses Tages: Kopf, Positionen, Summen, Zahlungsplan und Forecast dieses Tages, ebenso gekennzeichnet, mit
+einem Link auf den aktuellen Auftrag. Beschreibungen, Ansprechpartner, Anhänge und Kommentare kennt der Snapshot
+nicht, Filter darauf werden ignoriert (die Liste nennt sie). Excel- und Forecast-Export verwenden den Stand dieses
+Tages; die Mehrfachauswahl steht nicht zur Verfügung. Wer einen Auftrag sehen darf, entscheidet das aktuelle
+Auftragsbuch.
+
 [[e_mail_notification]]
 === E-Mail-Benachrichtigung
 

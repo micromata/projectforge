@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { FormatContext } from "@/lib/format";
 import type { FilterElement } from "@/lib/rs/types";
-import { filterPillContent, prunedFilterValues } from "./filter-value";
+import {
+  describeFilterValue,
+  filterPillContent,
+  prunedFilterValues,
+} from "./filter-value";
 
 const ctx: FormatContext = { locale: "de-DE", timeZone: "Europe/Berlin" };
 
@@ -134,5 +138,21 @@ describe("prunedFilterValues", () => {
     expect(
       prunedFilterValues(values, elements, [list("customers", ["k:A"])])
     ).toBe(values);
+  });
+});
+
+describe("describeFilterValue of a DAY filter", () => {
+  const day: FilterElement = {
+    id: "snapshotDate",
+    key: "snapshotDate",
+    type: "FILTER_ELEMENT",
+    filterType: "DAY",
+    label: "Stichtag",
+  };
+
+  it("shows the one day in the user's layout, not as a range", () => {
+    expect(describeFilterValue({ value: "2026-12-01" }, day, ctx)).toBe(
+      "01.12.2026"
+    );
   });
 });

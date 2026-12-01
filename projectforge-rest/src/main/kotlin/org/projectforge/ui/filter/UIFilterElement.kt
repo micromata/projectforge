@@ -64,8 +64,11 @@ open class UIFilterElement(
     /**
      * MONTH is a DATE range of whole calendar months (the values are still `yyyy-MM-dd`: the first day of the
      * begin month, the last day of the end month) — for a field the query reads by year and month only.
+     *
+     * DAY is one single day, no range (`value.value` as `yyyy-MM-dd`) — for a question asked of a day, such as the
+     * Stichtag of the order book; never processed by `MagicFilterProcessor`, the page reads it itself.
      */
-    enum class FilterType { STRING, DATE, MONTH, TIMESTAMP, BOOLEAN, OBJECT, LIST }
+    enum class FilterType { STRING, DATE, DAY, MONTH, TIMESTAMP, BOOLEAN, OBJECT, LIST }
 
     /**
      * Translated label of the group this field belongs to, taken from the parent chain of its
