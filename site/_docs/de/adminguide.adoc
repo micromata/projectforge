@@ -237,7 +237,7 @@ image::/uploads/adminguide/properties-editor.png[Properties-Editor]
 * Änderungen werden erst nach einem Neustart von ProjectForge wirksam, außer bei den Parametern mit der Markierung
   _sofort wirksam_: Diese gelten beim Speichern. Das sind:
 ** die Logos und die Logohöhe (`projectforge.logoFile`, `projectforge.logoFileDark`, `projectforge.logoHeight`,
-   `projectforge.export.logoFile`, `wallet.logoFile`),
+   `projectforge.export.logoFile`, `wallet.logoFile`) und das Icon (`projectforge.faviconFile`),
 ** die Verfügbarkeitstypen (`projectforge.availability.types`),
 ** der Mailserver (`mail.session.pfmailsession.*`),
 ** die Erwartungen an Rechnungen (`projectforge.fibu.invoices.*`),
@@ -372,6 +372,26 @@ projectforge.logoHeight=28
 # Logo in Exporten:
 projectforge.export.logoFile=logo-export.png
 ----
+
+[[favicon]]
+==== Icon im Browser-Tab
+
+Werden mehrere Installationen von ProjectForge nebeneinander genutzt, kann jede statt der ProjectForge-Flamme ein
+eigenes Icon bekommen, das im Browser-Tab, in Lesezeichen und auf dem Homescreen erscheint:
+
+[source,properties,linenums]
+----
+# Icon dieser Installation (resources/images oder absoluter Pfad):
+projectforge.faviconFile=favicon.png
+----
+
+* Ein *png* (quadratisch, empfohlen 512 x 512 px mit transparentem Hintergrund) wird auf alle Größen skaliert: den Tab
+  (32 px), den Homescreen von iOS (180 px, auf weißem Hintergrund, da iOS transparente Flächen schwarz füllen würde)
+  und Android (192 und 512 px). Ein nicht quadratisches Bild wird zentriert.
+* Ein *ico* wird nur für den Browser-Tab (`/favicon.ico`) verwendet; die übrigen Icons bleiben die von ProjectForge.
+* Ohne den Parameter, oder wenn die Datei nicht lesbar ist (siehe Log), erscheinen die Icons von ProjectForge.
+* Das Icon gilt ab dem Speichern, Browser behalten das alte aber bis zu zwei Stunden (in Lesezeichen und auf dem
+  Homescreen oft länger); ein Neuladen der Seite unter Umgehung des Caches zeigt das neue sofort.
 
 [[customizing_i18n_translations]]
 ==== i18n-Übersetzungen anpassen

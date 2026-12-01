@@ -46,6 +46,7 @@ import { parseUrl } from '../../core/url';
 import { showWalletPass, walletAvailable, WalletException } from '../../core/wallet/walletPass';
 import { FindBar, FindResult } from './FindBar';
 import { findScript } from './findInPage';
+import { navigationStateScript } from './navigationStateScript';
 import { themeScript } from './themeScript';
 import { browserTarget } from './openInBrowser';
 import { twoFactorAnswerScript } from './twoFactorScript';
@@ -427,6 +428,8 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       setPageShown(true);
       setStalled(false);
     }
+    // A new document: the navigation state told to the one before is gone with it.
+    if (navigation.isSameOrigin(url)) webView.current?.injectJavaScript(navigationStateScript(canGoBack.current));
   };
 
   const onMessage = (event: WebViewMessageEvent) => {
@@ -533,6 +536,8 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       }
     }
     canGoBack.current = state.canGoBack;
+    // next's back button (also for its client side navigations, which keep the document).
+    if (navigation.isSameOrigin(url)) webView.current?.injectJavaScript(navigationStateScript(state.canGoBack));
     // Not the login page (new web session), not a path of an SSO proxy and not a page shown in a tab of its own.
     if (navigation.isNextPage(url) && !navigation.isLoginPage(url) && navigation.nativePage(url) == null) {
       const page = parseUrl(url);

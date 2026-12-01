@@ -111,6 +111,23 @@ class ProjectForgePropertiesReloaderTest {
     }
 
     @Test
+    fun `a changed favicon takes effect, the resolved file isn't kept`() {
+        val file = File(dir, ProjectForgePropertiesFile.FILENAME)
+        val environment = StandardEnvironment()
+        environment.propertySources.addLast(MapPropertySource("Config resource 'file [${file.absolutePath}]'", emptyMap()))
+        val configurationService = ConfigurationService()
+        val reloader = ProjectForgePropertiesReloader(environment, listOf(configurationService))
+        val first = File(dir, "first.png").also { it.writeText("png") }
+        file.writeText("projectforge.faviconFile=${first.absolutePath}\n")
+        assertTrue(reloader.reload(file))
+        assertEquals(first, configurationService.faviconFileObject)
+
+        file.writeText("projectforge.logoHeight=30\n")
+        assertTrue(reloader.reload(file))
+        assertEquals(null, configurationService.faviconFileObject, "Removed: the bundled icons.")
+    }
+
+    @Test
     fun `nothing is reloaded without a property source of the file`() {
         val file = File(dir, ProjectForgePropertiesFile.FILENAME)
         file.writeText("projectforge.availability.types=x\n")

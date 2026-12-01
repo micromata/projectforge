@@ -198,6 +198,26 @@ open class ConfigurationService : ReloadableProperties {
     }
 
   /**
+   * Optional icon of the installation (`projectforge.faviconFile`), shown instead of the bundled one in the browser
+   * tab (a png also on the home screen), so that several installations can be told apart. A png (square) is scaled to
+   * all icon sizes, an ico is served as `/favicon.ico` only. Absolute or relative to the image dir, as [logoFileName].
+   */
+  @Value("\${projectforge.faviconFile:}")
+  open var faviconFileName: String? = null
+    protected set
+
+  /** The resolved [faviconFileName], or null if unset. */
+  open var faviconFileObject: File? = null
+    get() {
+      if (field != null) {
+        return field
+      }
+      field = resolveLogoFile(faviconFileName)
+      return field
+    }
+    protected set
+
+  /**
    * Default is €
    */
   @Value("\${projectforge.currencySymbol}")
@@ -257,7 +277,7 @@ open class ConfigurationService : ReloadableProperties {
    * system status, mails, pdf exports), only the resolved files are cached and dropped here.
    */
   override val reloadableKeys = listOf(
-    LOGO_FILE_KEY, LOGO_FILE_DARK_KEY, LOGO_HEIGHT_KEY,
+    LOGO_FILE_KEY, LOGO_FILE_DARK_KEY, LOGO_HEIGHT_KEY, FAVICON_FILE_KEY,
     CURRENCY_SYMBOL_KEY, CURRENCY_KEY, DEFAULT_LOCALE_KEY, DEFAULT_TIME_NOTATION_KEY, DEFAULT_FIRST_DAY_OF_WEEK_KEY,
   )
 
@@ -273,8 +293,10 @@ open class ConfigurationService : ReloadableProperties {
     logoFileName = environment.getProperty(LOGO_FILE_KEY)
     logoFileNameDark = environment.getProperty(LOGO_FILE_DARK_KEY, "")
     logoHeightString = environment.getProperty(LOGO_HEIGHT_KEY, "")
+    faviconFileName = environment.getProperty(FAVICON_FILE_KEY, "")
     logoFileObject = null
     logoFileObjectDark = null
+    faviconFileObject = null
   }
 
   @PostConstruct
@@ -758,6 +780,8 @@ open class ConfigurationService : ReloadableProperties {
     private const val LOGO_FILE_DARK_KEY = "projectforge.logoFileDark"
 
     private const val LOGO_HEIGHT_KEY = "projectforge.logoHeight"
+
+    private const val FAVICON_FILE_KEY = "projectforge.faviconFile"
 
     private const val ENVIRONMENT_FILE = "environment.sh"
     private const val ENVIRONMENT_FILE_INITIAL_CONTENT = "#!/bin/bash\n\n" +
