@@ -33,11 +33,13 @@ import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.persistence.api.MagicFilter
 import org.projectforge.framework.persistence.api.QueryFilter
 import org.projectforge.framework.persistence.api.impl.CustomResultFilter
+import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.utils.NumberHelper
 import org.projectforge.plugins.datatransfer.DataTransferAccessChecker
 import org.projectforge.plugins.datatransfer.DataTransferAreaDO
 import org.projectforge.plugins.datatransfer.DataTransferAreaDao
 import org.projectforge.plugins.datatransfer.DataTransferExternalAccessConfig
+import org.projectforge.plugins.datatransfer.DataTransferReadStateService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AbstractDTOEntityRest
 import org.projectforge.rest.core.AccessChecked
@@ -89,6 +91,9 @@ class DataTransferAreaEntityRest :
     @Autowired
     private lateinit var externalAccessConfig: DataTransferExternalAccessConfig
 
+    @Autowired
+    private lateinit var readStateService: DataTransferReadStateService
+
     @PostConstruct
     private fun postConstruct() {
         enableAttachments(
@@ -107,6 +112,9 @@ class DataTransferAreaEntityRest :
         // An access user never gets the password: the DAO's select access already removes it for them.
         if (editMode) {
             dto.externalPassword = obj.externalPassword
+        }
+        dto.unread = ThreadLocalUserContext.loggedInUserId?.let { userId ->
+            readStateService.getUnread(userId).areaIds.contains(obj.id) // Cached: no query per row.
         }
         return dto
     }

@@ -40,6 +40,7 @@ import org.projectforge.plugins.datatransfer.DataTransferAreaDO
 import org.projectforge.plugins.datatransfer.DataTransferAreaDao
 import org.projectforge.plugins.datatransfer.DataTransferChatHost
 import org.projectforge.plugins.datatransfer.DataTransferExternalAccessConfig
+import org.projectforge.plugins.datatransfer.DataTransferReadStateService
 import org.projectforge.plugins.datatransfer.DataTransferUtils
 import org.projectforge.rest.AttachmentsServicesRest
 import org.projectforge.rest.config.Rest
@@ -50,6 +51,7 @@ import org.projectforge.rest.dto.User
 import org.projectforge.rest.dto.datatable.DataTableStateRequest
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -57,6 +59,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
+import java.util.Date
 
 /**
  * The file view of a data transfer area (attachments list including upload/download, info and the observe
@@ -96,6 +99,11 @@ class DataTransferFilesRest {
          * owner of another one's personal box.
          */
         val chatUnread: Long = 0,
+        /**
+         * When the logged-in observer opened the area before (files uploaded since by others are new), null for
+         * no observer. Read only: the page marks the area as read by [markRead].
+         */
+        val lastSeen: Date? = null,
     )
 
     class ObserveRequest(var observe: Boolean? = null)
@@ -129,6 +137,9 @@ class DataTransferFilesRest {
 
     @Autowired
     private lateinit var groupService: GroupService
+
+    @Autowired
+    private lateinit var readStateService: DataTransferReadStateService
 
     @PostConstruct
     private fun postConstruct() {
@@ -196,7 +207,20 @@ class DataTransferFilesRest {
                 )
                 else -> 0
             },
+            lastSeen = readStateService.getLastSeen(dbObj.id!!, ThreadLocalUserContext.loggedInUserId!!),
         )
+    }
+
+    /**
+     * The logged-in observer opened the area: its uploads are read (menu badge). Nothing for other users.
+     */
+    @AccessChecked("DAO: select access (find with access check), own read state only")
+    @PostMapping("markRead/{id}")
+    fun markRead(@PathVariable("id") id: Long): ResponseEntity<Void> {
+        val area = dataTransferAreaDao.find(id)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Data transfer area #$id not found.")
+        readStateService.markRead(area, ThreadLocalUserContext.loggedInUserId!!)
+        return ResponseEntity.noContent().build()
     }
 
     /**
@@ -227,6 +251,7 @@ class DataTransferFilesRest {
             dbObj.observerIds = User.toLongList(newObservers)
             // Without access check, because the user must not be admin to observe this area. Read access is
             // given, because the area was already gotten by the user in [convertData].
+            // A new observer starts without unread uploads (DataTransferAreaDao.onUpdate).
             dataTransferAreaDao.update(dbObj, checkAccess = false)
         }
         return getView(id)

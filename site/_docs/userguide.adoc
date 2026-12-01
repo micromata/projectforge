@@ -1511,6 +1511,9 @@ partners:
 days.
 * *Shared areas* are accessible for the assigned admins, users and groups. Observers are notified by
 e-mail about uploads and external downloads.
+* Areas you observe with new uploads of others are counted at the menu entry (the personal box at its own
+entry) and marked in the list, until you open them; the files uploaded since your last visit are marked as
+*New*.
 * A shared area may be enabled for external downloads and/or uploads: external partners get a link
 and a password (both may be renewed at any time).
 * Each area has an expiry period (e. g. 7 days) after which files are deleted automatically. You'll

@@ -51,6 +51,8 @@ class DataTransferArea(
      * Checked, if the logged-in-user observes this area. Used by [DataTransferRest].
      */
     var userWantsToObserve: Boolean? = null,
+    /** The logged-in user observes this area and didn't see uploads of others yet (list only). */
+    var unread: Boolean? = null,
     var accessGroups: List<Group>? = null,
     var accessGroupsAsString: String? = null,
     var accessUsers: List<User>? = null,

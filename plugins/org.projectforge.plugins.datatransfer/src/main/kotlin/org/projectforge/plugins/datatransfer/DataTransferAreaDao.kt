@@ -80,6 +80,9 @@ open class DataTransferAreaDao : BaseDao<DataTransferAreaDO>(DataTransferAreaDO:
     private lateinit var dataTransferNotificationMailService: DataTransferNotificationMailService
 
     @Autowired
+    private lateinit var dataTransferReadStateService: DataTransferReadStateService
+
+    @Autowired
     private lateinit var userService: UserService
 
     @Value("\${${MAX_FILE_SIZE_SPRING_PROPERTY}:100MB}")
@@ -91,6 +94,7 @@ open class DataTransferAreaDao : BaseDao<DataTransferAreaDO>(DataTransferAreaDO:
         log.info { "Maximum configured size of uploads: ${MAX_FILE_SIZE_SPRING_PROPERTY}=$maxFileSizeConfig." }
         dataTransferNotificationMailService.dataTransferAreaDao = this
         dataTransferAuditDao.dataTransferAreaDao = this
+        dataTransferReadStateService.dataTransferAreaDao = this
     }
 
     @Autowired
@@ -119,6 +123,12 @@ open class DataTransferAreaDao : BaseDao<DataTransferAreaDO>(DataTransferAreaDO:
             securePersonalBox(obj)
         }
         ensureSecureExternalAccess(obj)
+        // New observers (by the form or the observe toggle) start without unread uploads.
+        val oldObservers = StringHelper.splitToLongs(dbObj.observerIds, ",")?.toSet().orEmpty()
+        val newObservers = StringHelper.splitToLongs(obj.observerIds, ",")?.toSet().orEmpty()
+        obj.id?.let { dataTransferReadStateService.resetFor(it, newObservers - oldObservers) }
+        // Removed observers: their badge doesn't count the area anymore.
+        (oldObservers - newObservers).forEach { dataTransferReadStateService.invalidate(it) }
     }
 
     override fun onInsert(obj: DataTransferAreaDO) {
@@ -130,6 +140,11 @@ open class DataTransferAreaDao : BaseDao<DataTransferAreaDO>(DataTransferAreaDO:
             securePersonalBox(obj)
         }
         ensureSecureExternalAccess(obj)
+    }
+
+    /** Also after marking as deleted: the read states are gone with the area. */
+    override fun afterDelete(obj: DataTransferAreaDO) {
+        obj.id?.let { dataTransferReadStateService.deleteByArea(it) }
     }
 
     /**
@@ -400,10 +415,15 @@ open class DataTransferAreaDao : BaseDao<DataTransferAreaDO>(DataTransferAreaDO:
                 // Don't notificate observers if one user encrypts a file.
                 return
             }
-            dataTransferAuditDao.insertAudit(event, data as DataTransferAreaDO, byUser, byExternalUser, file)
+            val area = data as DataTransferAreaDO
+            dataTransferAuditDao.insertAudit(event, area, byUser, byExternalUser, file)
+            if (event == AttachmentsEventType.UPLOAD) {
+                // Unread for the other observers (menu badge).
+                dataTransferReadStateService.onUpload(area, byUser?.id, file.created)
+            }
 
         } catch (ex: Exception) {
-            log.error(ex) { "Exception while calling SendMailService: ${ex.message}." }
+            log.error(ex) { "Exception while auditing an attachment event of a data transfer area: ${ex.message}." }
         }
     }
 

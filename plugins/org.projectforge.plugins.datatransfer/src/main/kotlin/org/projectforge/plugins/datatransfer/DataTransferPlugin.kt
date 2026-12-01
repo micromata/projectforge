@@ -38,6 +38,7 @@ import org.projectforge.plugins.datatransfer.rest.DataTransferArea
 import org.projectforge.plugins.datatransfer.rest.DataTransferAreaEntityRest
 import org.projectforge.rest.config.JacksonConfiguration
 import org.projectforge.framework.SpringBeans
+import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import java.io.File
 
 /**
@@ -57,6 +58,9 @@ class DataTransferPlugin :
         val dataTransferAreaDao = SpringBeans.get(DataTransferAreaDao::class.java)
         val menuCreator = SpringBeans.get(MenuCreator::class.java)
         val systemStatistics = SpringBeans.get(SystemStatistics::class.java)
+        val readStateService = SpringBeans.get(DataTransferReadStateService::class.java)
+        // The areas with uploads of others the logged-in observer didn't see yet.
+        fun unread() = ThreadLocalUserContext.loggedInUserId?.let { readStateService.getUnread(it) }
         // Files of data transfer areas are stored by the file store in the file system (not in the data base):
         SpringBeans.get(FileStore::class.java).registerFileSystemPath(
             dataTransferAreaEntityRest.attachmentsPath!!,
@@ -68,7 +72,13 @@ class DataTransferPlugin :
 
         menuCreator.register(
             MenuItemDefId.MISC,
-            MenuItemDef(info.id, "plugins.datatransfer.menu", PageRoutes.listUrl(DataTransferUtils.ROUTE))
+            MenuItemDef(
+                info.id,
+                "plugins.datatransfer.menu",
+                PageRoutes.listUrl(DataTransferUtils.ROUTE),
+                badgeCounter = { unread()?.areas },
+                badgeTooltipKey = "plugins.datatransfer.unread.tooltip",
+            )
         )
 
         menuCreator.registerPluginMenu(
@@ -76,6 +86,7 @@ class DataTransferPlugin :
             "plugins.datatransfer.personalBox",
             DataTransferUtils.areaViewPath(DataTransferUtils.PERSONAL_BOX_ID),
             featureRestPaths = listOf("datatransferpersonalfiles"), // DataTransferPersonalBoxRest
+            badgeCounter = { if (unread()?.personalBox == true) 1 else null },
         )
 
         // All the i18n stuff:
