@@ -798,7 +798,9 @@ installation, see <<data_sovereignty_and_gdpr>>.
 The term 'structure element' is used in a generic way and represents customers, projects, releases,
 work packages etc. They're organized hierarchically in the *Structure tree* (_Project management >
 Structure tree_). Access rights may depend on structure elements (and are derived from ancestor
-structure elements if configured). Time sheets are always booked on structure elements.
+structure elements if configured). Time sheets are always booked on structure elements. New structure
+elements with groups and access rights, as well as customers and projects, are best created with the
+wizards, see <<structure_element_wizards>>.
 
 image::/uploads/userguide/TaskTree.png[image]
 
@@ -861,6 +863,27 @@ other fields of this section, it may be changed by everybody allowed to edit the
 The fields of the section *Finance administration* (except *Shared cost element*) may only be changed
 by the financial staff (cost 2 list and booking status also by the project managers of the assigned
 project).
+
+[[structure_element_wizards]]
+=== Wizards for structure elements, customers and projects
+
+Instead of creating a structure element, its groups and their access rights (or a customer and its
+projects) one by one, use the wizards:
+
+* *Access wizard* (button in the *Structure tree* and the list of structure elements, or in the menu of a
+structure element; for administrators): creates a new structure element or uses an existing one, and
+creates or picks the groups of its team, managers and externals. It shows a preview of the access right
+each group gets on every element of the path, and nothing is written before you click _Finish_.
+* *Customer wizard* (button in the *Structure tree*, the list of structure elements, the customer and the
+project list; for users who may create customers or projects and structure elements): creates a new
+customer, a project of a new or an existing customer, or both. The project's structure element is
+created below the customer's one (or an existing one is used) and linked to the project; if wanted, the
+wizard also creates the groups of the team, managers and externals with their access rights. Nothing is
+saved before the wizard is finished, then everything at once.
+
+Both wizards suggest the names of new groups according to the naming convention of the configuration
+(_Administration > Configuration_). The access rights can be changed later in _Administration > Access
+management_ whenever needed.
 
 [[consumption]]
 === Consumption
