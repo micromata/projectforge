@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "en": [
+      "**Order book**: reference date shows a past state",
+      "**Data transfer**: new uploads counted in the menu",
+      "**Own icon** per installation",
+      "**Monthly report**: PDF export of the shown month"
+    ],
+    "de": [
+      "**Auftragsbuch**: Stichtag zeigt einen vergangenen Stand",
+      "**Datentransfer**: neue Uploads im Menü gezählt",
+      "**Eigenes Icon** je Installation",
+      "**Monatsbericht**: PDF-Export des angezeigten Monats"
+    ]
+  },
+  "overview": {
+    "en": [
+      "**Order book:** the filter \"Reference date\" shows the order book of a past day from the daily snapshots, marked as historical state; orders open read only and the Excel and forecast exports use that day's state.",
+      "**Data transfer:** observed areas with new uploads of others are counted in the menu and marked in the list; new files are marked as \"new\" until the area is opened.",
+      "**Own icon per installation:** projectforge.faviconFile replaces the ProjectForge flame in the browser tab, bookmarks and on the home screen, so several installations can be told apart.",
+      "**Outgoing invoice list:** the summary row shows the gross sum of the planned invoices separately.",
+      "**Monthly employee report:** the PDF export always contains the month and user shown on the page."
+    ],
+    "de": [
+      "**Auftragsbuch:** Der Filter „Stichtag“ zeigt das Auftragsbuch eines vergangenen Tages aus den täglichen Snapshots, gekennzeichnet als historischer Stand; Aufträge öffnen sich nur lesbar, und Excel- und Forecast-Export verwenden den Stand dieses Tages.",
+      "**Datentransfer:** Beobachtete Bereiche mit neuen Uploads anderer werden im Menü gezählt und in der Liste markiert; neue Dateien sind als „Neu“ markiert, bis der Bereich geöffnet wird.",
+      "**Eigenes Icon je Installation:** projectforge.faviconFile ersetzt die ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen.",
+      "**Debitorenrechnungsliste:** Die Summenzeile zeigt die Brutto-Summe der geplanten Rechnungen getrennt.",
+      "**Monatsbericht:** Der PDF-Export enthält immer den auf der Seite angezeigten Monat und Benutzer."
+    ]
+  }
+}
