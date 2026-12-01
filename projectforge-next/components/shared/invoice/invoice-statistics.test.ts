@@ -37,6 +37,16 @@ describe("invoiceStatisticsEntries", () => {
     expect(differing.map((entry) => entry.labelKey)).toEqual(ALWAYS);
   });
 
+  it("shows the planned sum only while there are planned invoices", () => {
+    const keys = (planned?: number) =>
+      invoiceStatisticsEntries({ brutto: 1, netto: 1, open: 1, planned }).map(
+        (entry) => entry.labelKey
+      );
+    expect(keys(0)).toEqual(ALWAYS);
+    expect(keys(undefined)).toEqual(ALWAYS);
+    expect(keys(500)).toContain("fibu.rechnung.statistics.geplant");
+  });
+
   it("drops what is zero and only looked for when there is something to look for", () => {
     const entries = invoiceStatisticsEntries({
       brutto: 1190,

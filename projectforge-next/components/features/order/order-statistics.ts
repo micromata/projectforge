@@ -59,6 +59,16 @@ export function orderStatisticsEntries(
       count: statistics.counter ?? 0,
       tone: "plain",
     },
+    ...(statistics.forecastSumInPeriod != null
+      ? [
+          {
+            labelKey: "fibu.auftrag.forecastInPeriod",
+            amount: statistics.forecastSumInPeriod,
+            count: statistics.counter ?? 0,
+            tone: "plain" as const,
+          },
+        ]
+      : []),
     {
       labelKey: "akquise",
       amount: statistics.akquiseSum,
@@ -90,14 +100,6 @@ export function orderStatisticsEntries(
       tone: "toBeInvoiced",
     },
   ];
-  if (statistics.forecastSumInPeriod != null) {
-    entries.push({
-      labelKey: "fibu.auftrag.forecastInPeriod",
-      amount: statistics.forecastSumInPeriod,
-      count: statistics.counter ?? 0,
-      tone: "plain",
-    });
-  }
   // The first entry is the total and stays; the rest are the breakdown and only appear where they hold
   // something.
   return entries.filter((entry, index) => index === 0 || entry.count > 0);

@@ -2780,6 +2780,7 @@
       "skonto": "Skonto / Fehlbetrag",
       "statistics": {
         "currentPeriod": "Aktuell",
+        "geplant": "Geplant",
         "previousYear": "Vorjahr",
         "previousYearComparison": "Vorjahresvergleich (gleicher Zeitraum)",
         "previousYearComparisonHint": "Nur bei eingegrenztem Rechnungsdatum-Zeitraum.",

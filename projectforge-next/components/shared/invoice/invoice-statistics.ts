@@ -15,6 +15,8 @@ export interface InvoiceStatistics {
   paid?: number | null;
   open?: number | null;
   overdue?: number | null;
+  /** Gross sum of the planned invoices, which count in none of the other sums. */
+  planned?: number | null;
   discount?: number | null;
   /** Agreed payment target in days, averaged — what was asked for. */
   paymentTargetAverage?: number | null;
@@ -101,6 +103,12 @@ export function invoiceStatisticsEntries(
     },
   ];
   const optional: InvoiceStatisticsEntry[] = [
+    {
+      labelKey: "fibu.rechnung.statistics.geplant",
+      value: statistics.planned,
+      kind: "currency",
+      tone: "plain",
+    },
     {
       labelKey: "fibu.rechnung.filter.ueberfaellig",
       value: statistics.overdue,

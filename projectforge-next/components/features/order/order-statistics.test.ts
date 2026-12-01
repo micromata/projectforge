@@ -48,4 +48,22 @@ describe("orderStatisticsEntries", () => {
       "fibu.toBeInvoiced": "toBeInvoiced",
     });
   });
+
+  it("puts the forecast of the period right after the net sum, before the acquisition", () => {
+    const entries = orderStatisticsEntries({
+      netSum: 1000,
+      counter: 3,
+      forecastSumInPeriod: 400,
+      akquiseSum: 200,
+      counterAkquise: 1,
+      commissionedSum: 700,
+      counterCommissioned: 2,
+    });
+    expect(entries.map((entry) => entry.labelKey)).toEqual([
+      "fibu.common.netto",
+      "fibu.auftrag.forecastInPeriod",
+      "akquise",
+      "fibu.auftrag.status.beauftragt",
+    ]);
+  });
 });

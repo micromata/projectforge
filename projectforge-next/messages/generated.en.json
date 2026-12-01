@@ -2780,6 +2780,7 @@
       "skonto": "Discount",
       "statistics": {
         "currentPeriod": "Current",
+        "geplant": "Planned",
         "previousYear": "Previous year",
         "previousYearComparison": "Previous-year comparison (same period)",
         "previousYearComparisonHint": "Only for a bounded invoice-date range.",
