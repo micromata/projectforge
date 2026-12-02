@@ -12,7 +12,11 @@ import { MessageActions } from "./message-actions";
 import { MessageAttachments } from "./message-attachments";
 import { MessageAuthor } from "./message-author";
 import { ReadReceipt } from "./read-receipt";
-import { MessageBubble } from "./message-bubble";
+import {
+  bubbleHasContent,
+  bubbleRingClass,
+  MessageBubble,
+} from "./message-bubble";
 import { MessageHeader } from "./message-header";
 import { ReactionBar } from "./reaction-bar";
 import { ThreadSummary } from "./thread-summary";
@@ -54,6 +58,9 @@ export const MessageItem = memo(function MessageItem({
   const toggleActions = (event: MouseEvent | KeyboardEvent) => {
     // While editing, a click places the cursor in the text field and leaves the actions as they are.
     if (editing) return;
+    // React passes on clicks in its portals too (the image lightbox, the viewer of a file): not a click on the message.
+    if (!(event.currentTarget as HTMLElement).contains(event.target as Node))
+      return;
     if (
       (event.target as HTMLElement).closest(
         "a, button, img, summary, input, textarea, select, [contenteditable]"
@@ -64,6 +71,11 @@ export const MessageItem = memo(function MessageItem({
     if (window.getSelection()?.toString()) return;
     setActionsMessageId(actionsShown ? null : message.id);
   };
+
+  // Files only, no text: the files stand in the bubble's place, as the target that shows the actions.
+  const attachmentsOnly =
+    !editing && !bubbleHasContent(message) && message.files.length > 0;
+  const highlighted = highlightId === message.id;
 
   return (
     <article
@@ -129,12 +141,26 @@ export const MessageItem = memo(function MessageItem({
               }
             }}
           >
-            <MessageBubble
-              message={message}
-              highlighted={highlightId === message.id}
-              editing={editing}
-              onEditDone={() => setEditing(false)}
-            />
+            {attachmentsOnly ? (
+              <div
+                className={cn(
+                  "rounded-md",
+                  bubbleRingClass(message, highlighted)
+                )}
+              >
+                <MessageAttachments
+                  conversationId={conversation.id}
+                  files={message.files}
+                />
+              </div>
+            ) : (
+              <MessageBubble
+                message={message}
+                highlighted={highlighted}
+                editing={editing}
+                onEditDone={() => setEditing(false)}
+              />
+            )}
           </div>
           {!editing && (
             // Stays visible while its emoji picker or menu is open (outside, in a portal): they are anchored to it.
@@ -175,10 +201,12 @@ export const MessageItem = memo(function MessageItem({
             }
           />
         )}
-        <MessageAttachments
-          conversationId={conversation.id}
-          files={message.files}
-        />
+        {!attachmentsOnly && (
+          <MessageAttachments
+            conversationId={conversation.id}
+            files={message.files}
+          />
+        )}
         <ReactionBar
           reactions={message.reactions}
           disabled={!conversation.canWrite}
