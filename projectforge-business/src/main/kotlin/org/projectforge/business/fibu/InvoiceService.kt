@@ -89,11 +89,11 @@ open class InvoiceService {
             return arrayOf("")
         }
         val variants = mutableListOf<String>()
-        files?.filter { it.startsWith(templateName) }?.forEach {
+        files?.filter { it.startsWith(templateName) && it.endsWith(".docx") }?.forEach {
             val baseFilename = it.removePrefix(templateName).removeSuffix(".docx")
             if (baseFilename.isBlank()) {
                 variants.add("")
-            } else if (baseFilename.startsWith("")) {
+            } else if (baseFilename.startsWith("_")) {
                 variants.add(baseFilename.substring(1))
             } else {
                 log.warn { "Language of invoice template '$it' not supported. Should be of form '$templateName.docx' or '${templateName}_xxxx.docx'." }
@@ -153,12 +153,13 @@ open class InvoiceService {
                 ?.trim().orEmpty()
             variables.put("Ansprechpartner", contactPerson)
             variables.put("isAnsprechpartner", contactPerson.isNotEmpty())
-            variables.put(
-                "Auftragsnummer", data.positionenExcludingDeleted.stream()
+            val orderNumbers = data.positionenExcludingDeleted.stream()
                 .filter { pos: RechnungsPositionDO -> pos.auftragsPosition != null && pos.auftragsPosition!!.auftrag != null }
                 .map { pos: RechnungsPositionDO -> pos.auftragsPosition!!.auftrag!!.nummer.toString() }
                 .distinct()
-                .collect(Collectors.joining(", ")))
+                .collect(Collectors.joining(", "))
+            variables.put("Auftragsnummer", orderNumbers)
+            variables.put("isAuftragsnummer", orderNumbers.isNotEmpty())
             variables.put("VORNAME_NACHNAME", ThreadLocalUserContext.loggedInUser?.getFullname()?.uppercase() ?: "")
             variables.put("Rechnungsnummer", data.belegNummer ?: "")
             variables.put("Rechnungsdatum", DateTimeFormatter.instance().getFormattedDate(data.datum))
@@ -185,7 +186,7 @@ open class InvoiceService {
             variables.put("MwSt", formatCurrencyAmount(data.info.vatAmount))
             val sharedVat = extractSharedVat(data)
             if (sharedVat != null) {
-                variables.put("MwStSatz", formatBigDecimal(sharedVat.multiply(NumberHelper.HUNDRED)))
+                variables.put("MwStSatz", formatBigDecimal(sharedVat.multiply(NumberHelper.HUNDRED).stripTrailingZeros()))
             } else {
                 variables.put("MwStSatz", "??????????")
             }

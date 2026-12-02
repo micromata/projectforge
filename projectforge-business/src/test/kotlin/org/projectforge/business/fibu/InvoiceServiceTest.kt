@@ -322,7 +322,47 @@ class InvoiceServiceTest : AbstractTestBase() {
     val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
     Assertions.assertTrue(text.contains("ACME GmbH"), text)
     Assertions.assertTrue(text.contains("Einkauf"), text)
-    Assertions.assertFalse(text.contains("Erika Muster"), text)
+    // The template prints the contact person as a line of its own, not in the address.
+    Assertions.assertFalse(text.contains("Einkauf\nErika Muster") || text.contains("ACME GmbH\nErika Muster"), text)
+    Assertions.assertTrue(text.contains("Ihr Ansprechpartner:\tErika Muster"), text)
+  }
+
+  /**
+   * The packaged template prints the order number, the cost center and the contact person of the buyer if given,
+   * and the VAT rate of the positions.
+   */
+  @Test
+  fun invoiceWordDocumentAllReferencesTest() {
+    val invoice = discountInvoice()
+    invoice.customerOrderNumber = "PO-4711"
+    invoice.customerCostCenter = "KST-0815"
+    invoice.customerContactPerson = "Erika Muster"
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
+    Assertions.assertTrue(text.contains("Ihre Bestellnummer:\tPO-4711"), text)
+    Assertions.assertTrue(text.contains("Ihre Kostenstelle:\tKST-0815"), text)
+    Assertions.assertTrue(text.contains("Ihr Ansprechpartner:\tErika Muster"), text)
+    Assertions.assertTrue(text.contains("+ 19% MwSt."), text)
+    assertNoMarkup(text)
+  }
+
+  /**
+   * Without order number, cost center and contact person, their lines vanish completely.
+   */
+  @Test
+  fun invoiceWordDocumentWithoutReferencesTest() {
+    val invoice = discountInvoice()
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
+    Assertions.assertFalse(text.contains("Bestellnummer"), text)
+    Assertions.assertFalse(text.contains("Kostenstelle"), text)
+    Assertions.assertFalse(text.contains("Ansprechpartner"), text)
+    Assertions.assertFalse(text.contains("Unsere Referenz"), "No order assigned: $text")
+    assertNoMarkup(text)
+  }
+
+  private fun assertNoMarkup(text: String) {
+    Assertions.assertFalse(text.contains("\${") || text.contains("{if") || text.contains("{endif}"), text)
   }
 
   private fun discountInvoice(): RechnungDO {
@@ -369,6 +409,10 @@ class InvoiceServiceTest : AbstractTestBase() {
       Assertions.assertEquals("Commerzbank_Deutsch", it[1])
       Assertions.assertEquals("Deutsch", it[2])
       Assertions.assertEquals("Englisch", it[3])
+    }
+    // A file whose name only starts with the template name is no variant of it.
+    invoiceService.getTemplateVariants(arrayOf("test.docx", "testOld.docx", "test_en.docx", "test_en.pdf"), "test").let {
+      Assertions.assertArrayEquals(arrayOf("", "en"), it)
     }
     invoiceService.getTemplateVariants(arrayOf("test.docx"), "test").let {
       Assertions.assertEquals(1, it.size)

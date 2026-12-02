@@ -191,7 +191,7 @@ Verzeichnisses löschen und die Indizes über _Administration_ -> _System_ -> _R
 |`logs` |Die Logdateien, z. B. `ProjectForge.log`.
 
 |`resources` |Eigene Ressourcen, die die mitgelieferten überschreiben: `images` (Logos), `fonts` (für den PDF-Renderer),
-`mail` (E-Mail-Vorlagen), Übersetzungen.
+`mail` (E-Mail-Vorlagen), `officeTemplates` (Rechnungsvorlage, siehe <<invoice_template>>), Übersetzungen.
 
 |`backup` |Standardverzeichnis für Backups.
 
@@ -427,6 +427,33 @@ Die verfügbaren i18n-Schlüssel, die sich überschreiben lassen, finden sich hi
 ** `plugins/org.projectforge.plugins.banking/src/main/resources/BankingI18nResources.properties`
 ** `plugins/org.projectforge.plugins.skillmatrix/src/main/resources/SkillMatrixI18nResources.properties`
 ** sowie weitere plugin-spezifische Übersetzungsdateien
+
+[[invoice_template]]
+==== Rechnungsvorlage
+
+*Rechnung exportieren* (Ausgangsrechnungen) erzeugt ein Word-Dokument aus einer Vorlage, die auch die Grundlage
+des PDF- und des ZUGFeRD-Exports ist. ProjectForge liefert eine neutrale deutsche Vorlage mit. Für eine eigene:
+
+. Die Vorlage besorgen, meist von der Buchhaltung gestaltet: Ausgangspunkt ist die Beispielvorlage
+  link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (Deutsch) oder
+  link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (Englisch). Wie sie gestaltet
+  wird (Platzhalter, Bedingungen, Positionstabelle), beschreibt das
+  link:/de/docs/userguide/#invoice_template[Benutzerhandbuch].
+. Die Datei in das Verzeichnis `officeTemplates` des Ressourcenverzeichnisses legen, z. B.
+  `~/ProjectForge/resources/officeTemplates/MeineRechnung.docx`.
+. Den Namen der Vorlage ohne Endung eintragen: `projectforge.invoiceTemplate=MeineRechnung`
+  (<<properties_editor>>, Gruppe _Finance_).
+. ProjectForge neu starten.
+
+*Varianten:* Alle Dateien `MeineRechnung_<Suffix>.docx` neben `MeineRechnung.docx` sind Varianten der Vorlage,
+z. B. `MeineRechnung_en.docx` oder `MeineRechnung_BankB.docx`. Jede Variante wird als eigener Export der Rechnung
+angeboten. Ist der Suffix ein Sprachcode (`en`, `de`), wird die Art der Rechnung (`${Typ}`) in diese Sprache
+übersetzt. Varianten ohne Hauptdatei sind ebenfalls möglich (z. B. nur `MeineRechnung_de.docx` und
+`MeineRechnung_en.docx`).
+
+Ist `projectforge.invoiceTemplate` leer oder wird die Datei nicht gefunden, gilt die mitgelieferte Vorlage (der
+Fehler wird protokolliert). Das PDF des ZUGFeRD-Exports wandelt LibreOffice um, sofern installiert
+(`projectforge.libreoffice.path`), deshalb nach einer Änderung der Vorlage das PDF einer Testrechnung prüfen.
 
 [[configuration_settings_web_interface]]
 === Konfigurationseinstellungen (Weboberfläche)

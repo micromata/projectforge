@@ -185,7 +185,7 @@ directory and rebuild the indices via _Administration_ -> _System_ -> _Reindex_.
 |`logs` |The log files, e.g. `ProjectForge.log`.
 
 |`resources` |Your own resources, overriding the built-in ones: `images` (logos), `fonts` (for the PDF renderer),
-`mail` (e-mail templates), translations.
+`mail` (e-mail templates), `officeTemplates` (invoice template, see <<invoice_template>>), translations.
 
 |`backup` |Default directory for backups.
 
@@ -415,6 +415,32 @@ To find available i18n keys that you can override, refer to:
 ** `plugins/org.projectforge.plugins.banking/src/main/resources/BankingI18nResources.properties`
 ** `plugins/org.projectforge.plugins.skillmatrix/src/main/resources/SkillMatrixI18nResources.properties`
 ** And other plugin-specific translation files
+
+[[invoice_template]]
+==== Invoice template
+
+*Export invoice* (outgoing invoices) generates a Word document from a template, which is also the basis of the PDF
+and the ZUGFeRD export. ProjectForge ships a neutral German template. To use your own:
+
+. Get the template, usually designed by the finance department: start with the sample
+  link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (German) or
+  link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (English). How to design it
+  (placeholders, conditions, table of positions) is described in the
+  link:/docs/userguide/#invoice_template[user guide].
+. Put the file into the directory `officeTemplates` of your resources directory, e.g.
+  `~/ProjectForge/resources/officeTemplates/MyInvoice.docx`.
+. Set the name of the template without extension: `projectforge.invoiceTemplate=MyInvoice`
+  (<<properties_editor>>, group _Finance_).
+. Restart ProjectForge.
+
+*Variants:* all files `MyInvoice_<suffix>.docx` next to `MyInvoice.docx` are variants of the template, e.g.
+`MyInvoice_en.docx` or `MyInvoice_BankB.docx`. Each variant is offered as a separate export of the invoice. If the
+suffix is a language code (`en`, `de`), the type of the invoice (`${Typ}`) is translated into that language. A
+variant without the main file is possible as well (e.g. only `MyInvoice_de.docx` and `MyInvoice_en.docx`).
+
+If `projectforge.invoiceTemplate` is empty, or the file isn't found, the built-in template is used (its
+error is logged). The PDF of the ZUGFeRD export is converted by LibreOffice, if installed
+(`projectforge.libreoffice.path`), so check the PDF of a test invoice after changing the template.
 
 [[configuration_settings_web_interface]]
 === Configuration settings (web interface)

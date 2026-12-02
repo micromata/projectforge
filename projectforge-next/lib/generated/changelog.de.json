@@ -18,7 +18,10 @@
       "items" : [ "Urlaubs- und Verfügbarkeitsdiagramme (Team-Kalender, Verfügbarkeit auf einen Blick, Urlaubs- und Verfügbarkeitsformular): Eine rote Linie markiert den heutigen Tag.", {
         "title" : "CVE-Pilot",
         "items" : [ "Upload von Libraries (mit API-Key, im Dialog und beim SBOM-Import): Tausende Libraries werden in Sekunden statt Minuten gespeichert.", "Import der Schwachstellen aus NVD und EUVD: um ein Vielfaches schneller, vor allem der erste Import; keine Log-Zeile mehr pro Schwachstelle." ]
-      }, "Datentransfer: Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", "Team-Urlaubskalender: Monate und Tage bleiben beim Herunterscrollen einer langen Liste oben stehen." ]
+      }, "Datentransfer: Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", {
+        "title" : "Rechnungsvorlage",
+        "items" : [ "Die mitgelieferte Vorlage druckt Bestellnummer, Kostenstelle und Ansprechperson des Käufers, die Auftragsreferenz nur, wenn vorhanden, und den tatsächlichen Umsatzsteuersatz statt fest 19 %.", "Benutzer- und Administrationshandbuch beschreiben, wie eine eigene Vorlage gestaltet und eingespielt wird, mit Beispielvorlagen auf Deutsch und Englisch zum Download.", "Varianten einer Vorlage: Angeboten werden nur Dateien wie „MeineRechnung_en.docx“ neben „MeineRechnung.docx“, keine anderen Dateien mit demselben Namensanfang." ]
+      }, "Team-Urlaubskalender: Monate und Tage bleiben beim Herunterscrollen einer langen Liste oben stehen." ]
     }, {
       "type" : "changed",
       "items" : [ "{app} Die eigenen Visitenkarten sind von ihrem Tab ins Adressbuch gezogen: Der Button in dessen Kopfzeile öffnet die einzige Karte direkt, sonst die Liste. Mit einem Tab weniger hat die untere Leiste auf jedem Handy Platz für Vor." ]

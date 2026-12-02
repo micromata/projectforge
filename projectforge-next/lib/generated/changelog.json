@@ -18,7 +18,10 @@
       "items" : [ "Vacation and availability charts (team calendar, availability at a glance, vacation and availability forms): a red line marks today.", {
         "title" : "CVE-Pilot",
         "items" : [ "Upload of libraries (with an API key, in the dialog and with the SBOM import): thousands of libraries are stored in seconds instead of minutes.", "Import of the vulnerabilities from the NVD and the EUVD: many times faster, above all the first import; no log line per vulnerability any more." ]
-      }, "Data transfer: the list shows the number of new uploads of an observed area as a small counter.", "Team vacation calendar: the months and days stay at the top while scrolling down a long list." ]
+      }, "Data transfer: the list shows the number of new uploads of an observed area as a small counter.", {
+        "title" : "Invoice template",
+        "items" : [ "The built-in template prints the order number, cost center and contact person of the buyer, the order reference only if given, and the actual VAT rate instead of a fixed 19%.", "User and admin guide describe how to design and install your own template, with sample templates in German and English for download.", "Variants of a template: only files like \"MyInvoice_en.docx\" next to \"MyInvoice.docx\" are offered, no other files starting with the same name." ]
+      }, "Team vacation calendar: the months and days stay at the top while scrolling down a long list." ]
     }, {
       "type" : "changed",
       "items" : [ "{app} The own business cards moved from their tab into the address book: the button in its header opens the only card at once, otherwise the list. With one tab fewer, the bottom bar has room for forward on every phone." ]

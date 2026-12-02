@@ -1,0 +1,19 @@
+{
+  "type": "improved",
+  "en": "Invoice template",
+  "de": "Rechnungsvorlage",
+  "items": [
+    {
+      "en": "The built-in template prints the order number, cost center and contact person of the buyer, the order reference only if given, and the actual VAT rate instead of a fixed 19%.",
+      "de": "Die mitgelieferte Vorlage druckt Bestellnummer, Kostenstelle und Ansprechperson des Käufers, die Auftragsreferenz nur, wenn vorhanden, und den tatsächlichen Umsatzsteuersatz statt fest 19 %."
+    },
+    {
+      "en": "User and admin guide describe how to design and install your own template, with sample templates in German and English for download.",
+      "de": "Benutzer- und Administrationshandbuch beschreiben, wie eine eigene Vorlage gestaltet und eingespielt wird, mit Beispielvorlagen auf Deutsch und Englisch zum Download."
+    },
+    {
+      "en": "Variants of a template: only files like \"MyInvoice_en.docx\" next to \"MyInvoice.docx\" are offered, no other files starting with the same name.",
+      "de": "Varianten einer Vorlage: Angeboten werden nur Dateien wie „MeineRechnung_en.docx“ neben „MeineRechnung.docx“, keine anderen Dateien mit demselben Namensanfang."
+    }
+  ]
+}
