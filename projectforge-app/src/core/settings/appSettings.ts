@@ -42,7 +42,7 @@ export interface AppSettings {
 export type RailSide = 'left' | 'right';
 
 /** The tabs of the logged-in app (the routes of `src/app/(tabs)/`). */
-export const APP_TABS = ['addresses', 'timesheets', 'pages', 'chat'] as const;
+export const APP_TABS = ['addresses', 'timesheets', 'availability', 'pages', 'chat'] as const;
 export type AppTab = (typeof APP_TABS)[number];
 
 const DEFAULTS: AppSettings = { webVersion: [], railSide: 'left', lastTab: 'addresses' };

@@ -131,6 +131,19 @@
       ]
     },
     {
+      "name": "Availability",
+      "endpoints": [
+        {
+          "call": "GET /rs/vacationExport/users",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "GET /rs/vacationExport/userView",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        }
+      ]
+    },
+    {
       "name": "Time sheets",
       "endpoints": [
         {

@@ -13,6 +13,10 @@
   "address.phoneType.privateMobile.short" : "privat mobil",
   "address.private" : "privat",
   "address.website" : "Webseite",
+  "availability.status.notAvailable" : "Nicht verfügbar",
+  "availability.status.reachableIfNeeded" : "Bei Bedarf erreichbar",
+  "availability.status.remoteReachable" : "Remote erreichbar",
+  "availability.title" : "Verfügbarkeit",
   "back" : "Zurück",
   "businessCard.addToWallet" : "Zum Wallet hinzufügen",
   "businessCard.address" : "Aus Adresse übernehmen",
@@ -94,6 +98,7 @@
   "menu.quickAccess.recent" : "Zuletzt verwendet",
   "menu.quickAccess.searchAllData" : "\"{0}\" in allen Daten suchen",
   "name" : "Name",
+  "nothingFound" : "Nichts gefunden.",
   "notification.acknowledge" : "Bestätigen",
   "notification.center" : "Benachrichtigungen",
   "notification.centerArchived" : "Archivierte Einträge",
@@ -115,5 +120,11 @@
   "timesheet.templates" : "Vorlagen",
   "timesheet.title.add" : "Neuer Zeitbericht",
   "timesheet.title.edit" : "Zeitbericht bearbeiten",
-  "timesheet.title.heading" : "Zeitberichte"
+  "timesheet.title.heading" : "Zeitberichte",
+  "vacation" : "Urlaub",
+  "vacation.halfDay" : "Halber Tag",
+  "vacation.quickView.empty" : "Keine Abwesenheiten in diesem Zeitraum.",
+  "vacation.quickView.selectHint" : "Eine oder mehrere Personen auswählen, um ihre Urlaube und Verfügbarkeitseinträge der nächsten Wochen zu sehen.",
+  "vacation.quickView.weeks" : "Wochen",
+  "vacation.status.inProgress" : "In Abstimmung"
 }

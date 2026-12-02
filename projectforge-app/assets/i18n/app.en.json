@@ -124,5 +124,9 @@
   "app.timesheet.timer.discard": "Discard",
   "app.timesheet.timer.since": "since {0} · {1}",
   "app.timesheet.timer.sinceNoTask": "since {0} · choose the structure element when stopping",
-  "app.notFound": "Not found: it may have been deleted."
+  "app.notFound": "Not found: it may have been deleted.",
+  "app.availability.add": "Add a person",
+  "app.availability.me": "Me",
+  "app.availability.offline": "No connection to the server: as of the last load.",
+  "app.availability.remove": "Remove {0}"
 }

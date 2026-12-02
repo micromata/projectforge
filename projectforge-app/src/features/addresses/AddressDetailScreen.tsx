@@ -101,16 +101,19 @@ function open(url: string) {
 /**
  * An address with its numbers, mail addresses and postal addresses. A number offers a call or a text message, a mail
  * address opens the mail app, a postal address the maps app. [onEdit] shows the form in the web pages; null (offline)
- * hides the button. The star marks the address as a favorite of the user. Port of the Flutter app's AddressDetailScreen.
+ * hides the button. The star marks the address as a favorite of the user. [onShowAvailability]: the address is of a user
+ * whose availability the user may see (the calendar icon opens it). Port of the Flutter app's AddressDetailScreen.
  */
 export function AddressDetailScreen({
   id,
   onClose,
   onEdit,
+  onShowAvailability,
 }: {
   id: number;
   onClose: () => void;
   onEdit: (id: number) => void;
+  onShowAvailability?: () => void;
 }) {
   const state = useAddresses();
   const [sheet, setSheet] = useState<PhoneNumber | null>(null);
@@ -194,6 +197,16 @@ export function AddressDetailScreen({
               onPress={() => void toggleFavorite(address.id, !favorite)}
             >
               <Ionicons name={favorite ? 'star' : 'star-outline'} size={24} color={favorite ? '#f59e0b' : '#fff'} style={styles.barIcon} />
+            </Pressable>
+          )}
+          {onShowAvailability && (
+            <Pressable
+              accessibilityLabel={t('availability.title')}
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={onShowAvailability}
+            >
+              <Ionicons name="calendar-outline" size={24} color="#fff" style={styles.barIcon} />
             </Pressable>
           )}
           {shareable && (

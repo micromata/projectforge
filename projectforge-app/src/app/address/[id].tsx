@@ -24,17 +24,27 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AddressDetailScreen } from '../../features/addresses/AddressDetailScreen';
+import { useAddresses } from '../../features/addresses/addressesStore';
+import { useAvailabilityUser } from '../../features/availability/useAvailabilityUser';
 import { webTabs } from '../../features/web/webTabs';
 import { useClose } from '../_layout';
 
-/** An address; editing happens in the web pages. */
+/** An address; editing happens in the web pages. The availability of its person, if it is a user the user may pick. */
 export default function Address() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const state = useAddresses();
+  const address = state.status === 'data' ? state.book.addresses.find((it) => it.id === Number(id)) : undefined;
+  const user = useAvailabilityUser(address?.email?.trim(), address?.name?.trim());
   return (
     <AddressDetailScreen
       id={Number(id)}
       onClose={useClose()}
+      onShowAvailability={
+        user
+          ? () => router.dismissTo({ pathname: '/availability', params: { userId: String(user.id), name: user.displayName ?? '' } })
+          : undefined
+      }
       onEdit={(addressId) => {
         webTabs.open('pages', `/next/address/${addressId}/edit`);
         router.dismissTo('/pages');

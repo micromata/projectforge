@@ -156,6 +156,7 @@ export default function TabsLayout() {
         >
           <Tabs.Screen name="addresses" />
           <Tabs.Screen name="timesheets" />
+          <Tabs.Screen name="availability" />
           <Tabs.Screen name="pages" />
           <Tabs.Screen name="chat" />
         </Tabs>

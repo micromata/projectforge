@@ -53,6 +53,7 @@ export type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['ta
 export const TABS: Record<string, { icon: IconName; label: () => string; webTab?: WebTab }> = {
   addresses: { icon: 'people-outline', label: () => t('menu.addressList') },
   timesheets: { icon: 'time-outline', label: () => t('timesheet.title.heading') },
+  availability: { icon: 'calendar-outline', label: () => t('availability.title') },
   pages: { icon: 'globe-outline', label: () => t('app.web'), webTab: 'pages' },
   chat: { icon: 'chatbubbles-outline', label: () => t('chat.title'), webTab: 'chat' },
 };

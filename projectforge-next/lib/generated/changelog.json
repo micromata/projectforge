@@ -7,10 +7,13 @@
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before.", "{app} The pages in the app have a back button at the start of the top bar, shown whenever there is a page to go back to (the app has no browser buttons)." ]
+      "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before.", "{app} The pages and the chat have a back button in the bottom bar, and on wider screens a forward button too (the app has no browser buttons)." ]
+    }, {
+      "type" : "changed",
+      "items" : [ "{app} The own business cards moved from their tab into the address book: the button in its header opens the only card at once, otherwise the list. With one tab fewer, the bottom bar has room for forward on every phone." ]
     }, {
       "type" : "fixed",
-      "items" : [ "{app} Switching to another server: late answers of the old server no longer end up in the address book of the new one.", "{app} Setting up a passkey: the app cannot register one itself, so the setup page now continues in the browser of the device. Pages of the server can ask the app to show them in the browser, as the \"Open in browser\" menu entry does for every page.", "{app} Refused by the SSO proxy: one browser login is enough for all open tabs, a cancelled login is not opened again by the next request, and the notice of the expired SSO login disappears right after the login." ]
+      "items" : [ "{app} Switching to another server: late answers of the old server no longer end up in the address book of the new one.", "{app} Setting up a passkey: the app cannot register one itself, so the setup page now continues in the browser of the device. Pages of the server can ask the app to show them in the browser, as the \"Open in browser\" menu entry does for every page.", "{app} Refused by the SSO proxy: one browser login is enough for all open tabs, a cancelled login is not opened again by the next request, and the notice of the expired SSO login disappears right after the login.", "{app} Pages that failed or didn't load are tried again automatically when the app or the tab is shown again, and a page still loading after returning to the app is no longer reported as not loading." ]
     } ]
   },
   "groups" : [ {

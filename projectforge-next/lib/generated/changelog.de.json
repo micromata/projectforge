@@ -7,10 +7,13 @@
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Die Seiten in der App haben einen Zurück-Button am Anfang der oberen Leiste, sichtbar, sobald es eine Seite gibt, zu der es zurückgeht (die App hat keine Browser-Buttons)." ]
+      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück-Button, auf breiteren Bildschirmen auch einen Vor-Button (die App hat keine Browser-Buttons)." ]
+    }, {
+      "type" : "changed",
+      "items" : [ "{app} Die eigenen Visitenkarten sind von ihrem Tab ins Adressbuch gezogen: Der Button in dessen Kopfzeile öffnet die einzige Karte direkt, sonst die Liste. Mit einem Tab weniger hat die untere Leiste auf jedem Handy Platz für Vor." ]
     }, {
       "type" : "fixed",
-      "items" : [ "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung." ]
+      "items" : [ "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung.", "{app} Seiten, die nicht geladen werden konnten oder nicht luden, werden beim Zurückkehren in die App oder den Tab automatisch neu geladen, und eine Seite, die nach dem Zurückkehren noch lädt, wird nicht mehr als „lädt nicht“ gemeldet." ]
     } ]
   },
   "groups" : [ {

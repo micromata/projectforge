@@ -73,6 +73,18 @@ else the list (`/my-cards`, also for none or an error; `cardsTarget` of `busines
 loads the cards already, so the only one opens at once, also offline from the cache. A link of the pages to
 `/next/myBusinessCards` opens the list too. A stored last tab `cards` of an older version starts in the address book.
 
+## Availability
+
+The tab "Verfügbarkeit" is next's quick view "Verfügbarkeit auf einen Blick" (`AvailabilityQuickViewDialog`) as a
+native screen (`src/features/availability/`), on the same endpoints of `VacationExportRest`: `users?search=` (only the
+users the user may pick: own groups, everybody for HR and finance staff) and `userView?userIds=&weeks=` (vacations and
+availability entries as far as visible, nothing stored on the server). Per person a bar of the days (weekends and
+holidays shaded, today marked; vacations brand yellow, in progress lighter, half days half; not available brand teal,
+reachable a thin teal line) and the absences as text. For a quick look the persons and weeks chosen last are kept per
+login (`JsonCache`, deleted at a logout), the last view too (shown offline, marked); a chip adds the user, an address of
+a user (found by its mail address and last name, exactly one hit) has a calendar action opening the tab with that
+person.
+
 ## Login
 
 Native passkeys would need the domain of every installation associated with the app (Associated Domains,
