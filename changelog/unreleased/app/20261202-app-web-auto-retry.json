@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "{app} Pages that failed or didn't load are tried again automatically when the app or the tab is shown again, and a page still loading after returning to the app is no longer reported as not loading.",
+  "de": "{app} Seiten, die nicht geladen werden konnten oder nicht luden, werden beim Zurückkehren in die App oder den Tab automatisch neu geladen, und eine Seite, die nach dem Zurückkehren noch lädt, wird nicht mehr als „lädt nicht“ gemeldet."
+}

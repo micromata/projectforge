@@ -227,6 +227,10 @@ app has only its token:
     the rows rendered.
   - **No connection** (a main frame failing with a network error): the app's error with a retry of the failed page,
     not the WebView's own error page.
+  - **Retry on return:** a tab showing such an error or "the page doesn't load" (no page committed within 20 s) tries
+    again by itself when it is shown again (tab chosen, app back in the foreground), at most every 30 s
+    (`webRetry.ts`); not a refusal of the SSO proxy, whose retry is the login in the browser. The 20 s count in the
+    foreground only, so a load still on its way after the return isn't reported as stalled.
 
 **Second factor of a page:** WebAuthn doesn't work in the WebView (no associated domain for self-hosted servers), OTP,
 SMS and mail do. So next's 2FA dialog (`two-factor-form.tsx`, context `session`) shows no WebAuthn in the app, but

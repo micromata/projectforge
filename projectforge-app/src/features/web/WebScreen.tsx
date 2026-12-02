@@ -22,7 +22,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import RNWebView, { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 
 import PfNative from '../../../modules/pf-native/src/PfNativeModule';
@@ -51,6 +51,7 @@ import { browserTarget } from './openInBrowser';
 import { twoFactorAnswerScript } from './twoFactorScript';
 import { BLOB_SCRIPT, blobFile, DownloadedFile, isWalletPass, WebDownload } from './webDownload';
 import { NativePage, WebNavigation } from './webNavigation';
+import { autoRetryAction } from './webRetry';
 
 /** The browser functions of a tab (the menu of the home screen). */
 export interface WebScreenHandle {
@@ -161,6 +162,7 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
     if (stallTimer.current) clearTimeout(stallTimer.current);
     setStalled(false);
     stallTimer.current = setTimeout(() => {
+      stallTimer.current = null;
       if (pageShownRef.current) return;
       appLog.warn('web', `No page shown after ${STALL_TIME / 1000} s`);
       setStalled(true);
@@ -632,6 +634,42 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
     // Only a renewal triggers it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [renewals]);
+
+  // Shown again (the tab chosen, the app back in the foreground): a page that didn't load or failed is tried again by
+  // itself, at most every 30 s (webRetry.ts). Called from listeners, so it reads the state of the last render.
+  const lastAutoRetry = useRef<number | null>(null);
+  const shownAgain = useRef(() => {});
+  shownAgain.current = () => {
+    const action = autoRetryAction({ stalled, error, lastAutoRetry: lastAutoRetry.current, now: Date.now() });
+    if (action == null) return;
+    lastAutoRetry.current = Date.now();
+    appLog.info('web', `Automatic retry on return: ${action === 'restart' ? 'page not loaded' : 'page failed'}`);
+    if (action === 'restart') restart(true);
+    else void retry();
+  };
+  useEffect(() => {
+    if (active) shownAgain.current();
+  }, [active]);
+
+  // The stall timer counts in the foreground only: suspended JS timers would fire right after the return, while the
+  // load (e.g. of the WebView restarted in the background) is still on its way.
+  useEffect(() => {
+    let suspended = false;
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') {
+        if (stallTimer.current) {
+          clearTimeout(stallTimer.current);
+          stallTimer.current = null;
+          suspended = true;
+        }
+        return;
+      }
+      if (suspended && !pageShownRef.current) watchStall();
+      suspended = false;
+      if (activeRef.current) shownAgain.current();
+    });
+    return () => subscription.remove();
+  }, [watchStall]);
 
   // The hardware back of Android goes back in the pages of the tab shown.
   useEffect(() => {
