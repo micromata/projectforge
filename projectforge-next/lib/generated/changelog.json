@@ -13,7 +13,7 @@
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before.", "{app} Address book: the social media profiles of an address (LinkedIn …) open with a tap and are found by the search; business cards show their profiles.", "{app} New tab \"Availability\": the vacations and availability entries of chosen persons over the next 4, 8 or 12 weeks, as a bar per person with the absences as text. The persons chosen last are kept, a chip adds yourself, and an address of a colleague opens their availability.", "{app} The pages and the chat have back and forward buttons in the bottom bar (the app has no browser buttons); the bar fits more icons side by side, and on very narrow screens the buttons move into the \"…\" menu." ]
     }, {
       "type" : "improved",
-      "items" : [ "Vacation and availability charts (team calendar, availability at a glance, vacation and availability forms): a red line marks today." ]
+      "items" : [ "Vacation and availability charts (team calendar, availability at a glance, vacation and availability forms): a red line marks today.", "Team vacation calendar: the months and days stay at the top while scrolling down a long list." ]
     }, {
       "type" : "changed",
       "items" : [ "{app} The own business cards moved from their tab into the address book: the button in its header opens the only card at once, otherwise the list. With one tab fewer, the bottom bar has room for forward on every phone." ]

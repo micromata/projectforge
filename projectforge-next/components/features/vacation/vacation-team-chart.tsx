@@ -81,6 +81,8 @@ export function VacationTeamChart({
         ariaLabel={t("vacation.export.title")}
         dayWidth={resolveChartWidth(dayWidth, view.days.length)}
         role="group"
+        // A team may be long: the dates stay in view while scrolling down.
+        stickyAxis
       >
         {rows.map((row, r) => (
           <AbsenceChartRow
