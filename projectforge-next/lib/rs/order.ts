@@ -157,6 +157,76 @@ export interface ForecastExportSettings {
   distributeUnusedBudget: boolean;
 }
 
+/** Mirrors `OrderSnapshotView`: one order as the order book snapshot of a past day held it, read only. */
+export interface OrderSnapshotView {
+  /** The day asked for. */
+  requestedDate: string;
+  /** The day of the snapshot shown: the newest one on or before [requestedDate]. */
+  snapshotDate: string;
+  id: number;
+  nummer?: number | null;
+  titel?: string | null;
+  status?: string | null;
+  customer?: string | null;
+  project?: string | null;
+  angebotsDatum?: string | null;
+  periodOfPerformanceBegin?: string | null;
+  periodOfPerformanceEnd?: string | null;
+  probabilityOfOccurrence?: number | null;
+  forecastType?: string | null;
+  netSum: number;
+  commissionedNetSum: number;
+  invoicedSum: number;
+  notYetInvoicedSum: number;
+  positions: OrderSnapshotPosition[];
+  paymentSchedules: OrderSnapshotPaymentSchedule[];
+}
+
+export interface OrderSnapshotPosition {
+  number?: number | null;
+  titel?: string | null;
+  status?: string | null;
+  art?: string | null;
+  paymentType?: string | null;
+  netSum: number;
+  invoicedSum: number;
+  /** Not yet invoiced of the position's net sum (what the order's `notYetInvoicedSum` adds up). */
+  notYetInvoicedSum: number;
+  vollstaendigFakturiert: boolean;
+  periodOfPerformanceBegin?: string | null;
+  periodOfPerformanceEnd?: string | null;
+  /** What the forecast of that day expected per month (first day of the month). */
+  forecast: { month: string; toBeInvoicedSum: number }[];
+}
+
+export interface OrderSnapshotPaymentSchedule {
+  number: number;
+  positionNumber?: number | null;
+  scheduleDate?: string | null;
+  amount?: number | null;
+  comment?: string | null;
+  reached: boolean;
+  vollstaendigFakturiert: boolean;
+}
+
+/** One order as it was on [date] (ISO day), see `OrderEntityRest.snapshotView`. A GET: it reads only. */
+export function fetchOrderSnapshot(
+  date: string,
+  id: number,
+  signal?: AbortSignal
+): Promise<OrderSnapshotView> {
+  return request<OrderSnapshotView>(
+    `/rs/order/snapshot/${encodeURIComponent(date)}/${id}`,
+    { method: "GET" },
+    signal
+  );
+}
+
+/** The route of the read-only snapshot view of an order (see OrderSnapshotPage). */
+export function orderSnapshotUrl(date: string, id: number): string {
+  return `/order/snapshot?date=${encodeURIComponent(date)}&id=${id}`;
+}
+
 /** React Query key of the settings, shared by the dialog that reads them and the export that writes them. */
 export const FORECAST_SETTINGS_QUERY_KEY = [
   "order",

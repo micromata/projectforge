@@ -38,7 +38,8 @@ class AuftragForecastPeriodFilter(
     private val forecastPeriodSums: ForecastPeriodSums,
 ) : CustomResultFilter<AuftragDO> {
     override fun match(list: MutableList<AuftragDO>, element: AuftragDO): Boolean {
-        val orderInfo = AuftragsCache.instance.getOrderInfo(element)
+        // A snapshot order carries its own state, the cache only knows the current one.
+        val orderInfo = if (element.info.snapshotDate != null) element.info else AuftragsCache.instance.getOrderInfo(element)
         return forecastPeriodSums.sumInPeriod(orderInfo, from, until).signum() != 0
     }
 }

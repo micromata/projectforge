@@ -1,13 +1,62 @@
 ---
 title: "ProjectForge 9"
-date: 2026-11-26
-sort_key: "2026-11-26 0065"
+date: 2026-12-02
+sort_key: "2026-12-02 0066"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 What's new in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-17.changelog-release]
+=== ProjectForge 9.2.17 released
+
+[.changelog-source]
+__2026-12-02, tag https://github.com/micromata/projectforge/tree/9.2.17-RELEASE[9.2.17-RELEASE]__ +++{% include release-pills.html tag="9.2.17-RELEASE" docker="9.2.17" mini=true %}+++
+
+- **Order book**: reference date shows a past state
+- **Data transfer**: new uploads counted in the menu
+- **Own icon** per installation
+- **CVE-Pilot**: larger uploads with an API key
+- **Monthly report**: PDF export of the shown month
+
+.Overview
+[%collapsible]
+====
+- **Order book:** the filter "Reference date" shows the order book of a past day from the daily snapshots, marked as historical state; orders open read only and the Excel and forecast exports use that day's state.
+- **Data transfer:** observed areas with new uploads of others are counted in the menu and marked in the list; new files are marked as "new" until the area is opened.
+- **Own icon per installation:** projectforge.faviconFile replaces the ProjectForge flame in the browser tab, bookmarks and on the home screen, so several installations can be told apart.
+- **CVE-Pilot upload:** files and zips with an API key up to the SBOM import limit of the area, read as a stream; the tab "API keys" shows the component codes and the folder structure of a zip.
+- **Outgoing invoice list:** the summary row shows the gross sum of the planned invoices separately.
+- **Monthly employee report:** the PDF export always contains the month and user shown on the page.
+====
+
+.All changes
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- Data transfer: observed areas with new uploads of others are counted in the menu (also for the personal box) and marked in the list; opening an area marks them as read, its new files are marked as "new".
+- Own icon per installation (projectforge.faviconFile): shown instead of the ProjectForge flame in the browser tab, in bookmarks and on the home screen, so that several installations can be told apart; a png is scaled to every size (adminguide, “Icon in the browser tab”).
+- Outgoing invoice list: the summary row shows the gross sum of the planned invoices as a separate figure.
+- Order book: filter "Reference date" shows the order book as it was on a past day (from the daily snapshots), clearly marked as a historical state; an order opens read only as of that day, and the Excel and forecast exports use the state of that day.
+
+++++
+{% include tag.html tag="improved" %}
+++++
+- **CVE-Pilot**
+  * Upload with an API key: files and zips up to the SBOM import limit of the area (before 5 or 10 MB); an upload over the limit is refused with its own error text.
+  * Upload with an API key: large SBOMs are read as a stream, only their libraries stay in memory.
+  * The tab "API keys" shows the codes of the components and the folder structure of a zip.
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Monthly employee report: the PDF export now always contains the month and user shown on the page; before, it could contain the current month when the page had reopened on the last selected month.
+====
 
 [discrete#release-9-2-16.changelog-release]
 === ProjectForge 9.2.16 released

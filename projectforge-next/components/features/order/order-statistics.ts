@@ -21,6 +21,10 @@ export interface OrderStatistics {
   counterToBeInvoiced?: number | null;
   /** Only while the forecast period filter is active. */
   forecastSumInPeriod?: number | null;
+  /** The day of the snapshot the list shows (Stichtag filter), absent for the current order book. */
+  snapshotDate?: string | null;
+  /** The Stichtag asked for; differs from [snapshotDate] if that day has no snapshot of its own. */
+  requestedSnapshotDate?: string | null;
 }
 
 /**

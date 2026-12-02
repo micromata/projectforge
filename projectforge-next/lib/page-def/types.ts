@@ -883,6 +883,11 @@ export interface PageDef<
     filter: MagicFilter;
     previousYearComparison: boolean;
     setPreviousYearComparison: (on: boolean) => void;
+    /**
+     * Removes one filter field's value, as clearing its pill does — for a slot that offers the way back from a
+     * filter that changes what the whole list is (the order book's Stichtag: "show the current order book").
+     */
+    clearFilterField: (field: string) => void;
   }) => ReactNode;
   /**
    * Actions on the whole list, rendered in the toolbar left of the gear menu — the Excel and forecast

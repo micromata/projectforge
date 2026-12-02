@@ -52,6 +52,7 @@ import org.projectforge.framework.persistence.api.MagicFilter
 import org.projectforge.framework.persistence.api.MagicFilterEntry
 import org.projectforge.framework.persistence.api.QueryFilter
 import org.projectforge.framework.persistence.api.SortProperty
+import org.projectforge.framework.persistence.api.SortPropertyComparator
 import org.projectforge.framework.persistence.api.impl.CustomResultFilter
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.time.DateHelper
@@ -91,6 +92,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import jakarta.annotation.PostConstruct
 import jakarta.servlet.http.HttpServletRequest
+import java.io.Serializable
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.Date
@@ -125,6 +127,9 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   @Autowired
   private lateinit var forecastPeriodSums: ForecastPeriodSums
+
+  @Autowired
+  private lateinit var orderSnapshotList: OrderSnapshotList
 
   @Autowired
   private lateinit var orderStatisticsCache: OrderStatisticsCache
@@ -406,7 +411,7 @@ open class OrderEntityRest : // open: proxied by Spring.
     // export). Calculated once for the rows and, in the non-paged list, for the statistics.
     val forecastSums = forecastPeriod?.let { period ->
       resultSet.resultSet.mapNotNull { order ->
-        val info = auftragsCache.getOrderInfo(order.id) ?: return@mapNotNull null
+        val info = infoOf(order) ?: return@mapNotNull null
         order.id!! to forecastPeriodSums.sumInPeriod(info, period.first, period.second)
       }.toMap()
     }
@@ -418,8 +423,11 @@ open class OrderEntityRest : // open: proxied by Spring.
       result.statistics = OrderStatistics(
         baseDao.buildStatistik(resultSet.resultSet),
         forecastSums?.values?.fold(BigDecimal.ZERO, BigDecimal::add),
+        resolvedSnapshotDate(magicFilter),
+        snapshotDate(magicFilter),
       )
     }
+    snapshotWarning(magicFilter)?.let { result.resultWarning = it }
     // Server-side paged: resultSet.resultSet is one page; the whole-result statistics were computed over the
     // full id list in aggregate() and carried through the DTO transform, so they are left as they are here.
     return result
@@ -443,7 +451,14 @@ open class OrderEntityRest : // open: proxied by Spring.
    * to the sum beside it — a sum of 0.00 over 0 orders is a line the client leaves out, exactly as the
    * Wicket page hides it.
    */
-  class OrderStatistics(statistics: AuftragsStatistik, val forecastSumInPeriod: BigDecimal? = null) {
+  class OrderStatistics(
+    statistics: AuftragsStatistik,
+    val forecastSumInPeriod: BigDecimal? = null,
+    /** The day of the snapshot the list shows (Stichtag filter), null for the current order book. */
+    val snapshotDate: LocalDate? = null,
+    /** The Stichtag asked for; differs from [snapshotDate] if that day has no snapshot of its own. */
+    val requestedSnapshotDate: LocalDate? = null,
+  ) {
     val netSum: BigDecimal = statistics.nettoSum
     val counter: Int = statistics.counter
     val akquiseSum: BigDecimal = statistics.akquiseSum
@@ -500,6 +515,15 @@ open class OrderEntityRest : // open: proxied by Spring.
         FORECAST_PERIOD_FILTER,
         UIFilterElement.FilterType.DATE,
         label = translate("fibu.auftrag.forecastPeriod"),
+      )
+    )
+    // The order book as it was on a past day, read from the daily snapshots (see OrderSnapshotList). Consumed in
+    // alternativeList; the list says clearly that it shows a historical state.
+    elements.add(
+      UIFilterElement(
+        SNAPSHOT_DATE_FILTER,
+        UIFilterElement.FilterType.DAY,
+        label = translate("fibu.auftrag.snapshotDate"),
       )
     )
     val statusFilter = elements.find { it is UIFilterElement && it.id == "status" } as UIFilterElement
@@ -605,6 +629,7 @@ open class OrderEntityRest : // open: proxied by Spring.
         filters.add(AuftragNextInvoiceDateFilter(from, until))
       }
     }
+    source.entries.find { it.field == SNAPSHOT_DATE_FILTER }?.synthetic = true // Read by alternativeList.
     source.entries.find { it.field == FORECAST_PERIOD_FILTER }?.let { entry ->
       entry.synthetic = true // No property of AuftragDO, but calculated by the forecast.
       forecastPeriod(source)?.let { filters.add(AuftragForecastPeriodFilter(it.first, it.second, forecastPeriodSums)) }
@@ -614,6 +639,102 @@ open class OrderEntityRest : // open: proxied by Spring.
     businessUnitFilter.addCriterion(target, source)
     projectFilter.addCriterion(target, source)
     return filters
+  }
+
+  /**
+   * The day of the [SNAPSHOT_DATE_FILTER] entry, null if the list shows the current order book. Not yet the day of the
+   * snapshot used, which is the newest one on or before it (see [OrderSnapshotList.resolveDay]).
+   *
+   * One day ([UIFilterElement.FilterType.DAY], `value.value`). The bounds are read only as a fallback, for a filter
+   * stored while the field was a date range: the end counts then.
+   */
+  private fun snapshotDate(filter: MagicFilter): LocalDate? {
+    val entry = filter.entries.find { it.field == SNAPSHOT_DATE_FILTER } ?: return null
+    return PFDayUtils.parseDate(entry.value.value?.trim())
+      ?: PFDayUtils.parseDate(entry.value.toValue)
+      ?: PFDayUtils.parseDate(entry.value.fromValue)
+  }
+
+  /** The day of the snapshot the list of [filter] shows, null for the current order book. */
+  private fun resolvedSnapshotDate(filter: MagicFilter): LocalDate? =
+    snapshotDate(filter)?.let { orderSnapshotList.resolveDay(it) }
+
+  override fun hasAlternativeList(filter: MagicFilter): Boolean = snapshotDate(filter) != null
+
+  /**
+   * With the Stichtag, the day of the snapshot belongs to the key of the cached id list: the newest snapshot on or
+   * before a day changes once the snapshot of that day is stored, and a page must come from the snapshot its id list
+   * and statistics were built from.
+   */
+  override fun listFingerprint(filter: MagicFilter): String {
+    val day = resolvedSnapshotDate(filter) ?: return super.listFingerprint(filter)
+    return "${super.listFingerprint(filter)}@$day"
+  }
+
+  /** The info of an order: the one of its snapshot, if it was restored from one, otherwise the current one. */
+  private fun infoOf(order: AuftragDO): OrderInfo? =
+    if (order.info.snapshotDate != null) order.info else auftragsCache.getOrderInfo(order.id)
+
+  /**
+   * The Stichtag filter: the orders of the order book snapshot, filtered and sorted in memory, see
+   * [OrderSnapshotList]. The snapshot is no database table, so nothing of the normal list's query applies.
+   */
+  override fun alternativeList(filter: MagicFilter): List<AuftragDO>? {
+    val requested = snapshotDate(filter) ?: return null
+    val day = orderSnapshotList.resolveDay(requested)
+    // What the snapshot can't answer is left out, as the list says (see snapshotWarning), rather than being applied
+    // with today's data (e.g. the additional contacts).
+    val snapshotFilter = filter.clone().also { clone ->
+      val unsupported = OrderSnapshotList.unsupportedFields(clone.entries.map { it.field }).toSet()
+      clone.entries.removeIf { it.field in unsupported }
+    }
+    val (queryFilter, customResultFilters) = buildQueryFilter(this, baseDao, snapshotFilter)
+    val orders = orderSnapshotList.match(day, queryFilter, customResultFilters)
+    // The computed columns read the state of the snapshot, the others the order's own properties.
+    val sortProperties = filter.sortProperties.filter { it.property != computedSortTieBreak.property } +
+        computedSortTieBreak
+    return SortPropertyComparator.sort(orders, sortProperties, COMPUTED_SORT_PROPERTIES.keys) { order, property ->
+      COMPUTED_SORT_PROPERTIES[property]?.invoke(order.info)
+    }
+  }
+
+  /** The rows of a page of the snapshot list; the access is the current one, as in [OrderSnapshotList]. */
+  override fun getListByIds(entityIds: Collection<Serializable>?, filter: MagicFilter): List<AuftragDO> {
+    val requested = snapshotDate(filter) ?: return super.getListByIds(entityIds, filter)
+    val day = orderSnapshotList.resolveDay(requested)
+    val allowed = baseDao.select(entityIds)?.mapNotNull { it.id }?.toSet() ?: return emptyList()
+    return orderSnapshotList.orders(day).filter { it.id in allowed }
+  }
+
+  /** What the list tells about the snapshot: criteria it can't apply are ignored, which must not go unnoticed. */
+  private fun snapshotWarning(filter: MagicFilter): String? {
+    snapshotDate(filter) ?: return null
+    val ignored = OrderSnapshotList.unsupportedFields(
+      filter.entries.filter { it.isCriterion }.map { it.field },
+    )
+    if (ignored.isEmpty()) {
+      return null
+    }
+    return translate("fibu.auftrag.snapshotIgnoredFilters") + " " + ignored.joinToString(", ")
+  }
+
+  /**
+   * One order as it was on the Stichtag: what the snapshot holds, read only. The answer of the page that opens from the
+   * snapshot list; it is never the order to edit, see [OrderSnapshotView.snapshotDate].
+   *
+   * @param date The Stichtag of the list; the snapshot used is the newest one on or before it.
+   */
+  @AccessChecked("DAO: AuftragDao.select(ids) (select access of the order), read only")
+  @GetMapping("snapshot/{date}/{id}")
+  fun snapshotView(@PathVariable("date") date: String, @PathVariable("id") id: Long): ResponseEntity<OrderSnapshotView> {
+    val requested = PFDayUtils.parseDate(date) ?: return ResponseEntity.badRequest().build()
+    val day = orderSnapshotList.resolveDay(requested)
+    // The access check of the current order book, as for the rows of the list.
+    if (baseDao.select(listOf(id)).isNullOrEmpty()) {
+      return ResponseEntity.notFound().build()
+    }
+    val order = orderSnapshotList.orders(day).find { it.id == id } ?: return ResponseEntity.notFound().build()
+    return ResponseEntity.ok(OrderSnapshotView.from(order, requested, day, forecastPeriodSums))
   }
 
   /**
@@ -668,7 +789,8 @@ open class OrderEntityRest : // open: proxied by Spring.
    */
   override val computedSortProperties: Map<String, (AuftragDO) -> Comparable<*>?>
     get() = COMPUTED_SORT_PROPERTIES.mapValues { (_, valueOf) ->
-      { order: AuftragDO -> valueOf(auftragsCache.getOrderInfo(order)) }
+      // A snapshot order sorts by its own state (scripts sort the Stichtag list with filterList), see infoOf.
+      { order: AuftragDO -> infoOf(order)?.let(valueOf) }
     }
 
   override val computedSortTieBreak get() = SortProperty.desc(AuftragDO::nummer.name)
@@ -697,16 +819,20 @@ open class OrderEntityRest : // open: proxied by Spring.
   override fun aggregate(ids: LongArray, filter: MagicFilter): Any? {
     val statistics = AuftragsStatistik()
     val forecastPeriod = forecastPeriod(filter)
+    // The state of the snapshot, if the list shows one: the cache knows the current one only.
+    val snapshotDay = resolvedSnapshotDate(filter)
+    val snapshotOrders = snapshotDay?.let { day -> orderSnapshotList.orders(day).associateBy { it.id } }
     var forecastSum: BigDecimal? = forecastPeriod?.let { BigDecimal.ZERO }
     ids.forEach { id ->
-      auftragsCache.getOrderInfo(id)?.let {
+      val info = if (snapshotOrders != null) snapshotOrders[id]?.info else auftragsCache.getOrderInfo(id)
+      info?.let {
         statistics.add(it)
         if (forecastPeriod != null) {
           forecastSum = forecastSum!! + forecastPeriodSums.sumInPeriod(it, forecastPeriod.first, forecastPeriod.second)
         }
       }
     }
-    return OrderStatistics(statistics, forecastSum)
+    return OrderStatistics(statistics, forecastSum, snapshotDay, snapshotDate(filter))
   }
 
   /**
@@ -935,6 +1061,10 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   /** The customers (`kundeId`, `kundeText`) of the orders of a checklist. */
   private fun customerRefs(filter: MagicFilter?, ownField: String): Sequence<CustomerRow> {
+    // With the Stichtag, the customers of the snapshot's orders, not of today's.
+    snapshotChecklistOrders(filter, ownField)?.let { orders ->
+      return orders.map { CustomerRow(it.kunde?.id, it.kunde?.displayName ?: it.kundeText, it.projekt?.id) }
+    }
     // Without a customer entity, kundeAsString is the free text itself (see KundeFormatter).
     return checklistOrders(filter, ownField).map { CustomerRow(it.kundeId, it.kundeAsString, it.projektId) }
   }
@@ -943,7 +1073,20 @@ open class OrderEntityRest : // open: proxied by Spring.
   @AccessChecked("DAO: select access (checklistFilter + getResultList)")
   @PostMapping("projectFilterValues")
   fun projectFilterValues(@RequestBody(required = false) filter: MagicFilter?): List<UIFilterListValue> {
-    return ProjectChecklistFilter.valuesOf(checklistOrders(filter, ProjectChecklistFilter.FIELD).map { it.projektId })
+    val field = ProjectChecklistFilter.FIELD
+    snapshotChecklistOrders(filter, field)?.let { orders ->
+      return ProjectChecklistFilter.valuesOf(orders.map { it.projekt?.id })
+    }
+    return ProjectChecklistFilter.valuesOf(checklistOrders(filter, field).map { it.projektId })
+  }
+
+  /** The orders of a checklist ([checklistFilter]) of the Stichtag list, null without the Stichtag. */
+  private fun snapshotChecklistOrders(filter: MagicFilter?, ownField: String): Sequence<AuftragDO>? {
+    val others = checklistFilter(filter, ownField)
+    if (!hasAlternativeList(others)) {
+      return null
+    }
+    return alternativeList(others)?.asSequence()
   }
 
   /** The orders of a checklist ([checklistFilter]): ids only, the rest comes from [AuftragsCache]. */
@@ -1141,6 +1284,9 @@ open class OrderEntityRest : // open: proxied by Spring.
       startDate = settings.startDate,
       unfiltered = isUnfiltered(magicFilter),
       distributeUnusedBudget = settings.distributeUnusedBudget,
+      // With the Stichtag filter, the forecast of that day: the snapshot's orders and the invoices before it, not
+      // today's numbers of the orders of then.
+      snapshotDate = resolvedSnapshotDate(magicFilter),
     )
     if (xls == null || xls.isEmpty()) {
       return ResponseEntity.notFound().build<Any>()
@@ -1622,7 +1768,9 @@ open class OrderEntityRest : // open: proxied by Spring.
      */
     internal fun isUnfiltered(magicFilter: MagicFilter): Boolean {
       return magicFilter.searchString.isNullOrBlank() && magicFilter.entries.none {
-        it.isCriterion && it.field != PERIOD_OF_PERFORMANCE_FILTER && it.field !in FORECAST_STATE_FIELDS
+        // The Stichtag says which state of the order book, not which part of it.
+        it.isCriterion && it.field != PERIOD_OF_PERFORMANCE_FILTER && it.field != SNAPSHOT_DATE_FILTER &&
+            it.field !in FORECAST_STATE_FIELDS
       }
     }
 
@@ -1760,6 +1908,9 @@ open class OrderEntityRest : // open: proxied by Spring.
 
     /** Id of the next-invoice-date filter, see [AuftragNextInvoiceDateFilter]. */
     internal const val NEXT_INVOICE_DATE_FILTER = "nextInvoiceDate"
+
+    /** Id of the Stichtag filter, see [OrderSnapshotList]. */
+    internal const val SNAPSHOT_DATE_FILTER = "snapshotDate"
 
     /** Id of the forecast period filter, see [AuftragForecastPeriodFilter]. */
     internal const val FORECAST_PERIOD_FILTER = "forecastPeriod"

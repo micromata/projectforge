@@ -601,7 +601,12 @@ release() {
   check_external_plugins "$tag"
   # The generated files must be up to date, otherwise the tests fail on them, late in the release. Changes are
   # committed on their own (before the release commit), e.g. a "Not yet released" entry dated today.
-  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun
+  # With the external plugins on the class path, as "pfDev.sh gen" has them: otherwise the scan of i18nKeys.json
+  # misses their classes, and every release would commit an i18nKeys.json without their usages.
+  local gen_jars
+  gen_jars="$(build_external_plugins "$(sed -n 's/^version=//p' "$ROOT/gradle.properties")")" || exit 1
+  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
+    ${gen_jars:+"-Ppf.extraPlugins=$gen_jars"}
   if [[ -n "$(git status --porcelain)" ]]; then
     git status --short
     if ! confirm "gen changed the files above. Commit them (chore: regenerate generated files) and go on?"; then
@@ -648,7 +653,7 @@ release() {
       echo "Warning: $version is lower than $older."
     fi
   done
-  confirm "Release $version from $(git branch --show-current) (then $next)?" || exit 1
+  confirm_yes "Release $version from $(git branch --show-current) (then $next)?" || exit 1
   # The tests run first, on the unchanged tree: a failure stops the release before anything is changed.
   if ! $skip_tests; then
     "$GRADLEW" -p "$ROOT" clean test
@@ -663,11 +668,13 @@ release() {
     "$GRADLEW" -p "$ROOT" :projectforge-application:foldChangelog --rerun
   fi
   set_version "$version"
-  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun
   # The external plugins are built before the release commit (the version is set already; they only need the sources
-  # of this checkout) to pin their jars in plugins-bin/, which belongs to the commit the tag points to.
+  # of this checkout) to pin their jars in plugins-bin/, which belongs to the commit the tag points to. Built before
+  # the generators, which scan them for i18nKeys.json (see above).
   local extra_jars
   extra_jars="$(build_external_plugins "$version")"
+  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
+    ${extra_jars:+"-Ppf.extraPlugins=$extra_jars"}
   [[ "$is_published" == true ]] && pin_external_plugins "$version" "$extra_jars"
   git add -A
   git commit -q -m "release: $version"

@@ -26,9 +26,12 @@ link:/de/docs/adminguide/[Administrationshandbuch].
 
 Die folgenden Namen (Benutzer, Gruppen, Strukturelemente) sind nur Beispiele, eigene Namen sind natürlich willkommen.
 
-TIP: Sind die Benutzer angelegt, lässt sich mit dem _Zugriffsassistent_ eines Strukturelements ein Projekt samt Gruppen
-und Zugriffsrechten in einem Rutsch anlegen. Dieses Tutorial zeigt die einzelnen Schritte hinter dem Assistenten, damit
-klar ist, was er tut.
+TIP: Sind die Benutzer angelegt, wird der Rest am besten mit den Assistenten statt von Hand angelegt: Der
+_Zugriffsassistent_ (Button im _Strukturbaum_ oder Menü eines Strukturelements, für Administrator:innen) legt ein
+Strukturelement samt den Gruppen von Team, Teammanager:innen und Externen und ihren Zugriffsrechten an. Der
+_Kundenassistent_ (Button im _Strukturbaum_, in der Kunden- oder der Projektliste) legt einen Kunden und/oder ein
+Projekt samt Strukturelement, Gruppen und Zugriffsrechten in einem Rutsch an. Dieses Tutorial zeigt die einzelnen
+Schritte hinter den Assistenten, damit klar ist, was sie tun.
 
 [[set_up_of_your_team_members]]
 === Teammitglieder einrichten
@@ -115,6 +118,10 @@ Strukturunterelemente).
 
 Jetzt können die Teammitglieder Zeitberichte auf das Projekt ACME web portal buchen. Außerdem können sie ihrem Projekt
 eine Unterstruktur geben, wie im nächsten Kapitel beschrieben.
+
+TIP: Der _Zugriffsassistent_ erledigt die Schritte dieses und der vorigen Abschnitte in einem Rutsch: Er legt das
+Strukturelement an (oder verwendet ein vorhandenes), dazu die Gruppen und ihre Zugriffsrechte, und zeigt vor dem
+Speichern eine Vorschau jedes Rechts. Geändert werden die Rechte später jederzeit unter _Zugriffsverwaltung_.
 
 [[structure_of_your_projects]]
 == Struktur der Projekte
@@ -252,6 +259,12 @@ Kunden- und Projektnummern sind frei wählbar, solange keine Nummernkreise konfi
 Projekte aus den Kunden- und Projektnummern abgeleitet werden, müssen die Nummernkreise vor dem Anlegen von Kunden und
 Projekten konfiguriert werden, siehe
 link:/de/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Administrationshandbuch – Nummernkreise].
+
+Kunden und Projekte werden am besten mit dem _Kundenassistent_ angelegt (Button im _Strukturbaum_, in der Kunden- oder
+der Projektliste): Er legt einen neuen Kunden an, ein Projekt eines neuen oder vorhandenen Kunden oder beides, dazu das
+Strukturelement des Projekts unterhalb dem des Kunden. Er verknüpft das Strukturelement mit dem Projekt und legt bei
+Bedarf die Gruppen von Team, Teammanager:innen und Externen samt ihrer Zugriffsrechte an. Gespeichert wird erst, wenn
+der Assistent abgeschlossen ist.
 
 [[define_cost2]]
 ==== Kost2 definieren

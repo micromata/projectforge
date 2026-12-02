@@ -60,6 +60,19 @@ negative ids). Add the invariant test like `OrderListPageTest` / `OutgoingInvoic
 `IncomingInvoiceListPageTest`: all pages concatenated equal `POST list`, same total, and a row deleted
 mid-paging gives a short page rather than a stale or forbidden one.
 
+## A list from another source: `alternativeList`
+
+A page may answer its list from somewhere else than the database: `AbstractEntityRest.alternativeList(filter)`
+returns the sorted, access-checked rows, or null for the normal list (every page but the order book). The order
+book's Stichtag filter uses it to list an order book snapshot (`OrderSnapshotList`). These paths consult it:
+`getList`, `getListPage` (its id list is cached like the database one, the rows of a page come from
+`getListByIds(ids, filter)`, which the page overrides as well), `getObjectList` (the exports) and `getResultIds`
+(checklists); `getResultDistinct` does not, so a page using it for a checklist has to answer from the list itself.
+The multi selection refuses such a list (`hasAlternativeList`, `multiselection.historicalState`): its rows are no
+current entries to change. `aggregate` has to read the same source (`OrderEntityRest.aggregate` takes the
+snapshot's `OrderInfo`), and `listFingerprint` adds the source to the key of the cached id list (the order book adds
+the resolved snapshot day), so a page is never read from another source than its id list and statistics.
+
 ## Known limits
 
 - **A column-header funnel** still filters in the browser: while one is set, the page falls back to

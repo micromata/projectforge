@@ -1907,6 +1907,17 @@
         "tooltip": "Berechnet die fakturierten Summen und Rechnungsverknüpfungen aller Aufträge anhand der aktuellen Rechnungen neu."
       },
       "showInactivePosition": "Inaktive Positionen anzeigen",
+      "snapshotBackToCurrent": "Aktuelles Auftragsbuch anzeigen",
+      "snapshotBanner": "Historischer Stand: das Auftragsbuch zu Beginn des {arg0} – nicht der aktuelle Stand",
+      "snapshotBannerNearest": "Für den {arg0} existiert kein Snapshot, angezeigt wird der letzte davor, vom {arg1}.",
+      "snapshotDate": "Stichtag (historischer Stand)",
+      "snapshotForecast": "Forecast dieses Tages",
+      "snapshotIgnoredFilters": "Der Snapshot des Auftragsbuchs kennt diese Filter nicht, sie werden ignoriert:",
+      "snapshotMissing": "Für dieses Datum oder früher existiert kein Snapshot des Auftragsbuchs. Der älteste ist vom {arg0}.",
+      "snapshotNone": "Es existiert noch kein Snapshot des Auftragsbuchs: Sie werden täglich gespeichert, der erste beim nächsten Lauf des Snapshot-Jobs.",
+      "snapshotOpenCurrent": "Aktuellen Auftrag öffnen",
+      "snapshotViewBanner": "Auftrag zum Stichtag {arg0} – nur lesbar, nicht der aktuelle Auftrag",
+      "snapshotViewHint": "Angezeigt werden nur die Daten des Snapshots des Auftragsbuchs: keine Beschreibung, Ansprechpartner, Anhänge oder Kommentare.",
       "statistics": {
         "forecast": "Forecast-Grafiken",
         "open": {
@@ -2784,6 +2795,7 @@
       "skonto": "Skonto / Fehlbetrag",
       "statistics": {
         "currentPeriod": "Aktuell",
+        "geplant": "Geplant",
         "previousYear": "Vorjahr",
         "previousYearComparison": "Vorjahresvergleich (gleicher Zeitraum)",
         "previousYearComparisonHint": "Nur bei eingegrenztem Rechnungsdatum-Zeitraum.",

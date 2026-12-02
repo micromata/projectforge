@@ -25,8 +25,11 @@ minutes). For configuration topics such as mail, LDAP, 2FA or backups, see the l
 
 The names below (users, groups, structure elements) are just examples, use your own.
 
-TIP: After creating the users, you can use the _Access wizard_ of a structure element to create a project with its
-groups and access rights in one go. This tutorial shows the steps behind the wizard, so you know what it does.
+TIP: Once the users exist, use the wizards instead of creating everything by hand: the _Access wizard_ (button
+in the _Structure tree_ or the menu of a structure element, for administrators) creates a structure element together
+with the groups of its team, managers and externals and their access rights. The _Customer wizard_ (button in the
+_Structure tree_, the customer or the project list) creates a customer and/or a project with its structure element,
+groups and access rights in one go. This tutorial shows the steps behind the wizards, so you know what they do.
 
 [[set_up_of_your_team_members]]
 === Set-up of your team members
@@ -112,6 +115,10 @@ Many fields show a help icon or tool-tip explaining them, e.g. _Recursive_ (incl
 
 Now your team members are able to book time sheets on your ACME web portal project. They're also able to give their
 project a sub structure, as explained in the next chapter.
+
+TIP: The _Access wizard_ does the steps of this and the previous sections in one go: it creates the structure element
+(or uses an existing one), the groups and their access rights, and shows a preview of every right before anything is
+saved. Change the rights later in _Access management_ whenever needed.
 
 [[structure_of_your_projects]]
 == Structure of your projects
@@ -246,6 +253,11 @@ specific to a project, or for small projects without a separate cost calculation
 Customer and project numbers are free unless you configure number ranges. If the cost 2 units of your projects should
 be derived from the customer and project numbers, configure the number ranges before creating customers and projects,
 see link:/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Admin guide – Number ranges].
+
+Create customers and projects with the _Customer wizard_ (button in the _Structure tree_, the customer or the project
+list): it creates a new customer, a project of a new or an existing customer, or both, together with the project's
+structure element below the customer's one. It links the structure element to the project and, if wanted, creates the
+groups of the team, managers and externals with their access rights. Nothing is saved before the wizard is finished.
 
 [[define_cost2]]
 ==== Define cost2

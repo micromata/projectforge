@@ -816,6 +816,8 @@ Der Begriff 'Strukturelement' wird allgemein verwendet und steht für Kunden, Pr
 Arbeitspakete usw. Strukturelemente sind hierarchisch im *Strukturbaum* organisiert (_Projektmanagement >
 Strukturbaum_). Zugriffsrechte können von Strukturelementen abhängen (und werden, falls so konfiguriert,
 von übergeordneten Strukturelementen abgeleitet). Zeitberichte werden immer auf Strukturelemente gebucht.
+Neue Strukturelemente mit Gruppen und Zugriffsrechten sowie Kunden und Projekte werden am besten mit den
+Assistenten angelegt, siehe <<structure_element_wizards>>.
 
 image::/uploads/userguide/TaskTree.png[Bild]
 
@@ -880,6 +882,28 @@ allen geändert werden, die das Strukturelement bearbeiten dürfen.
 Die Felder des Abschnitts *Finanzbuchhaltung* (außer *Strukturelement mit geteilten Kosten*) dürfen nur
 von der Finanzbuchhaltung geändert werden (Kost2-Liste und Buchungsstatus auch von den Projektleitungen des
 zugeordneten Projekts).
+
+[[structure_element_wizards]]
+=== Assistenten für Strukturelemente, Kunden und Projekte
+
+Statt ein Strukturelement, seine Gruppen und deren Zugriffsrechte (oder einen Kunden und seine Projekte)
+einzeln anzulegen, sind die Assistenten der bessere Weg:
+
+* *Zugriffsassistent* (Button im *Strukturbaum* und in der Liste der Strukturelemente oder im Menü eines
+Strukturelements; für Administrator:innen): legt ein neues Strukturelement an oder verwendet ein
+vorhandenes und legt die Gruppen von Team, Teammanager:innen und Externen an oder wählt vorhandene. Eine
+Vorschau zeigt das Zugriffsrecht jeder Gruppe auf jedem Element des Pfads, geschrieben wird erst mit
+_Fertig stellen_.
+* *Kundenassistent* (Button im *Strukturbaum*, in der Liste der Strukturelemente, der Kunden- und der
+Projektliste; für alle, die Kunden oder Projekte und Strukturelemente anlegen dürfen): legt einen neuen
+Kunden an, ein Projekt eines neuen oder vorhandenen Kunden oder beides. Das Strukturelement des Projekts
+wird unterhalb dem des Kunden angelegt (oder ein vorhandenes verwendet) und mit dem Projekt verknüpft; bei
+Bedarf legt der Assistent auch die Gruppen von Team, Teammanager:innen und Externen samt ihrer
+Zugriffsrechte an. Gespeichert wird erst am Ende, dann alles auf einmal.
+
+Beide Assistenten schlagen die Namen neuer Gruppen nach der Namenskonvention der Konfiguration vor
+(_Administration > Konfiguration_). Die Zugriffsrechte lassen sich später jederzeit unter _Administration >
+Zugriffsverwaltung_ ändern.
 
 [[consumption]]
 === Verbrauch
@@ -1074,6 +1098,22 @@ solange der Filter gesetzt ist; die Statistikzeile zeigt ihre Summe. Die Beträg
 Monat: Forecast-Typ des Auftrags (aktueller oder Folgemonat), Zahlungsplan und Eintrittswahrscheinlichkeit gelten, und
 Monate vor dem aktuellen zeigen nur, was Zahlungsplan oder eine überfällige Position beitragen. Wie bei jedem anderen
 Filter umfassen die Forecast-Statistiken dann nur die gefilterten Aufträge.
+
+[[order_book_reference_date]]
+=== Stichtag: das Auftragsbuch eines vergangenen Tages
+
+Der Filter *Stichtag (historischer Stand)* zeigt das Auftragsbuch, wie es zu Beginn dieses Tages war, aus den
+täglichen Snapshots des Auftragsbuchs. Er ist ein einzelner Tag; gibt es für genau diesen Tag keinen Snapshot, wird
+der letzte davor verwendet. Der Stichtag 1. Dezember zeigt also, was Ende November noch offen war,
+samt dem Forecast dieses Tages, den der aktuelle Forecast für vergangene Monate nicht mehr zeigt.
+
+Die Liste ist durch ein farbiges Band über der Statistikzeile als historischer Stand gekennzeichnet; es nennt den Tag
+des Snapshots und führt zurück zum aktuellen Auftragsbuch. Ein Auftrag einer solchen Liste öffnet sich nur lesbar mit
+dem Stand dieses Tages: Kopf, Positionen, Summen, Zahlungsplan und Forecast dieses Tages, ebenso gekennzeichnet, mit
+einem Link auf den aktuellen Auftrag. Beschreibungen, Ansprechpartner, Anhänge und Kommentare kennt der Snapshot
+nicht, Filter darauf werden ignoriert (die Liste nennt sie). Excel- und Forecast-Export verwenden den Stand dieses
+Tages; die Mehrfachauswahl steht nicht zur Verfügung. Wer einen Auftrag sehen darf, entscheidet das aktuelle
+Auftragsbuch.
 
 [[e_mail_notification]]
 === E-Mail-Benachrichtigung

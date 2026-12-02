@@ -289,10 +289,11 @@ open class ForecastExport { // open needed by Wicket.
         unfiltered: Boolean,
         planningDate: LocalDate? = null,
         distributeUnusedBudget: Boolean? = null,
+        snapshotDate: LocalDate? = null,
     ): ByteArray? {
         try {
             return exportSelected(
-                orderList, startDate, unfiltered, planningDate, distributeUnusedBudget, snapshotDate = null,
+                orderList, startDate, unfiltered, planningDate, distributeUnusedBudget, snapshotDate = snapshotDate,
                 deletedOrderIds = emptySet(), chartsOnly = false,
             )?.xls
         } catch (ex: Exception) {

@@ -51,11 +51,16 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
 )
         : ResultSet<O> {
     if (pagesRest.isMultiSelectionMode(request, magicFilter)) {
+        // The registered ids are today's entries; a list from another source would show them under its own banner.
+        pagesRest.checkNoAlternativeListForSelection(magicFilter)
         val entityIds = MultiSelectionSupport.getRegisteredEntityIds(request, pagesRest::class.java)
         val selectedEntityIds =
             MultiSelectionSupport.getRegisteredSelectedEntityIds(request, pagesRest::class.java) ?: listOf()
         val list = pagesRest.getListByIds(entityIds)
         return ResultSet(list, null, selectedEntityIds = selectedEntityIds, magicFilter = magicFilter)
+    }
+    pagesRest.alternativeList(magicFilter)?.let { list ->
+        return ResultSet(list, null, list.size, magicFilter = magicFilter)
     }
     val (queryFilter, customResultFilters) = buildQueryFilter(pagesRest, baseDao, magicFilter)
     val list = baseDao.select(queryFilter, customResultFilters).toMutableList()
@@ -73,6 +78,7 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
     magicFilter: MagicFilter
 )
         : MutableList<O> {
+    pagesRest.alternativeList(magicFilter)?.let { return it.toMutableList() }
     val (queryFilter, customResultFilters) = buildQueryFilter(pagesRest, baseDao, magicFilter)
     return baseDao.select(queryFilter, customResultFilters).toMutableList()
 }
@@ -139,6 +145,7 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
 )
         : ResultSet<O> {
     if (pagesRest.isMultiSelectionMode(request, magicFilter)) {
+        pagesRest.checkNoAlternativeListForSelection(magicFilter)
         // The registered ids already are the ordered id list; slice it directly, no query and no cache.
         val entityIds = MultiSelectionSupport.getRegisteredEntityIds(request, pagesRest::class.java)?.toList() ?: listOf()
         val selectedEntityIds =
@@ -152,9 +159,15 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
     }
     // Fingerprint the incoming filter (before buildQueryFilter mutates it): page 1 and page 2 of the same
     // filter share it, so they reuse one materialized id list.
-    val fingerprint = magicFilter.resultFingerprint
+    val fingerprint = pagesRest.listFingerprint(magicFilter)
     val cached = if (refresh) null else listPageCache.get(request, pagesRest.category, baseDao.doClass, fingerprint)
-    val idList = cached ?: run {
+    val idList = cached ?: pagesRest.alternativeList(magicFilter)?.let { list ->
+        // Another source than the database (e.g. a snapshot), already in list order.
+        listPageCache.put(
+            request, pagesRest.category, baseDao.doClass, fingerprint, list.mapNotNull { it.id }.toLongArray(), false,
+            queryInvalid = false,
+        )
+    } ?: run {
         val (queryFilter, customResultFilters) = buildQueryFilter(pagesRest, baseDao, magicFilter)
         val idResult = baseDao.selectIds(queryFilter, customResultFilters)
         val sortedIds = pagesRest.sortIds(idResult.ids, magicFilter)
@@ -169,7 +182,7 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
     } else {
         allIds.copyOfRange(offset, minOf(offset + limit, allIds.size)).toList()
     }
-    val page = restorePageOrder(pageIds, pagesRest.getListByIds(pageIds))
+    val page = restorePageOrder(pageIds, pagesRest.getListByIds(pageIds, magicFilter))
     val resultSet = ResultSet(
         page, null, totalSize = allIds.size, magicFilter = magicFilter,
         offset = offset, limit = limit, totalSizeExact = !idList.truncated,
