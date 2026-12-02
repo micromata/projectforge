@@ -47,11 +47,20 @@ const webTabOf = (pathname: string): WebTab | undefined =>
 
 /**
  * The "more" menu of the tab bar, a sheet moved up over the tabs (the tab bar stays below it): on a web tab the browser
- * functions first, then the account, the version with the changelog, the server switch, the settings (both sheets of
- * their own, the tab bar stays below them too) and the logout (as in the Flutter app). It counts the open
+ * functions first (back and forward only if the tab bar has no room for them: [withBack], [withForward]), then the
+ * account, the version with the changelog, the server switch, the settings (both sheets of their own, the tab bar stays
+ * below them too) and the logout (as in the Flutter app). It counts the open
  * notifications of the other logins (their servers push too) at the server switch.
  */
-export function MoreMenu({ issue }: { issue: CompatibilityIssue | null }) {
+export function MoreMenu({
+  issue,
+  withBack = false,
+  withForward = false,
+}: {
+  issue: CompatibilityIssue | null;
+  withBack?: boolean;
+  withForward?: boolean;
+}) {
   const colors = useColors();
   const router = useRouter();
   const open = useTabSheet() === 'more';
@@ -63,8 +72,14 @@ export function MoreMenu({ issue }: { issue: CompatibilityIssue | null }) {
     const handle = webTab ? webTabs.handle(webTab) : undefined;
     const web = webTab ? webStates[webTab] : undefined;
     return [
-      { key: 'back', label: t('back'), icon: 'arrow-back', disabled: !web?.canGoBack, onPress: () => handle?.goBack() },
-      { key: 'forward', label: t('app.web.forward'), icon: 'arrow-forward', disabled: !web?.canGoForward, onPress: () => handle?.goForward() },
+      ...(withBack
+        ? [{ key: 'back', label: t('back'), icon: 'arrow-back' as IconName, disabled: !web?.canGoBack,
+            onPress: () => handle?.goBack() }]
+        : []),
+      ...(withForward
+        ? [{ key: 'forward', label: t('app.web.forward'), icon: 'arrow-forward' as IconName,
+            disabled: !web?.canGoForward, onPress: () => handle?.goForward() }]
+        : []),
       { key: 'reload', label: t('app.web.reload'), icon: 'refresh', onPress: () => handle?.reload() },
       { key: 'find', label: t('app.web.find'), icon: 'search', onPress: () => handle?.openFind() },
       { key: 'share', label: t('app.web.share'), icon: 'share-outline', disabled: !web?.hasPage, onPress: () => handle?.share() },
