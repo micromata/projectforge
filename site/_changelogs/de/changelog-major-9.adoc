@@ -1,13 +1,62 @@
 ---
 title: "ProjectForge 9"
-date: 2026-11-26
-sort_key: "2026-11-26 0065"
+date: 2026-12-02
+sort_key: "2026-12-02 0066"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json and changelog/changelog.de.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 Neu in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-17.changelog-release]
+=== ProjectForge 9.2.17 veröffentlicht
+
+[.changelog-source]
+__2026-12-02, Tag https://github.com/micromata/projectforge/tree/9.2.17-RELEASE[9.2.17-RELEASE]__ +++{% include release-pills.html tag="9.2.17-RELEASE" docker="9.2.17" mini=true %}+++
+
+- **Auftragsbuch**: Stichtag zeigt einen vergangenen Stand
+- **Datentransfer**: neue Uploads im Menü gezählt
+- **Eigenes Icon** je Installation
+- **CVE-Pilot**: größere Uploads mit einem API-Key
+- **Monatsbericht**: PDF-Export des angezeigten Monats
+
+.Überblick
+[%collapsible]
+====
+- **Auftragsbuch:** Der Filter „Stichtag“ zeigt das Auftragsbuch eines vergangenen Tages aus den täglichen Snapshots, gekennzeichnet als historischer Stand; Aufträge öffnen sich nur lesbar, und Excel- und Forecast-Export verwenden den Stand dieses Tages.
+- **Datentransfer:** Beobachtete Bereiche mit neuen Uploads anderer werden im Menü gezählt und in der Liste markiert; neue Dateien sind als „Neu“ markiert, bis der Bereich geöffnet wird.
+- **Eigenes Icon je Installation:** projectforge.faviconFile ersetzt die ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen.
+- **CVE-Pilot-Upload:** Dateien und Zips mit einem API-Key bis zum SBOM-Importlimit des Bereichs, als Stream gelesen; der Tab „API-Keys“ zeigt die Komponenten-Codes und die Ordnerstruktur eines Zips.
+- **Debitorenrechnungsliste:** Die Summenzeile zeigt die Brutto-Summe der geplanten Rechnungen getrennt.
+- **Monatsbericht:** Der PDF-Export enthält immer den auf der Seite angezeigten Monat und Benutzer.
+====
+
+.Alle Änderungen
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- Datentransfer: Beobachtete Bereiche mit neuen Uploads anderer werden im Menü gezählt (auch für die persönliche Box) und in der Liste markiert; das Öffnen eines Bereichs markiert sie als gelesen, seine neuen Dateien sind als „Neu“ markiert.
+- Eigenes Icon je Installation (projectforge.faviconFile): erscheint statt der ProjectForge-Flamme im Browser-Tab, in Lesezeichen und auf dem Homescreen, sodass sich mehrere Installationen unterscheiden lassen; ein png wird auf alle Größen skaliert (Adminguide, „Icon im Browser-Tab“).
+- Debitorenrechnungsliste: Die Summenzeile zeigt die Brutto-Summe der geplanten Rechnungen als eigenen Wert.
+- Auftragsbuch: Filter „Stichtag“ zeigt das Auftragsbuch, wie es an einem vergangenen Tag war (aus den täglichen Snapshots), deutlich als historischer Stand gekennzeichnet; ein Auftrag öffnet sich nur lesbar mit dem Stand dieses Tages, und Excel- und Forecast-Export verwenden den Stand dieses Tages.
+
+++++
+{% include tag.html tag="improved" %}
+++++
+- **CVE-Pilot**
+  * Upload mit einem API-Key: Dateien und Zips bis zum SBOM-Importlimit des Bereichs (vorher 5 bzw. 10 MB); ein Upload über dem Limit wird mit einer eigenen Fehlermeldung abgelehnt.
+  * Upload mit einem API-Key: Große SBOMs werden als Stream gelesen, nur ihre Libraries bleiben im Speicher.
+  * Der Tab „API-Keys“ zeigt die Codes der Komponenten und die Ordnerstruktur eines Zips.
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Monatsbericht: Der PDF-Export enthält jetzt immer den angezeigten Monat und Benutzer; vorher konnte er den aktuellen Monat enthalten, wenn die Seite mit dem zuletzt gewählten Monat geöffnet wurde.
+====
 
 [discrete#release-9-2-16.changelog-release]
 === ProjectForge 9.2.16 veröffentlicht
