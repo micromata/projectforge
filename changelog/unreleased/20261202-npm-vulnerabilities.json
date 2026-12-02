@@ -1,0 +1,5 @@
+{
+  "type": "security",
+  "en": "npm vulnerabilities in projectforge-next and projectforge-app fixed: cross-spawn, ws, minimatch, glob, terser and node-forge updated.",
+  "de": "npm-Schwachstellen in projectforge-next und projectforge-app behoben: cross-spawn, ws, minimatch, glob, terser und node-forge aktualisiert."
+}
