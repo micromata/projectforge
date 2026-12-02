@@ -629,7 +629,9 @@ export async function createProject(
 export async function findProjectWithCustomer(
   request: APIRequestContext
 ): Promise<{ name: string; searchTerm: string } | null> {
-  const res = await request.post("/rs/project/list", {
+  // doNotStore: a list call of a helper must not become the user's stored project filter, which the
+  // project spec (another lane, same user) expects to be the default "not ended".
+  const res = await request.post("/rs/project/list?doNotStore=true", {
     headers: await writeHeaders(request),
     data: {},
   });

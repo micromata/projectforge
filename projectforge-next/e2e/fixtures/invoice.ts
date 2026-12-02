@@ -176,7 +176,9 @@ export interface ProjectsWithKost2 {
 export async function findProjectsWithKost2(
   page: Page
 ): Promise<ProjectsWithKost2 | null> {
-  const response = await page.request.post("/rs/project/list", {
+  // doNotStore: a list call of a helper must not become the user's stored project filter, which the
+  // project spec (another lane, same user) expects to be the default "not ended".
+  const response = await page.request.post("/rs/project/list?doNotStore=true", {
     headers: await writeHeaders(page),
     data: {},
   });
@@ -208,8 +210,7 @@ export async function fetchActiveKost2(
   );
   if (!response.ok()) return [];
   const list = (await response.json()) as
-    | { id?: number; displayName?: string }[]
-    | null;
+    { id?: number; displayName?: string }[] | null;
   return (list ?? [])
     .filter((k): k is ActiveKost2 => k.id != null && !!k.displayName)
     .map((k) => ({ id: k.id, displayName: k.displayName }));

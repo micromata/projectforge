@@ -112,18 +112,17 @@ test.describe("order statistics", { tag: "@lane-order" }, () => {
         page.getByRole("tab", { name: new RegExp(`^${escape(format.t(key))}`) })
       ).toBeVisible();
     }
-    // The two comparison tabs name their period ("Rechnungen 2024/2025"), not "previous year".
-    for (const key of [
-      "fibu.auftrag.statistics.tables.invoicesPrevYear",
-      "fibu.auftrag.statistics.tables.invoicesPrevPrevYear",
-      "fibu.auftrag.statistics.tables.invoicesPrevPrevPrevYear",
-    ]) {
-      const label = format.t(key, { arg0: "@@" }).split("@@")[0];
-      await expect(
-        page.getByRole("tab", {
-          name: new RegExp(`^${escape(label)}\\d{4}(/\\d{4})?`),
-        })
-      ).toBeVisible();
+    // The three comparison tabs name their period ("Rechnungen 2025", "Rechnungen 2024/2025"), not
+    // "previous year". They share the same label text and differ only by the period.
+    const label = format
+      .t("fibu.auftrag.statistics.tables.invoicesPrevYear", { arg0: "@@" })
+      .split("@@")[0];
+    const comparisonTabs = page.getByRole("tab", {
+      name: new RegExp(`^${escape(label)}\\d{4}(/\\d{4})?`),
+    });
+    await expect(comparisonTabs).toHaveCount(3);
+    for (const tab of await comparisonTabs.all()) {
+      await expect(tab).toBeVisible();
     }
     await page
       .getByRole("tab", {

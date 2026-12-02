@@ -107,10 +107,12 @@ test.describe("team vacation calendar", { tag: "@lane-vacation" }, () => {
         page,
         "/vacationExport?period=custom&from=2030-11-01&until=2031-01-31"
       );
-      await expect(page.getByLabel(t("date.from"))).toHaveValue(
-        date("2030-11-01")
-      );
-      await expect(page.getByLabel(t("until"))).toHaveValue(date("2031-01-31"));
+      await expect(
+        page.getByRole("textbox", { name: t("date.from"), exact: true })
+      ).toHaveValue(date("2030-11-01"));
+      await expect(
+        page.getByRole("textbox", { name: t("until"), exact: true })
+      ).toHaveValue(date("2031-01-31"));
       await expect(chart.getByText(/2030/).first()).toBeVisible();
       await expect(chart.getByText(/2031/).first()).toBeVisible();
       await page.getByRole("button", { name: t("duration.next") }).click();
