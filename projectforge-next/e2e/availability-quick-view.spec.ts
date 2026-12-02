@@ -41,6 +41,15 @@ test.describe("availability quick view", { tag: "@parallel" }, () => {
     });
     await expect(chart).toBeVisible();
     await expect(chart.getByText(name)).toBeVisible();
+    // The view starts on Monday of this week: today's red line is in it, down through the person's row.
+    const todayLine = chart.getByTestId("absence-chart-today");
+    await expect(todayLine).toBeVisible();
+    const line = await todayLine.boundingBox();
+    const row = await chart.getByText(name).boundingBox();
+    expect(line && row && line.y < row.y).toBeTruthy();
+    expect(
+      line && row && line.y + line.height >= row.y + row.height - 1
+    ).toBeTruthy();
 
     // 8 weeks first; 4 asked for anew, from the beginning of this week.
     const answer = page.waitForResponse(

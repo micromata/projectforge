@@ -48,6 +48,7 @@ export function AvailabilityQuickViewChart({ view }: { view: TeamChartView }) {
     // `min-w-0`: a flex item would otherwise grow to the chart's width instead of letting it scroll.
     <figure className="chart-panel min-w-0 space-y-2 rounded-md border p-3">
       <AbsenceChartFrame
+        rowCount={rows.length}
         days={view.days}
         ariaLabel={t("vacation.quickView.title")}
         dayWidth={dayWidthOf(view.days.length)}

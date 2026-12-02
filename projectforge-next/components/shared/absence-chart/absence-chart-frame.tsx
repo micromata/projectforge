@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { HintTooltip } from "@/components/shared/hint-tooltip";
 import { useFormatContext } from "@/hooks/use-format";
 import { formatWeekdayShort, formatYearMonth } from "@/lib/format";
+import { todayOf } from "@/lib/user-zone";
 import { cn } from "@/lib/utils";
 import { monthSpans } from "./absence-chart-model";
 import { dayClassName, GRID_CELL, gridCell } from "./absence-chart-grid";
@@ -35,18 +36,22 @@ const STICKY_CORNER = {
  * @param role `img` (the form's chart, whose text alternative is the table of the substitutes' vacations below
  * it) or `group` for a chart that is its own text: the names and the labelled, focusable bars of the rows are
  * read, the axis is hidden from screen readers then (each bar names its dates).
+ * @param rowCount The rows passed as [children] (grid rows 3 to `rowCount + 2`): today's red line runs from the
+ * days' row down through all of them, above the bars and below the names staying at the left.
  */
 export function AbsenceChartFrame({
   days,
   ariaLabel,
   dayWidth = "normal",
   role = "img",
+  rowCount,
   children,
 }: {
   days: ChartDay[];
   ariaLabel: string;
   dayWidth?: ChartDayWidth;
   role?: "img" | "group";
+  rowCount: number;
   children: ReactNode;
 }) {
   const axisHidden = role === "group" ? true : undefined;
@@ -58,6 +63,9 @@ export function AbsenceChartFrame({
   const fit = dayWidth === "fit";
   const weekday = dayWidth === "normal" || dayWidth === "wide";
   const printNumbers = days.length <= PRINT_NUMBERS_MAX_DAYS;
+  // In the user's zone: near midnight another day than the machine's.
+  const today = todayOf(ctx);
+  const todayIndex = days.findIndex((day) => day.date === today);
   return (
     // Room beneath the rows for the scrollbar: an overlay one (macOS) is drawn over the content and would hide the
     // last row's bars. `fit` needs no scrolling at all: clipped, a rounding remainder of the columns would show a
@@ -113,7 +121,8 @@ export function AbsenceChartFrame({
                 GRID_CELL,
                 "flex flex-col items-center border-b tabular-nums",
                 dayClassName(day),
-                day.uncovered && "font-semibold text-destructive"
+                (day.uncovered || i === todayIndex) &&
+                  "font-semibold text-destructive"
               )}
               style={gridCell(2, i + 2)}
               aria-hidden={axisHidden}
@@ -136,6 +145,21 @@ export function AbsenceChartFrame({
           </HintTooltip>
         ))}
         {children}
+        {todayIndex >= 0 && (
+          <div
+            aria-hidden
+            data-testid="absence-chart-today"
+            className="pointer-events-none z-[15] flex justify-center [grid-column:var(--chart-col)] [grid-row:var(--chart-row)]"
+            style={
+              {
+                "--chart-row": `2 / ${rowCount + 3}`,
+                "--chart-col": `${todayIndex + 2} / ${todayIndex + 3}`,
+              } as CSSProperties
+            }
+          >
+            <div className="w-0.5 rounded-full bg-destructive" />
+          </div>
+        )}
       </div>
     </div>
   );
