@@ -24,12 +24,16 @@ function makeQueryClient() {
         // A refusal will not become an answer by asking again, and the three default attempts would
         // hold up what the page does about it — for a denied read that is a redirect, so the user
         // would sit in front of a spinner for seconds first (see useReadAccessGuard). The 403s that
-        // *are* worth repeating never reach here: rawRequest retries them itself.
-        retry: (failureCount, error) =>
-          error instanceof RsError &&
-          (error.status === 401 || error.status === 403)
-            ? false
-            : failureCount < 3,
+        // *are* worth repeating are retried by rawRequest itself; only a stale CSRF token it could not
+        // recover (the session still in flux after a server restart) is worth one more attempt here — one,
+        // as rawRequest has already tried twice, and a token that never fits (a proxy dropping the header)
+        // shouldn't keep the user waiting.
+        retry: (failureCount, error) => {
+          if (!(error instanceof RsError)) return failureCount < 3;
+          if (error.csrfTokenRequired) return failureCount < 1;
+          if (error.status === 401 || error.status === 403) return false;
+          return failureCount < 3;
+        },
       },
     },
   });

@@ -1,29 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useAppStatusSignal } from "@/hooks/use-app-status-signal";
 import { useAuth } from "@/hooks/use-auth";
 import { Spinner } from "@/components/shared/spinner";
+import { BASE_PATH } from "@/lib/config";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
-  // Capture the pathname at mount time so subsequent router.replace() calls
-  // (which update pathname to "/login") don't re-run the effect and overwrite
-  // the returnUrl with "/login".
-  const initialPathname = useRef(pathname);
   useAppStatusSignal();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      // The query string belongs to the target as well (e.g. the challenge of the app login, /appLogin?…).
-      // Read here and not via useSearchParams, which would need a Suspense boundary above this guard; the
-      // address bar still shows the requested url, as this runs before the redirect below.
-      const returnUrl = encodeURIComponent(
-        initialPathname.current + window.location.search
-      );
+      // The page the user is on, path and query string from the address bar at this moment: still the page
+      // (this runs before the redirect below), and it is the current one, not the one this guard mounted on
+      // (the guard sits in the layout and outlives every navigation inside the app). Not via usePathname /
+      // useSearchParams: the latter needs a Suspense boundary above this guard, and a dependency on either
+      // would re-run this effect once the redirect has made the address "/login". The query string belongs to
+      // the target as well (e.g. the challenge of the app login, /appLogin?…).
+      const { pathname, search } = window.location;
+      const path =
+        pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`)
+          ? pathname.slice(BASE_PATH.length) || "/"
+          : pathname;
+      const returnUrl = encodeURIComponent(path + search);
       router.replace(`/login?returnUrl=${returnUrl}`);
     }
   }, [isLoading, isAuthenticated, router]);
