@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ADDRESS_METADATA } from "@/lib/metadata/address.generated";
 import { fromMetadata } from "@/lib/validation/from-metadata";
+import { SOCIAL_PROFILE_TYPES } from "./social-profiles";
 
 /**
  * Mandatory and maximum length come from AddressDO through `lib/metadata/address.generated.ts`. Which fields the
@@ -52,6 +53,13 @@ export const addressSchema = z.object({
   division: m.nullableString("division"),
   positionText: m.nullableString("positionText"),
   website: m.nullableString("website"),
+  /** Stored as json in one column (AddressDO.socialProfiles), the DTO and the form hold the list. */
+  socialProfiles: z.array(
+    z.object({
+      type: z.enum(SOCIAL_PROFILE_TYPES),
+      value: z.string().max(500).nullable(),
+    })
+  ),
   businessPhone: m.nullableString("businessPhone"),
   mobilePhone: m.nullableString("mobilePhone"),
   fax: m.nullableString("fax"),

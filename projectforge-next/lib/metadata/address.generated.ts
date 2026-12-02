@@ -308,6 +308,12 @@ export const ADDRESS_METADATA = {
       required: false,
       maxLength: 20000,
     },
+    socialProfiles: {
+      dataType: "STRING",
+      i18nKey: "address.socialProfiles",
+      required: false,
+      maxLength: 10000,
+    },
     state: {
       dataType: "STRING",
       i18nKey: "address.state",

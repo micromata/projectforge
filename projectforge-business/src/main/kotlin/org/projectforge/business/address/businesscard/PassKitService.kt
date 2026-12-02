@@ -32,6 +32,7 @@ import org.bouncycastle.cms.CMSSignedDataGenerator
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoGeneratorBuilder
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.openssl.PEMParser
+import org.projectforge.business.address.SocialProfile
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.awt.RenderingHints
@@ -134,6 +135,9 @@ open class PassKitService {
         back("phone", translate("businessCard.businessPhone"), card.businessPhone, "PKDataDetectorTypePhoneNumber")
         back("mobile", translate("businessCard.mobilePhone"), card.mobilePhone, "PKDataDetectorTypePhoneNumber")
         back("web", translate("businessCard.website"), card.website, "PKDataDetectorTypeLink")
+        SocialProfile.clean(card.socialProfiles).forEachIndexed { index, profile ->
+            back("social$index", translate(profile.type.i18nKey), profile.href ?: profile.value, "PKDataDetectorTypeLink")
+        }
         val address = listOfNotNull(
             card.street.clean(), listOfNotNull(card.zipCode.clean(), card.city.clean()).joinToString(" ").clean(),
             card.country.clean(),

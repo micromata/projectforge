@@ -45,6 +45,15 @@ export interface BusinessCardPreview {
   withPhoto?: boolean;
 }
 
+/**
+ * A social media profile of a business card: the network (LINKEDIN, … OTHER) and the profile (url or user name).
+ * @server org.projectforge.business.address.SocialProfile
+ */
+export interface SocialProfile {
+  type: string;
+  value?: string | null;
+}
+
 /** The fields of a card the app shows. @server org.projectforge.business.address.businesscard.BusinessCard */
 export interface BusinessCard {
   id?: string | null;
@@ -62,6 +71,8 @@ export interface BusinessCard {
   mobilePhone?: string | null;
   fax?: string | null;
   website?: string | null;
+  /** @optionalRead Missing from servers before 9.2.18. */
+  socialProfiles?: SocialProfile[];
   street?: string | null;
   zipCode?: string | null;
   city?: string | null;

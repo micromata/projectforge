@@ -34,6 +34,7 @@ import org.projectforge.business.address.AddressExport
 import org.projectforge.business.address.AddressImageDO
 import org.projectforge.business.address.ImageType
 import org.projectforge.business.address.PersonalAddressDao
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.business.address.vcard.VCardUtils
 import org.projectforge.common.BeanHelper
 import org.projectforge.framework.i18n.translate
@@ -462,6 +463,9 @@ class AddressServicesRest {
                 "privateState" -> address.privateState = value
                 "privateCountry" -> address.privateCountry = value
                 "website" -> address.website = value
+                // Text of SocialProfile.toText: the profiles are added to the ones of the form, none removed.
+                "socialProfiles" -> address.socialProfiles =
+                    SocialProfile.merge(address.socialProfiles, SocialProfile.fromText(value)).toMutableList()
                 "comment" -> address.comment = value
                 // Additional VCard fields
                 "birthName" -> address.birthName = value
@@ -538,6 +542,16 @@ class AddressServicesRest {
                     "currentValue" to (dbValue?.toString() ?: "")
                 )
             }
+        }
+
+        // Not one of the properties (see AddressImportDTO): only the profiles the vCard adds are offered.
+        val currentProfiles = currentAddress?.let { SocialProfile.toText(it.readSocialProfiles()) }
+        vcfData.addedSocialProfiles(currentProfiles).takeIf { it.isNotEmpty() }?.let { added ->
+            fields["socialProfiles"] = mapOf(
+                "value" to SocialProfile.toText(added),
+                "confidence" to "high",
+                "currentValue" to (currentProfiles ?: ""),
+            )
         }
 
         log.info { "Converted VCF data to parsedData format: ${fields.size} fields" }

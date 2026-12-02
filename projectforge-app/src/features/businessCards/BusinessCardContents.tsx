@@ -28,6 +28,7 @@ import { formatIsoDay } from '../../core/i18n/dates';
 import { t } from '../../core/i18n/translations';
 import { BusinessCardInfo, filledFields } from './businessCards';
 import { useCardPhoto } from './businessCardsStore';
+import { socialProfileLabelKey } from '../addresses/address';
 
 /**
  * The small control list below the QR code: every field (and the photo) the card really contains, as in the web
@@ -42,6 +43,16 @@ export function BusinessCardContents({ info }: { info: BusinessCardInfo }) {
       value: <Text style={styles.value}>{field === 'birthday' ? formatIsoDay(value) : value}</Text>,
     }),
   );
+  (card.socialProfiles ?? []).forEach((profile, index) => {
+    const value = profile.value?.trim();
+    if (value) {
+      rows.push({
+        key: `social-${index}`,
+        label: t(socialProfileLabelKey(profile.type)),
+        value: <Text style={styles.value}>{value}</Text>,
+      });
+    }
+  });
   if (preview.withPhoto) {
     const label = t('businessCard.includePhoto');
     rows.push({

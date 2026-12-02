@@ -31,6 +31,7 @@ import org.projectforge.business.address.AddressImageDao
 import org.projectforge.business.address.AddressUserMatcher
 import org.projectforge.business.address.ContactImageUrl
 import org.projectforge.business.address.ImageType
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.business.user.service.UserPrefService
 import org.projectforge.common.i18n.UserException
 import org.projectforge.framework.persistence.jpa.PfPersistenceService
@@ -167,8 +168,10 @@ open class BusinessCardService {
         )
         val birthdayValid = card.birthday.isNullOrBlank() ||
                 BusinessCardVCard.parseBirthday(card.birthday) != null
+        val socialProfilesValid = card.socialProfiles.size <= SocialProfile.MAX_ENTRIES &&
+                card.socialProfiles.all { (it.value?.length ?: 0) <= SocialProfile.MAX_VALUE_LENGTH }
         if (texts.any { (it?.length ?: 0) > MAX_LENGTH } || (card.comment?.length ?: 0) > MAX_COMMENT_LENGTH ||
-            !birthdayValid
+            !birthdayValid || !socialProfilesValid
         ) {
             throw UserException(ERROR_INVALID_FIELD)
         }
@@ -321,6 +324,7 @@ open class BusinessCardService {
                 it.mobilePhone = address.mobilePhone
                 it.fax = address.fax
                 it.website = address.website
+                it.socialProfiles = address.readSocialProfiles().toMutableList()
                 it.street = address.addressText
                 it.zipCode = address.zipCode
                 it.city = address.city

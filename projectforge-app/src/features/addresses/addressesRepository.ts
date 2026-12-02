@@ -27,7 +27,7 @@ import type { AppAddressList } from '@projectforge/shared/rs/address';
 import type { ApiClient } from '../../core/api/apiClient';
 import { ApiException } from '../../core/api/apiException';
 import { withQuery } from '../../core/api/query';
-import { AddressBook, addressBook, AppAddress, mergeAddressBook } from './address';
+import { ADDRESS_DATA_VERSION, AddressBook, addressBook, AppAddress, mergeAddressBook } from './address';
 import { vCardWithPhoto } from './vCard';
 
 /** The part of JsonCache the repository uses. */
@@ -100,13 +100,19 @@ export class AddressesRepository {
     );
     // The server sends vCards now, the stored addresses have none: the changes alone wouldn't bring them.
     if (list.withVCards && !stored.withVCards) return null;
+    // Likewise for fields of a newer data version (the social profiles), as far as this app knows them.
+    if (dataVersionOf(list) > (stored.dataVersion ?? 1)) return null;
     const book = mergeAddressBook(stored, list.timestamp, list.ids, list.addresses, list.favoriteIds ?? []);
-    return book && { ...book, withVCards: list.withVCards === true };
+    return book && { ...book, withVCards: list.withVCards === true, dataVersion: dataVersionOf(list) };
   }
 
   private async loadAll(): Promise<AddressBook> {
     const list = await this.api.get<AppAddressList>(`${AddressesRepository.PATH}/appList`);
-    return { ...addressBook(list.timestamp, list.addresses, list.favoriteIds ?? []), withVCards: list.withVCards === true };
+    return {
+      ...addressBook(list.timestamp, list.addresses, list.favoriteIds ?? []),
+      withVCards: list.withVCards === true,
+      dataVersion: dataVersionOf(list),
+    };
   }
 
   /**
@@ -165,4 +171,9 @@ export class AddressesRepository {
       if (!current.has(name)) this.images.delete(name);
     }
   }
+}
+
+/** The data version of [list], at most the one this app knows: a newer one brings nothing it could show. */
+function dataVersionOf(list: AppAddressList): number {
+  return Math.min(list.dataVersion ?? 1, ADDRESS_DATA_VERSION);
 }

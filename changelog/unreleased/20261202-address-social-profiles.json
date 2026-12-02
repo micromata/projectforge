@@ -1,0 +1,19 @@
+{
+  "type": "added",
+  "en": "Addresses",
+  "de": "Adressen",
+  "items": [
+    {
+      "en": "Social media profiles (LinkedIn, XING, Instagram, Mastodon, GitHub and more): any number per address, shown as links and found by the search.",
+      "de": "Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub und weitere): beliebig viele je Adresse, als Links angezeigt und von der Suche gefunden."
+    },
+    {
+      "en": "The profiles are part of the vCard (export, CardDAV, the vCard import) and of the Excel export; a profile url in a pasted signature is offered as a profile, not as the website.",
+      "de": "Die Profile sind Teil der vCard (Export, CardDAV, vCard-Import) und des Excel-Exports; eine Profil-URL in einer eingefügten Signatur wird als Profil angeboten, nicht als Webseite."
+    },
+    {
+      "en": "My business cards: the social media profiles are taken over from the address and are part of the QR code and the wallet pass.",
+      "de": "Meine Visitenkarten: Die Social-Media-Profile werden aus der Adresse übernommen und sind Teil des QR-Codes und des Wallet-Passes."
+    }
+  ]
+}

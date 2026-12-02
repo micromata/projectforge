@@ -203,6 +203,20 @@ open class AddressDO : DefaultBaseDO(), DisplayNameCapable {
     open var website: String? = null
 
     /**
+     * The social media profiles (LinkedIn, XING, Instagram …) as json, see [readSocialProfiles] and [SocialProfile].
+     */
+    @PropertyInfo(i18nKey = "address.socialProfiles")
+    @FullTextField(valueBridge = ValueBridgeRef(type = HibernateSearchSocialProfilesBridge::class))
+    @get:Column(name = "social_profiles", length = 10000)
+    open var socialProfiles: String? = null
+
+    fun readSocialProfiles(): List<SocialProfile> = SocialProfile.read(socialProfiles)
+
+    fun writeSocialProfiles(list: Collection<SocialProfile>?) {
+        socialProfiles = SocialProfile.write(list)
+    }
+
+    /**
      * @return The communication will take place in this language.
      */
     @PropertyInfo(i18nKey = "address.communicationLanguage")

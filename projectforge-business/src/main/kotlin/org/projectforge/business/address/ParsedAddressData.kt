@@ -49,5 +49,7 @@ data class ParsedAddressData(
     var email: String? = null,
     var privateEmail: String? = null,
     var website: String? = null,
+    /** The social media profiles found (SocialProfile.toText): urls of LinkedIn, XING … are no website. */
+    var socialProfiles: String? = null,
     var comment: String? = null
 )

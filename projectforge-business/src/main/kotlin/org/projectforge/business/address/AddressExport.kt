@@ -62,6 +62,7 @@ open class AddressExport {
         registerAdditionalCols(sheet) // Used by AddressCampaignValueExport
         register(sheet, "email", ExcelUtils.Size.EMAIL)
         register(sheet, "website")
+        register(sheet, "socialProfiles", ExcelUtils.Size.EXTRA_LONG)
 
         register(sheet, "address.addressText", "mailingAddressText")
         register(sheet, "address.addressText2", "mailingAddressText2")
@@ -186,7 +187,11 @@ open class AddressExport {
             for (address in list) {
                 address ?: continue
                 val row = sheet.createRow()
-                ExcelUtils.autoFill(row, address, "communicationLanguage")
+                ExcelUtils.autoFill(row, address, "communicationLanguage", "socialProfiles")
+                // One line per profile ("LinkedIn: https://…"), not the stored json.
+                row.getCell("socialProfiles")?.setCellValue(
+                    address.readSocialProfiles().joinToString("\n") { "${translate(it.type.i18nKey)}: ${it.value}" }
+                )
                 val lang =
                     LanguageConverter.getLanguageAsString(address.communicationLanguage, ThreadLocalUserContext.locale)
                 row.getCell("communicationLanguage")!!.setCellValue(lang)

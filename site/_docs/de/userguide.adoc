@@ -556,6 +556,16 @@ Eigentümer und kann mit Benutzern und Gruppen geteilt werden, mit *Vollzugriff*
 auf alle Adressen dieses Adressbuchs) oder *Nur lesend*. Eine Adresse kann zu mehreren Adressbüchern
 gehören. Adressen ohne Adressbuch gehören zum globalen Adressbuch.
 
+[[social_media_profiles]]
+=== Social-Media-Profile
+
+Eine Adresse kann beliebig viele Social-Media-Profile haben (*Social Media* bei den geschäftlichen Kontaktdaten der
+Bearbeitungsseite): Netzwerk wählen (LinkedIn, XING, Instagram, Facebook, X, Mastodon, Bluesky, GitHub, YouTube, TikTok
+oder Sonstiges) und die URL des Profils oder nur den Benutzernamen eingeben, z. B. `jane-doe` für LinkedIn oder
+`@jane@mastodon.social` für Mastodon. Die Ansicht der Adresse zeigt jedes Profil als Link, und die Suche findet eine
+Adresse über ihre Profile. Die Profile sind Teil des vCard-Exports und von CardDAV (Apple Kontakte zeigt sie an)
+sowie des Excel-Exports.
+
 [[reverse_search_of_phone_numbers]]
 === Rückwärtssuche von Telefonnummern
 
