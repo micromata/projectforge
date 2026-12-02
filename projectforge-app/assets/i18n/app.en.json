@@ -58,7 +58,7 @@
   "app.settings.railSide.left": "Left",
   "app.settings.railSide.right": "Right",
   "app.settings.openInApp": "Open in the app",
-  "app.settings.openInApp.info": "These menu entries of the web pages switch to the tab of the app. Switched off, the web version stays, e.g. if the app's version doesn't work with the server.",
+  "app.settings.openInApp.info": "These menu entries of the web pages switch to the app. Switched off, the web version stays, e.g. if the app's version doesn't work with the server.",
   "app.log.title": "Log",
   "app.log.settingsInfo": "What the app did (login, requests, pages), e.g. for a support request.",
   "app.log.info": "Kept only in memory and for at most one day. Passwords, tokens and cookie values are never written.",

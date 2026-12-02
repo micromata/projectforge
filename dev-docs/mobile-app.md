@@ -65,6 +65,14 @@ A phone books in a few taps, so the tab "Time sheets" (`src/features/timesheets/
 - The list of next (`/next/timesheet`) switches to this tab (`core/web/nativePage.ts`, switchable in the settings of the
   app); a single booking opened by a link (`/next/timesheet/5`) stays in the web pages.
 
+## Business cards
+
+No tab of their own (the first one in older versions): the header of the address book has a call to action
+(`HeaderButton` of `core/ui/ScreenHeader.tsx`) to the own cards, which opens the QR code of the only card at once,
+else the list (`/my-cards`, also for none or an error; `cardsTarget` of `businessCardsStore.ts`). The address book
+loads the cards already, so the only one opens at once, also offline from the cache. A link of the pages to
+`/next/myBusinessCards` opens the list too. A stored last tab `cards` of an older version starts in the address book.
+
 ## Login
 
 Native passkeys would need the domain of every installation associated with the app (Associated Domains,

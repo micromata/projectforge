@@ -50,8 +50,10 @@ test('the navigation in landscape at the left unless chosen right', () => {
   expect(settingsFromJson({ railSide: 'top' }).railSide).toBe('left');
 });
 
-test('the start in the tab used last, the business cards at first', () => {
-  expect(settingsFromJson(null).lastTab).toBe('cards');
+test('the start in the tab used last, the address book at first', () => {
+  expect(settingsFromJson(null).lastTab).toBe('addresses');
   expect(settingsFromJson({ lastTab: 'timesheets' }).lastTab).toBe('timesheets');
-  expect(settingsFromJson({ lastTab: 'gone' }).lastTab).toBe('cards');
+  expect(settingsFromJson({ lastTab: 'gone' }).lastTab).toBe('addresses');
+  // The tab of the business cards of older versions is gone: they are in the address book now.
+  expect(settingsFromJson({ lastTab: 'cards' }).lastTab).toBe('addresses');
 });

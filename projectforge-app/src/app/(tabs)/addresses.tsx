@@ -27,12 +27,17 @@ import { View } from 'react-native';
 
 import { AddressesScreen } from '../../features/addresses/AddressesScreen';
 import { addresses } from '../../features/addresses/addressesStore';
+import { cardsTarget, useBusinessCards } from '../../features/businessCards/businessCardsStore';
 import { AlertBanner } from '../../features/home/AlertBanner';
 import { webTabs } from '../../features/web/webTabs';
 
-/** The address book; addresses are created and edited in the web pages. Synced silently when the tab is opened. */
+/**
+ * The address book; addresses are created and edited in the web pages. Synced silently when the tab is opened. Its
+ * header leads to the own business cards (loaded here already, so the only one opens at once, also offline).
+ */
 export default function AddressesTab() {
   const router = useRouter();
+  const cards = useBusinessCards();
   const focused = useIsFocused();
   useEffect(() => {
     if (focused) addresses.refreshIfStale();
@@ -45,6 +50,11 @@ export default function AddressesTab() {
         onCreate={() => {
           webTabs.open('pages', '/next/address/new');
           router.navigate('/pages');
+        }}
+        onShowCards={() => {
+          const target = cardsTarget(cards);
+          if (target === 'list') router.push('/my-cards');
+          else router.push({ pathname: '/card/[id]', params: { id: target.card } });
         }}
       />
     </View>

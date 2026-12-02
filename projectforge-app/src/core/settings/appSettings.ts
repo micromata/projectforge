@@ -42,10 +42,10 @@ export interface AppSettings {
 export type RailSide = 'left' | 'right';
 
 /** The tabs of the logged-in app (the routes of `src/app/(tabs)/`). */
-export const APP_TABS = ['cards', 'addresses', 'timesheets', 'pages', 'chat'] as const;
+export const APP_TABS = ['addresses', 'timesheets', 'pages', 'chat'] as const;
 export type AppTab = (typeof APP_TABS)[number];
 
-const DEFAULTS: AppSettings = { webVersion: [], railSide: 'left', lastTab: 'cards' };
+const DEFAULTS: AppSettings = { webVersion: [], railSide: 'left', lastTab: 'addresses' };
 
 /** True if a link of the web pages to [page] switches to the tab of the app. */
 export const opensInApp = (settings: AppSettings, page: NativePage) => !settings.webVersion.includes(page);
@@ -60,7 +60,8 @@ export function settingsFromJson(json: unknown): AppSettings {
   return {
     webVersion: Array.isArray(pages) ? pages.filter((it): it is NativePage => NATIVE_PAGES.includes(it)) : [],
     railSide: railSide === 'right' ? 'right' : 'left',
-    lastTab: APP_TABS.find((it) => it === lastTab) ?? 'cards',
+    // Also the tab of the business cards of older versions, now in the address book.
+    lastTab: APP_TABS.find((it) => it === lastTab) ?? 'addresses',
   };
 }
 

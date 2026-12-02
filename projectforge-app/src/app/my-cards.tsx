@@ -22,25 +22,26 @@
 /////////////////////////////////////////////////////////////////////////////
 
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BusinessCardsScreen } from '../../features/businessCards/BusinessCardsScreen';
-import { AlertBanner } from '../../features/home/AlertBanner';
-import { webTabs } from '../../features/web/webTabs';
+import { BusinessCardsScreen } from '../features/businessCards/BusinessCardsScreen';
+import { webTabs } from '../features/web/webTabs';
+import { useClose } from './_layout';
 
-/** The own business cards; created and edited in the web pages. */
-export default function CardsTab() {
+/** The own business cards, opened from the address book; created and edited in the web pages. */
+export default function MyCards() {
   const router = useRouter();
+  const close = useClose();
   return (
-    <View style={{ flex: 1 }}>
-      <AlertBanner />
+    <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right', 'bottom']}>
       <BusinessCardsScreen
+        onBack={close}
         onShowCard={(id) => router.push({ pathname: '/card/[id]', params: { id } })}
         onCreate={() => {
           webTabs.open('pages', '/next/myBusinessCards');
-          router.navigate('/pages');
+          router.dismissTo('/pages');
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 }

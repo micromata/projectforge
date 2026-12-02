@@ -154,7 +154,6 @@ export default function TabsLayout() {
           }}
           tabBar={(props) => <TabBar {...props} issue={issue} rail={rail} onSize={setBar} />}
         >
-          <Tabs.Screen name="cards" />
           <Tabs.Screen name="addresses" />
           <Tabs.Screen name="timesheets" />
           <Tabs.Screen name="pages" />

@@ -51,7 +51,6 @@ export type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['ta
 
 /** The tabs of the app: route name → icon, label and the web tab it shows (if it is one). */
 export const TABS: Record<string, { icon: IconName; label: () => string; webTab?: WebTab }> = {
-  cards: { icon: 'id-card-outline', label: () => t('menu.myBusinessCards') },
   addresses: { icon: 'people-outline', label: () => t('menu.addressList') },
   timesheets: { icon: 'time-outline', label: () => t('timesheet.title.heading') },
   pages: { icon: 'globe-outline', label: () => t('app.web'), webTab: 'pages' },
@@ -101,12 +100,12 @@ export function TabBar({
   // The other logins' open notifications, at the menu with the server switch.
   const otherOpen = useOtherServers().reduce((sum, it) => sum + it.openCount, 0);
 
-  // The chat switched off on the server while it is shown: back to the business cards.
+  // The chat switched off on the server while it is shown: back to the address book.
   const chatOff = focused === 'chat' && status != null && !chatEnabled(status);
-  const cardsKey = state.routes.find((it) => it.name === 'cards')?.key;
+  const addressesKey = state.routes.find((it) => it.name === 'addresses')?.key;
   useEffect(() => {
-    if (chatOff && cardsKey) navigateToTab(cardsKey);
-  }, [chatOff, cardsKey, navigateToTab]);
+    if (chatOff && addressesKey) navigateToTab(addressesKey);
+  }, [chatOff, addressesKey, navigateToTab]);
 
   // The app starts with the tab shown last, also if it was reached by a link or a push.
   useEffect(() => {

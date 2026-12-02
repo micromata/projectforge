@@ -58,7 +58,7 @@
   "app.settings.railSide.left": "Links",
   "app.settings.railSide.right": "Rechts",
   "app.settings.openInApp": "In der App öffnen",
-  "app.settings.openInApp.info": "Diese Menüpunkte der Webseiten wechseln auf den Tab der App. Ausgeschaltet bleibt die Webversion, z. B. falls die App-Version mit dem Server nicht funktioniert.",
+  "app.settings.openInApp.info": "Diese Menüpunkte der Webseiten wechseln in die App. Ausgeschaltet bleibt die Webversion, z. B. falls die App-Version mit dem Server nicht funktioniert.",
   "app.log.title": "Protokoll",
   "app.log.settingsInfo": "Was die App getan hat (Anmeldung, Anfragen, Seiten), z. B. für eine Supportanfrage.",
   "app.log.info": "Wird nur im Speicher und höchstens einen Tag aufbewahrt. Passwörter, Tokens und Cookie-Werte werden nie geschrieben.",

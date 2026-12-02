@@ -36,7 +36,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 jest.mock('expo-router', () => ({ Tabs: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('../../../core/settings/appSettings', () => ({
-  APP_TABS: ['cards', 'addresses', 'timesheets', 'pages', 'chat'],
+  APP_TABS: ['addresses', 'timesheets', 'pages', 'chat'],
   appSettings: { setLastTab: jest.fn() },
 }));
 jest.mock('../../../core/status/userStatus', () => ({
@@ -57,7 +57,7 @@ jest.mock('../../web/webTabs', () => ({
   webTabs: { handle: () => mockWeb.handle, setMenu: jest.fn() },
 }));
 
-const ROUTES = ['cards', 'addresses', 'timesheets', 'pages', 'chat'].map((name) => ({ key: name, name }));
+const ROUTES = ['addresses', 'timesheets', 'pages', 'chat'].map((name) => ({ key: name, name }));
 
 /** The bar (or the [rail]) on the tab [focused] in a window [width] wide. */
 async function renderBar(focused: string, width = 393, rail: 'left' | 'right' | null = null) {
@@ -78,7 +78,7 @@ beforeEach(() => {
 });
 
 test('no back on a native tab', async () => {
-  await renderBar('cards');
+  await renderBar('addresses');
   expect(screen.queryByLabelText('Back')).toBeNull();
 });
 
@@ -95,14 +95,15 @@ test('back goes back in the pages of the tab', async () => {
 });
 
 test('forward only if the bar has room for it', async () => {
-  await renderBar('pages', 393);
+  // Four tabs, back, forward, bell and menu: 8 × 44 + 8 = 360 pt, room on every phone.
+  await renderBar('pages', 359);
   expect(screen.queryByLabelText('Forward')).toBeNull();
-  await renderBar('pages', 440);
+  await renderBar('pages', 375);
   expect(screen.getByLabelText('Forward')).toBeTruthy();
 });
 
 test('in the rail forward only if the height has room for it', async () => {
-  mockHeight.current = 375;
+  mockHeight.current = 340;
   await renderBar('pages', 800, 'left');
   expect(screen.getByLabelText('Back')).toBeTruthy();
   expect(screen.queryByLabelText('Forward')).toBeNull();
