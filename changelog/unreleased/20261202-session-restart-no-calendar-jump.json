@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "After a restart of the server, returning to an open tab no longer shows \"no access\" and jumps to the calendar; a login brings back the page shown last.",
+  "de": "Nach einem Neustart des Servers zeigt die Rückkehr in einen offenen Tab nicht mehr „Kein Zugriff“ und springt nicht mehr in den Kalender; eine Anmeldung führt zurück auf die zuletzt angezeigte Seite."
+}
