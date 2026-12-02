@@ -44,6 +44,8 @@ export interface DataTransferArea {
   userWantsToObserve?: boolean | null;
   /** The logged-in user observes the area and didn't see uploads of others yet (list only). */
   unread?: boolean | null;
+  /** The number of files uploaded by others since the logged-in observer opened the area last (list only). */
+  unreadCount?: number | null;
   accessGroups?: DataTransferRef[] | null;
   /** The groups' names, in the file view followed by their members. */
   accessGroupsAsString?: string | null;

@@ -9,7 +9,7 @@ import {
 import { DataTransferCapacityBar } from "./datatransfer-capacity-bar";
 import { DataTransferExternalAccess } from "./datatransfer-external-access";
 import { DataTransferListActions } from "./datatransfer-list-actions";
-import { DataTransferUnreadPill } from "./datatransfer-unread-pill";
+import { DataTransferUnreadBadge } from "./datatransfer-unread-badge";
 import {
   dataTransferSchema,
   DATA_TRANSFER_FIELDS,
@@ -55,12 +55,12 @@ export const DATA_TRANSFER_PAGE = definePage<
       // The observed areas with uploads of others not seen yet (the menu badge counts them).
       id: "unread",
       labelKey: "plugins.datatransfer.unread._",
-      accessor: (row) => (row.unread ? 1 : 0),
+      accessor: (row) => row.unreadCount ?? 0,
       sortable: false,
       filterKind: null,
       size: 110,
       cell: (ctx) => (
-        <DataTransferUnreadPill unread={ctx.row.original.unread} />
+        <DataTransferUnreadBadge count={ctx.row.original.unreadCount} />
       ),
     },
     { name: "created", size: 130 },

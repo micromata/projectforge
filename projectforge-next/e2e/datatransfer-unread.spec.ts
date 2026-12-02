@@ -110,12 +110,12 @@ test.describe("data transfer read state", { tag: "@parallel" }, () => {
       await upload(seedRequest, areaId, first);
       expect(await menuCounter(page)).toBe(before + 1);
 
-      // The list marks the area.
+      // The list counts the new uploads of the area.
       await goto(page, "/datatransfer");
       const areaRow = page.getByRole("row").filter({ hasText: areaName });
       await expect(
-        areaRow.getByText(t("plugins.datatransfer.unread._"), { exact: true })
-      ).toBeVisible();
+        areaRow.getByLabel(t("plugins.datatransfer.unread._"), { exact: true })
+      ).toHaveText("1");
 
       // Opened: the file is new, the area is read.
       await openFromList(page, areaId, areaName);
