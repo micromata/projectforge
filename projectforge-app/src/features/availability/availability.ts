@@ -35,21 +35,28 @@ export const WEEKS = [4, 8, 12] as const;
 export type Weeks = (typeof WEEKS)[number];
 export const DEFAULT_WEEKS: Weeks = 8;
 
-/** A day of a person's bar: the day itself and what lies on it. */
-export interface DayCell {
-  date: string;
-  /** Not a working day: a weekend or ([holiday]) a holiday. */
-  off: boolean;
-  holiday?: string;
-  /** A vacation on the day, approved or still in progress; [half] only half the day. */
-  vacation?: 'approved' | 'pending';
-  half?: boolean;
-  /** An availability entry of not being available (away as on vacation). */
-  absent?: boolean;
-  /** An availability entry of being reachable (remote, if needed): there, but maybe not at the desk. */
-  reachable?: boolean;
-  /** The first day of a week (a line in the bar). */
-  weekStart: boolean;
+/** The kind of a bar: a vacation (approved or in progress), not available, reachable (remote, if needed). */
+export type BarKind = 'vacation' | 'vacationPending' | 'absent' | 'reachable';
+
+/**
+ * A bar of a person's row over the days [first] to [last] (indices of the days shown, inclusive); [halfStart] /
+ * [halfEnd]: a half vacation day at that end (the bar starts or ends in the middle of the day).
+ */
+export interface ChartBar {
+  key: string;
+  kind: BarKind;
+  first: number;
+  last: number;
+  halfStart: boolean;
+  halfEnd: boolean;
+}
+
+/** A month above the days: its name and the days of it shown ([first], [count]). */
+export interface MonthSpan {
+  key: string;
+  label: string;
+  first: number;
+  count: number;
 }
 
 /** An absence as a line of text below the bar, sorted by its start. */
@@ -65,10 +72,6 @@ export interface AbsenceLine {
 const isoOf = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** The days `yyyy-MM-dd` are compared as strings. */
-const within = (date: string, start?: string | null, end?: string | null) =>
-  start != null && end != null && start <= date && date <= end;
-
 const shown = (vacation: VacationExportVacation) => vacation.status !== 'REJECTED';
 
 /** The day `yyyy-MM-dd` in the language of the user, short: "12.12." (de), "12/12" (en). */
@@ -82,32 +85,68 @@ export function periodText(start: string, end: string): string {
   return start === end ? shortDay(start) : `${shortDay(start)}–${shortDay(end)}`;
 }
 
-/** The bar of [row] over [days]. */
-export function dayCells(row: VacationExportRow, days: VacationChartDay[]): DayCell[] {
-  const vacations = row.vacations.filter(shown);
-  const availabilities = row.availabilities ?? [];
-  return days.map((day) => {
-    const date = new Date(`${day.date}T12:00:00`);
-    const cell: DayCell = {
-      date: day.date,
-      off: !day.workingDay || day.holiday != null,
-      holiday: day.holiday ?? undefined,
-      weekStart: date.getDay() === 1,
-    };
-    const vacation = vacations.find((it) => within(day.date, it.startDate, it.endDate));
-    if (vacation) {
-      cell.vacation = vacation.status === 'APPROVED' ? 'approved' : 'pending';
-      cell.half =
-        (vacation.halfDayBegin && vacation.startDate === day.date) ||
-        (vacation.halfDayEnd && vacation.endDate === day.date);
-    }
-    for (const availability of availabilities) {
-      if (!within(day.date, availability.startDate, availability.endDate)) continue;
-      if (availability.absent) cell.absent = true;
-      else cell.reachable = true;
-    }
-    return cell;
+/** The indices of the days from [start] to [end] within [days] (cut to them), null if outside. */
+function span(days: VacationChartDay[], start?: string | null, end?: string | null): [number, number] | null {
+  if (start == null || end == null || days.length === 0) return null;
+  const first = days.findIndex((day) => day.date >= start);
+  if (first < 0 || days[first].date > end) return null;
+  let last = first;
+  while (last + 1 < days.length && days[last + 1].date <= end) last++;
+  return [first, last];
+}
+
+/** The bars of [row] over [days]: its vacations (not the rejected ones) and its availability entries. */
+export function chartBars(row: VacationExportRow, days: VacationChartDay[]): ChartBar[] {
+  const bars: ChartBar[] = [];
+  row.vacations.filter(shown).forEach((vacation, index) => {
+    const range = span(days, vacation.startDate, vacation.endDate);
+    if (range == null) return;
+    bars.push({
+      key: `v${index}`,
+      kind: vacation.status === 'APPROVED' ? 'vacation' : 'vacationPending',
+      first: range[0],
+      last: range[1],
+      halfStart: vacation.halfDayBegin && vacation.startDate === days[range[0]].date,
+      halfEnd: vacation.halfDayEnd && vacation.endDate === days[range[1]].date,
+    });
   });
+  (row.availabilities ?? []).forEach((availability, index) => {
+    const range = span(days, availability.startDate, availability.endDate);
+    if (range == null) return;
+    bars.push({
+      key: `a${index}`,
+      kind: availability.absent ? 'absent' : 'reachable',
+      first: range[0],
+      last: range[1],
+      halfStart: false,
+      halfEnd: false,
+    });
+  });
+  return bars;
+}
+
+/** The months of [days], each with its days shown: "Dezember 2026". */
+export function monthSpans(days: VacationChartDay[]): MonthSpan[] {
+  const spans: MonthSpan[] = [];
+  days.forEach((day, index) => {
+    const key = day.date.slice(0, 7);
+    const current = spans[spans.length - 1];
+    if (current?.key === key) {
+      current.count++;
+      return;
+    }
+    const [year, month] = key.split('-').map(Number);
+    const label = new Date(year, month - 1, 1).toLocaleDateString(i18n.locale, { month: 'long', year: 'numeric' });
+    spans.push({ key, label, first: index, count: 1 });
+  });
+  return spans;
+}
+
+/** The day of the month and the short weekday of [iso]: ["7", "Mo"]. */
+export function dayLabels(iso: string): [string, string] {
+  const [year, month, day] = iso.split('-').map(Number);
+  const weekday = new Date(year, month - 1, day).toLocaleDateString(i18n.locale, { weekday: 'short' });
+  return [String(day), weekday.replace(/\.$/, '').slice(0, 2)];
 }
 
 function statusText(status?: string | null): string | null {

@@ -21,24 +21,34 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-import type { VacationExportRef } from '@projectforge/shared/rs/availability';
-import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { VacationExportRef } from "@projectforge/shared/rs/availability";
+import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { errorText, t } from '../../core/i18n/translations';
-import { useColors } from '../../core/ui/colors';
-import { ErrorView } from '../../core/ui/ErrorView';
-import { HeaderAction, ScreenHeader } from '../../core/ui/ScreenHeader';
-import { Weeks, WEEKS } from './availability';
-import { availability, useAvailability } from './availabilityStore';
-import { PersonAvailability } from './PersonAvailability';
-import { PersonSearchSheet } from './PersonSearchSheet';
+import { errorText, t } from "../../core/i18n/translations";
+import { useColors } from "../../core/ui/colors";
+import { ErrorView } from "../../core/ui/ErrorView";
+import { HeaderAction, ScreenHeader } from "../../core/ui/ScreenHeader";
+import { Weeks, WEEKS } from "./availability";
+import { availability, useAvailability } from "./availabilityStore";
+import { AbsenceList } from "./AbsenceList";
+import { AvailabilityChart } from "./AvailabilityChart";
+import { PersonSearchSheet } from "./PersonSearchSheet";
 
 /**
  * The availability of persons, as next's quick view "Verfügbarkeit auf einen Blick": the persons chosen last (chips,
- * × removes one; "+" searches for more, [me] adds the user with one tap) and the period of 4, 8 or 12 weeks, then per
- * person the bar of the days and the absences as text. Nothing of it is stored on the server.
+ * wrapping so that "+" stays in view; only the × removes one, "+" searches for more, [me] adds the user with one tap)
+ * and the period of 4, 8 or 12 weeks, then the chart of the persons' absences (as next's team chart) and below it their
+ * absences as text. Nothing of it is stored on the server.
  */
 export function AvailabilityScreen({ me }: { me: VacationExportRef | null }) {
   const colors = useColors();
@@ -56,64 +66,85 @@ export function AvailabilityScreen({ me }: { me: VacationExportRef | null }) {
 
   let body;
   if (persons.length === 0) {
-    body = <Text style={[styles.hint, { color: colors.textMuted }]}>{t('vacation.quickView.selectHint')}</Text>;
+    body = (
+      <Text style={[styles.hint, { color: colors.textMuted }]}>
+        {t("vacation.quickView.selectHint")}
+      </Text>
+    );
   } else if (state.view == null) {
     body = state.error ? (
-      <ErrorView message={errorText(state.error)} onRetry={() => void availability.refresh()} />
+      <ErrorView
+        message={errorText(state.error)}
+        onRetry={() => void availability.refresh()}
+      />
     ) : (
       <ActivityIndicator style={styles.fill} />
     );
   } else {
     const { view, fromCache } = state.view;
     body = (
-      <FlatList
-        data={view.rows}
-        keyExtractor={(row) => String(row.user.id)}
-        contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void pullToRefresh()} />}
-        ListHeaderComponent={
-          fromCache || state.error ? (
-            <Text style={[styles.notice, { color: colors.danger }]}>
-              {fromCache ? t('app.availability.offline') : errorText(state.error)}
-            </Text>
-          ) : undefined
+      <ScrollView
+        style={styles.fill}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void pullToRefresh()}
+          />
         }
-        renderItem={({ item }) => <PersonAvailability row={item} days={view.days} />}
-      />
+      >
+        {(fromCache || state.error != null) && (
+          <Text style={[styles.notice, { color: colors.danger }]}>
+            {fromCache ? t("app.availability.offline") : errorText(state.error)}
+          </Text>
+        )}
+        <AvailabilityChart rows={view.rows} days={view.days} />
+        <AbsenceList rows={view.rows} />
+      </ScrollView>
     );
   }
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
-      <ScreenHeader title={t('availability.title')}>
+      <ScreenHeader title={t("availability.title")}>
         {state.loading && <ActivityIndicator />}
-        <HeaderAction icon="refresh" label={t('refresh')} onPress={() => void availability.refresh()} />
+        <HeaderAction
+          icon="refresh"
+          label={t("refresh")}
+          onPress={() => void availability.refresh()}
+        />
       </ScreenHeader>
-      <ScrollView
-        horizontal
-        style={styles.chipsScroll}
-        contentContainerStyle={styles.chips}
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={styles.chips}>
         {persons.map((person) => (
-          <Chip
+          <PersonChip
             key={person.id}
-            label={person.displayName ?? ''}
-            icon="close"
-            accessibilityLabel={t('app.availability.remove', person.displayName ?? '')}
-            onPress={() => availability.remove(person.id)}
+            name={person.displayName ?? ""}
+            onRemove={() => availability.remove(person.id)}
           />
         ))}
         {me && !chosen.includes(me.id) && (
-          <Chip label={t('app.availability.me')} icon="person-add-outline" onPress={() => availability.add(me)} outlined />
+          <ActionChip
+            label={t("app.availability.me")}
+            icon="person-add-outline"
+            onPress={() => availability.add(me)}
+          />
         )}
-        <Chip label={t('app.availability.add')} icon="add" onPress={() => setSearching(true)} outlined />
-      </ScrollView>
+        <ActionChip
+          label={t("app.availability.add")}
+          icon="add"
+          onPress={() => setSearching(true)}
+        />
+      </View>
       <View style={styles.weeksRow}>
-        <Text style={[styles.weeksLabel, { color: colors.textMuted }]}>{t('vacation.quickView.weeks')}</Text>
+        <Text style={[styles.weeksLabel, { color: colors.textMuted }]}>
+          {t("vacation.quickView.weeks")}
+        </Text>
         {WEEKS.map((it) => (
-          <WeeksButton key={it} weeks={it} selected={it === weeks} onPress={() => availability.setWeeks(it)} />
+          <WeeksButton
+            key={it}
+            weeks={it}
+            selected={it === weeks}
+            onPress={() => availability.setWeeks(it)}
+          />
         ))}
       </View>
       {body}
@@ -127,42 +158,80 @@ export function AvailabilityScreen({ me }: { me: VacationExportRef | null }) {
   );
 }
 
-function Chip({
+/** A chosen person: only the × removes it (a tap on the name does nothing). */
+function PersonChip({
+  name,
+  onRemove,
+}: {
+  name: string;
+  onRemove: () => void;
+}) {
+  const colors = useColors();
+  return (
+    <View
+      style={[
+        styles.chip,
+        styles.personChip,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: StyleSheet.hairlineWidth,
+        },
+      ]}
+    >
+      <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
+        {name}
+      </Text>
+      <Pressable
+        style={styles.remove}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={t("app.availability.remove", name)}
+        onPress={onRemove}
+      >
+        <Ionicons name="close" size={16} color={colors.textMuted} />
+      </Pressable>
+    </View>
+  );
+}
+
+function ActionChip({
   label,
   icon,
   onPress,
-  outlined = false,
-  accessibilityLabel,
 }: {
   label: string;
-  icon: 'close' | 'add' | 'person-add-outline';
+  icon: "add" | "person-add-outline";
   onPress: () => void;
-  outlined?: boolean;
-  accessibilityLabel?: string;
 }) {
   const colors = useColors();
   return (
     <Pressable
-      style={[
-        styles.chip,
-        outlined
-          ? { borderColor: colors.primary, borderWidth: 1 }
-          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
-      ]}
+      style={[styles.chip, { borderColor: colors.primary, borderWidth: 1 }]}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={label}
       onPress={onPress}
     >
-      {outlined && <Ionicons name={icon} size={16} color={colors.primary} />}
-      <Text style={[styles.chipText, { color: outlined ? colors.primary : colors.text }]} numberOfLines={1}>
+      <Ionicons name={icon} size={16} color={colors.primary} />
+      <Text
+        style={[styles.chipText, { color: colors.primary }]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
-      {!outlined && <Ionicons name={icon} size={16} color={colors.textMuted} />}
     </Pressable>
   );
 }
 
-function WeeksButton({ weeks, selected, onPress }: { weeks: Weeks; selected: boolean; onPress: () => void }) {
+function WeeksButton({
+  weeks,
+  selected,
+  onPress,
+}: {
+  weeks: Weeks;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const colors = useColors();
   return (
     <Pressable
@@ -173,24 +242,63 @@ function WeeksButton({ weeks, selected, onPress }: { weeks: Weeks; selected: boo
       ]}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${weeks} ${t('vacation.quickView.weeks')}`}
+      accessibilityLabel={`${weeks} ${t("vacation.quickView.weeks")}`}
       onPress={onPress}
     >
-      <Text style={{ color: selected ? colors.onPrimary : colors.text, fontWeight: '600' }}>{weeks}</Text>
+      <Text
+        style={{
+          color: selected ? colors.onPrimary : colors.text,
+          fontWeight: "600",
+        }}
+      >
+        {weeks}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  hint: { padding: 24, textAlign: 'center', fontSize: 15 },
-  list: { padding: 12, gap: 12 },
-  notice: { paddingBottom: 4 },
-  chipsScroll: { flexGrow: 0 },
-  chips: { paddingHorizontal: 12, paddingTop: 10, gap: 8, alignItems: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16 },
+  hint: { padding: 24, textAlign: "center", fontSize: 15 },
+  notice: { paddingHorizontal: 16, paddingBottom: 8 },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    gap: 8,
+    alignItems: "center",
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+  },
+  personChip: { paddingRight: 4, gap: 2 },
+  remove: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   chipText: { fontSize: 14, maxWidth: 180 },
-  weeksRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  weeksRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
   weeksLabel: { fontSize: 14, marginRight: 4 },
-  weeks: { minWidth: 40, height: 32, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  weeks: {
+    minWidth: 40,
+    height: 32,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

@@ -78,9 +78,10 @@ loads the cards already, so the only one opens at once, also offline from the ca
 The tab "Verfügbarkeit" is next's quick view "Verfügbarkeit auf einen Blick" (`AvailabilityQuickViewDialog`) as a
 native screen (`src/features/availability/`), on the same endpoints of `VacationExportRest`: `users?search=` (only the
 users the user may pick: own groups, everybody for HR and finance staff) and `userView?userIds=&weeks=` (vacations and
-availability entries as far as visible, nothing stored on the server). Per person a bar of the days (weekends and
-holidays shaded, today marked; vacations brand yellow, in progress lighter, half days half; not available brand teal,
-reachable a thin teal line) and the absences as text. For a quick look the persons and weeks chosen last are kept per
+availability entries as far as visible, nothing stored on the server). A chart as next's team chart
+(`AvailabilityChart`: the names staying put, the days scrolled sideways under month, day and weekday; weekends and
+holidays shaded, today marked; vacations brand yellow bars, in progress lighter and dashed, half days half; not available
+a brand teal bar, reachable a thin teal line), below it per person the absences as text (`AbsenceList`). The chosen persons are chips that wrap (so "+" stays in view), only their × removes one. For a quick look the persons and weeks chosen last are kept per
 login (`JsonCache`, deleted at a logout), the last view too (shown offline, marked); a chip adds the user, an address of
 a user (found by its mail address and last name, exactly one hit) has a calendar action opening the tab with that
 person.

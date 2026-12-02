@@ -24,7 +24,7 @@
 import type { VacationChartDay, VacationExportRow } from '@projectforge/shared/rs/availability';
 
 import { t } from '../../../core/i18n/translations';
-import { absenceLines, dayCells, periodText } from '../availability';
+import { absenceLines, chartBars, dayLabels, monthSpans, periodText } from '../availability';
 
 /** Monday 7 December 2026 to Sunday 13 December, Tuesday a holiday. */
 const DAYS: VacationChartDay[] = [
@@ -43,16 +43,9 @@ const row = (part: Partial<VacationExportRow>): VacationExportRow => ({
   ...part,
 });
 
-describe('dayCells', () => {
-  test('weekends and holidays are off, Monday starts a week', () => {
-    const cells = dayCells(row({}), DAYS);
-    expect(cells.map((it) => it.off)).toEqual([false, true, false, false, false, true, true]);
-    expect(cells[1].holiday).toBe('Holiday');
-    expect(cells.map((it) => it.weekStart)).toEqual([true, false, false, false, false, false, false]);
-  });
-
-  test('a vacation with half days at its ends, a pending one lighter, a rejected one not at all', () => {
-    const cells = dayCells(
+describe('chartBars', () => {
+  test('a vacation with a half day at its start, one in progress, none for a rejected one', () => {
+    const bars = chartBars(
       row({
         vacations: [
           { startDate: '2026-12-09', endDate: '2026-12-10', halfDayBegin: true, halfDayEnd: false, status: 'APPROVED' },
@@ -62,24 +55,60 @@ describe('dayCells', () => {
       }),
       DAYS,
     );
-    expect(cells[0].vacation).toBeUndefined();
-    expect([cells[2].vacation, cells[2].half]).toEqual(['approved', true]);
-    expect([cells[3].vacation, cells[3].half]).toEqual(['approved', false]);
-    expect(cells[4].vacation).toBe('pending');
+    expect(bars.map((it) => [it.kind, it.first, it.last, it.halfStart, it.halfEnd])).toEqual([
+      ['vacation', 2, 3, true, false],
+      ['vacationPending', 4, 4, false, false],
+    ]);
   });
 
-  test('availability entries: away or reachable', () => {
-    const cells = dayCells(
+  test('cut to the days shown; a half day cut off is no half day', () => {
+    const bars = chartBars(
       row({
-        availabilities: [
-          { startDate: '2026-12-07', endDate: '2026-12-07', label: 'Away', absent: true, status: 'NOT_AVAILABLE' },
-          { startDate: '2026-12-09', endDate: '2026-12-09', label: 'Remote', status: 'REMOTE_REACHABLE' },
+        vacations: [
+          { startDate: '2026-12-01', endDate: '2026-12-08', halfDayBegin: true, halfDayEnd: false, status: 'APPROVED' },
+          { startDate: '2026-12-12', endDate: '2026-12-31', halfDayBegin: false, halfDayEnd: true, status: 'APPROVED' },
+          { startDate: '2027-01-04', endDate: '2027-01-08', halfDayBegin: false, halfDayEnd: false, status: 'APPROVED' },
         ],
       }),
       DAYS,
     );
-    expect([cells[0].absent, cells[0].reachable]).toEqual([true, undefined]);
-    expect([cells[2].absent, cells[2].reachable]).toEqual([undefined, true]);
+    expect(bars.map((it) => [it.first, it.last, it.halfStart, it.halfEnd])).toEqual([
+      [0, 1, false, false],
+      [5, 6, false, false],
+    ]);
+  });
+
+  test('availability entries: away or reachable', () => {
+    const bars = chartBars(
+      row({
+        availabilities: [
+          { startDate: '2026-12-07', endDate: '2026-12-07', label: 'Away', absent: true, status: 'NOT_AVAILABLE' },
+          { startDate: '2026-12-09', endDate: '2026-12-10', label: 'Remote', status: 'REMOTE_REACHABLE' },
+        ],
+      }),
+      DAYS,
+    );
+    expect(bars.map((it) => [it.kind, it.first, it.last])).toEqual([
+      ['absent', 0, 0],
+      ['reachable', 2, 3],
+    ]);
+  });
+});
+
+describe('the header of the chart', () => {
+  test('a month per run of days', () => {
+    const days: VacationChartDay[] = ['2026-11-29', '2026-11-30', '2026-12-01'].map((date) => ({ date, workingDay: true }));
+    expect(monthSpans(days).map((it) => [it.key, it.first, it.count])).toEqual([
+      ['2026-11', 0, 2],
+      ['2026-12', 2, 1],
+    ]);
+  });
+
+  test('the day of the month and a short weekday', () => {
+    const [day, weekday] = dayLabels('2026-12-07');
+    expect(day).toBe('7');
+    expect(weekday.length).toBeLessThanOrEqual(2);
+    expect(weekday.length).toBeGreaterThan(0);
   });
 });
 
