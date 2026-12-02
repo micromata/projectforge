@@ -10,6 +10,29 @@ import { MessageEditForm } from "./message-edit-form";
 import { QuotedMessage } from "./quoted-message";
 
 /**
+ * Whether the bubble of [message] shows anything at all. A message of files only has none: its files take the
+ * bubble's place (see MessageItem), an empty bubble above them would be a blank pill.
+ */
+export function bubbleHasContent(message: ChatMessage): boolean {
+  return (
+    (message.fromBlocked && !message.deleted) ||
+    message.deleted ||
+    message.hidden ||
+    !!message.quote ||
+    !!message.content
+  );
+}
+
+/** The outline of a message mentioning the user, or of the one a deep link leads to; also around the files. */
+export function bubbleRingClass(
+  message: ChatMessage,
+  highlighted: boolean
+): string | false {
+  if (highlighted) return "ring-2 ring-primary";
+  return !!message.mentionsMe && "ring-1 ring-primary";
+}
+
+/**
  * The bubble of a message: the message it quotes (MSG-08), the content or the placeholder of a deleted or hidden one,
  * the reason of hiding. The user's own ones are tinted, a mention of the user and the message of a deep link are
  * outlined. While editing, the form takes the width of the conversation instead.
@@ -57,8 +80,7 @@ export function MessageBubble({
       className={cn(
         "w-fit max-w-full min-w-0 rounded-2xl px-3 py-1.5",
         message.own ? "bg-primary/10" : "bg-muted",
-        message.mentionsMe && "ring-1 ring-primary",
-        highlighted && "ring-2 ring-primary"
+        bubbleRingClass(message, highlighted)
       )}
     >
       {placeholder && (
