@@ -53,7 +53,7 @@ const BAR_INSET = 1.5;
 
 /**
  * The persons' absences as next's team chart: the names on the left (staying put), the days scrolled sideways under
- * their months, day and weekday; weekends and holidays shaded, today a red line through all rows (as in next's
+ * their months, day and weekday; weekends and holidays shaded, today a red line through all rows at its left edge (as in next's
  * AbsenceChartFrame), above the bars. A vacation is a yellow bar (in progress
  * lighter with a dashed border, a half day half as long), not being available a teal one, being reachable a thin teal
  * line.
@@ -163,7 +163,7 @@ export function AvailabilityChart({
               style={[
                 styles.today,
                 {
-                  left: todayIndex * DAY_WIDTH + (DAY_WIDTH - TODAY_WIDTH) / 2,
+                  left: todayIndex * DAY_WIDTH - TODAY_WIDTH / 2,
                   backgroundColor: colors.danger,
                 },
               ]}

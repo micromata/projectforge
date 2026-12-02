@@ -37,7 +37,7 @@ const STICKY_CORNER = {
  * it) or `group` for a chart that is its own text: the names and the labelled, focusable bars of the rows are
  * read, the axis is hidden from screen readers then (each bar names its dates).
  * @param rowCount The rows passed as [children] (grid rows 3 to `rowCount + 2`): today's red line runs from the
- * days' row down through all of them, above the bars and below the names staying at the left.
+ * days' row down through all of them on the left edge of today's column, above the bars and below the names staying at the left.
  */
 export function AbsenceChartFrame({
   days,
@@ -149,7 +149,7 @@ export function AbsenceChartFrame({
           <div
             aria-hidden
             data-testid="absence-chart-today"
-            className="pointer-events-none z-[15] flex justify-center [grid-column:var(--chart-col)] [grid-row:var(--chart-row)]"
+            className="pointer-events-none z-[15] flex justify-start [grid-column:var(--chart-col)] [grid-row:var(--chart-row)]"
             style={
               {
                 "--chart-row": `2 / ${rowCount + 3}`,
@@ -157,7 +157,7 @@ export function AbsenceChartFrame({
               } as CSSProperties
             }
           >
-            <div className="w-0.5 rounded-full bg-destructive" />
+            <div className="w-0.5 -translate-x-1/2 rounded-full bg-destructive" />
           </div>
         )}
       </div>
