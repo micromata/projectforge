@@ -83,7 +83,7 @@ availability entries as far as visible, nothing stored on the server). A chart a
 holidays shaded, today marked; vacations brand yellow bars, in progress lighter and dashed, half days half; not available
 a brand teal bar, reachable a thin teal line), below it per person the absences as text (`AbsenceList`). The chosen persons are chips that wrap (so "+" stays in view), only their × removes one. For a quick look the persons and weeks chosen last are kept per
 login (`JsonCache`, deleted at a logout), the last view too (shown offline, marked); a chip adds the user, an address of
-a user (found by its mail address and last name, exactly one hit) has a calendar action opening the tab with that
+a user (found by its mail address and last name, exactly one hit) has an action (person with a magnifier, the icon of next's quick view; also the icon of the tab) opening the tab with that
 person.
 
 ## Login

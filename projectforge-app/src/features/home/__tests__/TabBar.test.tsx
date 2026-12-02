@@ -26,7 +26,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TabBar, TabBarProps } from '../TabBar';
 
 // The icons need the fonts of expo-asset, not there in the tests.
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
 const mockWidth = { current: 393 };
 const mockHeight = { current: 800 };
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({

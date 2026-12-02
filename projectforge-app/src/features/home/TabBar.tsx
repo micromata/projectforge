@@ -21,23 +21,46 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
-import { ComponentProps, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { ComponentProps, useEffect } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CompatibilityIssue } from '../../core/compat/compatibility';
-import { APP_TABS, appSettings, RailSide } from '../../core/settings/appSettings';
-import { t } from '../../core/i18n/translations';
-import { useOtherServers } from '../../core/status/otherServers';
-import { chatEnabled, userStatus, useUserStatus } from '../../core/status/userStatus';
-import { severityColor, useColors } from '../../core/ui/colors';
-import { buttonOf, tabSheets, useTabSheet } from '../../core/ui/tabSheets';
-import { TIMESHEETS_TAB_ENABLED } from '../../core/web/nativePage';
-import { CHAT_PATH, useWebMenuOpen, useWebTabStates, WebTab, webTabs } from '../web/webTabs';
+import { CompatibilityIssue } from "../../core/compat/compatibility";
+import {
+  APP_TABS,
+  appSettings,
+  RailSide,
+} from "../../core/settings/appSettings";
+import { t } from "../../core/i18n/translations";
+import { useOtherServers } from "../../core/status/otherServers";
+import {
+  chatEnabled,
+  userStatus,
+  useUserStatus,
+} from "../../core/status/userStatus";
+import { severityColor, useColors } from "../../core/ui/colors";
+import { buttonOf, tabSheets, useTabSheet } from "../../core/ui/tabSheets";
+import { TIMESHEETS_TAB_ENABLED } from "../../core/web/nativePage";
+import {
+  CHAT_PATH,
+  useWebMenuOpen,
+  useWebTabStates,
+  WebTab,
+  webTabs,
+} from "../web/webTabs";
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
+/** An icon of Ionicons, or of MaterialCommunityIcons where Ionicons has none matching next's (as the person search). */
+type IconName =
+  | ComponentProps<typeof Ionicons>["name"]
+  | { mci: ComponentProps<typeof MaterialCommunityIcons>["name"] };
 
 /**
  * The width of a field of the bar: the window shared by the fields, but no wider than the maximum and no narrower than
@@ -55,21 +78,44 @@ const RAIL_PADDING = 4;
 export type BrowserButtons = { back: boolean; forward: boolean };
 
 /** The props of a tab bar of expo-router's Tabs (its React Navigation is bundled, not a dependency of its own). */
-export type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+export type TabBarProps = Parameters<
+  NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
+>[0];
 
 /** The tabs of the app: route name → icon, label and the web tab it shows (if it is one). */
-export const TABS: Record<string, { icon: IconName; label: () => string; webTab?: WebTab }> = {
-  addresses: { icon: 'people-outline', label: () => t('menu.addressList') },
-  timesheets: { icon: 'time-outline', label: () => t('timesheet.title.heading') },
-  availability: { icon: 'calendar-outline', label: () => t('availability.title') },
-  pages: { icon: 'globe-outline', label: () => t('app.web'), webTab: 'pages' },
-  chat: { icon: 'chatbubbles-outline', label: () => t('chat.title'), webTab: 'chat' },
+export const TABS: Record<
+  string,
+  { icon: IconName; label: () => string; webTab?: WebTab }
+> = {
+  addresses: { icon: "people-outline", label: () => t("menu.addressList") },
+  timesheets: {
+    icon: "time-outline",
+    label: () => t("timesheet.title.heading"),
+  },
+  availability: {
+    icon: { mci: "account-search-outline" },
+    label: () => t("availability.title"),
+  },
+  pages: { icon: "globe-outline", label: () => t("app.web"), webTab: "pages" },
+  chat: {
+    icon: "chatbubbles-outline",
+    label: () => t("chat.title"),
+    webTab: "chat",
+  },
 };
 
+function TabIcon({ icon, color }: { icon: IconName; color: string }) {
+  return typeof icon === "string" ? (
+    <Ionicons name={icon} size={24} color={color} />
+  ) : (
+    <MaterialCommunityIcons name={icon.mci} size={26} color={color} />
+  );
+}
+
 export function compatibilityText(issue: CompatibilityIssue): string {
-  return issue.kind === 'appTooOld'
-    ? t('app.compatibility.appTooOld', issue.minVersion)
-    : t('app.compatibility.serverTooOld', issue.minVersion);
+  return issue.kind === "appTooOld"
+    ? t("app.compatibility.appTooOld", issue.minVersion)
+    : t("app.compatibility.serverTooOld", issue.minVersion);
 }
 
 /**
@@ -107,16 +153,19 @@ export function TabBar({
   const sheet = buttonOf(useTabSheet());
   const focused = state.routes[state.index]?.name;
   const webTab = focused ? TABS[focused]?.webTab : undefined;
-  const webState = useWebTabStates()[webTab ?? 'pages'];
+  const webState = useWebTabStates()[webTab ?? "pages"];
   const { width, height } = useWindowDimensions();
   const unread = status?.chatUnread ?? 0;
   const openNotifications = status?.notifications?.openCount ?? 0;
   // The other logins' open notifications, at the menu with the server switch.
-  const otherOpen = useOtherServers().reduce((sum, it) => sum + it.openCount, 0);
+  const otherOpen = useOtherServers().reduce(
+    (sum, it) => sum + it.openCount,
+    0,
+  );
 
   // The chat switched off on the server while it is shown: back to the address book.
-  const chatOff = focused === 'chat' && status != null && !chatEnabled(status);
-  const addressesKey = state.routes.find((it) => it.name === 'addresses')?.key;
+  const chatOff = focused === "chat" && status != null && !chatEnabled(status);
+  const addressesKey = state.routes.find((it) => it.name === "addresses")?.key;
   useEffect(() => {
     if (chatOff && addressesKey) navigateToTab(addressesKey);
   }, [chatOff, addressesKey, navigateToTab]);
@@ -130,8 +179,8 @@ export function TabBar({
   const routes = state.routes.filter(
     (route) =>
       TABS[route.name] &&
-      (route.name !== 'chat' || chatEnabled(status)) &&
-      (route.name !== 'timesheets' || TIMESHEETS_TAB_ENABLED),
+      (route.name !== "chat" || chatEnabled(status)) &&
+      (route.name !== "timesheets" || TIMESHEETS_TAB_ENABLED),
   );
 
   // As many browser buttons (back, then forward) as fit with the tabs, the bell and the menu at the minimum size: side by
@@ -140,7 +189,8 @@ export function TabBar({
     rail != null
       ? fields * RAIL_ITEM_HEIGHT + RAIL_PADDING + insets.bottom <= height
       : fields * MIN_ITEM_WIDTH + BAR_PADDING <= width;
-  const browserCount = [2, 1].find((count) => fits(routes.length + 2 + count)) ?? 0;
+  const browserCount =
+    [2, 1].find((count) => fits(routes.length + 2 + count)) ?? 0;
   const withBack = browserCount >= 1;
   const withForward = browserCount >= 2;
   useEffect(
@@ -151,33 +201,40 @@ export function TabBar({
   const itemWidth =
     rail != null
       ? MAX_ITEM_WIDTH
-      : Math.max(MIN_ITEM_WIDTH, Math.min(MAX_ITEM_WIDTH, Math.floor((width - BAR_PADDING) / fields)));
-  const item = rail != null ? [styles.item, { minWidth: itemWidth }] : [styles.item, { width: itemWidth }];
+      : Math.max(
+          MIN_ITEM_WIDTH,
+          Math.min(MAX_ITEM_WIDTH, Math.floor((width - BAR_PADDING) / fields)),
+        );
+  const item =
+    rail != null
+      ? [styles.item, { minWidth: itemWidth }]
+      : [styles.item, { width: itemWidth }];
   // The badges at the icon (24 wide in the middle of the field), however wide the field is.
   const badge = [styles.badge, { left: itemWidth / 2 + 4 }];
-  const browserButton = (key: 'back' | 'forward') => {
-    const back = key === 'back';
-    if (webTab == null) return <View key={key} testID="browser-placeholder" style={item} />;
+  const browserButton = (key: "back" | "forward") => {
+    const back = key === "back";
+    if (webTab == null)
+      return <View key={key} testID="browser-placeholder" style={item} />;
     const enabled = back ? webState.canGoBack : webState.canGoForward;
     return (
       <Pressable
         key={key}
         style={item}
         accessibilityRole="button"
-        accessibilityLabel={back ? t('back') : t('app.web.forward')}
+        accessibilityLabel={back ? t("back") : t("app.web.forward")}
         accessibilityState={{ disabled: !enabled }}
         disabled={!enabled}
         onPress={() => {
           // Not behind a menu or sheet: they close, the page is shown.
           tabSheets.close();
-          if (webTab === 'pages') webTabs.setMenu(false);
+          if (webTab === "pages") webTabs.setMenu(false);
           const handle = webTabs.handle(webTab);
           if (back) handle?.goBack();
           else handle?.goForward();
         }}
       >
         <Ionicons
-          name={back ? 'chevron-back' : 'chevron-forward'}
+          name={back ? "chevron-back" : "chevron-forward"}
           size={24}
           color={colors.textMuted}
           style={enabled ? undefined : styles.disabled}
@@ -189,8 +246,14 @@ export function TabBar({
   return (
     <View
       style={[
-        rail ? [styles.rail, rail === 'left' ? styles.railLeft : styles.railRight] : styles.bar,
-        { backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: insets.bottom },
+        rail
+          ? [styles.rail, rail === "left" ? styles.railLeft : styles.railRight]
+          : styles.bar,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          paddingBottom: insets.bottom,
+        },
       ]}
       onLayout={(event) => onSize?.(event.nativeEvent.layout)}
     >
@@ -202,18 +265,22 @@ export function TabBar({
             key={route.key}
             style={item}
             accessibilityRole="tab"
-            accessibilityLabel={route.name === 'pages' && active && !webMenu ? t('menu.main.title') : tab.label()}
+            accessibilityLabel={
+              route.name === "pages" && active && !webMenu
+                ? t("menu.main.title")
+                : tab.label()
+            }
             accessibilityState={{ selected: active }}
             onPress={() => {
               // A sheet over the tabs closes, whichever tab is tapped.
               tabSheets.close();
-              if (active && route.name === 'chat') {
-                webTabs.open('chat', CHAT_PATH);
+              if (active && route.name === "chat") {
+                webTabs.open("chat", CHAT_PATH);
                 return;
               }
               // The pages tab shows its page (the menu only if there is none yet); on the page the button is the
               // menu button, opening the menu, and the globe closes it again.
-              if (route.name === 'pages') {
+              if (route.name === "pages") {
                 if (active) {
                   webTabs.toggleMenu();
                   return;
@@ -226,52 +293,79 @@ export function TabBar({
               void userStatus.refresh();
             }}
           >
-            <Ionicons
-              name={route.name === 'pages' && active ? (webMenu ? 'globe' : 'menu') : tab.icon}
-              size={24}
+            <TabIcon
+              icon={
+                route.name === "pages" && active
+                  ? webMenu
+                    ? "globe"
+                    : "menu"
+                  : tab.icon
+              }
               color={active ? colors.primary : colors.textMuted}
             />
-            {route.name === 'chat' && unread > 0 && (
+            {route.name === "chat" && unread > 0 && (
               <View style={[...badge, { backgroundColor: colors.badge }]}>
-                <Text style={styles.badgeText}>{unread > 99 ? '99+' : unread}</Text>
+                <Text style={styles.badgeText}>
+                  {unread > 99 ? "99+" : unread}
+                </Text>
               </View>
             )}
           </Pressable>
         );
       })}
       <View style={styles.spacer} />
-      {withBack && browserButton('back')}
-      {withForward && browserButton('forward')}
+      {withBack && browserButton("back")}
+      {withForward && browserButton("forward")}
       <Pressable
         style={item}
-        accessibilityLabel={t('notification.center')}
-        onPress={() => tabSheets.toggle('notifications')}
+        accessibilityLabel={t("notification.center")}
+        onPress={() => tabSheets.toggle("notifications")}
       >
         <Ionicons
-          name={openNotifications > 0 ? 'notifications' : 'notifications-outline'}
+          name={
+            openNotifications > 0 ? "notifications" : "notifications-outline"
+          }
           size={24}
-          color={sheet === 'notifications' ? colors.primary : colors.textMuted}
+          color={sheet === "notifications" ? colors.primary : colors.textMuted}
         />
         {openNotifications > 0 && (
           <View
             style={[
               ...badge,
-              { backgroundColor: severityColor(colors, status?.notifications?.maxSeverity) ?? colors.badge },
+              {
+                backgroundColor:
+                  severityColor(colors, status?.notifications?.maxSeverity) ??
+                  colors.badge,
+              },
             ]}
           >
-            <Text style={styles.badgeText}>{openNotifications > 99 ? '99+' : openNotifications}</Text>
+            <Text style={styles.badgeText}>
+              {openNotifications > 99 ? "99+" : openNotifications}
+            </Text>
           </View>
         )}
       </Pressable>
-      <Pressable style={item} accessibilityLabel={t('app.menu.more')} onPress={() => tabSheets.toggle('more')}>
+      <Pressable
+        style={item}
+        accessibilityLabel={t("app.menu.more")}
+        onPress={() => tabSheets.toggle("more")}
+      >
         <Ionicons
           name="ellipsis-horizontal-circle-outline"
           size={24}
-          color={issue ? colors.danger : sheet === 'more' ? colors.primary : colors.textMuted}
+          color={
+            issue
+              ? colors.danger
+              : sheet === "more"
+                ? colors.primary
+                : colors.textMuted
+          }
         />
         {otherOpen > 0 && (
           <View style={[...badge, { backgroundColor: colors.badge }]}>
-            <Text style={styles.badgeText}>{otherOpen > 99 ? '99+' : otherOpen}</Text>
+            <Text style={styles.badgeText}>
+              {otherOpen > 99 ? "99+" : otherOpen}
+            </Text>
           </View>
         )}
       </Pressable>
@@ -281,26 +375,30 @@ export function TabBar({
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: BAR_PADDING / 2,
   },
-  rail: { flexDirection: 'column', alignItems: 'center', paddingTop: RAIL_PADDING },
+  rail: {
+    flexDirection: "column",
+    alignItems: "center",
+    paddingTop: RAIL_PADDING,
+  },
   railLeft: { borderRightWidth: StyleSheet.hairlineWidth },
   railRight: { borderLeftWidth: StyleSheet.hairlineWidth },
-  item: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  item: { height: 44, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.35 },
   spacer: { flex: 1 },
   badge: {
-    position: 'absolute',
+    position: "absolute",
     top: 4,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '600' },
+  badgeText: { color: "#fff", fontSize: 11, fontWeight: "600" },
 });
