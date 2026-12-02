@@ -1,13 +1,69 @@
 ---
 title: "ProjectForge 9"
 date: 2026-12-02
-sort_key: "2026-12-02 0066"
+sort_key: "2026-12-02 0067"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 What's new in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-18.changelog-release]
+=== ProjectForge 9.2.18 released
+
+[.changelog-source]
+__2026-12-02, tag https://github.com/micromata/projectforge/tree/9.2.18-RELEASE[9.2.18-RELEASE]__ +++{% include release-pills.html tag="9.2.18-RELEASE" docker="9.2.18" mini=true %}+++
+
+- **Addresses**: social media profiles
+- **Team vacation calendar**: only persons with entries
+- **CVE-Pilot**: much faster imports
+- No jump to the calendar after a server restart
+
+.Overview
+[%collapsible]
+====
+- **Addresses:** any number of social media profiles (LinkedIn, XING, Instagram, Mastodon, GitHub …) per address, shown as links, found by the search and part of the vCard, CardDAV, the Excel export and the business cards.
+- **Team vacation calendar:** the switch "Only persons with entries" hides the persons without an entry in the period, the months and days stay at the top while scrolling; a red line marks today in all vacation and availability charts.
+- **CVE-Pilot:** uploads of thousands of libraries are stored in seconds, the import of the vulnerabilities from the NVD and the EUVD is many times faster.
+- **Data transfer:** the list shows the number of new uploads of an observed area as a small counter.
+- **Fixes:** after a server restart an open tab no longer jumps to the calendar; a chat message with files only has no empty bubble; npm vulnerabilities fixed.
+====
+
+.All changes
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- **Addresses**
+  * Social media profiles (LinkedIn, XING, Instagram, Mastodon, GitHub and more): any number per address, shown as links and found by the search.
+  * The profiles are part of the vCard (export, CardDAV, the vCard import) and of the Excel export; a profile url in a pasted signature is offered as a profile, not as the website.
+  * My business cards: the social media profiles are taken over from the address and are part of the QR code and the wallet pass.
+- Team vacation calendar: the switch "Only persons with entries" hides the persons without a vacation or availability entry in the period (e.g. of a large group); it is kept for next time.
+
+++++
+{% include tag.html tag="improved" %}
+++++
+- Vacation and availability charts (team calendar, availability at a glance, vacation and availability forms): a red line marks today.
+- **CVE-Pilot**
+  * Upload of libraries (with an API key, in the dialog and with the SBOM import): thousands of libraries are stored in seconds instead of minutes.
+  * Import of the vulnerabilities from the NVD and the EUVD: many times faster, above all the first import; no log line per vulnerability any more.
+- Data transfer: the list shows the number of new uploads of an observed area as a small counter.
+- Team vacation calendar: the months and days stay at the top while scrolling down a long list.
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Chat: a message with files only no longer shows an empty bubble above the files.
+- After a restart of the server, returning to an open tab no longer shows "no access" and jumps to the calendar; a login brings back the page shown last.
+
+++++
+{% include tag.html tag="security" %}
+++++
+- npm vulnerabilities in projectforge-next and projectforge-app fixed: cross-spawn, ws, minimatch, glob, terser and node-forge updated.
+====
 
 [discrete#release-9-2-17.changelog-release]
 === ProjectForge 9.2.17 released
