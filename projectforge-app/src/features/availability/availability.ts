@@ -28,12 +28,33 @@ import type {
   VacationExportVacation,
 } from '@projectforge/shared/rs/availability';
 
+import { compareVersions, parseVersion } from '../../core/compat/compatibility';
 import { i18n, t } from '../../core/i18n/translations';
 
 /** The periods offered, in weeks from Monday of this week on (the server shows 12 at most). */
 export const WEEKS = [4, 8, 12] as const;
 export type Weeks = (typeof WEEKS)[number];
 export const DEFAULT_WEEKS: Weeks = 8;
+
+/** The first server version whose quick view (`userView`) takes groups. */
+export const GROUPS_SERVER_VERSION = '9.2.18';
+
+/** True if a server of [serverVersion] shows the members of groups (an unknown version: no, groups would be lost). */
+export function groupsSupported(serverVersion?: string | null): boolean {
+  const version = parseVersion(serverVersion);
+  return version != null && compareVersions(version, parseVersion(GROUPS_SERVER_VERSION)!) >= 0;
+}
+
+/** The same ids, in any order (as next's team calendar tells whether its choice is a favorite's). */
+export function sameIds(a: readonly number[], b: readonly number[]): boolean {
+  const set = new Set(a);
+  return set.size === new Set(b).size && b.every((it) => set.has(it));
+}
+
+/** The rows with a bar in the period of [days] ("only persons with entries"; a rejected vacation isn't one). */
+export function rowsWithEntries(rows: VacationExportRow[], days: VacationChartDay[]): VacationExportRow[] {
+  return rows.filter((row) => chartBars(row, days).length > 0);
+}
 
 /** The kind of a bar: a vacation (approved or in progress), not available, reachable (remote, if needed). */
 export type BarKind = 'vacation' | 'vacationPending' | 'absent' | 'reachable';

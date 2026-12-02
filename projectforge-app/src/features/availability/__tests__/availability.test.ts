@@ -24,7 +24,16 @@
 import type { VacationChartDay, VacationExportRow } from '@projectforge/shared/rs/availability';
 
 import { t } from '../../../core/i18n/translations';
-import { absenceLines, chartBars, dayLabels, monthSpans, periodText } from '../availability';
+import {
+  absenceLines,
+  chartBars,
+  dayLabels,
+  groupsSupported,
+  monthSpans,
+  periodText,
+  rowsWithEntries,
+  sameIds,
+} from '../availability';
 
 /** Monday 7 December 2026 to Sunday 13 December, Tuesday a holiday. */
 const DAYS: VacationChartDay[] = [
@@ -155,5 +164,41 @@ describe('absenceLines', () => {
   test('a period is one day or a range', () => {
     expect(periodText('2026-12-07', '2026-12-09')).toContain('–');
     expect(periodText('2026-12-07', '2026-12-07')).not.toContain('–');
+  });
+});
+
+describe('groups and favorites', () => {
+  test('groups from server 9.2.18 on (a snapshot counts as its release, an unknown version not)', () => {
+    expect(groupsSupported('9.2.18-SNAPSHOT')).toBe(true);
+    expect(groupsSupported('9.3')).toBe(true);
+    expect(groupsSupported('9.2.17')).toBe(false);
+    expect(groupsSupported(null)).toBe(false);
+  });
+
+  test('the same ids in any order', () => {
+    expect(sameIds([1, 2], [2, 1])).toBe(true);
+    expect(sameIds([], [])).toBe(true);
+    expect(sameIds([1], [1, 2])).toBe(false);
+    expect(sameIds([1, 3], [1, 2])).toBe(false);
+  });
+});
+
+describe('rowsWithEntries', () => {
+  test('only the persons with a bar in the period: neither a rejected vacation nor one outside of it counts', () => {
+    const vacation = (startDate: string, status: string) => ({
+      startDate,
+      endDate: startDate,
+      halfDayBegin: false,
+      halfDayEnd: false,
+      status,
+    });
+    const rows = [
+      row({ user: { id: 1 }, vacations: [vacation('2026-12-09', 'APPROVED')] }),
+      row({ user: { id: 2 }, vacations: [vacation('2026-12-09', 'REJECTED')] }),
+      row({ user: { id: 3 }, vacations: [vacation('2027-01-04', 'APPROVED')] }),
+      row({ user: { id: 4 }, availabilities: [{ startDate: '2026-12-10', endDate: '2026-12-10', label: 'x', absent: true }] }),
+      row({ user: { id: 5 } }),
+    ];
+    expect(rowsWithEntries(rows, DAYS).map((it) => it.user.id)).toEqual([1, 4]);
   });
 });

@@ -6660,6 +6660,7 @@
       "legend": {
         "holidayOrWeekend": "Weekend or holiday"
       },
+      "onlyWithEntries": "Only persons with entries",
       "period": {
         "maxDays": "At most {arg0} days can be shown at once; the end was shortened."
       },
@@ -6668,7 +6669,8 @@
         "tooltip": "Prints the calendar shown (or saves it as PDF in the print dialog), scaled down to the width of the page."
       },
       "selectHint": "Choose employees or groups to show their vacations.",
-      "title": "Team vacation calendar"
+      "title": "Team vacation calendar",
+      "withoutEntriesHidden": "{arg0} without entries hidden"
     },
     "halfDay": "Half day",
     "halfDayBegin": {

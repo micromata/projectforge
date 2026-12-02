@@ -6660,6 +6660,7 @@
       "legend": {
         "holidayOrWeekend": "Wochenende oder Feiertag"
       },
+      "onlyWithEntries": "Nur Personen mit Einträgen",
       "period": {
         "maxDays": "Es können höchstens {arg0} Tage auf einmal angezeigt werden; das Ende wurde gekürzt."
       },
@@ -6668,7 +6669,8 @@
         "tooltip": "Druckt den angezeigten Kalender, auf die Seitenbreite verkleinert (im Druckdialog auch als PDF speicherbar)."
       },
       "selectHint": "Mitarbeitende oder Gruppen auswählen, um ihre Urlaube anzuzeigen.",
-      "title": "Team-Urlaubskalender"
+      "title": "Team-Urlaubskalender",
+      "withoutEntriesHidden": "{arg0} ohne Einträge ausgeblendet"
     },
     "halfDay": "Halber Tag",
     "halfDayBegin": {

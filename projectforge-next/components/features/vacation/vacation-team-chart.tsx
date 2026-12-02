@@ -8,7 +8,10 @@ import {
   availabilityLabel,
   barLabel,
 } from "@/components/shared/absence-chart/absence-chart-model";
-import { teamChartRows } from "@/components/shared/absence-chart/absence-team-rows";
+import {
+  rowsWithEntries,
+  teamChartRows,
+} from "@/components/shared/absence-chart/absence-team-rows";
 import { AbsenceChartFrame } from "@/components/shared/absence-chart/absence-chart-frame";
 import { AbsenceChartLegend } from "@/components/shared/absence-chart/absence-chart-legend";
 import { AbsenceChartRow } from "@/components/shared/absence-chart/absence-chart-row";
@@ -31,23 +34,29 @@ import {
  * Printed — by the print button or the browser's own command — it is laid out in the width of the page (see
  * AbsenceChartFrame), and always light: a dark theme would print as a black page now that the backgrounds are
  * printed (see globals.css).
+ *
+ * [onlyWithEntries]: only the rows with an absence in the period, the number of the others below.
  */
 export function VacationTeamChart({
   view,
   dayWidth,
   absenceKinds,
+  onlyWithEntries = false,
 }: {
   view: VacationExportView;
   dayWidth: ChartWidth;
   /** The absences shown, those of the view only (it may be the answer of the choice before, still shown). */
   absenceKinds: readonly AbsenceKind[];
+  onlyWithEntries?: boolean;
 }) {
   const t = useTranslations();
   const ctx = useFormatContext();
-  const rows = useMemo(
+  const allRows = useMemo(
     () => teamChartRows(view, absenceKinds),
     [view, absenceKinds]
   );
+  const rows = onlyWithEntries ? rowsWithEntries(allRows) : allRows;
+  const hidden = allRows.length - rows.length;
   useEffect(() => {
     const root = document.documentElement;
     let dark = false;
@@ -72,6 +81,13 @@ export function VacationTeamChart({
       : status === "IN_PROGRESS"
         ? t("vacation.status.inProgress")
         : null;
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("vacation.quickView.empty")}
+      </p>
+    );
+  }
   return (
     // `min-w-0`: a flex item would otherwise grow to the chart's width instead of letting it scroll.
     <figure className="chart-panel min-w-0 space-y-2 rounded-md border p-3">
@@ -107,6 +123,11 @@ export function VacationTeamChart({
           />
         ))}
       </AbsenceChartFrame>
+      {hidden > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {t("vacation.export.withoutEntriesHidden", { arg0: hidden })}
+        </p>
+      )}
       <AbsenceChartLegend
         team
         availabilities={absenceKinds.some((kind) => kind !== "VACATION")}

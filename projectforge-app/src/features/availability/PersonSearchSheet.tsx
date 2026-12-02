@@ -24,7 +24,7 @@
 import type { VacationExportRef } from '@projectforge/shared/rs/availability';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { errorText, t } from '../../core/i18n/translations';
 import { useColors } from '../../core/ui/colors';
@@ -34,26 +34,35 @@ import { availability } from './availabilityStore';
 /** The answer waits for a pause in the typing. */
 const DEBOUNCE = 250;
 
+type Found = { groups: VacationExportRef[]; persons: VacationExportRef[] };
+type Hit = VacationExportRef & { group: boolean };
+
 /**
  * The search for a person to add (the users the user may pick, VacationExportRest.users): names, username or email;
- * [chosen] are marked, a tap adds ([onPick]) and the sheet stays open for the next one.
+ * with [withGroups] also for a group (VacationExportRest.groups, by its name; listed first, as there are few). The
+ * chosen ones ([chosen], [chosenGroups]) are marked, a tap adds ([onPick], [onPickGroup]) and the sheet stays open for
+ * the next one.
  */
 export function PersonSearchSheet({
   open,
   chosen,
+  chosenGroups = [],
+  withGroups = false,
   onPick,
+  onPickGroup,
   onClose,
 }: {
   open: boolean;
   chosen: number[];
+  chosenGroups?: number[];
+  withGroups?: boolean;
   onPick: (person: VacationExportRef) => void;
+  onPickGroup?: (group: VacationExportRef) => void;
   onClose: () => void;
 }) {
   const colors = useColors();
   const [input, setInput] = useState('');
-  const [result, setResult] = useState<{ term: string; persons: VacationExportRef[] } | { term: string; error: unknown } | null>(
-    null,
-  );
+  const [result, setResult] = useState<({ term: string } & Found) | { term: string; error: unknown } | null>(null);
   const term = input.trim();
 
   // Closed, the next search starts empty.
@@ -69,8 +78,11 @@ export function PersonSearchSheet({
     const timer = setTimeout(() => {
       const repository = availability.repository();
       if (repository == null) return;
-      repository.searchUsers(term).then(
-        (persons) => current && setResult({ term, persons }),
+      Promise.all([
+        withGroups ? repository.searchGroups(term) : Promise.resolve([]),
+        repository.searchUsers(term),
+      ]).then(
+        ([groups, persons]) => current && setResult({ term, groups, persons }),
         (error: unknown) => current && setResult({ term, error }),
       );
     }, DEBOUNCE);
@@ -78,30 +90,53 @@ export function PersonSearchSheet({
       current = false;
       clearTimeout(timer);
     };
-  }, [open, term]);
+  }, [open, term, withGroups]);
 
   const shown = result != null && result.term === term ? result : null;
   let body;
-  if (term.length === 0) body = <Text style={[styles.hint, { color: colors.textMuted }]}>{t('vacation.quickView.selectHint')}</Text>;
+  if (term.length === 0)
+    body = (
+      <Text style={[styles.hint, { color: colors.textMuted }]}>
+        {withGroups ? t('vacation.export.selectHint') : t('vacation.quickView.selectHint')}
+      </Text>
+    );
   else if (shown == null) body = <ActivityIndicator style={styles.hint} />;
   else if ('error' in shown) body = <Text style={[styles.hint, { color: colors.danger }]}>{errorText(shown.error)}</Text>;
-  else if (shown.persons.length === 0) body = <Text style={[styles.hint, { color: colors.textMuted }]}>{t('nothingFound')}</Text>;
+  else if (shown.persons.length === 0 && shown.groups.length === 0)
+    body = <Text style={[styles.hint, { color: colors.textMuted }]}>{t('nothingFound')}</Text>;
   else {
+    const sections = [
+      { title: t('app.availability.groups'), data: shown.groups.map((it): Hit => ({ ...it, group: true })) },
+      { title: t('vacation.export.persons'), data: shown.persons.map((it): Hit => ({ ...it, group: false })) },
+    ].filter((it) => it.data.length > 0);
     body = (
-      <FlatList
-        data={shown.persons}
-        keyExtractor={(it) => String(it.id)}
+      <SectionList
+        sections={sections}
+        keyExtractor={(it) => `${it.group ? 'g' : 'u'}${it.id}`}
         keyboardShouldPersistTaps="handled"
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) =>
+          withGroups ? (
+            <Text style={[styles.section, { color: colors.textMuted }]}>{section.title}</Text>
+          ) : null
+        }
         renderItem={({ item }) => {
-          const picked = chosen.includes(item.id);
+          const picked = (item.group ? chosenGroups : chosen).includes(item.id);
           return (
             <Pressable
               style={[styles.row, { borderColor: colors.border }]}
               accessibilityRole="button"
               accessibilityState={{ selected: picked }}
               disabled={picked}
-              onPress={() => onPick(item)}
+              onPress={() => (item.group ? onPickGroup?.(item) : onPick(item))}
             >
+              {withGroups && (
+                <Ionicons
+                  name={item.group ? 'people-outline' : 'person-outline'}
+                  size={20}
+                  color={colors.textMuted}
+                />
+              )}
               <Text style={[styles.name, { color: picked ? colors.textMuted : colors.text }]} numberOfLines={1}>
                 {item.displayName ?? ''}
               </Text>
@@ -149,6 +184,7 @@ const styles = StyleSheet.create({
   },
   search: { flex: 1, fontSize: 16, paddingVertical: 10 },
   hint: { padding: 16, textAlign: 'center' },
+  section: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, fontSize: 13, fontWeight: '600' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

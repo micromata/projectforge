@@ -120,6 +120,8 @@ export interface VacationExportRequest {
   until: string;
   /** The absences shown and exported: vacations, availability entries by their status (stored for next time). */
   absenceKinds: AbsenceKind[];
+  /** The chart shows only the users with an absence in the period (filtered here; only stored). */
+  onlyWithEntries: boolean;
 }
 
 /** The choice of last time and whether the user may pick everybody (`VacationExportInitial`). */
@@ -130,6 +132,8 @@ export interface VacationExportInitial {
   dayWidth?: string | null;
   /** The absences chosen last time, never empty. */
   absenceKinds: AbsenceKind[];
+  /** Missing from a server before 9.2.18: off. */
+  onlyWithEntries?: boolean;
   unrestricted: boolean;
   /** The first day the user may see (ISO): 1 January for anybody but HR and finance staff; absent: no limit. */
   earliestDate?: string | null;

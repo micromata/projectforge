@@ -125,8 +125,15 @@
   "app.timesheet.timer.since": "seit {0} · {1}",
   "app.timesheet.timer.sinceNoTask": "seit {0} · Strukturelement beim Stoppen wählen",
   "app.notFound": "Nicht gefunden: vielleicht wurde es gelöscht.",
-  "app.availability.add": "Person hinzufügen",
+  "app.availability.add": "Hinzufügen",
+  "app.availability.favorite.delete.question": "Den Favoriten „{0}“ löschen?",
+  "app.availability.favorite.groupsUnsupported": "Die Gruppen dieses Favoriten werden erst ab Server-Version 9.2.18 angezeigt.",
+  "app.availability.favorite.new": "Neuer Favorit aus der Auswahl",
+  "app.availability.favorites.none": "Noch keine Favoriten. Sie sind dieselben wie im Team-Urlaubskalender der Webversion.",
+  "app.availability.groups": "Gruppen",
   "app.availability.me": "Ich",
   "app.availability.offline": "Keine Verbindung zum Server: der Stand vom letzten Laden.",
-  "app.availability.remove": "{0} entfernen"
+  "app.availability.remove": "{0} entfernen",
+  "app.availability.removeAll": "Alle entfernen",
+  "app.availability.removeAll.question": "Alle gewählten Personen und Gruppen entfernen?"
 }

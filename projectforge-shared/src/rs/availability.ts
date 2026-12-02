@@ -21,10 +21,11 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-// The availability of persons (VacationExportRest, GET /rs/vacationExport/users and /userView): their vacations and
-// availability entries of the next weeks, as the quick view of next shows them. See src/rs/app-auth.ts for @server.
+// The availability of persons (VacationExportRest, GET /rs/vacationExport/users, /groups and /userView): their vacations
+// and availability entries of the next weeks, as the quick view of next shows them; the favorites are those of the team
+// vacation calendar (/initial, /favorites/*). See src/rs/app-auth.ts for @server.
 
-/** A person the user may pick (own groups, everybody for HR and finance staff). @server org.projectforge.rest.dto.VacationExportRef */
+/** A person or group the user may pick (own groups, everybody for HR and finance staff). @server org.projectforge.rest.dto.VacationExportRef */
 export interface VacationExportRef {
   id: number;
   displayName?: string | null;
@@ -75,4 +76,29 @@ export interface VacationExportRow {
 export interface VacationExportView {
   days: VacationChartDay[];
   rows: VacationExportRow[];
+}
+
+/** A favorite of the team vacation calendar: a choice of persons and groups. @server org.projectforge.rest.dto.VacationExportFavoriteInfo */
+export interface VacationExportFavoriteInfo {
+  id: number;
+  name: string;
+  userIds: number[];
+  groupIds: number[];
+}
+
+/** The part of the team calendar's start the app reads: its favorites. @server org.projectforge.rest.dto.VacationExportInitial */
+export interface VacationExportInitial {
+  favorites: VacationExportFavoriteInfo[];
+}
+
+/** The persons and groups of a favorite, only those the user may still pick. @server org.projectforge.rest.dto.VacationExportSelection */
+export interface VacationExportSelection {
+  users: VacationExportRef[];
+  groups: VacationExportRef[];
+}
+
+/** The choice saved as a favorite (only these fields of the team calendar's request). @request org.projectforge.rest.dto.VacationExportRequest */
+export interface VacationExportChoice {
+  userIds: number[];
+  groupIds: number[];
 }

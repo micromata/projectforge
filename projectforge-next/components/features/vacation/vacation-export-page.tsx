@@ -158,6 +158,9 @@ function VacationExportContent({
   const [dayWidth, setDayWidth] = useState<ChartWidth>(() =>
     chartWidthOf(initial.dayWidth)
   );
+  const [onlyWithEntries, setOnlyWithEntries] = useState(
+    initial.onlyWithEntries === true
+  );
   const [period, setPeriod] = useState<ExportPeriod>(() =>
     initialExportPeriod(
       new URLSearchParams(params.toString()),
@@ -183,6 +186,7 @@ function VacationExportContent({
     groupIds: groups.map((g) => g.id),
     periodKind: period.kind?.id ?? CUSTOM_PERIOD_KIND,
     dayWidth,
+    onlyWithEntries,
     from: period.from,
     until: period.until,
     absenceKinds,
@@ -191,7 +195,8 @@ function VacationExportContent({
 
   // Also asked with nothing chosen: the backend stores the choice, an emptied one included.
   const view = useQuery({
-    // With the width, though it only changes the drawing: asked again, the backend stores it at once.
+    // With the width and "only persons with entries", though they only change the drawing (the rows are filtered
+    // here): asked again, the backend stores them at once.
     queryKey: [...VACATION_EXPORT_QUERY_KEY, "view", body],
     queryFn: ({ signal }) => fetchVacationExportView(body, signal),
     // The calendar stays while the next period or another choice loads.
@@ -248,6 +253,8 @@ function VacationExportContent({
         onCustomPeriodChange={selectCustom}
         onCustomStep={stepCustom}
         onDayWidthChange={setDayWidth}
+        onlyWithEntries={onlyWithEntries}
+        onOnlyWithEntriesChange={setOnlyWithEntries}
         onAbsenceKindsChange={setAbsenceKinds}
         onExport={() => excel.mutate()}
       />
@@ -274,6 +281,7 @@ function VacationExportContent({
           view={view.data}
           dayWidth={dayWidth}
           absenceKinds={absenceKinds}
+          onlyWithEntries={onlyWithEntries}
         />
       )}
       {hasSelection && view.data && !hasRows && !view.isPlaceholderData && (

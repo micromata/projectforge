@@ -121,6 +121,7 @@ class VacationExportRest {
                 periodKind = pref.periodKind,
                 dayWidth = pref.dayWidth,
                 absenceKinds = pref.storedAbsenceKinds(),
+                onlyWithEntries = pref.onlyWithEntries == true,
                 unrestricted = access.unrestricted,
                 earliestDate = access.earliestDate,
                 favorites = favoriteInfos(pref, access),
@@ -183,10 +184,13 @@ class VacationExportRest {
         @RequestParam("maxResults", required = false) maxResults: Int?,
     ): List<VacationExportRef> {
         val access = Access()
-        val term = search?.trim()?.lowercase().orEmpty()
+        // All words of the search, in any order (as the users' search): "team north" finds "team-north".
+        val terms = searchTerms(search)
         return userGroupCache.allGroups
             .filter { it.deleted != true && it.id?.let { id -> access.mayPickGroup(id) } == true }
-            .filter { term.isEmpty() || it.name?.lowercase()?.contains(term) == true }
+            .filter { group ->
+                terms.isEmpty() || group.name?.lowercase()?.let { name -> terms.all { name.contains(it) } } == true
+            }
             .mapNotNull { group -> group.id?.let { VacationExportRef(it, group.name) } }
             .sortedBy { it.displayName?.lowercase() }
             .take(maxResultsOf(maxResults))
@@ -199,7 +203,7 @@ class VacationExportRest {
         @RequestParam("maxResults", required = false) maxResults: Int?,
     ): List<VacationExportRef> {
         val access = Access()
-        val terms = search?.trim()?.lowercase()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }.orEmpty()
+        val terms = searchTerms(search)
         return userGroupCache.allUsers
             .filter { access.mayPickActive(it) }
             .filter { user ->
@@ -214,23 +218,27 @@ class VacationExportRest {
     /**
      * The quick view of the users' availability (projectforge-next, AvailabilityQuickView): their vacations (by their
      * employee, none for a freelancer) and availability entries of the next [weeks] weeks, from Monday of this week on,
-     * as far as the user may see them. One row per user, in the order asked for, only for users the logged-in user may
-     * pick ([Access.mayPickActive]), at most [MAX_RESULTS]. Unlike [view], nothing is stored: the quick view leaves the
-     * team calendar's choice alone.
+     * as far as the user may see them. One row per user: the users in the order asked for, then the members of the
+     * [groupIds] (only of groups the user may pick, sorted by name; the app's availability tab), each once, only for
+     * users the logged-in user may pick ([Access.mayPickActive]), at most [MAX_VIEW_ROWS] (groups may be large). Unlike [view], nothing is
+     * stored: the quick view leaves the team calendar's choice alone.
      */
-    @AccessChecked("Any user; only users the user may pick (own groups unless HR/finance)")
+    @AccessChecked("Any user; only users and groups the user may pick (own groups unless HR/finance)")
     @GetMapping("userView")
     fun userView(
-        @RequestParam("userIds") userIds: List<Long>,
+        @RequestParam("userIds", required = false) userIds: List<Long>?,
+        @RequestParam("groupIds", required = false) groupIds: List<Long>?,
         @RequestParam("weeks", required = false) weeks: Int?,
     ): VacationExportView {
         val access = Access()
         val monday = PFDay.now().beginOfWeek
         val until = monday.plusWeeks((weeks ?: DEFAULT_WEEKS).coerceIn(1, MAX_WEEKS).toLong()).minusDays(1).date
         val from = access.limit(monday.date)
-        val users = userIds.distinct()
-            .mapNotNull { id -> userGroupCache.getUser(id)?.takeIf { access.mayPickActive(it) } }
-            .take(MAX_RESULTS)
+        val chosen = userIds.orEmpty().mapNotNull { userGroupCache.getUser(it) }
+        val members = groupMembers(groupIds, access).sortedBy { it.getFullname().lowercase() }
+        val users = (chosen + members).distinctBy { it.id }
+            .filter { access.mayPickActive(it) }
+            .take(MAX_VIEW_ROWS)
         if (users.isEmpty()) {
             return VacationExportView(VacationChartDay.listOf(from, until), emptyList())
         }
@@ -343,13 +351,15 @@ class VacationExportRest {
         request.userIds.orEmpty().mapNotNull { userGroupCache.getUser(it) }.forEach { user ->
             user.id?.let { users[it] = user }
         }
-        request.groupIds.orEmpty().filter { access.mayPickGroup(it) }.forEach { groupId ->
-            userGroupCache.getGroup(groupId)?.assignedUsers?.forEach { member ->
-                userGroupCache.getUser(member.id)?.let { user -> user.id?.let { users[it] = user } }
-            }
-        }
+        groupMembers(request.groupIds, access).forEach { user -> user.id?.let { users[it] = user } }
         return users.values.filter { access.mayPickActive(it) }
     }
+
+    /** The members of the groups of [groupIds] the user may pick ([Access.mayPickGroup]), each once, not yet filtered. */
+    private fun groupMembers(groupIds: List<Long>?, access: Access): List<PFUserDO> =
+        groupIds.orEmpty().filter { access.mayPickGroup(it) }.flatMap { groupId ->
+            userGroupCache.getGroup(groupId)?.assignedUsers.orEmpty().mapNotNull { userGroupCache.getUser(it.id) }
+        }.distinctBy { it.id }
 
     /**
      * What the logged-in user may pick: everything for HR and finance staff, otherwise their own groups and the
@@ -388,6 +398,10 @@ class VacationExportRest {
      */
     private fun isActive(user: PFUserDO): Boolean =
         user.hasSystemAccess() && employeeCache.getEmployeeByUserId(user.id)?.active != false
+
+    /** The words of [search], lower case; none: everything matches. */
+    private fun searchTerms(search: String?): List<String> =
+        search?.trim()?.lowercase()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }.orEmpty()
 
     /** The lookup asks for more results by raising `maxResults` (it has no offset). */
     private fun maxResultsOf(maxResults: Int?): Int = (maxResults ?: MAX_RESULTS).coerceIn(1, MAX_RESULTS_LIMIT)
@@ -447,6 +461,7 @@ class VacationExportRest {
         pref.groupIds = request.groupIds?.distinct()
         pref.periodKind = request.periodKind
         pref.dayWidth = request.dayWidth
+        pref.onlyWithEntries = request.onlyWithEntries?.takeIf { it }
         pref.absenceKinds = absenceKindsOf(request)
         pref.showAvailabilities = null // Read once: replaced by absenceKinds.
     }
@@ -461,6 +476,7 @@ class VacationExportRest {
         /** Replaced by [absenceKinds], only read for a choice stored before (see [storedAbsenceKinds]). */
         var showAvailabilities: Boolean? = null,
         var absenceKinds: List<AbsenceKind>? = null,
+        var onlyWithEntries: Boolean? = null,
         var favorites: List<VacationExportFavorite>? = null,
     ) {
         /** The stored kinds; a choice stored before: the vacations and, if they were shown, the availability entries. */
@@ -510,6 +526,9 @@ class VacationExportRest {
         private val DEFAULT_ABSENCE_KINDS = listOf(AbsenceKind.VACATION)
 
         private const val MAX_RESULTS = 30
+
+        /** The rows of the quick view at most: the users asked for and the members of the groups. */
+        internal const val MAX_VIEW_ROWS = 200
         private const val MAX_RESULTS_LIMIT = 500
 
         /** The weeks of the quick view ([userView]) unless asked for others, and the most it shows. */

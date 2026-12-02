@@ -128,9 +128,14 @@ class VacationExportRestTest : AbstractTestBase() {
         assertTrue(vacationExportRest.view(request).rows.single().vacations.isEmpty(), "Vacations not asked for.")
         assertEquals(listOf(AbsenceKind.REMOTE_REACHABLE), vacationExportRest.getInitial().absenceKinds)
         request.absenceKinds = null
+        request.onlyWithEntries = true
+        vacationExportRest.view(request)
+        assertTrue(vacationExportRest.getInitial().onlyWithEntries, "Stored for next time.")
+        request.onlyWithEntries = null
         vacationExportRest.view(request)
 
         val initial = vacationExportRest.getInitial()
+        assertFalse(initial.onlyWithEntries)
         assertEquals(listOf(colleague.user!!.id), initial.users.map { it.id })
         assertEquals("quarter", initial.periodKind)
         assertFalse(initial.unrestricted)
@@ -315,20 +320,20 @@ class VacationExportRestTest : AbstractTestBase() {
         assertFalse(pickable.contains(stranger.user!!.id), "Not of an own group.")
         assertEquals(listOf(freelancer.id), vacationExportRest.users("quick-freelancer lastname", null).map { it.id })
 
-        val view = vacationExportRest.userView(listOf(colleague.user!!.id!!), null)
+        val view = vacationExportRest.userView(listOf(colleague.user!!.id!!), groupIds = null, weeks = null)
         assertEquals(monday, view.days.first().date)
         assertEquals(8 * 7, view.days.size)
         assertEquals(listOf(monday.plusDays(14)), view.rows.single().vacations.map { it.startDate })
         assertEquals(colleague.user!!.id, view.rows.single().user.id, "The row is keyed by the user.")
         // A freelancer has no employee: their availability entries only.
-        val freelancerRow = vacationExportRest.userView(listOf(freelancer.id!!), 4).rows.single()
+        val freelancerRow = vacationExportRest.userView(listOf(freelancer.id!!), groupIds = null, weeks = 4).rows.single()
         assertTrue(freelancerRow.vacations.isEmpty())
         assertTrue(freelancerRow.availabilities.single().absent)
-        assertEquals(12 * 7, vacationExportRest.userView(listOf(freelancer.id!!), 99).days.size, "At most 12 weeks.")
-        assertTrue(vacationExportRest.userView(listOf(stranger.user!!.id!!), null).rows.isEmpty(), "Not to be picked.")
+        assertEquals(12 * 7, vacationExportRest.userView(listOf(freelancer.id!!), groupIds = null, weeks = 99).days.size, "At most 12 weeks.")
+        assertTrue(vacationExportRest.userView(listOf(stranger.user!!.id!!), groupIds = null, weeks = null).rows.isEmpty(), "Not to be picked.")
         // Several at once: a row each, in the order asked for, each with their own absences.
         val rows = vacationExportRest.userView(
-            listOf(freelancer.id!!, stranger.user!!.id!!, colleague.user!!.id!!, freelancer.id!!), null,
+            listOf(freelancer.id!!, stranger.user!!.id!!, colleague.user!!.id!!, freelancer.id!!), groupIds = null, weeks = null,
         ).rows
         assertEquals(listOf(freelancer.id, colleague.user!!.id), rows.map { it.user.id }, "Stranger and duplicate dropped.")
         assertEquals(listOf(1, 0), rows.map { it.availabilities.size })
@@ -349,6 +354,41 @@ class VacationExportRestTest : AbstractTestBase() {
 
         logon(finance.user!!)
         assertTrue(vacationExportRest.users("$PREFIX.quick", null).map { it.id }.contains(stranger.user!!.id))
+    }
+
+    @Test
+    fun `the quick view adds the members of the groups the user may pick after the users asked for`() {
+        val own = createEmployee("quickGroup-own")
+        val colleague = createEmployee("quickGroup-colleague")
+        val stranger = createEmployee("quickGroup-stranger")
+        val freelancer = createUser("quickGroup-freelancer")
+        val finance = createEmployee("quickGroup-finance", finance = true)
+        logon(TEST_ADMIN_USER)
+        val team = initTestDB.addGroup(
+            "$PREFIX.quickGroup", own.user!!.username!!, colleague.user!!.username!!, freelancer.username!!,
+        )
+        val other = initTestDB.addGroup("$PREFIX.quickGroupOther", stranger.user!!.username!!)
+
+        logon(own.user!!)
+        // All words of the search, in any order.
+        assertEquals(listOf(team.id), vacationExportRest.groups("quickgroup $PREFIX", null).map { it.id })
+        assertTrue(vacationExportRest.groups("quickGroup nothing", null).isEmpty())
+        val rows = vacationExportRest.userView(listOf(freelancer.id!!), listOf(team.id!!), null).rows
+        // The users asked for first, then the members by name, each once.
+        assertEquals(
+            listOf(freelancer.id, colleague.user!!.id, own.user!!.id),
+            rows.map { it.user.id },
+        )
+        assertTrue(
+            vacationExportRest.userView(null, listOf(other.id!!), null).rows.isEmpty(),
+            "Not an own group: refused.",
+        )
+        logon(finance.user!!)
+        assertEquals(
+            listOf(stranger.user!!.id),
+            vacationExportRest.userView(null, listOf(other.id!!), null).rows.map { it.user.id },
+            "Finance staff may pick every group.",
+        )
     }
 
     @Test

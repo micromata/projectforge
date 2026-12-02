@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PrinterIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { AbsenceKindsSelect } from "@/components/shared/absence-kinds/absence-kinds-select";
 import type { EntityRef } from "@/components/shared/entity-autocomplete";
 import { EntityMultiAutocomplete } from "@/components/shared/entity-multi-autocomplete";
@@ -30,7 +31,8 @@ import type { useVacationExportFavorites } from "./use-vacation-export-favorites
  * What the team vacation calendar shows: the users and groups (the lookups offer only what the user may
  * pick), the period — quarter, calendar year or a free range of days, paged with the arrows, not before `min` — the width of the day
  * columns, which absences are shown (vacations, availability entries by status; in the chart and the export), the Excel export of the
- * same choice and the print of the calendar shown (`canPrint`: one is shown). The favorites hold named choices of
+ * same choice and the print of the calendar shown (`canPrint`: one is shown); "only persons with entries" hides the
+ * rows without an absence in the period (only in the chart). The favorites hold named choices of
  * users and groups. Not printed itself (see VacationExportPage).
  */
 export function VacationExportFilterRow({
@@ -52,6 +54,8 @@ export function VacationExportFilterRow({
   onCustomStep,
   onDayWidthChange,
   onAbsenceKindsChange,
+  onlyWithEntries,
+  onOnlyWithEntriesChange,
   onExport,
 }: {
   kinds: readonly PeriodKind[];
@@ -72,6 +76,8 @@ export function VacationExportFilterRow({
   onCustomStep: (steps: number) => void;
   onDayWidthChange: (value: ChartWidth) => void;
   onAbsenceKindsChange: (value: AbsenceKind[]) => void;
+  onlyWithEntries: boolean;
+  onOnlyWithEntriesChange: (value: boolean) => void;
   onExport: () => void;
 }) {
   const t = useTranslations();
@@ -143,6 +149,16 @@ export function VacationExportFilterRow({
         label={t("vacation.export.absenceKinds._")}
         hint={t("vacation.export.absenceKinds.tooltip")}
       />
+      <div className="flex items-center gap-2 self-end pb-2">
+        <Switch
+          id="vacation-export-only-with-entries"
+          checked={onlyWithEntries}
+          onCheckedChange={onOnlyWithEntriesChange}
+        />
+        <Label htmlFor="vacation-export-only-with-entries">
+          {t("vacation.export.onlyWithEntries")}
+        </Label>
+      </div>
       <FavoritesMenu
         favorites={favorites.favorites}
         currentId={favorites.currentId}

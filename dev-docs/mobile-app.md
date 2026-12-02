@@ -77,12 +77,18 @@ loads the cards already, so the only one opens at once, also offline from the ca
 
 The tab "Verfügbarkeit" is next's quick view "Verfügbarkeit auf einen Blick" (`AvailabilityQuickViewDialog`) as a
 native screen (`src/features/availability/`), on the same endpoints of `VacationExportRest`: `users?search=` (only the
-users the user may pick: own groups, everybody for HR and finance staff) and `userView?userIds=&weeks=` (vacations and
-availability entries as far as visible, nothing stored on the server). A chart as next's team chart
+users the user may pick: own groups, everybody for HR and finance staff), `groups?search=` (the groups the user may
+pick) and `userView?userIds=&groupIds=&weeks=` (vacations and availability entries as far as visible, the members of
+the groups after the persons, nothing stored on the server). Groups need a server from 9.2.18 on (`groupsSupported`,
+by the version of the system status; an older one ignores `groupIds`): before, the app offers none and leaves them out
+of a favorite. The star of the header opens the favorites of next's team vacation calendar (`initial`,
+`favorites/select|create|delete`, the same user pref): choosing one takes its persons and groups (the weeks stay), the
+choice shown is saved as a new one, a favorite is deleted after a question; renaming and changing stay in the web. The
+star is filled if the choice is a favorite's (the same ids, in any order). The funnel of the header shows only the persons with an entry in the period (`rowsWithEntries`: a bar drawn, a rejected vacation isn't one; filtered in the app, the server answers all, so it works with any server), the number of the others below the chart; kept with the choice. next's team calendar has the same switch, stored in its user pref. A chart as next's team chart
 (`AvailabilityChart`: the names staying put, the days scrolled sideways under month, day and weekday; weekends and
 holidays shaded, today marked; vacations brand yellow bars, in progress lighter and dashed, half days half; not available
-a brand teal bar, reachable a thin teal line), below it per person the absences as text (`AbsenceList`). The chosen persons are chips that wrap (so "+" stays in view), only their × removes one. For a quick look the persons and weeks chosen last are kept per
-login (`JsonCache`, deleted at a logout), the last view too (shown offline, marked); a chip adds the user, an address of
+a brand teal bar, reachable a thin teal line), below it per person the absences as text (`AbsenceList`). The chosen persons and groups are one line of their names (with their count) next to the weeks; a tap shows them as chips that wrap (so "+" stays in view, at most 40 % of the height, scrolling), only their × removes one ("Alle entfernen", asked first, all of them). The dates of the chart stay at the top while scrolling down (a sticky header of the screen's scroll view, moved sideways with the days by an `Animated.event` on the UI thread). For a quick look the persons, groups and weeks chosen last are kept per
+login (`JsonCache`, deleted at a logout), the last view and the favorites too (shown offline, the view marked); a chip adds the user, an address of
 a user (found by its mail address and last name, exactly one hit) has an action (person with a magnifier, the icon of next's quick view; also the icon of the tab) opening the tab with that
 person.
 

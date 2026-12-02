@@ -125,8 +125,15 @@
   "app.timesheet.timer.since": "since {0} · {1}",
   "app.timesheet.timer.sinceNoTask": "since {0} · choose the structure element when stopping",
   "app.notFound": "Not found: it may have been deleted.",
-  "app.availability.add": "Add a person",
+  "app.availability.add": "Add",
+  "app.availability.favorite.delete.question": "Delete the favorite “{0}”?",
+  "app.availability.favorite.groupsUnsupported": "The groups of this favorite are shown from server version 9.2.18 on.",
+  "app.availability.favorite.new": "New favorite of the choice",
+  "app.availability.favorites.none": "No favorites yet. They are the same as in the team vacation calendar of the web version.",
+  "app.availability.groups": "Groups",
   "app.availability.me": "Me",
   "app.availability.offline": "No connection to the server: as of the last load.",
-  "app.availability.remove": "Remove {0}"
+  "app.availability.remove": "Remove {0}",
+  "app.availability.removeAll": "Remove all",
+  "app.availability.removeAll.question": "Remove all chosen persons and groups?"
 }

@@ -25,7 +25,8 @@ import type {
   VacationChartDay,
   VacationExportRow,
 } from "@projectforge/shared/rs/availability";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 
 import { Colors, useColors } from "../../core/ui/colors";
 import {
@@ -45,62 +46,48 @@ const NAME_WIDTH = 104;
 const ROW_HEIGHT = 30;
 const MONTH_HEIGHT = 22;
 const DAY_HEIGHT = 30;
-const HEADER_HEIGHT = MONTH_HEIGHT + DAY_HEIGHT;
 const BAR_HEIGHT = 10;
 const TODAY_WIDTH = 2;
 /** A bar keeps clear of the next day's (a vacation ending the day before another starts). */
 const BAR_INSET = 1.5;
 
+/** The sideways scroll of the days: the body's, the header follows it (on the UI thread, no lag). */
+export function useChartScroll(): Animated.Value {
+  const [scrollX] = useState(() => new Animated.Value(0));
+  return scrollX;
+}
+
 /**
- * The persons' absences as next's team chart: the names on the left (staying put), the days scrolled sideways under
- * their months, day and weekday; weekends and holidays shaded, today a red line through all rows at its left edge (as in next's
- * AbsenceChartFrame), above the bars. A vacation is a yellow bar (in progress
- * lighter with a dashed border, a half day half as long), not being available a teal one, being reachable a thin teal
- * line.
+ * The header of next's team chart, staying at the top while scrolling down (a sticky header of the screen's scroll
+ * view): months, day and weekday above the days of [AvailabilityChartBody], moved sideways with it by [scrollX];
+ * weekends and holidays shaded, today red and its line at its left edge (as in next's AbsenceChartFrame).
  */
-export function AvailabilityChart({
-  rows,
+export function AvailabilityChartHeader({
   days,
+  scrollX,
 }: {
-  rows: VacationExportRow[];
   days: VacationChartDay[];
+  scrollX: Animated.Value;
 }) {
   const colors = useColors();
   const now = today();
-  const width = days.length * DAY_WIDTH;
-  const todayIndex = days.findIndex((day) => day.date === now);
-  const height = HEADER_HEIGHT + rows.length * ROW_HEIGHT;
   return (
-    <View style={[styles.chart, { borderColor: colors.border }]}>
-      <View style={[styles.names, { borderColor: colors.border }]}>
-        <View style={{ height: HEADER_HEIGHT }} />
-        {rows.map((row) => (
-          <View
-            key={row.user.id}
-            style={[styles.nameRow, { borderColor: colors.border }]}
-          >
-            <Text
-              style={[styles.name, { color: colors.text }]}
-              numberOfLines={1}
-            >
-              {row.user.displayName ?? ""}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View style={{ width, height }}>
-          {days.map((day, index) =>
-            !day.workingDay || day.holiday != null ? (
-              <View
-                key={day.date}
-                style={[
-                  styles.column,
-                  { left: index * DAY_WIDTH, backgroundColor: colors.border },
-                ]}
-              />
-            ) : null,
-          )}
+    <View
+      style={[
+        styles.header,
+        { backgroundColor: colors.background, borderColor: colors.border },
+      ]}
+    >
+      <View style={[styles.names, { borderColor: colors.border }]} />
+      <View style={styles.clip}>
+        <Animated.View
+          style={{
+            width: days.length * DAY_WIDTH,
+            height: MONTH_HEIGHT + DAY_HEIGHT,
+            transform: [{ translateX: Animated.multiply(scrollX, -1) }],
+          }}
+        >
+          <Shading days={days} colors={colors} top={MONTH_HEIGHT} />
           <View style={{ height: MONTH_HEIGHT }}>
             {monthSpans(days).map((month) => (
               <Text
@@ -120,7 +107,7 @@ export function AvailabilityChart({
               </Text>
             ))}
           </View>
-          <View style={[styles.days, { borderColor: colors.border }]}>
+          <View style={styles.days}>
             {days.map((day) => {
               const [number, weekday] = dayLabels(day.date);
               const current = day.date === now;
@@ -147,31 +134,137 @@ export function AvailabilityChart({
               );
             })}
           </View>
-          {rows.map((row) => (
+          <TodayLine days={days} colors={colors} top={MONTH_HEIGHT} />
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The persons' absences as next's team chart, below [AvailabilityChartHeader]: the names on the left (staying put),
+ * the days scrolled sideways ([scrollX], followed by the header); weekends and holidays shaded, today a red line through
+ * all rows at its left edge, above the bars. A vacation is a yellow bar (in progress lighter with a dashed border, a
+ * half day half as long), not being available a teal one, being reachable a thin teal line.
+ */
+export function AvailabilityChartBody({
+  rows,
+  days,
+  scrollX,
+}: {
+  rows: VacationExportRow[];
+  days: VacationChartDay[];
+  scrollX: Animated.Value;
+}) {
+  const colors = useColors();
+  // Mounted anew (after the hint or the spinner), the days start at the left: the header with them.
+  useEffect(() => scrollX.setValue(0), [scrollX]);
+  return (
+    <View style={[styles.chart, { borderColor: colors.border }]}>
+      <View style={[styles.names, { borderColor: colors.border }]}>
+        {rows.map((row, index) => (
+          <View
+            key={row.user.id}
+            style={[
+              styles.nameRow,
+              index > 0 && styles.rowBorder,
+              { borderColor: colors.border },
+            ]}
+          >
+            <Text
+              style={[styles.name, { color: colors.text }]}
+              numberOfLines={1}
+            >
+              {row.user.displayName ?? ""}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Animated.ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+          { useNativeDriver: true },
+        )}
+      >
+        <View
+          style={{
+            width: days.length * DAY_WIDTH,
+            height: rows.length * ROW_HEIGHT,
+          }}
+        >
+          <Shading days={days} colors={colors} top={0} />
+          {rows.map((row, index) => (
             <View
               key={row.user.id}
-              style={[styles.row, { borderColor: colors.border }]}
+              style={[
+                styles.row,
+                index > 0 && styles.rowBorder,
+                { borderColor: colors.border },
+              ]}
             >
               {chartBars(row, days).map((bar) => (
                 <Bar key={bar.key} bar={bar} colors={colors} />
               ))}
             </View>
           ))}
-          {todayIndex >= 0 && (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.today,
-                {
-                  left: todayIndex * DAY_WIDTH - TODAY_WIDTH / 2,
-                  backgroundColor: colors.danger,
-                },
-              ]}
-            />
-          )}
+          <TodayLine days={days} colors={colors} top={0} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
+  );
+}
+
+/** Weekends and holidays, shaded from [top] down (in the header below the months). */
+function Shading({
+  days,
+  colors,
+  top,
+}: {
+  days: VacationChartDay[];
+  colors: Colors;
+  top: number;
+}) {
+  return days.map((day, index) =>
+    !day.workingDay || day.holiday != null ? (
+      <View
+        key={day.date}
+        style={[
+          styles.column,
+          { top, left: index * DAY_WIDTH, backgroundColor: colors.border },
+        ]}
+      />
+    ) : null,
+  );
+}
+
+/** Today: a red line at its left edge, from [top] down, above the bars (none if today isn't shown). */
+function TodayLine({
+  days,
+  colors,
+  top,
+}: {
+  days: VacationChartDay[];
+  colors: Colors;
+  top: number;
+}) {
+  const now = today();
+  const index = days.findIndex((day) => day.date === now);
+  if (index < 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.today,
+        {
+          top,
+          left: index * DAY_WIDTH - TODAY_WIDTH / 2,
+          backgroundColor: colors.danger,
+        },
+      ]}
+    />
   );
 }
 
@@ -226,9 +319,14 @@ function Bar({ bar, colors }: { bar: ChartBar; colors: Colors }) {
 }
 
 const styles = StyleSheet.create({
-  chart: {
+  header: {
     flexDirection: "row",
     borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  clip: { flex: 1, overflow: "hidden" },
+  chart: {
+    flexDirection: "row",
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   names: { width: NAME_WIDTH, borderRightWidth: StyleSheet.hairlineWidth },
@@ -236,19 +334,17 @@ const styles = StyleSheet.create({
     height: ROW_HEIGHT,
     justifyContent: "center",
     paddingHorizontal: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
+  rowBorder: { borderTopWidth: StyleSheet.hairlineWidth },
   name: { fontSize: 13 },
   column: {
     position: "absolute",
-    top: MONTH_HEIGHT,
     bottom: 0,
     width: DAY_WIDTH,
     opacity: 0.45,
   },
   today: {
     position: "absolute",
-    top: MONTH_HEIGHT,
     bottom: 0,
     width: TODAY_WIDTH,
     borderRadius: 1,
@@ -268,7 +364,7 @@ const styles = StyleSheet.create({
   day: { width: DAY_WIDTH, alignItems: "center", justifyContent: "center" },
   dayNumber: { fontSize: 12, fontWeight: "500", fontVariant: ["tabular-nums"] },
   weekday: { fontSize: 9 },
-  row: { height: ROW_HEIGHT, borderTopWidth: StyleSheet.hairlineWidth },
+  row: { height: ROW_HEIGHT },
   bar: {
     position: "absolute",
     top: (ROW_HEIGHT - BAR_HEIGHT) / 2,
