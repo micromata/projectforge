@@ -32,6 +32,8 @@ export function SocialProfilesField({ className }: { className?: string }) {
           <FieldShell
             name="socialProfiles"
             label={label}
+            // The field has a section of its own (address form, business card), whose heading names it.
+            hideLabel
             invalid={invalid}
             errors={fieldErrors(meta, label)}
             className={className}

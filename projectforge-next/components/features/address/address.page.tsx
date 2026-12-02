@@ -128,7 +128,6 @@ export const ADDRESS_PAGE = definePage<
           { name: "division" },
           { name: "positionText" },
           { name: "website" },
-          { custom: SocialProfilesField, span: 3 },
         ],
       },
       {
@@ -145,6 +144,12 @@ export const ADDRESS_PAGE = definePage<
             labelKey: "address.phoneType.privateMobile",
           },
         ],
+      },
+      {
+        // Not only business data (a private Instagram): a card of its own, beside the other contact data.
+        id: "socialProfiles",
+        titleKey: "address.socialProfiles",
+        fields: [{ custom: SocialProfilesField, span: 3 }],
       },
       {
         // The business, postal and private address in one card: only the kinds holding a value are shown,

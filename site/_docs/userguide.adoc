@@ -545,8 +545,7 @@ without an address book belong to the global address book.
 [[social_media_profiles]]
 === Social media profiles
 
-An address may have any number of social media profiles (*Social media* in the business contact data of the edit
-page): choose the network (LinkedIn, XING, Instagram, Facebook, X, Mastodon, Bluesky, GitHub, YouTube, TikTok or
+An address may have any number of social media profiles (section *Social media* of the edit page): choose the network (LinkedIn, XING, Instagram, Facebook, X, Mastodon, Bluesky, GitHub, YouTube, TikTok or
 other) and enter the url of the profile or just the user name, e.g. `jane-doe` for LinkedIn or
 `@jane@mastodon.social` for Mastodon. The view of the address shows each profile as a link, and the search finds an
 address by its profiles. The profiles are part of the vCard export and of CardDAV (Apple Contacts shows them) and of
