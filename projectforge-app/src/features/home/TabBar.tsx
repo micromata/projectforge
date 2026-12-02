@@ -39,12 +39,20 @@ import { CHAT_PATH, useWebMenuOpen, useWebTabStates, WebTab, webTabs } from '../
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** The width of a field of the bar, narrower down to Apple's touch target if the window is too narrow for all. */
-const ITEM_WIDTH = 52;
-const MIN_ITEM_WIDTH = 44;
+/**
+ * The width of a field of the bar: the window shared by the fields, but no wider than the maximum and no narrower than
+ * the minimum (the height stays 44, Apple's touch target). Below the minimum forward and then back go into the menu.
+ */
+const MAX_ITEM_WIDTH = 52;
+const MIN_ITEM_WIDTH = 38;
+/** The height of a field of the rail. */
+const RAIL_ITEM_HEIGHT = 44;
 /** The horizontal padding of the bar, the top padding of the rail. */
-const BAR_PADDING = 8;
+const BAR_PADDING = 4;
 const RAIL_PADDING = 4;
+
+/** The browser buttons the bar shows (the menu shows the others). */
+export type BrowserButtons = { back: boolean; forward: boolean };
 
 /** The props of a tab bar of expo-router's Tabs (its React Navigation is bundled, not a dependency of its own). */
 export type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -68,13 +76,16 @@ export function compatibilityText(issue: CompatibilityIssue): string {
  * The navigation of the app: slim, icons only (the label is their accessibility label), with the bell and the "more"
  * menu at its end (on a web tab with the browser functions first), so they are there on every tab (the pages bring
  * their own header). Before the bell, on a web tab, back and forward of its pages (the WebView has no browser buttons;
- * forward only if the bar has room for it, else it stays in the menu), dimmed if there is nothing to go to; on the
- * other tabs their place stays empty, so the bell doesn't move. The bell and the menu open a sheet over the tabs
+ * only as far as the bar has room for them at the minimum width, forward first, else they are in the menu), dimmed if
+ * there is nothing to go to; on the other tabs their places stay empty. The fields share the width of the window (a
+ * grid between a minimum and a maximum width); how many there are depends on the window only, not on the tab, so no
+ * icon moves when changing the tab. The bell and the menu open a sheet over the tabs
  * ([tabSheets]), the bar stays below it (also below the settings and the server switch of the menu); the button again or a tab closes it. The "more" button counts the open notifications of the other logins (their servers push too).
  * The chat tab is missing if the chat is switched off on the server; tapped again it leads back to its rooms. The
  * pages tab shows its page (the globe turns into a menu icon, which opens the menu; the globe then closes it again).
  * [rail]: in landscape a column at this side (as the Flutter app's navigation rail; left or right as chosen in the
  * settings), the bell and the menu at its bottom. [onSize]: the size of the bar, the sheets leave it free.
+ * [onBrowserButtons]: the browser buttons the bar shows (the menu shows the others).
  */
 export function TabBar({
   state,
@@ -82,10 +93,12 @@ export function TabBar({
   issue,
   rail = null,
   onSize,
+  onBrowserButtons,
 }: TabBarProps & {
   issue: CompatibilityIssue | null;
   rail?: RailSide | null;
   onSize?: (size: { width: number; height: number }) => void;
+  onBrowserButtons?: (buttons: BrowserButtons) => void;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -121,21 +134,30 @@ export function TabBar({
       (route.name !== 'timesheets' || TIMESHEETS_TAB_ENABLED),
   );
 
-  // Back always; forward only if all fields fit with it (tabs, back, forward, bell, menu): side by side in the bar (the
-  // fields narrower down to MIN_ITEM_WIDTH), one below the other in the rail (44 high each).
-  const withForward =
+  // As many browser buttons (back, then forward) as fit with the tabs, the bell and the menu at the minimum size: side by
+  // side in the bar, one below the other in the rail.
+  const fits = (fields: number) =>
     rail != null
-      ? (routes.length + 4) * 44 + RAIL_PADDING + insets.bottom <= height
-      : (routes.length + 4) * MIN_ITEM_WIDTH + BAR_PADDING <= width;
-  const fields = routes.length + (withForward ? 4 : 3);
+      ? fields * RAIL_ITEM_HEIGHT + RAIL_PADDING + insets.bottom <= height
+      : fields * MIN_ITEM_WIDTH + BAR_PADDING <= width;
+  const browserCount = [2, 1].find((count) => fits(routes.length + 2 + count)) ?? 0;
+  const withBack = browserCount >= 1;
+  const withForward = browserCount >= 2;
+  useEffect(
+    () => onBrowserButtons?.({ back: withBack, forward: withForward }),
+    [withBack, withForward, onBrowserButtons],
+  );
+  const fields = routes.length + 2 + browserCount;
   const itemWidth =
     rail != null
-      ? ITEM_WIDTH
-      : Math.max(MIN_ITEM_WIDTH, Math.min(ITEM_WIDTH, Math.floor((width - BAR_PADDING) / fields)));
-  const item = [styles.item, { minWidth: itemWidth }];
+      ? MAX_ITEM_WIDTH
+      : Math.max(MIN_ITEM_WIDTH, Math.min(MAX_ITEM_WIDTH, Math.floor((width - BAR_PADDING) / fields)));
+  const item = rail != null ? [styles.item, { minWidth: itemWidth }] : [styles.item, { width: itemWidth }];
+  // The badges at the icon (24 wide in the middle of the field), however wide the field is.
+  const badge = [styles.badge, { left: itemWidth / 2 + 4 }];
   const browserButton = (key: 'back' | 'forward') => {
     const back = key === 'back';
-    if (webTab == null) return <View key={key} style={item} />;
+    if (webTab == null) return <View key={key} testID="browser-placeholder" style={item} />;
     const enabled = back ? webState.canGoBack : webState.canGoForward;
     return (
       <Pressable
@@ -210,7 +232,7 @@ export function TabBar({
               color={active ? colors.primary : colors.textMuted}
             />
             {route.name === 'chat' && unread > 0 && (
-              <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+              <View style={[...badge, { backgroundColor: colors.badge }]}>
                 <Text style={styles.badgeText}>{unread > 99 ? '99+' : unread}</Text>
               </View>
             )}
@@ -218,7 +240,7 @@ export function TabBar({
         );
       })}
       <View style={styles.spacer} />
-      {browserButton('back')}
+      {withBack && browserButton('back')}
       {withForward && browserButton('forward')}
       <Pressable
         style={item}
@@ -233,7 +255,7 @@ export function TabBar({
         {openNotifications > 0 && (
           <View
             style={[
-              styles.badge,
+              ...badge,
               { backgroundColor: severityColor(colors, status?.notifications?.maxSeverity) ?? colors.badge },
             ]}
           >
@@ -248,7 +270,7 @@ export function TabBar({
           color={issue ? colors.danger : sheet === 'more' ? colors.primary : colors.textMuted}
         />
         {otherOpen > 0 && (
-          <View style={[styles.badge, { backgroundColor: colors.badge }]}>
+          <View style={[...badge, { backgroundColor: colors.badge }]}>
             <Text style={styles.badgeText}>{otherOpen > 99 ? '99+' : otherOpen}</Text>
           </View>
         )}
@@ -267,13 +289,12 @@ const styles = StyleSheet.create({
   rail: { flexDirection: 'column', alignItems: 'center', paddingTop: RAIL_PADDING },
   railLeft: { borderRightWidth: StyleSheet.hairlineWidth },
   railRight: { borderLeftWidth: StyleSheet.hairlineWidth },
-  item: { height: 44, minWidth: ITEM_WIDTH, alignItems: 'center', justifyContent: 'center' },
+  item: { height: 44, alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.35 },
   spacer: { flex: 1 },
   badge: {
     position: 'absolute',
     top: 4,
-    right: 8,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
