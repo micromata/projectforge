@@ -1,3 +1,5 @@
+import type { SocialProfile } from "./social-profiles";
+
 /** An address book as the address DTO carries it: the id is what `copyTo` stores. */
 // A type alias, not an interface: only an alias is assignable to the schema's loose object.
 export type AddressbookRef = {
@@ -42,6 +44,8 @@ export interface AddressDetail {
   postalState?: string | null;
   email?: string | null;
   website?: string | null;
+  /** The social media profiles (LinkedIn …), see social-profiles.ts. */
+  socialProfiles?: SocialProfile[] | null;
   /** A locale as `Locale.toString()` writes it, e.g. `de_DE`. */
   communicationLanguage?: string | null;
   privatePhone?: string | null;

@@ -100,6 +100,7 @@ class AddressTextImportService {
 
         // Website
         addField(fields, "website", parsed.website, ConfidenceLevel.HIGH)
+        addField(fields, "socialProfiles", parsed.socialProfiles, ConfidenceLevel.HIGH)
 
         return fields
     }

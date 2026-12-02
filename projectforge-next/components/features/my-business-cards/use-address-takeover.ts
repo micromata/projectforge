@@ -6,6 +6,7 @@ import type { EntityRef } from "@/components/shared/entity-autocomplete";
 import type { EntityForm } from "@/components/shared/form/form-context";
 import { toast } from "@/lib/toast";
 import { fetchCardFromAddress } from "@/lib/rs/my-business-cards";
+import { toFormSocialProfiles } from "@/components/features/address/social-profiles";
 import { BUSINESS_CARD_FIELDS, type BusinessCard } from "./types";
 
 const sourceKey = (addressId: number | null) =>
@@ -52,6 +53,10 @@ export function useAddressTakeover(
       queryClient.setQueryData(sourceKey(ref.id), card);
       for (const { field } of BUSINESS_CARD_FIELDS)
         form.setFieldValue(field, card[field] ?? null);
+      form.setFieldValue(
+        "socialProfiles",
+        toFormSocialProfiles(card.socialProfiles)
+      );
       if (!form.getFieldValue("cardName")?.trim())
         form.setFieldValue("cardName", card.cardName ?? "");
       onTakenOver(card);

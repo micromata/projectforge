@@ -33,7 +33,20 @@ import { formatIsoDay } from '../../core/i18n/dates';
 import { errorText, t } from '../../core/i18n/translations';
 import { appLog } from '../../core/log/appLog';
 import { MenuItem, MenuSheet } from '../../core/ui/MenuSheet';
-import { AppAddress, AppPostalAddress, displayName, emails, gradientOf, PhoneNumber, phones, postalLines } from './address';
+import {
+  AppAddress,
+  AppPostalAddress,
+  displayName,
+  emails,
+  gradientOf,
+  isKnownSocialProfileType,
+  PhoneNumber,
+  phones,
+  postalLines,
+  safeHref,
+  socialProfileLabelKey,
+  socialProfiles,
+} from './address';
 import { AddressAvatar } from './AddressAvatar';
 import { addresses, useAddresses } from './addressesStore';
 import { vCardFileName } from './vCard';
@@ -59,6 +72,19 @@ function phoneLabel(kind: PhoneNumber['kind']): string {
 function launch(scheme: 'tel' | 'sms' | 'mailto', value: string) {
   open(`${scheme}:${value.replace(/[^0-9+*#@.a-zA-Z_-]/g, '')}`);
 }
+
+/** The icons of the social networks; one without (Bluesky, other) gets the globe of a website. */
+const SOCIAL_ICONS: Record<string, IconName> = {
+  LINKEDIN: 'logo-linkedin',
+  XING: 'logo-xing',
+  INSTAGRAM: 'logo-instagram',
+  FACEBOOK: 'logo-facebook',
+  X: 'logo-x',
+  MASTODON: 'logo-mastodon',
+  GITHUB: 'logo-github',
+  YOUTUBE: 'logo-youtube',
+  TIKTOK: 'logo-tiktok',
+};
 
 function launchWebsite(website: string) {
   const trimmed = website.trim();
@@ -261,6 +287,24 @@ export function AddressDetailScreen({
               />
             </Section>
           ) : null}
+          {socialProfiles(address).length > 0 && (
+            <Section>
+              {socialProfiles(address).map((it, index) => {
+                const href = safeHref(it.href);
+                return (
+                  <Row
+                    key={`${it.type}-${index}`}
+                    // Translated here (the language may have changed since the sync); the server's label only for a
+                    // network this app doesn't know.
+                    label={isKnownSocialProfileType(it.type) || !it.label ? t(socialProfileLabelKey(it.type)) : it.label}
+                    value={it.value.trim()}
+                    icon={SOCIAL_ICONS[it.type] ?? 'globe-outline'}
+                    onPress={href ? () => open(href) : undefined}
+                  />
+                );
+              })}
+            </Section>
+          )}
           {postals.map(([label, postal]) =>
             postal && postalLines(postal).length > 0 ? (
               <Section key={label}>

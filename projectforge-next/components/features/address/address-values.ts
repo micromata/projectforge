@@ -1,6 +1,7 @@
 import type { AddressValues } from "./address-schema";
 import type { AddressDetail } from "./types";
 import { toPickerRef } from "@/lib/page-def/reference";
+import { toFormSocialProfiles } from "./social-profiles";
 
 /** The text fields of an address, which the form holds as a string or null. */
 export const ADDRESS_TEXT_FIELDS = [
@@ -64,12 +65,13 @@ export function toFormValues(address: AddressDetail): AddressValues {
     contactStatus: (address.contactStatus ??
       null) as AddressValues["contactStatus"],
     form: (address.form ?? null) as AddressValues["form"],
-    addressbookList: (address.addressbookList ?? []).map(
-      (book) => toPickerRef(book, book.displayName ?? book.title)!
+    addressbookList: (address.addressbookList ?? []).map((book) =>
+      toPickerRef(book, book.displayName ?? book.title)!
     ),
     birthdayYearUnknown: address.birthdayYearUnknown ?? false,
     isFavoriteCard: address.isFavoriteCard ?? false,
     instantMessaging: address.instantMessaging ?? null,
+    socialProfiles: toFormSocialProfiles(address.socialProfiles),
     hasImage: address.hasImage ?? false,
     imageDeleted: false,
     imageDataUrl: null,

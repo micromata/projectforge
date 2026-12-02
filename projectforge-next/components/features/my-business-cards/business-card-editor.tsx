@@ -11,6 +11,7 @@ import { useEntityEditForm } from "@/hooks/use-entity-edit-form";
 import { useSubmitShortcut } from "@/hooks/use-submit-shortcut";
 import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes-warning";
 import { saveBusinessCard } from "@/lib/rs/my-business-cards";
+import { SocialProfilesField } from "@/components/features/address/social-profiles-field";
 import { BusinessCardDeleteButton } from "./business-card-delete-button";
 import { BusinessCardFields } from "./business-card-fields";
 import { BusinessCardMainSection } from "./business-card-main-section";
@@ -99,6 +100,11 @@ export function BusinessCardEditor({
       id: "business",
       label: t("businessCard.section.business"),
       content: groupFields(false),
+    },
+    {
+      id: "socialProfiles",
+      label: t("address.socialProfiles"),
+      content: <SocialProfilesField />,
     },
     {
       id: "private",

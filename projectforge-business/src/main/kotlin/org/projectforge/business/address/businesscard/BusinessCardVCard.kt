@@ -96,6 +96,7 @@ object BusinessCardVCard {
         card.email.clean()?.let { vcard.addEmail(it, EmailType.WORK) }
         card.privateEmail.clean()?.let { vcard.addEmail(it, EmailType.HOME) }
         card.website.clean()?.let { vcard.addUrl(it) }
+        VCardUtils.addSocialProfiles(vcard, card.socialProfiles)
         addAddress(vcard, AddressType.WORK, card.street, card.zipCode, card.city, card.country)
         addAddress(vcard, AddressType.HOME, card.privateStreet, card.privateZipCode, card.privateCity, card.privateCountry)
         card.birthday.clean()?.let { value ->

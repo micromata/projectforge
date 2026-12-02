@@ -24,6 +24,7 @@
 package org.projectforge.rest.address.importer
 
 import jakarta.servlet.http.HttpServletRequest
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.framework.i18n.translate
 import org.projectforge.rest.core.ExpiringSessionAttributes
 import org.projectforge.rest.importer.ImportPairEntry
@@ -157,6 +158,10 @@ object AddressImportSupport {
         addField("postalCountry", vcfData?.postalCountry, dbData?.postalCountry)
         // Other
         addField("website", vcfData?.website, dbData?.website)
+        // Only the profiles the vCard adds: they are added, never removed (see AddressImportDTO.copyTo).
+        vcfData?.addedSocialProfiles(dbData?.socialProfiles)?.takeIf { it.isNotEmpty() }?.let { added ->
+            addField("socialProfiles", SocialProfile.toText(added), dbData?.socialProfiles)
+        }
         addField("comment", vcfData?.comment, dbData?.comment)
         addField("fingerprint", vcfData?.fingerprint, dbData?.fingerprint)
         addField("publicKey", vcfData?.publicKey, dbData?.publicKey)

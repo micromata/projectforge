@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressbookDO
+import org.projectforge.business.address.SocialProfile
+import org.projectforge.business.address.SocialProfileType
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.projectforge.business.test.AbstractTestBase
 
@@ -48,17 +50,49 @@ class AddressDtoTest : AbstractTestBase() {
         addressbook.title = "Title"
         addressbook.owner = user
         src.add(addressbook)
+        src.writeSocialProfiles(listOf(SocialProfile(SocialProfileType.LINKEDIN, "kai")))
         val dest = Address()
         dest.copyFrom(src)
 
         assertEquals("Kai", dest.firstName)
         assertEquals(1, dest.id)
         assertEquals(1, dest.addressbookList?.size)
+        // Json in the entity, a list in the DTO:
+        assertEquals(listOf(SocialProfile(SocialProfileType.LINKEDIN, "kai")), dest.socialProfiles)
+        dest.socialProfiles!!.add(SocialProfile(SocialProfileType.XING, " Kai_R "))
 
         val addressDO = AddressDO()
         dest.copyTo(addressDO)
         assertEquals("Kai", addressDO.firstName)
         assertEquals(1, addressDO.id)
         assertEquals(1, addressDO.addressbookList?.size)
+        assertEquals(
+            listOf(SocialProfile(SocialProfileType.LINKEDIN, "kai"), SocialProfile(SocialProfileType.XING, "Kai_R")),
+            addressDO.readSocialProfiles(),
+        )
+        // Not posted (null): the stored profiles stay.
+        dest.socialProfiles = null
+        dest.copyTo(addressDO)
+        assertEquals(2, addressDO.readSocialProfiles().size)
+        dest.socialProfiles = mutableListOf()
+        dest.copyTo(addressDO)
+        assertEquals(null, addressDO.socialProfiles)
+    }
+
+    @Test
+    fun `vCard import flags only profiles it adds`() {
+        val stored = org.projectforge.rest.address.importer.AddressImportDTO(socialProfiles = "linkedin: jane-doe")
+        val sameAsUrl = org.projectforge.rest.address.importer.AddressImportDTO(
+            socialProfiles = "linkedin: https://www.linkedin.com/in/jane-doe",
+        )
+        val map = mutableMapOf<String, Any>()
+        sameAsUrl.buildOldDiffValues(map, stored)
+        assertEquals(null, map["read.socialProfiles"])
+        val none = org.projectforge.rest.address.importer.AddressImportDTO()
+        none.buildOldDiffValues(map, stored)
+        assertEquals(null, map["read.socialProfiles"])
+        val more = org.projectforge.rest.address.importer.AddressImportDTO(socialProfiles = "github: jane")
+        more.buildOldDiffValues(map, stored)
+        assertEquals("linkedin: jane-doe", map["read.socialProfiles"])
     }
 }

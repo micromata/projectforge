@@ -7,7 +7,13 @@
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück-Button, auf breiteren Bildschirmen auch einen Vor-Button (die App hat keine Browser-Buttons)." ]
+      "items" : [ {
+        "title" : "Adressen",
+        "items" : [ "Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub und weitere): beliebig viele je Adresse, als Links angezeigt und von der Suche gefunden.", "Die Profile sind Teil der vCard (Export, CardDAV, vCard-Import) und des Excel-Exports; eine Profil-URL in einer eingefügten Signatur wird als Profil angeboten, nicht als Webseite.", "Meine Visitenkarten: Die Social-Media-Profile werden aus der Adresse übernommen und sind Teil des QR-Codes und des Wallet-Passes." ]
+      }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Adressbuch: Die Social-Media-Profile einer Adresse (LinkedIn …) öffnen sich mit einem Tipp und werden von der Suche gefunden; Visitenkarten zeigen ihre Profile.", "{app} Neuer Tab „Verfügbarkeit“: die Urlaube und Verfügbarkeitseinträge ausgewählter Personen der nächsten 4, 8 oder 12 Wochen, als Balken je Person mit den Abwesenheiten als Text. Die zuletzt gewählten Personen bleiben erhalten, ein Chip fügt die eigene Person hinzu, und die Adresse einer Kollegin oder eines Kollegen öffnet deren Verfügbarkeit.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück- und einen Vor-Button (die App hat keine Browser-Buttons); in die Leiste passen mehr Icons nebeneinander, auf sehr schmalen Bildschirmen wandern die Buttons ins „…“-Menü." ]
+    }, {
+      "type" : "improved",
+      "items" : [ "Urlaubs- und Verfügbarkeitsdiagramme (Team-Kalender, Verfügbarkeit auf einen Blick, Urlaubs- und Verfügbarkeitsformular): Eine rote Linie markiert den heutigen Tag." ]
     }, {
       "type" : "changed",
       "items" : [ "{app} Die eigenen Visitenkarten sind von ihrem Tab ins Adressbuch gezogen: Der Button in dessen Kopfzeile öffnet die einzige Karte direkt, sonst die Liste. Mit einem Tab weniger hat die untere Leiste auf jedem Handy Platz für Vor." ]

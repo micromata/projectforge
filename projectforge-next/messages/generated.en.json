@@ -229,6 +229,27 @@
       "sendMessageQuestion": "Send message now?",
       "title": "Send text message"
     },
+    "socialProfile": {
+      "add": "Add profile",
+      "network": "Network",
+      "placeholder": "Profile url or user name",
+      "profile": "Profile",
+      "remove": "Remove profile",
+      "type": {
+        "bluesky": "Bluesky",
+        "facebook": "Facebook",
+        "github": "GitHub",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "mastodon": "Mastodon",
+        "other": "Other",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "xing": "XING",
+        "youtube": "YouTube"
+      }
+    },
+    "socialProfiles": "Social media",
     "state": "State",
     "title": {
       "_": "Title",

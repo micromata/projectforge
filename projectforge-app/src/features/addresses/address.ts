@@ -21,9 +21,61 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-import type { AppAddress, AppPostalAddress } from '@projectforge/shared/rs/address';
+import type { AppAddress, AppPostalAddress, AppSocialProfile } from '@projectforge/shared/rs/address';
 
-export type { AppAddress, AppPostalAddress } from '@projectforge/shared/rs/address';
+export type { AppAddress, AppPostalAddress, AppSocialProfile } from '@projectforge/shared/rs/address';
+
+/**
+ * The version of the address data this app knows (AddressEntityRest.APP_DATA_VERSION): a book stored with an older
+ * one is loaded anew once, the changes alone wouldn't bring the new fields of the unchanged addresses.
+ */
+export const ADDRESS_DATA_VERSION = 2;
+
+/** The i18n key of the name of a social network, spelled out: the generator only exports keys found literally. */
+export function socialProfileLabelKey(type: string): string {
+  switch (type) {
+    case 'LINKEDIN':
+      return 'address.socialProfile.type.linkedin';
+    case 'XING':
+      return 'address.socialProfile.type.xing';
+    case 'INSTAGRAM':
+      return 'address.socialProfile.type.instagram';
+    case 'FACEBOOK':
+      return 'address.socialProfile.type.facebook';
+    case 'X':
+      return 'address.socialProfile.type.x';
+    case 'MASTODON':
+      return 'address.socialProfile.type.mastodon';
+    case 'BLUESKY':
+      return 'address.socialProfile.type.bluesky';
+    case 'GITHUB':
+      return 'address.socialProfile.type.github';
+    case 'YOUTUBE':
+      return 'address.socialProfile.type.youtube';
+    case 'TIKTOK':
+      return 'address.socialProfile.type.tiktok';
+    default:
+      return 'address.socialProfile.type.other';
+  }
+}
+
+const SOCIAL_PROFILE_TYPES = ['LINKEDIN', 'XING', 'INSTAGRAM', 'FACEBOOK', 'X', 'MASTODON', 'BLUESKY', 'GITHUB', 'YOUTUBE', 'TIKTOK', 'OTHER'];
+
+/** Whether this app knows the network (and so has its name in its catalog). */
+export function isKnownSocialProfileType(type: string): boolean {
+  return SOCIAL_PROFILE_TYPES.includes(type);
+}
+
+/** The profiles of [address] with a value; none from a server before 9.2.18. */
+export function socialProfiles(address: AppAddress): AppSocialProfile[] {
+  return (address.socialProfiles ?? []).filter((it) => filled(it.value));
+}
+
+/** Only an http(s) link is opened: the value is free text. */
+export function safeHref(href?: string | null): string | null {
+  const trimmed = href?.trim();
+  return trimmed && /^https?:\/\/\S+$/i.test(trimmed) ? trimmed : null;
+}
 
 const filled = (value?: string | null): value is string => value != null && value.trim().length > 0;
 
@@ -130,6 +182,7 @@ export function matches(address: AppAddress, query: string): boolean {
       address.business?.city,
       address.postal?.city,
       address.private?.city,
+      ...socialProfiles(address).map((it) => it.value),
     ]
       .filter((it): it is string => it != null)
       .join(' '),
@@ -165,6 +218,8 @@ export interface AddressBook {
   favoriteIds: number[];
   /** The addresses have their vCards: a book stored without them is loaded anew once the server sends them. */
   withVCards?: boolean;
+  /** The data version of the server the addresses are from (see [ADDRESS_DATA_VERSION]), 1 if not known. */
+  dataVersion?: number;
   /** The server wasn't reachable: the addresses are the stored ones. */
   fromCache?: boolean;
 }

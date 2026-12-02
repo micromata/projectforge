@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.projectforge.business.address.SocialProfile
+import org.projectforge.business.address.SocialProfileType
 import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressDao
 import org.projectforge.business.address.AddressbookDO
@@ -121,6 +123,22 @@ class AddressEntityRestTest : AbstractTestBase() {
         assertEquals("View", view.address.name)
         assertEquals(true, view.address.writeAccess)
         assertFalse(view.address.hasImage)
+    }
+
+    @Test
+    fun `social profiles saved by the form are in the view and in the address book of the app`() {
+        logon(ADMIN)
+        val request = newRequest()
+        val dto = addressEntityRest.transformFromDB(addressDao.find(insertAddress("Social"))!!, editMode = true)
+        dto.form = FormOfAddress.UNKNOWN
+        dto.socialProfiles = mutableListOf(
+            SocialProfile(SocialProfileType.LINKEDIN, "jane-doe"),
+            SocialProfile(SocialProfileType.XING, " "),
+        )
+        val id = save(request, dto)
+        assertEquals(listOf(SocialProfile(SocialProfileType.LINKEDIN, "jane-doe")), view(id).address.socialProfiles)
+        val entry = addressEntityRest.getAppList(null).addresses.single { it.id == id }
+        assertEquals("https://www.linkedin.com/in/jane-doe", entry.socialProfiles.single().href)
     }
 
     @Test

@@ -31,6 +31,7 @@ import org.projectforge.business.address.AddressDao
 import org.projectforge.business.address.AddressImageDao
 import org.projectforge.business.address.PersonalAddressDO
 import org.projectforge.business.address.PersonalAddressDao
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.framework.i18n.translate
 import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
@@ -64,6 +65,28 @@ class AddressSaveSupport {
     fun validate(validationErrors: MutableList<ValidationError>, dto: Address) {
         if (StringUtils.isAllBlank(dto.name, dto.firstName, dto.organization)) {
             validationErrors.add(ValidationError(translate("address.form.error.toFewFields"), fieldId = "name"))
+        }
+        val socialProfiles = dto.socialProfiles.orEmpty()
+        if (socialProfiles.size > SocialProfile.MAX_ENTRIES) {
+            validationErrors.add(
+                ValidationError(
+                    translateMsg("address.socialProfiles.error.tooMany", SocialProfile.MAX_ENTRIES),
+                    fieldId = "socialProfiles",
+                )
+            )
+        }
+        if (socialProfiles.any { (it.value?.trim()?.length ?: 0) > SocialProfile.MAX_VALUE_LENGTH }) {
+            validationErrors.add(
+                ValidationError(
+                    translateMsg("validation.error.maxLength", translate("address.socialProfiles"), SocialProfile.MAX_VALUE_LENGTH),
+                    fieldId = "socialProfiles",
+                )
+            )
+        } else if ((SocialProfile.write(socialProfiles)?.length ?: 0) > SocialProfile.MAX_JSON_LENGTH) {
+            // All values short enough, but together too long for the column.
+            validationErrors.add(
+                ValidationError(translate("address.socialProfiles.error.tooLong"), fieldId = "socialProfiles")
+            )
         }
         if (dto.addressbookList.isNullOrEmpty()) {
             validationErrors.add(

@@ -35,6 +35,8 @@ import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressImageDO
 import org.projectforge.business.address.FormOfAddress
 import org.projectforge.business.address.ImageType
+import org.projectforge.business.address.SocialProfile
+import org.projectforge.business.address.SocialProfileType
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.utils.PhoneNumberUtils
 import java.io.ByteArrayInputStream
@@ -128,6 +130,7 @@ object VCardUtils {
             }
         }
         vcard.addUrl(addressDO.website)
+        addSocialProfiles(vcard, addressDO.readSocialProfiles())
         vcard.addNote(addressDO.comment?.trim())
         // Add birthName as custom property
         addressDO.birthName?.let { vcard.addExtendedProperty("X-BIRTHNAME", it) }
@@ -355,6 +358,7 @@ object VCardUtils {
         vcard.titles.firstOrNull()?.let { title ->
             address.positionText = title.value
         }
+        address.writeSocialProfiles(readSocialProfiles(vcard))
         // Parse birthName from custom property
         vcard.getExtendedProperty("X-BIRTHNAME")?.let { extProp ->
             address.birthName = extProp.value
@@ -381,6 +385,42 @@ object VCardUtils {
         }
         return address
     }
+
+    /**
+     * Adds the profiles as `X-SOCIALPROFILE;TYPE=<network>:<url>`, as Apple Contacts writes and reads them. The link
+     * of the profile is written (a handle expanded), the value as typed if it has none (e.g. a handle of another network).
+     */
+    @JvmStatic
+    fun addSocialProfiles(vcard: VCard, profiles: Collection<SocialProfile>) {
+        SocialProfile.clean(profiles).forEach { profile ->
+            val property = vcard.addExtendedProperty(X_SOCIALPROFILE, profile.href ?: profile.value)
+            property.parameters.type = profile.type.vCardType
+        }
+    }
+
+    /**
+     * The profiles of `X-SOCIALPROFILE` (Apple Contacts) and `SOCIALPROFILE` (RFC 9554): the network by the type
+     * parameter, else by the host of the url; unknown networks are [SocialProfileType.OTHER].
+     */
+    @JvmStatic
+    fun readSocialProfiles(vcard: VCard): List<SocialProfile> {
+        val properties = vcard.getExtendedProperties(X_SOCIALPROFILE) + vcard.getExtendedProperties(SOCIALPROFILE)
+        return SocialProfile.clean(properties.mapNotNull { property ->
+            // Apple writes the user name as parameter (x-user) and an url like "x-apple:jane" if it has no profile url.
+            val value = property.value?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("x-apple:") }
+                ?: property.parameters.get("X-USER")?.firstOrNull()?.trim()
+                ?: return@mapNotNull null
+            // RFC 9554 names the network by SERVICE-TYPE, Apple by TYPE.
+            val typeParam = property.parameters.get("SERVICE-TYPE")?.firstOrNull() ?: property.parameters.type
+            val type = SocialProfileType.of(typeParam).takeIf { it != SocialProfileType.OTHER }
+                ?: SocialProfileType.ofUrl(value)
+                ?: SocialProfileType.OTHER
+            SocialProfile(type, value)
+        }).take(SocialProfile.MAX_ENTRIES)
+    }
+
+    private const val X_SOCIALPROFILE = "X-SOCIALPROFILE"
+    private const val SOCIALPROFILE = "SOCIALPROFILE"
 
     /**
      * Parse a localized form of address string back to FormOfAddress enum.

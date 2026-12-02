@@ -78,6 +78,9 @@ class AddressEntityRest : AbstractDTOEntityRest<AddressDO, Address, AddressDao>(
 
         /** The sync of the app asks for changes a little before the time of its last answer, see [getAppList]. */
         private const val APP_LIST_OVERLAP_MILLIS = 5000L
+
+        /** See [AppAddressList.dataVersion]. */
+        const val APP_DATA_VERSION = 2
     }
 
     /**
@@ -295,6 +298,8 @@ class AddressEntityRest : AbstractDTOEntityRest<AddressDO, Address, AddressDao>(
         val email: String?,
         val privateEmail: String?,
         val website: String?,
+        /** The social media profiles (LinkedIn …), empty if none. Since data version 2 ([AppAddressList.dataVersion]). */
+        val socialProfiles: List<AppSocialProfile> = emptyList(),
         val business: AppPostalAddress?,
         val postal: AppPostalAddress?,
         val private: AppPostalAddress?,
@@ -312,6 +317,14 @@ class AddressEntityRest : AbstractDTOEntityRest<AddressDO, Address, AddressDao>(
          */
         val vCard: String?,
     )
+
+    /**
+     * @param type The network (`LINKEDIN`, … `OTHER`, see SocialProfileType).
+     * @param label The name of the network in the language of the user.
+     * @param value The profile as typed (url or handle).
+     * @param href The link to the profile (https only), null if the value is none and names no profile of the network.
+     */
+    class AppSocialProfile(val type: String, val label: String, val value: String, val href: String?)
 
     class AppPostalAddress(
         val addressText: String?,
@@ -343,6 +356,11 @@ class AddressEntityRest : AbstractDTOEntityRest<AddressDO, Address, AddressDao>(
         val addresses: List<AppAddress>,
         /** The addresses come with their vCards: the app loads its stored ones anew once, they lack them. */
         val withVCards: Boolean = true,
+        /**
+         * The version of the data of the addresses: an app having stored older ones loads all of them anew once.
+         * 2: with [AppAddress.socialProfiles]. Raise it whenever [AppAddress] gains a field.
+         */
+        val dataVersion: Int = APP_DATA_VERSION,
     )
 
     /**
@@ -378,6 +396,9 @@ class AddressEntityRest : AbstractDTOEntityRest<AddressDO, Address, AddressDao>(
                 email = address.email,
                 privateEmail = address.privateEmail,
                 website = address.website,
+                socialProfiles = address.readSocialProfiles().map {
+                    AppSocialProfile(it.type.name, translate(it.type.i18nKey), it.value!!, it.href)
+                },
                 business = AppPostalAddress.of(
                     address.addressText, address.addressText2, address.zipCode, address.city, address.state,
                     address.country,

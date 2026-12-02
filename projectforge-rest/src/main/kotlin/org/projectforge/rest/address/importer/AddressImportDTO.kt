@@ -31,6 +31,7 @@ import org.projectforge.business.address.AddressImageDO
 import org.projectforge.business.address.FormOfAddress
 import org.projectforge.business.address.ImageType
 import org.projectforge.business.address.MailingAddress
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.common.StringMatchUtils
 import org.projectforge.rest.dto.BaseDTO
 import org.projectforge.rest.importer.ImportPairEntry
@@ -133,6 +134,8 @@ class AddressImportDTO(
 
     // Other fields
     var website: String? = null,
+    /** The social profiles as text (SocialProfile.toText), compared and offered like the other fields. */
+    var socialProfiles: String? = null,
     var communicationLanguage: Locale? = null,
     var fingerprint: String? = null,
     var publicKey: String? = null,
@@ -348,6 +351,7 @@ class AddressImportDTO(
             AddressDO::postalCountry,
             AddressDO::postalState,
             AddressDO::website,
+            // Not socialProfiles: they are only added, see buildOldDiffValues.
             AddressDO::communicationLanguage,
             AddressDO::fingerprint,
             AddressDO::publicKey,
@@ -392,12 +396,17 @@ class AddressImportDTO(
         this.postalCountry = src.postalCountry
         this.postalState = src.postalState
         this.website = src.website
+        this.socialProfiles = SocialProfile.toText(src.readSocialProfiles()).ifBlank { null }
         this.communicationLanguage = src.communicationLanguage
         this.fingerprint = src.fingerprint
         this.publicKey = src.publicKey
         this.comment = src.comment
         this.uid = src.uid
     }
+
+    /** The profiles of this vCard (text) missing in the given ones (text, see SocialProfile.toText). */
+    fun addedSocialProfiles(existingText: String?): List<SocialProfile> =
+        SocialProfile.added(SocialProfile.fromText(existingText), SocialProfile.fromText(socialProfiles))
 
     override fun copyTo(dest: AddressDO) {
         if (this.id != null) dest.id = this.id
@@ -437,6 +446,8 @@ class AddressImportDTO(
         dest.postalCountry = this.postalCountry
         dest.postalState = this.postalState
         dest.website = this.website
+        // Added to the stored ones, none removed: a vCard of a client not knowing them would delete them otherwise.
+        dest.writeSocialProfiles(SocialProfile.merge(dest.readSocialProfiles(), SocialProfile.fromText(this.socialProfiles)))
         dest.communicationLanguage = this.communicationLanguage
         dest.fingerprint = this.fingerprint
         dest.publicKey = this.publicKey
@@ -445,6 +456,10 @@ class AddressImportDTO(
     }
 
     override fun buildOldDiffValues(map: MutableMap<String, Any>, old: AddressImportDTO) {
+        // The import only adds profiles (copyTo): a change only if the vCard has ones the stored address lacks.
+        if (addedSocialProfiles(old.socialProfiles).isNotEmpty()) {
+            map["read.socialProfiles"] = old.socialProfiles ?: ""
+        }
         // Add formatted addresses to diff if they differ
         val newBusinessAddr = this.formattedBusinessAddress
         val oldBusinessAddr = old.formattedBusinessAddress

@@ -229,6 +229,27 @@
       "sendMessageQuestion": "Nachricht jetzt versenden?",
       "title": "SMS senden"
     },
+    "socialProfile": {
+      "add": "Profil hinzufügen",
+      "network": "Netzwerk",
+      "placeholder": "Profil-URL oder Benutzername",
+      "profile": "Profil",
+      "remove": "Profil entfernen",
+      "type": {
+        "bluesky": "Bluesky",
+        "facebook": "Facebook",
+        "github": "GitHub",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "mastodon": "Mastodon",
+        "other": "Sonstiges",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "xing": "XING",
+        "youtube": "YouTube"
+      }
+    },
+    "socialProfiles": "Social Media",
     "state": "Bundesland",
     "title": {
       "_": "Titel",

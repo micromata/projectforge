@@ -38,6 +38,12 @@ export interface AppAddressList {
   addresses: AppAddress[];
   /** The addresses come with their vCards (missing from servers before 9.2.7). */
   withVCards?: boolean;
+  /**
+   * The version of the data of the addresses: a book stored with an older one is loaded anew once. 2: with the
+   * social profiles (since 9.2.18).
+   * @optionalRead Missing from servers before 9.2.18 (version 1).
+   */
+  dataVersion?: number;
 }
 
 /** @server org.projectforge.rest.AddressEntityRest$AppAddress */
@@ -57,6 +63,8 @@ export interface AppAddress {
   email?: string | null;
   privateEmail?: string | null;
   website?: string | null;
+  /** @optionalRead Missing from servers before 9.2.18. */
+  socialProfiles?: AppSocialProfile[];
   business?: AppPostalAddress | null;
   postal?: AppPostalAddress | null;
   private?: AppPostalAddress | null;
@@ -71,6 +79,21 @@ export interface AppAddress {
   lastUpdate: number;
   /** The vCard of the address without the photo, for sharing (missing from servers before 9.2.7). */
   vCard?: string | null;
+}
+
+/**
+ * A social media profile of an address.
+ * @server org.projectforge.rest.AddressEntityRest$AppSocialProfile
+ */
+export interface AppSocialProfile {
+  /** The network: LINKEDIN, XING, INSTAGRAM, FACEBOOK, X, MASTODON, BLUESKY, GITHUB, YOUTUBE, TIKTOK or OTHER. */
+  type: string;
+  /** The name of the network in the language of the user. */
+  label: string;
+  /** The profile as typed (url or user name). */
+  value: string;
+  /** The link to the profile (http or https only), null if there is none. */
+  href?: string | null;
 }
 
 /** @server org.projectforge.rest.AddressEntityRest$AppPostalAddress */

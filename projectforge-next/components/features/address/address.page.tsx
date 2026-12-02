@@ -20,6 +20,7 @@ import {
   type AddressValues,
 } from "./address-schema";
 import { AddressOrganizationField } from "./address-suggest-fields";
+import { SocialProfilesField } from "./social-profiles-field";
 import { emptyAddressValues, toFormValues } from "./address-values";
 import type { AddressDetail, AddressListRow } from "./types";
 
@@ -127,6 +128,7 @@ export const ADDRESS_PAGE = definePage<
           { name: "division" },
           { name: "positionText" },
           { name: "website" },
+          { custom: SocialProfilesField, span: 3 },
         ],
       },
       {

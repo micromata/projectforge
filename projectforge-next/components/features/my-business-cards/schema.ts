@@ -2,6 +2,12 @@ import { z } from "zod";
 import type { EntityMetadata, FieldMetadata } from "@/lib/metadata/types";
 import { fromMetadata } from "@/lib/validation/from-metadata";
 import {
+  filledSocialProfiles,
+  SOCIAL_PROFILE_TYPES,
+  toFormSocialProfiles,
+  type SocialProfile,
+} from "@/components/features/address/social-profiles";
+import {
   BUSINESS_CARD_FIELDS,
   type BusinessCard,
   type BusinessCardField,
@@ -21,6 +27,7 @@ const text = (i18nKey: string, maxLength = 255): FieldMetadata => ({
  */
 const FIELDS: Record<string, FieldMetadata> = {
   cardName: { ...text("businessCard.cardName"), required: true },
+  socialProfiles: text("address.socialProfiles", 10000),
   ...Object.fromEntries(
     BUSINESS_CARD_FIELDS.map(({ field, labelKey }) => [
       field,
@@ -42,6 +49,12 @@ export const businessCardSchema = z.object({
   addressId: z.number().nullable(),
   includePhoto: z.boolean(),
   cardName: m.requiredString("cardName"),
+  socialProfiles: z.array(
+    z.object({
+      type: z.enum(SOCIAL_PROFILE_TYPES),
+      value: z.string().max(500).nullable(),
+    })
+  ),
   ...Object.fromEntries(
     BUSINESS_CARD_FIELDS.map(({ field }) => [field, m.nullableString(field)])
   ),
@@ -52,10 +65,12 @@ export type BusinessCardValues = { [K in BusinessCardField]: string | null } & {
   addressId: number | null;
   includePhoto: boolean;
   cardName: string;
+  socialProfiles: SocialProfile[];
 };
 
 export const BUSINESS_CARD_FIELD_NAMES = [
   "cardName",
+  "socialProfiles",
   ...BUSINESS_CARD_FIELDS.map(({ field }) => field),
 ] as const;
 
@@ -66,6 +81,7 @@ export function toFormValues(card: BusinessCard): BusinessCardValues {
     addressId: card.addressId ?? null,
     includePhoto: card.includePhoto === true,
     cardName: card.cardName ?? "",
+    socialProfiles: toFormSocialProfiles(card.socialProfiles),
     ...(Object.fromEntries(
       BUSINESS_CARD_FIELDS.map(({ field }) => [field, card[field] ?? null])
     ) as { [K in BusinessCardField]: string | null }),
@@ -93,7 +109,10 @@ export function postedCard(
   values: BusinessCardValues,
   included: IncludedFields
 ): BusinessCard {
-  const result: BusinessCard = { ...values };
+  const result: BusinessCard = {
+    ...values,
+    socialProfiles: filledSocialProfiles(values.socialProfiles),
+  };
   for (const { field } of BUSINESS_CARD_FIELDS) {
     if (!included[field]) result[field] = null;
   }

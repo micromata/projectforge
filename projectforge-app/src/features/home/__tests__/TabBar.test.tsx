@@ -94,12 +94,21 @@ test('back goes back in the pages of the tab', async () => {
   expect(mockWeb.handle.goBack).toHaveBeenCalled();
 });
 
-test('forward only if the bar has room for it', async () => {
-  // Five tabs, back, forward, bell and menu: 9 × 44 + 8 = 404 pt (Pro Max, iPad).
-  await renderBar('pages', 402);
-  expect(screen.queryByLabelText('Forward')).toBeNull();
-  await renderBar('pages', 430);
+test('back and forward as far as the bar has room for them, forward first into the menu', async () => {
+  await renderBar('pages', 393);
+  expect(screen.getByLabelText('Back')).toBeTruthy();
   expect(screen.getByLabelText('Forward')).toBeTruthy();
+  await renderBar('pages', 340);
+  expect(screen.getByLabelText('Back')).toBeTruthy();
+  expect(screen.queryByLabelText('Forward')).toBeNull();
+  await renderBar('pages', 300);
+  expect(screen.queryByLabelText('Back')).toBeNull();
+  expect(screen.queryByLabelText('Forward')).toBeNull();
+});
+
+test('on a native tab the places of back and forward stay empty, so no icon moves', async () => {
+  await renderBar('addresses', 393);
+  expect(screen.getAllByTestId('browser-placeholder')).toHaveLength(2);
 });
 
 test('in the rail forward only if the height has room for it', async () => {
