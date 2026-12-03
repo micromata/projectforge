@@ -1,0 +1,5 @@
+{
+  "type": "improved",
+  "en": "Chart dashboards (invoices, forecast, contribution margin, liquidity, personal statistics): in \"Arrange\" a chart is placed freely on the grid by its handle, gaps allowed, and resized at its right edge, bottom edge or corner. The tile menu keeps the width and height steps and swaps a tile with its neighbour. Arrangements stored before are kept.",
+  "de": "Diagramm-Dashboards (Rechnungen, Forecast, Deckungsbeitrag, Liquidität, persönliche Statistik): Unter „Anordnen“ wird ein Diagramm an seinem Griff frei im Raster platziert, auch mit Lücken, und am rechten Rand, am unteren Rand oder an der Ecke in der Größe geändert. Das Kachelmenü bietet weiterhin die Breiten- und Höhenstufen und tauscht eine Kachel mit ihrer Nachbarin. Bisher gespeicherte Anordnungen bleiben erhalten."
+}

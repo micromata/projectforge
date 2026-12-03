@@ -5,8 +5,9 @@ import { isPluginActive } from "./fixtures/plugins";
 
 /**
  * The chart dashboard (components/shared/dashboard/), on the liquidity forecast: a tile's width is changed
- * in edit mode, survives a reload (stored per user through `/rs/uiSettings/dashboard/{id}`), and "Reset
- * layout" brings the defaults back. Order, heights and hiding share the very plumbing.
+ * in edit mode via the tile menu and by dragging its resize handle, survives a reload (stored per user
+ * through `/rs/uiSettings/dashboard/{id}`), and "Reset layout" brings the defaults back. Position, heights
+ * and hiding share the very plumbing.
  *
  * `@parallel`: the only state touched is this dashboard's layout, which nothing else asserts on, and the
  * test resets it at the end.
@@ -38,7 +39,7 @@ test.describe("chart dashboard", { tag: "@parallel" }, () => {
     /** The balance tile's share of the dashboard grid's width. */
     const balanceShare = async () => {
       const tile = await balance.boundingBox();
-      const grid = await balance.locator("..").boundingBox();
+      const grid = await page.locator(".react-grid-layout").boundingBox();
       return tile!.width / grid!.width;
     };
     const saved = () =>
@@ -77,11 +78,41 @@ test.describe("chart dashboard", { tag: "@parallel" }, () => {
     await expect(balance).toBeVisible();
     expect(await balanceShare()).toBeLessThan(0.6);
 
+    // Dragging the right edge back to the right widens the tile to the full grid again.
     await arrange();
-    const reset = saved();
-    await page
-      .getByRole("button", { name: format.t("dashboard.reset") })
+    const handle = page
+      .locator(".react-grid-item", { has: balance })
+      .locator(".react-resizable-handle-e");
+    await handle.scrollIntoViewIfNeeded();
+    const from = (await handle.boundingBox())!;
+    const grid = (await page.locator(".react-grid-layout").boundingBox())!;
+    const resized = saved();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grid.x + grid.width + 40, from.y + from.height / 2, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    await resized;
+    expect(await balanceShare()).toBeGreaterThan(0.9);
+    // Back on the defaults: nothing left to reset.
+    const resetButton = page.getByRole("button", {
+      name: format.t("dashboard.reset"),
+    });
+    await expect(resetButton).toBeDisabled();
+
+    // "Reset layout" brings the defaults back after an arrangement.
+    await balance
+      .getByRole("button", { name: format.t("dashboard.tileMenu") })
       .click();
+    const halved = saved();
+    await page
+      .getByRole("menuitemradio", { name: format.t("dashboard.width.half") })
+      .click();
+    await halved;
+    expect(await balanceShare()).toBeLessThan(0.6);
+    const reset = saved();
+    await resetButton.click();
     await reset;
     expect(await balanceShare()).toBeGreaterThan(0.9);
   });

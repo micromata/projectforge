@@ -19,21 +19,40 @@ import type {
   DashboardTileWidth,
 } from "@/lib/rs/ui-settings";
 import {
+  HEIGHT_ROWS,
   TILE_HEIGHTS,
   TILE_WIDTHS,
+  WIDTH_COLS,
+  heightStep,
+  widthStep,
   type ResolvedTile,
   type TilePatch,
 } from "./dashboard-layout";
 
-/** The ⋮ menu of a tile in edit mode: width, height and hiding. */
+/** Swapping a tile with its neighbour in reading order; `undefined` where there is none. */
+export interface TileMoves {
+  earlier?: () => void;
+  later?: () => void;
+}
+
+/**
+ * The ⋮ menu of a tile in edit mode: width and height steps, swapping with the neighbouring tile (the
+ * keyboard alternative to dragging) and hiding. A size set by dragging the edge matches no step, so then
+ * no radio item is checked.
+ */
 export function DashboardTileMenu({
   tile,
   fixedHeight,
+  sizeSteps,
+  moves,
   onChange,
 }: {
   tile: ResolvedTile;
   /** Hides the height steps, for content of its own height. */
   fixedHeight?: boolean;
+  /** Offers the width and height steps; not while the tiles are stacked, where sizes don't show. */
+  sizeSteps: boolean;
+  moves: TileMoves;
   onChange: (patch: TilePatch) => void;
 }) {
   const t = useTranslations("dashboard");
@@ -52,38 +71,49 @@ export function DashboardTileMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
-        <DropdownMenuLabel>{t("width._")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={tile.width}
-          onValueChange={(value) =>
-            onChange({ width: value as DashboardTileWidth })
-          }
-        >
-          {TILE_WIDTHS.map((width) => (
-            <DropdownMenuRadioItem key={width} value={width}>
-              {/* The family is exported as a whole (PREFIXES of the i18n generator). */}
-              {t(`width.${width}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-        {!fixedHeight && (
+        {sizeSteps && (
           <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{t("height._")}</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("width._")}</DropdownMenuLabel>
             <DropdownMenuRadioGroup
-              value={tile.height}
+              value={widthStep(tile.w) ?? ""}
               onValueChange={(value) =>
-                onChange({ height: value as DashboardTileHeight })
+                onChange({ w: WIDTH_COLS[value as DashboardTileWidth] })
               }
             >
-              {TILE_HEIGHTS.map((height) => (
-                <DropdownMenuRadioItem key={height} value={height}>
-                  {t(`height.${height}`)}
+              {TILE_WIDTHS.map((width) => (
+                <DropdownMenuRadioItem key={width} value={width}>
+                  {/* The family is exported as a whole (PREFIXES of the i18n generator). */}
+                  {t(`width.${width}`)}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            {!fixedHeight && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>{t("height._")}</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={heightStep(tile.h) ?? ""}
+                  onValueChange={(value) =>
+                    onChange({ h: HEIGHT_ROWS[value as DashboardTileHeight] })
+                  }
+                >
+                  {TILE_HEIGHTS.map((height) => (
+                    <DropdownMenuRadioItem key={height} value={height}>
+                      {t(`height.${height}`)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </>
+            )}
+            <DropdownMenuSeparator />
           </>
         )}
+        <DropdownMenuItem disabled={!moves.earlier} onSelect={moves.earlier}>
+          {t("swapEarlier")}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={!moves.later} onSelect={moves.later}>
+          {t("swapLater")}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onChange({ hidden: true })}>
           {t("hide")}

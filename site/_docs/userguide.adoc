@@ -202,6 +202,17 @@ Lists with export support offer an *Export* menu in the toolbar. *Excel export* 
 currently filtered list. Some lists offer further exports, e. g. the cost assignments of invoices,
 the forecast of the order book or a PDF of time sheets.
 
+[[chart_dashboards]]
+=== Chart dashboards
+
+Pages with several charts (invoices, forecast and contribution margin of the order book, liquidity
+forecast, personal statistics) show them as tiles. Click *Arrange* to change their layout: drag a tile by
+its orange handle to any place of the grid [since]##9.2.19## (gaps are allowed, tiles in the way move
+aside), and resize it at its right edge, bottom edge or lower right corner. The menu of a tile offers fixed
+widths and heights, swaps the tile with its neighbour and hides it; hidden tiles come back via the button
+in the toolbar. *Reset layout* restores the defaults. The layout is stored for your user and applied on
+all your devices; on a narrow screen the tiles are stacked.
+
 [[auto_completion]]
 === Auto completion
 

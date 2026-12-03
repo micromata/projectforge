@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "react-grid-layout/css/styles.css";
+@import "react-resizable/css/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 /*
@@ -1217,4 +1219,55 @@ span.row-inactive {
   white-space: nowrap;
   text-indent: -999em;
   margin-inline: 0.05em;
+}
+
+/*
+ * The chart dashboard (ChartDashboard, react-grid-layout): the drop preview in the primary colour instead of
+ * the library's red, and the resize handles of edit mode always visible (not only on hover, which touch
+ * screens don't have), orange like the tile's drag handle.
+ */
+.pf-dashboard .react-grid-item.react-grid-placeholder {
+  background: var(--primary);
+  border-radius: var(--radius-xl);
+  opacity: 0.15;
+}
+.pf-dashboard .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+  background-image: none;
+}
+.pf-dashboard .react-grid-item > .react-resizable-handle::after {
+  right: 5px;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  border-color: var(--color-orange-500);
+  border-right-width: 3px;
+  border-bottom-width: 3px;
+}
+/*
+ * The tile under the pointer (or holding the focus) above its neighbours: each grid item is a stacking context
+ * of its own (CSS transform), so a chart tooltip leaving its tile would otherwise be covered by the tiles after
+ * it. Dragging keeps the library's z-index 3, the drop preview its 2.
+ */
+.pf-dashboard .react-grid-item:hover,
+.pf-dashboard .react-grid-item:focus-within {
+  z-index: 1;
+}
+/* No text selection while tiles can be dragged (instead of react-draggable's page-wide selection hack). */
+.pf-dashboard-editing {
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-dashboard .react-grid-item,
+  .pf-dashboard.react-grid-layout {
+    transition: none;
+  }
+}
+
+/*
+ * Recharts positions its tooltip and its legend absolutely, without a z-index; the legend comes later in the
+ * DOM and so covered the tooltip. The tooltip goes on top in every chart.
+ */
+.recharts-tooltip-wrapper {
+  z-index: 10;
 }

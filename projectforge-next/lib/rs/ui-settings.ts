@@ -35,20 +35,28 @@ export function saveThemeSetting(
   );
 }
 
-/** Width of a dashboard tile in the 12-column grid: 4, 6, 8 or 12 columns (always full width below `lg`). */
+/** Width step of a dashboard tile in the 12-column grid: 4, 6, 8 or 12 columns. */
 export type DashboardTileWidth = "third" | "half" | "twoThirds" | "full";
-/** Height step of a dashboard tile's chart. */
+/** Height step of a dashboard tile. */
 export type DashboardTileHeight = "S" | "M" | "L";
 
-/** One tile of a stored dashboard layout; unset width/height mean the tile's default. */
+/**
+ * One tile of a stored dashboard layout: its place in the 12-column grid (`x, y, w, h` in grid units).
+ * Layouts stored before tiles could be placed freely have only the size steps `width`/`height` (unset: the
+ * tile's default) and are flowed into rows in their stored order.
+ */
 export interface DashboardTileLayout {
   id: string;
   width?: DashboardTileWidth | null;
   height?: DashboardTileHeight | null;
   hidden?: boolean | null;
+  x?: number | null;
+  y?: number | null;
+  w?: number | null;
+  h?: number | null;
 }
 
-/** The user's arrangement of a chart dashboard, tiles in display order; empty = defaults. */
+/** The user's arrangement of a chart dashboard; empty = defaults. */
 export interface DashboardLayout {
   tiles: DashboardTileLayout[];
 }

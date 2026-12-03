@@ -211,6 +211,19 @@ Listen mit Exportfunktion bieten in der Werkzeugleiste ein Menü *Export*. *Exce
 aktuell gefilterte Liste. Manche Listen bieten weitere Exporte, z. B. die Kostzuweisungen von Rechnungen,
 den Forecast des Auftragsbuchs oder ein PDF der Zeitberichte.
 
+[[chart_dashboards]]
+=== Diagramm-Dashboards
+
+Seiten mit mehreren Diagrammen (Rechnungen, Forecast und Deckungsbeitrag des Auftragsbuchs,
+Liquiditätsvorschau, persönliche Statistik) zeigen sie als Kacheln. Über *Anordnen* lässt sich das Layout
+ändern: Eine Kachel wird an ihrem orangefarbenen Griff an eine beliebige Stelle des Rasters gezogen
+[since]##9.2.19## (Lücken sind erlaubt, Kacheln im Weg weichen aus) und am rechten Rand, am unteren Rand
+oder an der Ecke rechts unten in der Größe geändert. Das Menü einer Kachel bietet feste Breiten und Höhen,
+tauscht die Kachel mit ihrer Nachbarin und blendet sie aus; ausgeblendete Kacheln kommen über die
+Schaltfläche in der Werkzeugleiste zurück. *Anordnung zurücksetzen* stellt die Voreinstellung wieder her.
+Das Layout wird für den Benutzer gespeichert und gilt auf allen Geräten; auf einem schmalen Bildschirm
+stehen die Kacheln untereinander.
+
 [[auto_completion]]
 === Autovervollständigung
 
