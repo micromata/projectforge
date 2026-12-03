@@ -716,6 +716,17 @@ constructor(
     }
 
     /**
+     * The whole ordered, access-checked id list [listPage] pages through for [filter], shared with it through the
+     * list page cache (prepared the same way, so the same filter hits the same cached list): for a view of the
+     * whole result beside the list, e.g. the time sheet statistics. The filter is not stored as the user's.
+     */
+    protected fun getListPageIdList(request: HttpServletRequest, filter: MagicFilter): CachedIdList {
+        filter.autoWildcardSearch = true
+        fixMagicFilterFromClient(filter)
+        return getListIdList(request, this, baseDao, listPageCache, filter)
+    }
+
+    /**
      * Get the list by ids.
      */
     open fun getListByIds(entityIds: Collection<Serializable>?): List<O> {

@@ -261,3 +261,86 @@ export function fetchLocationSuggestions(
     signal
   );
 }
+
+/** One period of a series of the statistics view; a week comes with its label ("KW 49"). */
+export interface TimesheetDashboardPeriod {
+  /** First day, `yyyy-MM-dd`. */
+  start: string;
+  label?: string | null;
+}
+
+/** A person of the statistics view, its values aligned with `periods`, `months` and `subTasks`. */
+export interface TimesheetDashboardUser {
+  id: number;
+  name: string;
+  millis: number;
+  byPeriod: number[];
+  byMonth: number[];
+  bySubTask: number[];
+}
+
+/** A bar of a distribution: a sub task, a project, a cost type, a tag or a location. */
+export interface TimesheetDashboardGroup {
+  id?: number | null;
+  /** Empty for "none" (a sheet without the value) and for `others`. */
+  name: string;
+  millis: number;
+  /** Booked directly on the filtered task, not on one of its children. */
+  direct?: boolean;
+  /** The sum of all groups beyond the most booked ones. */
+  others?: boolean;
+  /** The task the group opens in the list. */
+  taskId?: number | null;
+}
+
+/** What `TimesheetEntityRest.dashboard` answers (`TimesheetDashboard` there); durations in millis. */
+export interface TimesheetDashboardData {
+  totalMillis: number;
+  count: number;
+  userCount: number;
+  firstDay?: string | null;
+  lastDay?: string | null;
+  avgMillisPerPersonDay: number;
+  granularity: "DAY" | "WEEK" | "MONTH";
+  periods: TimesheetDashboardPeriod[];
+  months: TimesheetDashboardPeriod[];
+  users: TimesheetDashboardUser[];
+  subTaskGrouping: "SUB_TASKS" | "PROJECTS" | "TASKS";
+  subTasks: TimesheetDashboardGroup[];
+  costTypes: TimesheetDashboardGroup[];
+  tags: TimesheetDashboardGroup[];
+  locations: TimesheetDashboardGroup[];
+  budget?: {
+    consumption?: {
+      title: string;
+      percentage?: number | null;
+      booked?: string | null;
+      budget?: string | null;
+      remaining?: string | null;
+      overbooked?: boolean;
+      period?: string | null;
+    } | null;
+    budgetMillis?: number | null;
+    taskMillis: number;
+    /** The filtered sheets are (nearly) all of the task: burn-up and forecast apply. */
+    complete: boolean;
+    forecastDay?: string | null;
+  } | null;
+  truncated?: boolean;
+}
+
+/**
+ * The statistics view of the time sheet list for the filter the list sends: the same (cached, access-checked)
+ * result, aggregated by person, period, sub task, cost type, tag and location (`TimesheetEntityRest.dashboard`).
+ * A POST for the filter body only; it changes nothing.
+ */
+export function fetchTimesheetDashboard(
+  filter: MagicFilter,
+  signal?: AbortSignal
+): Promise<TimesheetDashboardData> {
+  return request<TimesheetDashboardData>(
+    "/rs/timesheet/dashboard",
+    { method: "POST", body: JSON.stringify(filter) },
+    signal
+  );
+}

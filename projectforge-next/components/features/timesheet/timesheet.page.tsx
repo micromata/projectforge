@@ -1,9 +1,12 @@
+import { ChartBarLineIcon } from "@hugeicons/core-free-icons";
 import { TIMESHEET_METADATA } from "@/lib/metadata/timesheet.generated";
+import { TIMESHEET_STATISTICS_TAB } from "@/lib/timesheet-links";
 import { definePage } from "@/lib/page-def/define-page";
 import { JiraLinkedText } from "@/components/shared/jira/jira-linked-text";
 import { makeJiraFieldLinks } from "@/components/shared/jira/jira-field-links";
 import { TimesheetListActions } from "./timesheet-list-actions";
 import { TimesheetStatisticsLine } from "./timesheet-statistics-line";
+import { TimesheetDashboard } from "./dashboard/timesheet-dashboard";
 import { TimesheetAcceptancePill } from "./timesheet-acceptance-pill";
 import type { TimesheetStatistics } from "./timesheet-statistics";
 import { AiNoteFooter } from "./edit/sections/ai-note-footer";
@@ -271,6 +274,14 @@ export const TIMESHEET_PAGE = definePage<
   // The list's exports, in the toolbar: the filtered sheets as Excel or PDF, and the ics subscription url
   // (see TimesheetListActions). The PDF is built with OpenPDF in the backend now, no longer the wicket FOP.
   listActions: TimesheetListActions,
+  // The statistics of the filtered sheets in place of the table: hours per person, over time, per sub task, the
+  // budget of a filtered task (see TimesheetDashboard, TimesheetEntityRest.dashboard).
+  alternativeView: {
+    id: TIMESHEET_STATISTICS_TAB,
+    labelKey: "timesheet.dashboard.title",
+    icon: ChartBarLineIcon,
+    component: TimesheetDashboard,
+  },
   // "Mehrfachauswahl" — the legacy list's mass select and update, backed by TimesheetMassUpdateRest
   // (mounted under `timesheetSelected`, the entity's own name + URL_SUFFIX_SELECTED, not `${entity}Selected`).
   // The selection column and mode toggle appear only for a user with update access; the mass-update form

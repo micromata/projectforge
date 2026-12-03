@@ -157,25 +157,7 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
             offset = offset, limit = limit, totalSizeExact = true,
         )
     }
-    // Fingerprint the incoming filter (before buildQueryFilter mutates it): page 1 and page 2 of the same
-    // filter share it, so they reuse one materialized id list.
-    val fingerprint = pagesRest.listFingerprint(magicFilter)
-    val cached = if (refresh) null else listPageCache.get(request, pagesRest.category, baseDao.doClass, fingerprint)
-    val idList = cached ?: pagesRest.alternativeList(magicFilter)?.let { list ->
-        // Another source than the database (e.g. a snapshot), already in list order.
-        listPageCache.put(
-            request, pagesRest.category, baseDao.doClass, fingerprint, list.mapNotNull { it.id }.toLongArray(), false,
-            queryInvalid = false,
-        )
-    } ?: run {
-        val (queryFilter, customResultFilters) = buildQueryFilter(pagesRest, baseDao, magicFilter)
-        val idResult = baseDao.selectIds(queryFilter, customResultFilters)
-        val sortedIds = pagesRest.sortIds(idResult.ids, magicFilter)
-        listPageCache.put(
-            request, pagesRest.category, baseDao.doClass, fingerprint, sortedIds, idResult.truncated,
-            queryInvalid = queryFilter.fulltextQueryInvalid,
-        )
-    }
+    val idList = getListIdList(request, pagesRest, baseDao, listPageCache, magicFilter, refresh)
     val allIds = idList.ids
     val pageIds = if (offset >= allIds.size) {
         listOf()
@@ -197,6 +179,44 @@ fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
     // page. `aggregate` may legitimately return null (no statistics); recomputing null costs nothing.
     resultSet.statistics = idList.statistics ?: pagesRest.aggregate(allIds, magicFilter)?.also { idList.statistics = it }
     return resultSet
+}
+
+/**
+ * The ordered, access-checked id list of [magicFilter], from [listPageCache] if it holds one for this filter (and
+ * no entity changed since), else queried and cached: what [getListPage] slices its pages from. Also for a view of
+ * the whole result beside the list (the time sheet statistics), which so reads exactly the rows the list shows,
+ * without querying them a second time.
+ *
+ * @param refresh If true, the cached id list is ignored and rebuilt.
+ */
+fun <O : ExtendedBaseDO<Long>, DTO : Any, B : BaseDao<O>>
+        getListIdList(
+    request: HttpServletRequest,
+    pagesRest: AbstractEntityRest<O, DTO, B>,
+    baseDao: BaseDao<O>,
+    listPageCache: ListPageCache,
+    magicFilter: MagicFilter,
+    refresh: Boolean = false,
+): CachedIdList {
+    // Fingerprint the incoming filter (before buildQueryFilter mutates it): page 1 and page 2 of the same
+    // filter share it, so they reuse one materialized id list.
+    val fingerprint = pagesRest.listFingerprint(magicFilter)
+    val cached = if (refresh) null else listPageCache.get(request, pagesRest.category, baseDao.doClass, fingerprint)
+    return cached ?: pagesRest.alternativeList(magicFilter)?.let { list ->
+        // Another source than the database (e.g. a snapshot), already in list order.
+        listPageCache.put(
+            request, pagesRest.category, baseDao.doClass, fingerprint, list.mapNotNull { it.id }.toLongArray(), false,
+            queryInvalid = false,
+        )
+    } ?: run {
+        val (queryFilter, customResultFilters) = buildQueryFilter(pagesRest, baseDao, magicFilter)
+        val idResult = baseDao.selectIds(queryFilter, customResultFilters)
+        val sortedIds = pagesRest.sortIds(idResult.ids, magicFilter)
+        listPageCache.put(
+            request, pagesRest.category, baseDao.doClass, fingerprint, sortedIds, idResult.truncated,
+            queryInvalid = queryFilter.fulltextQueryInvalid,
+        )
+    }
 }
 
 /**

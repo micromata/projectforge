@@ -33,7 +33,8 @@ import type { EntityMetadata, UIDataTypeName } from "@/lib/metadata/types";
 import type { EntityWithId } from "@/hooks/use-entity-detail";
 import type { ReturnTarget } from "@/hooks/use-edit-return";
 import type { ListRow } from "@/hooks/use-entity-list-page";
-import type { MagicFilter } from "@/lib/rs/types";
+import type { IconSvgElement } from "@hugeicons/react";
+import type { MagicFilter, MagicFilterEntryValue } from "@/lib/rs/types";
 
 /** The field names of an entity, so a typo in a declaration fails the typecheck. */
 export type FieldNameOf<M extends EntityMetadata> = keyof M["fields"] & string;
@@ -899,6 +900,10 @@ export interface PageDef<
    */
   listActions?: ComponentType<{ filter: MagicFilter }>;
   /**
+   * A second view of the list's result in place of the table (see [ListAlternativeView]), with a toggle in the head.
+   */
+  alternativeView?: ListAlternativeView;
+  /**
    * The menu of the area the list belongs to (a plugin's pages, see `SectionNav`), at the far right of the
    * toolbar — after the gear menu and "add", where the area's other pages carry it too, so it stays put when
    * one switches between them.
@@ -938,6 +943,33 @@ export interface PageDef<
    * and `EntityHistoryPage` take — so a list-only page cannot be handed to them by accident.
    */
   edit?: EditDef<Values, Data, M>;
+}
+
+/**
+ * A second view of a list's result in place of its table — the statistics of the time sheet list. The toolbar with
+ * its filter pills stays, so the view follows the filter the user edits there (also a transient one, which no
+ * remembered filter holds). Opened by a coloured toggle in the head, which reads "List" in the view; the open view
+ * lives in the url (`?tab=<id>`).
+ */
+export interface ListAlternativeView {
+  /** The `?tab=` value of the view, e.g. `statistics`. */
+  id: string;
+  /** Full i18n key of the toggle's label. */
+  labelKey: string;
+  icon: IconSvgElement;
+  component: ComponentType<{
+    /** The filter the list sends, so the view shows exactly the list's result. */
+    filter: MagicFilter;
+    /**
+     * Sets one filter field (undefined clears it), e.g. a click on a person's bar narrowing to that person. With
+     * `showList` the list is shown again.
+     */
+    applyFilter: (
+      field: string,
+      value: MagicFilterEntryValue | undefined,
+      options?: { showList?: boolean }
+    ) => void;
+  }>;
 }
 
 /**

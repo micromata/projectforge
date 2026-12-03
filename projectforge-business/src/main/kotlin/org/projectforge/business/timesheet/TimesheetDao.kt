@@ -198,6 +198,45 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
     }
 
     /**
+     * The data the statistics view of the time sheet list needs for the given time sheets, as a lean projection like
+     * [selectStatisticsData]: user, task, cost unit and booking grant (as id-only stubs), start and stop, tag and
+     * location. No description, no hydration of the entities; batched for a long id list (PostgreSQL's bind-parameter
+     * limit). Deleted sheets are left out.
+     *
+     * No access check here: the ids come from a cached id list, so the caller checks every row again with
+     * [hasUserSelectAccess], as the list's pages do (which also hides the location where the list hides it). The
+     * stubs carry everything [hasAccess] reads.
+     */
+    open fun selectDashboardData(ids: Collection<Long>): List<TimesheetDO> {
+        if (ids.isEmpty()) {
+            return emptyList()
+        }
+        return persistenceService.executeQueryBatched(
+            "SELECT t.id AS id, t.user.id AS userId, t.task.id AS taskId, t.kost2.id AS kost2Id," +
+                    " t.bookingGrant.id AS bookingGrantId, t.startTime AS startTime, t.stopTime AS stopTime," +
+                    " t.tag AS tag, t.location AS location" +
+                    " FROM TimesheetDO t WHERE t.id IN :ids AND t.deleted = false",
+            Tuple::class.java,
+            batchParam = "ids",
+            batchValues = ids,
+        ).map { tuple ->
+            TimesheetDO().also {
+                it.id = tuple.get("id") as Long?
+                it.user = (tuple.get("userId") as Long?)?.let { id -> PFUserDO().also { user -> user.id = id } }
+                it.task = (tuple.get("taskId") as Long?)?.let { id -> TaskDO().also { task -> task.id = id } }
+                it.kost2 = (tuple.get("kost2Id") as Long?)?.let { id -> Kost2DO().also { kost2 -> kost2.id = id } }
+                it.bookingGrant = (tuple.get("bookingGrantId") as Long?)?.let { id ->
+                    TaskBookingGrantDO().also { grant -> grant.id = id }
+                }
+                it.startTime = tuple.get("startTime") as Date?
+                it.stopTime = tuple.get("stopTime") as Date?
+                it.tag = tuple.get("tag") as String?
+                it.location = tuple.get("location") as String?
+            }
+        }
+    }
+
+    /**
      * The booked time of each of the given sheets that overlaps another sheet of its user (shared costs actually used,
      * see [TimesheetOverlapUtils.overlapDurations]). The partners are loaded here (id, user, start and stop only), not
      * taken from [sheets]: a filtered list (e.g. by project) holds only one side of an overlap.

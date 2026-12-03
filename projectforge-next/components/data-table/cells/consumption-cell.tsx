@@ -1,6 +1,11 @@
+import { ChartBarLineIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { MenuLink } from "@/components/shared/menu-link";
 import { ConsumptionTooltip } from "@/components/shared/tasks/consumption-tooltip";
-import { timesheetListHref } from "@/lib/timesheet-links";
+import {
+  timesheetListHref,
+  timesheetStatisticsHref,
+} from "@/lib/timesheet-links";
 import { cn } from "@/lib/utils";
 import type { TaskConsumption } from "@/lib/rs/task";
 import { setTooltipContent } from "../use-overflow-tooltip";
@@ -29,8 +34,9 @@ const STATUS_CLASS: Record<string, string> = {
  *
  * The bar is a link to the time sheets behind it, filtered to the task — what
  * Wicket's `ConsumptionBarPanel` does, and the only way from the tree to the
- * bookings the number is made of. Unless [CellRenderProps.linkEnabled] says
- * otherwise, as in a select popover.
+ * bookings the number is made of; the icon beside it opens them in the list's
+ * statistics view. Unless [CellRenderProps.linkEnabled] says otherwise, as in a
+ * select popover.
  */
 export function ConsumptionCell({
   value,
@@ -79,8 +85,9 @@ export function ConsumptionCell({
       </span>
     );
   }
+  const statistics = t("timesheet.dashboard.title");
   return (
-    <span className="block">
+    <span className="flex items-center gap-1">
       <MenuLink
         // The time sheets of this task, on this app's list (the time sheets are migrated), filtered to
         // the task. The route reads the two params back and seeds a transient, cleared filter — the task
@@ -88,13 +95,25 @@ export function ConsumptionCell({
         // `taskId`/`clear=true`/`storeFilter=false` (see app/(authenticated)/timesheet/page.tsx). An
         // internal `next/` url now, so the jump is a client-side navigation.
         url={timesheetListHref(id, taskName)}
-        className="block"
+        className="block min-w-0 flex-1"
         aria-label={`${t("timesheet.title.list")}: ${label}`}
         // The row itself is clickable (it selects the task), so a click on the bar must not count.
         onClick={(event) => event.stopPropagation()}
       >
         {bar}
       </MenuLink>
+      {/* The same time sheets in the statistics view of the list (hours per person, sub-element, budget). The
+          tooltip is the table's delegated one, as the bar's. */}
+      <span data-tooltip={statistics} className="flex shrink-0">
+        <MenuLink
+          url={timesheetStatisticsHref(id, taskName)}
+          className="rounded text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`${statistics}: ${label}`}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <HugeiconsIcon icon={ChartBarLineIcon} size={14} aria-hidden />
+        </MenuLink>
+      </span>
     </span>
   );
 }
