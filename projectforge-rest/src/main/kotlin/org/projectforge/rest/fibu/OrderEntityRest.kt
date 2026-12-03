@@ -1257,7 +1257,7 @@ open class OrderEntityRest : // open: proxied by Spring.
     val stored = userPrefService.getEntry(category, USER_PREF_PARAM_FORECAST_EXPORT, ForecastExportSettings::class.java)
     return ForecastExportSettings(
       // The same fallback ForecastExport itself uses for a filter without a period of performance.
-      startDate = stored?.startDate ?: PFDay.now().beginOfYear.localDate,
+      startDate = stored?.startDate ?: PFDay.now().beginOfFiscalYear.localDate,
       distributeUnusedBudget = stored?.distributeUnusedBudget
         ?: ForecastOrderPosInfo.defaultDistributeUnusedBudget,
     )
@@ -1319,7 +1319,7 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   /**
    * The parameters of the forecast charts of `/next/finance/statistics`, remembered per user, as the liquidity
-   * forecast tab does. Returns the defaults (begin of the current year, no plan) if never used.
+   * forecast tab does. Returns the defaults (begin of the current fiscal year, no plan) if never used.
    */
   @AccessChecked("DAO: select access (hasLoggedInUserSelectAccess); own user pref")
   @GetMapping("forecastChart/settings")
@@ -1327,7 +1327,7 @@ open class OrderEntityRest : // open: proxied by Spring.
     baseDao.hasLoggedInUserSelectAccess(throwException = true)
     val stored = userPrefService.getEntry(category, USER_PREF_PARAM_FORECAST_CHART, ForecastChartSettings::class.java)
     return ForecastChartSettings(
-      startDate = stored?.startDate ?: PFDay.now().beginOfYear.localDate,
+      startDate = stored?.startDate ?: PFDay.now().beginOfFiscalYear.localDate,
       planningDate = stored?.planningDate,
       snapshotDate = stored?.snapshotDate,
       distributeUnusedBudget = stored?.distributeUnusedBudget
@@ -1439,7 +1439,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   private fun forecastFilter(magicFilter: MagicFilter, startDate: LocalDate?): MagicFilter {
     val filter = magicFilter.clone()
     filter.entries.removeIf { it.field == PERIOD_OF_PERFORMANCE_FILTER || it.field == MagicFilter.PAGINATION_PAGE_SIZE }
-    val from = PFDay.fromOrNull(startDate)?.beginOfMonth ?: PFDay.now().beginOfYear
+    val from = PFDay.fromOrNull(startDate)?.beginOfMonth ?: PFDay.now().beginOfFiscalYear
     filter.entries.add(MagicFilterEntry(PERIOD_OF_PERFORMANCE_FILTER).also {
       it.value.fromValue = from.plusYears(-3).isoString
     })
@@ -1473,7 +1473,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   ) {
     /** The parameters of this request, the defaults filled in. */
     fun settings() = ForecastChartSettings(
-      startDate = startDate ?: PFDay.now().beginOfYear.localDate,
+      startDate = startDate ?: PFDay.now().beginOfFiscalYear.localDate,
       planningDate = planningDate,
       distributeUnusedBudget = distributeUnusedBudget ?: ForecastOrderPosInfo.defaultDistributeUnusedBudget,
       snapshotDate = snapshotDate,
@@ -1482,7 +1482,7 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   /**
    * The start date of the contribution margin tab of `/next/finance/statistics`, remembered per user. Returns the
-   * default (begin of the current year) if never used.
+   * default (begin of the current fiscal year) if never used.
    */
   @AccessChecked("contributionMarginService.checkAccess (fibu, project manager/assistant)")
   @GetMapping("contributionMargin/settings")
@@ -1493,7 +1493,7 @@ open class OrderEntityRest : // open: proxied by Spring.
       USER_PREF_PARAM_CONTRIBUTION_MARGIN,
       ContributionMarginSettings::class.java
     )
-    return ContributionMarginSettings(startDate = stored?.startDate ?: PFDay.now().beginOfYear.localDate)
+    return ContributionMarginSettings(startDate = stored?.startDate ?: PFDay.now().beginOfFiscalYear.localDate)
   }
 
   /**
@@ -1506,7 +1506,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   @PostMapping("contributionMargin")
   fun contributionMargin(@RequestBody request: ContributionMarginRequest): ContributionMarginData {
     contributionMarginService.checkAccess()
-    val startDate = request.startDate ?: PFDay.now().beginOfYear.localDate
+    val startDate = request.startDate ?: PFDay.now().beginOfFiscalYear.localDate
     userPrefService.putEntry(
       category,
       USER_PREF_PARAM_CONTRIBUTION_MARGIN,
@@ -1525,7 +1525,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   @PostMapping("contributionMargin/details")
   fun contributionMarginDetails(@RequestBody request: ContributionMarginRequest): ContributionMarginDetails {
     contributionMarginService.checkAccess()
-    val startDate = request.startDate ?: PFDay.now().beginOfYear.localDate
+    val startDate = request.startDate ?: PFDay.now().beginOfFiscalYear.localDate
     val magicFilter = OrderStatisticsFilterService.statisticsFilter(request.filter)
     return contributionMarginResult(magicFilter, startDate).details
   }
@@ -1538,7 +1538,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   @PostMapping("contributionMargin/breakdown")
   fun contributionMarginBreakdown(@RequestBody request: ContributionMarginRequest): ContributionMarginBreakdown {
     contributionMarginService.checkAccess()
-    val startDate = request.startDate ?: PFDay.now().beginOfYear.localDate
+    val startDate = request.startDate ?: PFDay.now().beginOfFiscalYear.localDate
     val magicFilter = OrderStatisticsFilterService.statisticsFilter(request.filter)
     val level = request.level ?: ContributionMarginLevel.ORDER
     val kind = when (level) {
@@ -1593,7 +1593,7 @@ open class OrderEntityRest : // open: proxied by Spring.
   @PostMapping("contributionMargin/bubbles")
   fun contributionMarginBubbles(@RequestBody request: ContributionMarginBubbleRequest): ContributionMarginBubbles {
     contributionMarginService.checkAccess()
-    val startDate = request.startDate ?: PFDay.now().beginOfYear.localDate
+    val startDate = request.startDate ?: PFDay.now().beginOfFiscalYear.localDate
     val settings = ContributionMarginBubbleSettings(
       grouping = request.grouping ?: ContributionMarginBubbleGrouping.PROJECT_GROUP,
       includeOthers = request.includeOthers == true,

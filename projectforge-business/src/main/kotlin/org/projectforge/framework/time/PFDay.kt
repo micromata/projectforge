@@ -72,6 +72,19 @@ class PFDay(val date: LocalDate) : IPFDate<PFDay> {
     override val endOfYear: PFDay
         get() = PFDay(PFDayUtils.getEndOfYear(date))
 
+    /**
+     * The first day of the configured fiscal year this day falls in (equals [beginOfYear] if the fiscal year is the
+     * calendar year), see [PFDayUtils.getBeginOfFiscalYear].
+     */
+    val beginOfFiscalYear: PFDay
+        get() = PFDay(PFDayUtils.getBeginOfFiscalYear(date))
+
+    /**
+     * The last day of the configured fiscal year this day falls in, see [beginOfFiscalYear].
+     */
+    val endOfFiscalYear: PFDay
+        get() = PFDay(PFDayUtils.getEndOfFiscalYear(date))
+
     override val beginOfMonth: PFDay
         get() = PFDay(PFDayUtils.getBeginOfMonth(date))
 

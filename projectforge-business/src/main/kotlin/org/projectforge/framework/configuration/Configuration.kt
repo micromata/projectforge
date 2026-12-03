@@ -144,6 +144,21 @@ class Configuration(
         return getValue(parameter) as BigDecimal?
     }
 
+    /**
+     * The month (1 = January, ..., 12 = December) the fiscal year begins with ([ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH]).
+     * 1 (the calendar year) if not configured or out of range.
+     */
+    val fiscalYearStartMonth: Int
+        get() = (getValue(ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH) as Number?)?.toInt()
+            ?.takeIf { it in 1..12 } ?: 1
+
+    /**
+     * True if the fiscal year differs from the calendar year. Only then does the UI distinguish the two (e.g. offers a
+     * fiscal year period or labels like "FY 2025/26").
+     */
+    val isFiscalYearDifferent: Boolean
+        get() = fiscalYearStartMonth != 1
+
     val isCostConfigured: Boolean
         get() = getBooleanValue(ConfigurationParam.COST_CONFIGURED)
 

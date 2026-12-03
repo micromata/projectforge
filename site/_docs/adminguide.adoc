@@ -453,6 +453,22 @@ and the accounting settings including the business assessment (see <<business_as
 _Administration_ -> _System_ offers among others: re-reading the configuration parameters, exporting the 2FA
 configuration, re-indexing the search index and system integrity checks.
 
+[[fiscal_year]]
+==== Fiscal year
+
+If the fiscal year differs from the calendar year, set its start month in the parameter _Fiscal year: start month_ [since]##9.2.19##
+(category finance), e.g. 11 for a fiscal year from 1 November to 31 October. Then
+
+* the forecast, the forecast export, the contribution margin and the reporting start with the current fiscal year by
+  default,
+* "Year to date" in the list filters starts with the fiscal year, and the period filters of the lists (e.g. invoices,
+  accounting records) offer the period _Fiscal year_,
+* the net sum chart of the invoices names a period of exactly one fiscal year as "FY 2025/26".
+
+The stored accounting records (year and month of the booking period), vacation, leave accounts and payroll stay with
+the calendar year. With the default 1 (January) the fiscal year is the calendar year, and nothing in the web interface
+distinguishes the two.
+
 [[using_ttf_fonts_for_pdf_render_engine]]
 === Using ttf fonts for PDF render engine
 

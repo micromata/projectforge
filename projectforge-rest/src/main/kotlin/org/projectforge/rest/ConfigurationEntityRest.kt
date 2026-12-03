@@ -124,6 +124,7 @@ class ConfigurationEntityRest :
         }
         val param = obj.parameter?.let { ConfigurationParam.ofKey(it) }
         validateVacationAutoBooking(validationErrors, param, dto)
+        validateFiscalYearStartMonth(validationErrors, param, dto)
         val value = dto.stringValue ?: return
         if (param?.editPage == null && value.length > ConfigurationDO.LEGACY_PARAM_LENGTH) {
             validationErrors.add(maxLengthError(dto, ConfigurationDO.LEGACY_PARAM_LENGTH))
@@ -138,6 +139,28 @@ class ConfigurationEntityRest :
         ),
         fieldId = "stringValue",
     )
+
+    /**
+     * The start month of the fiscal year is 1..12; clearing it means January (the calendar year).
+     */
+    private fun validateFiscalYearStartMonth(
+        validationErrors: MutableList<ValidationError>,
+        param: ConfigurationParam?,
+        dto: Configuration,
+    ) {
+        if (param != ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH) {
+            return
+        }
+        val month = dto.longValue ?: return
+        if (month !in 1L..12L) {
+            validationErrors.add(
+                ValidationError(
+                    translateMsg("validation.error.range.integerOutOfRange", 1, 12),
+                    fieldId = "longValue",
+                )
+            )
+        }
+    }
 
     /**
      * The days back of the first run of the vacation booking job are limited to

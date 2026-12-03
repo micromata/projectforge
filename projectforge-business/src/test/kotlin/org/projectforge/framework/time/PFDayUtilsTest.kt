@@ -35,6 +35,28 @@ import java.time.Month
 class PFDayUtilsTest {
 
     @Test
+    fun fiscalYearTest() {
+        // Fiscal year beginning in November.
+        checkFiscalYear(LocalDate.of(2026, Month.OCTOBER, 31), 11, LocalDate.of(2025, Month.NOVEMBER, 1), LocalDate.of(2026, Month.OCTOBER, 31))
+        checkFiscalYear(LocalDate.of(2026, Month.NOVEMBER, 1), 11, LocalDate.of(2026, Month.NOVEMBER, 1), LocalDate.of(2027, Month.OCTOBER, 31))
+        checkFiscalYear(LocalDate.of(2026, Month.DECEMBER, 31), 11, LocalDate.of(2026, Month.NOVEMBER, 1), LocalDate.of(2027, Month.OCTOBER, 31))
+        checkFiscalYear(LocalDate.of(2027, Month.JANUARY, 1), 11, LocalDate.of(2026, Month.NOVEMBER, 1), LocalDate.of(2027, Month.OCTOBER, 31))
+        // Ending in a leap year's February.
+        checkFiscalYear(LocalDate.of(2024, Month.FEBRUARY, 29), 3, LocalDate.of(2023, Month.MARCH, 1), LocalDate.of(2024, Month.FEBRUARY, 29))
+        // Start month 1: the calendar year, exactly as getBeginOfYear/getEndOfYear.
+        listOf(LocalDate.of(2026, Month.JANUARY, 1), LocalDate.of(2026, Month.OCTOBER, 31), LocalDate.of(2026, Month.DECEMBER, 31)).forEach { date ->
+            checkFiscalYear(date, 1, PFDayUtils.getBeginOfYear(date), PFDayUtils.getEndOfYear(date))
+        }
+        Assertions.assertThrows(IllegalArgumentException::class.java) { PFDayUtils.getBeginOfFiscalYear(LocalDate.now(), 0) }
+        Assertions.assertThrows(IllegalArgumentException::class.java) { PFDayUtils.getBeginOfFiscalYear(LocalDate.now(), 13) }
+    }
+
+    private fun checkFiscalYear(date: LocalDate, startMonth: Int, begin: LocalDate, end: LocalDate) {
+        assertEquals(begin, PFDayUtils.getBeginOfFiscalYear(date, startMonth), "Begin of fiscal year of $date (start month $startMonth).")
+        assertEquals(end, PFDayUtils.getEndOfFiscalYear(date, startMonth), "End of fiscal year of $date (start month $startMonth).")
+    }
+
+    @Test
     fun numberOfWorkingDaysTest() {
         assertBigDecimal(0.5, PFDayUtils.getNumberOfWorkingDays(LocalDate.of(2019, Month.DECEMBER, 24), LocalDate.of(2019, Month.DECEMBER, 24)))
         assertBigDecimal(0.5, PFDayUtils.getNumberOfWorkingDays(LocalDate.of(2019, Month.DECEMBER, 31), LocalDate.of(2019, Month.DECEMBER, 31)))

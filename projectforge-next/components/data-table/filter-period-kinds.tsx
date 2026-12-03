@@ -6,6 +6,7 @@ import {
   type PeriodKind,
   type PeriodKindId,
 } from "@/lib/date-period";
+import { useFormatContext } from "@/hooks/use-format";
 
 /**
  * Which arts a period filter of this list offers — the default below unless the page says otherwise (see
@@ -22,9 +23,13 @@ import {
  * order on screen is [PERIOD_KINDS]', not this list's, and so is what an entered range is read as: the
  * calendar month comes first, so 01.03.–31.03. keeps paging month by month rather than becoming a term of
  * three months, and "Jahr bis heute" is never read off two dates at all.
+ *
+ * The fiscal year is in the default too, but only shown where it differs from the calendar year (see
+ * [periodKindsOf]).
  */
 const FilterPeriodKindsContext = createContext<readonly PeriodKindId[]>([
   "month",
+  "fiscalYear",
   "termThreeMonths",
   "termYear",
   "yearToDate",
@@ -68,5 +73,6 @@ export function useFilterDefaultPeriodKind(): PeriodKind | null {
 /** The arts a period filter offers, resolved to the kinds themselves. */
 export function useFilterPeriodKinds(): PeriodKind[] {
   const ids = useContext(FilterPeriodKindsContext);
-  return useMemo(() => periodKindsOf(ids), [ids]);
+  const ctx = useFormatContext();
+  return useMemo(() => periodKindsOf(ids, ctx), [ids, ctx]);
 }

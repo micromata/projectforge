@@ -9,6 +9,8 @@ const of = (id: string) => periodKindOf(id) as PeriodKind;
 const calWeek = of("week");
 const month = of("month");
 const quarter = of("quarter");
+const fiscalYear = of("fiscalYear");
+const november: FormatContext = { ...berlin, fiscalYearStartMonth: 11 };
 const yearToDate = of("yearToDate");
 const week = of("termWeek");
 const termMonth = of("termMonth");
@@ -208,11 +210,51 @@ describe("the year to date", () => {
     expect(yearToDate.currentAnchor?.(berlin)).toBe("2026-01-01");
   });
 
+  it("starts in the fiscal year with both boxes still empty, where one is configured", () => {
+    today("2026-08-22T10:00:00.000Z");
+    expect(yearToDate.currentAnchor?.(november)).toBe("2025-11-01");
+    today("2026-11-02T10:00:00.000Z");
+    expect(yearToDate.currentAnchor?.(november)).toBe("2026-11-01");
+  });
+
   it("is the one kind whose end moves with the calendar", () => {
     expect(yearToDate.dependsOnToday).toBe(true);
     for (const kind of [month, ...terms]) {
       expect(kind.dependsOnToday, kind.id).toBeUndefined();
     }
+  });
+});
+
+describe("the fiscal year", () => {
+  it("spans the fiscal year a date lies in", () => {
+    expect(boundsOfPeriod(fiscalYear, "2026-10-31", november)).toEqual({
+      from: "2025-11-01",
+      to: "2026-10-31",
+    });
+    expect(boundsOfPeriod(fiscalYear, "2026-11-01", november)).toEqual({
+      from: "2026-11-01",
+      to: "2027-10-31",
+    });
+    expect(boundsOfPeriod(fiscalYear, "2026-01-01", november)).toEqual({
+      from: "2025-11-01",
+      to: "2026-10-31",
+    });
+  });
+
+  it("pages a whole fiscal year at a time", () => {
+    expect(fiscalYear.shift("2026-03-15", -1, november)).toBe("2024-11-01");
+    expect(fiscalYear.shift("2026-03-15", 2, november)).toBe("2027-11-01");
+  });
+
+  it("is the calendar year where no other start month is configured", () => {
+    expect(boundsOfPeriod(fiscalYear, "2026-08-17", berlin)).toEqual({
+      from: "2026-01-01",
+      to: "2026-12-31",
+    });
+    // Out of range is treated as unset.
+    expect(
+      fiscalYear.beginOf("2026-08-17", { ...berlin, fiscalYearStartMonth: 13 })
+    ).toBe("2026-01-01");
   });
 });
 
