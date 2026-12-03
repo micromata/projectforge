@@ -14,6 +14,10 @@
     {
       "en": "Variants of a template: only files like \"MyInvoice_en.docx\" next to \"MyInvoice.docx\" are offered, no other files starting with the same name.",
       "de": "Varianten einer Vorlage: Angeboten werden nur Dateien wie „MeineRechnung_en.docx“ neben „MeineRechnung.docx“, keine anderen Dateien mit demselben Namensanfang."
+    },
+    {
+      "en": "Placeholders of the invoice template also have English names, e.g. netSum next to Zwischensumme (or Nettosumme).",
+      "de": "Die Platzhalter der Rechnungsvorlage haben auch englische Namen, z. B. netSum neben Zwischensumme (oder Nettosumme)."
     }
   ]
 }

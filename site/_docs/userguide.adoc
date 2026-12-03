@@ -1158,38 +1158,44 @@ link:/docs/adminguide/#invoice_template[Invoice template]):
 * link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (German, the built-in template)
 * link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (English)
 
-The template is an ordinary Word document with placeholders `${...}`, which ProjectForge replaces:
+The template is an ordinary Word document with placeholders `${...}`, which ProjectForge replaces. Each placeholder and
+condition (except the marker `${table}`) has a German and an English name [since]##9.2.19## (some a second German
+one), use whichever you like; the names are case-sensitive:
 
-[cols="35%,65%",options="header"]
+[cols="25%,25%,50%",options="header"]
 |===
-|Placeholder |Content
-|`${Rechnungsadresse}` |Address of the customer (name, department, street, zip code and city, country if not DE).
-|`${Typ}` |Type of the invoice, e.g. "Rechnung" (translated by the language of the template variant).
-|`${Rechnungsnummer}`, `${Rechnungsdatum}` |Number and date of the invoice.
-|`${Faelligkeit}` |Due date.
-|`${Skonto}`, `${Faelligkeit_Skonto}` |Discount (e.g. "3%") and its due date.
-|`${Kundenreferenz}` |Customer reference, multiple lines "label: value" (the label keeps the format of the
+|Placeholder |English name [since]##9.2.19## |Content
+|`${Rechnungsadresse}` |`${invoiceAddress}` |Address of the customer (name, department, street, zip code and city, country if not DE).
+|`${Typ}` |`${type}` |Type of the invoice, e.g. "Rechnung" (translated by the language of the template variant).
+|`${Rechnungsnummer}`, `${Rechnungsdatum}` |`${invoiceNumber}`, `${invoiceDate}` |Number and date of the invoice.
+|`${Faelligkeit}` |`${dueDate}` |Due date.
+|`${Skonto}`, `${Faelligkeit_Skonto}` |`${discount}`, `${discountDueDate}` |Discount (e.g. "3%") and its due date.
+|`${Kundenreferenz}` |`${customerReference}` |Customer reference, multiple lines "label: value" (the label keeps the format of the
 placeholder, the value is not bold).
-|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |Order number, cost center and contact person of the
+|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
+`${contactPerson}` |Order number, cost center and contact person of the
 buyer (as in the e-invoice).
-|`${Auftragsnummer}` |Numbers of the orders of the positions.
-|`${VORNAME_NACHNAME}` |Name of the user exporting the invoice (in capitals).
-|`${Zwischensumme}`, `${MwSt}`, `${Gesamtbetrag}` |Net amount, VAT amount and gross amount.
-|`${MwStSatz}` |VAT rate of the positions (e.g. "19"); "??????????" if the positions have different rates.
-|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |For a cancellation invoice: number and date of the
+|`${Auftragsnummer}` |`${orderNumber}` |Numbers of the orders of the positions.
+|`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name of the user exporting the invoice (in capitals).
+|`${Zwischensumme}` (or `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (or `${Bruttosumme}`) |`${netSum}`,
+`${vatAmount}`, `${grossSum}` |Net amount, VAT amount and gross amount.
+|`${MwStSatz}` |`${vatRate}` |VAT rate of the positions (e.g. "19"); "??????????" if the positions have different rates.
+|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |`${originalInvoiceNumber}`, `${originalInvoiceDate}`
+|For a cancellation invoice: number and date of the
 canceled invoice.
-|`${Anlage}` |Attachment text of the invoice, if any.
+|`${Anlage}` |`${attachment}` |Attachment text of the invoice, if any.
 |===
 
 Text parts that should appear only under a condition are enclosed by `{if ...}` and `{endif}`, e.g.
-`{if isSkonto=true}... less ${Skonto} discount ...{endif}`. Conditions: `isSkonto` (discount given), `isStorno`
-(cancellation invoice), `isBestellnummer`, `isKostenstelle`, `isAnsprechpartner` and `isAuftragsnummer` (the value
-is given). If a whole line is enclosed, it vanishes completely.
+`{if isSkonto=true}... less ${Skonto} discount ...{endif}` or `{if isDiscount=true}... less ${discount} discount
+...{endif}`. Conditions: `isSkonto`/`isDiscount` (discount given), `isStorno`/`isCancellation` (cancellation
+invoice), `isBestellnummer`/`isPurchaseOrderNumber`, `isKostenstelle`/`isCostCenter`,
+`isAnsprechpartner`/`isContactPerson` and `isAuftragsnummer`/`isOrderNumber` (the value is given). If a whole line is enclosed, it vanishes completely.
 
 *Positions:* the table of positions is marked by `${table}` in its first cell. Its first row is the header, its
-second row is the template of a position, copied for each position with `${Posnummer}`, `${Text}`,
-`${Leistungszeitraum}` (period of performance), `${Menge}` (quantity), `${Einzelpreis}` (unit price) and
-`${Betrag}` (amount). The rows below (sums) stay as they are. The marker `${table}` itself is removed.
+second row is the template of a position, copied for each position with `${Posnummer}`/`${positionNumber}`,
+`${Text}`/`${text}`, `${Leistungszeitraum}`/`${periodOfPerformance}`, `${Menge}`/`${quantity}`,
+`${Einzelpreis}`/`${unitPrice}` and `${Betrag}`/`${amount}`. The rows below (sums) stay as they are. The marker `${table}` itself is removed.
 
 Tips:
 
