@@ -57,5 +57,9 @@ only, it leads back to the last page read in the other language, or to its home 
 * A screenshot of a gallery (`img` in `_data/de/*.yml`) or of a German page (`image::`) may have a German version
   `<name>-de.png` next to the English one, e.g. those of `projectforge-next/e2e/tools/site-screenshots.mjs`;
   otherwise both languages show the same.
+* A feature added to the docs states the version it is offered since: `[since]##9.2.19##` (the release that ships
+  it, the `version` of `gradle.properties` without `-SNAPSHOT`), after the heading, sentence or table header it belongs
+  to. The badge shows "since version 9.2.19", on German pages "ab Version 9.2.19" (`.since` in `_css/site.css`), so it
+  is written the same in both languages; `SiteTranslationTest` checks that both have the same badges.
 * German texts don't use the formal "Sie" (see `CLAUDE.md`), UI labels are those of the app's German texts
   (`I18nResources_de.properties`, `projectforge-next/messages/`).
