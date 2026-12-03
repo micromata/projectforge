@@ -1,13 +1,22 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { BASE_PATH, PUBLIC_ASSET_PREFIX } from "./lib/config";
 
 const isProd = process.env.NODE_ENV === "production";
 const backendUrl = process.env.PF_BACKEND_URL ?? "http://localhost:8080";
+// The id of this build (scripts/pf-build-id.mjs), sent with every backend call: the backend refuses writes of an
+// outdated frontend (lib/rs/client.ts, FrontendVersionFilter). Dev has none, the check is off there.
+const buildIdFile = path.join(__dirname, ".pf-build-id");
+const pfBuildId =
+  isProd && existsSync(buildIdFile)
+    ? readFileSync(buildIdFile, "utf8").trim()
+    : "";
 
 // No next-intl plugin: the static export has no server, so the locale and
 // message catalogs are resolved on the client (see i18n/locale-provider.tsx).
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_PF_BUILD_ID: pfBuildId },
   // Served by Spring under /next, side-by-side with the legacy /react app.
   basePath: BASE_PATH,
   // Prod ships as a static export (no Node server); Spring serves the assets.

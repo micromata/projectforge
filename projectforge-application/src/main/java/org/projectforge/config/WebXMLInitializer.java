@@ -26,10 +26,13 @@ package org.projectforge.config;
 import jakarta.servlet.FilterRegistration;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
+import org.projectforge.Constants;
 import org.projectforge.carddav.CardDavInit;
 import org.projectforge.framework.configuration.PFSpringConfiguration;
 import org.projectforge.model.rest.RestPaths;
+import org.projectforge.rest.config.FrontendVersionFilter;
 import org.projectforge.rest.config.LocaleFilter;
+import org.projectforge.rest.config.NextCacheControlFilter;
 import org.projectforge.rest.config.Rest;
 import org.projectforge.rest.config.RestUtils;
 import org.projectforge.rest.feature.FeatureFilter;
@@ -115,6 +118,11 @@ public class WebXMLInitializer implements ServletContextInitializer {
             sc.addFilter("locale", new LocaleFilter()).addMappingForUrlPatterns(null, false,
                     "/" + RestPaths.REST_PUBLIC + "/*"); // Needed for login service.
 
+            // Before the authentication: a write of an outdated frontend (a tab opened before a deploy) is refused
+            // before it reaches any endpoint, and every answer names the frontend build this server serves.
+            sc.addFilter("frontendVersionFilter", new FrontendVersionFilter()).addMappingForUrlPatterns(null, false,
+                    "/" + RestPaths.REST + "/*", "/" + RestPaths.REST_PUBLIC + "/*");
+
             RestUtils.registerFilter(sc, "restUserFilter", RestUserFilter.class, false,
                     "/" + RestPaths.REST + "/*");
             RestUtils.registerFilter(sc, "calendarSubscriptionFilter", RestCalendarSubscriptionUserFilter.class, false, Rest.CALENDAR_EXPORT_BASE_URI);
@@ -129,5 +137,9 @@ public class WebXMLInitializer implements ServletContextInitializer {
         expire.addMappingForUrlPatterns(null, false, "*.js");
         expire.addMappingForUrlPatterns(null, false, "*.png");
         expire.addMappingForUrlPatterns(null, false, "*.swf");
+        // After "expire", which it overrides for projectforge-next: hashed assets immutable, its pages no-cache, so
+        // a reload after a deploy can't bring up the old frontend from the browser cache.
+        sc.addFilter("nextCacheControl", NextCacheControlFilter.class)
+                .addMappingForUrlPatterns(null, false, "/" + Constants.NEXT_APP_PATH + "*");
     }
 }

@@ -3001,6 +3001,16 @@
   "finish": "Fertig",
   "firstName": "Vorname",
   "forceDelete": "Unwiderruflich löschen",
+  "frontend": {
+    "outdated": {
+      "banner": "Eine neue Version von ProjectForge ist verfügbar. Änderungen können erst nach dem Neuladen der Seite gespeichert werden.",
+      "error": "Abgelehnt: Eine neue Version von ProjectForge ist verfügbar, die Seite muss zuerst neu geladen werden.",
+      "later": "Später",
+      "reload": "Neu laden",
+      "title": "Neue Version verfügbar",
+      "writeRefused": "Der Server hat die Aktion abgelehnt, weil diese Seite zu einer älteren Version von ProjectForge gehört: Es wurde nichts gespeichert. Nach dem Neuladen muss die Aktion wiederholt werden, bis dahin bleiben die Eingaben hier sichtbar und können kopiert werden."
+    }
+  },
   "gantt": {
     "access": {
       "all": "Alle",

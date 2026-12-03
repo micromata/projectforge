@@ -2,35 +2,30 @@
   "_generated" : "Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.",
   "unreleased" : {
     "id" : "unreleased",
-    "version" : "9.2.17",
-    "date" : "2026-12-02",
+    "version" : "9.2.18",
+    "date" : "2026-12-03",
     "title" : "Noch nicht veröffentlicht",
-    "summary" : [ "**Adressen**: Social-Media-Profile", "**Team-Urlaubskalender**: nur Personen mit Einträgen", "**CVE-Pilot**: deutlich schnellere Importe", "Kein Sprung in den Kalender nach einem Server-Neustart" ],
-    "overview" : [ "**Adressen:** beliebig viele Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub …) je Adresse, als Links angezeigt, von der Suche gefunden und Teil von vCard, CardDAV, Excel-Export und Visitenkarten.", "**Team-Urlaubskalender:** Der Schalter „Nur Personen mit Einträgen“ blendet die Personen ohne Eintrag im Zeitraum aus, Monate und Tage bleiben beim Scrollen oben stehen; eine rote Linie markiert den heutigen Tag in allen Urlaubs- und Verfügbarkeitsdiagrammen.", "**CVE-Pilot:** Uploads von Tausenden Libraries werden in Sekunden gespeichert, der Import der Schwachstellen aus NVD und EUVD ist um ein Vielfaches schneller.", "**Datentransfer:** Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", "**Fehlerbehebungen:** Nach einem Server-Neustart springt ein offener Tab nicht mehr in den Kalender; eine Chat-Nachricht nur mit Dateien hat keine leere Sprechblase mehr; npm-Schwachstellen behoben." ],
     "sections" : [ {
       "type" : "added",
-      "items" : [ {
-        "title" : "Adressen",
-        "items" : [ "Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub und weitere): beliebig viele je Adresse, als Links angezeigt und von der Suche gefunden.", "Die Profile sind Teil der vCard (Export, CardDAV, vCard-Import) und des Excel-Exports; eine Profil-URL in einer eingefügten Signatur wird als Profil angeboten, nicht als Webseite.", "Meine Visitenkarten: Die Social-Media-Profile werden aus der Adresse übernommen und sind Teil des QR-Codes und des Wallet-Passes." ]
-      }, "Team-Urlaubskalender: Der Schalter „Nur Personen mit Einträgen“ blendet die Personen ohne Urlaub oder Verfügbarkeitseintrag im Zeitraum aus (z. B. einer großen Gruppe); er bleibt fürs nächste Mal erhalten.", "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Adressbuch: Die Social-Media-Profile einer Adresse (LinkedIn …) öffnen sich mit einem Tipp und werden von der Suche gefunden; Visitenkarten zeigen ihre Profile.", "{app} Neuer Tab „Verfügbarkeit“: die Urlaube und Verfügbarkeitseinträge ausgewählter Personen und Gruppen der nächsten 4, 8 oder 12 Wochen, als Balken je Person mit den Abwesenheiten als Text. Die zuletzt gewählten Personen und Gruppen bleiben erhalten, ein Chip fügt die eigene Person hinzu, und die Adresse einer Kollegin oder eines Kollegen öffnet deren Verfügbarkeit. Die Favoriten des Team-Urlaubskalenders lassen sich auswählen, aus der aktuellen Auswahl neu anlegen und löschen (Gruppen ab Server 9.2.18); der Trichter zeigt nur die Personen mit Einträgen.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück- und einen Vor-Button (die App hat keine Browser-Buttons); in die Leiste passen mehr Icons nebeneinander, auf sehr schmalen Bildschirmen wandern die Buttons ins „…“-Menü." ]
+      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Adressbuch: Die Social-Media-Profile einer Adresse (LinkedIn …) öffnen sich mit einem Tipp und werden von der Suche gefunden; Visitenkarten zeigen ihre Profile.", "{app} Neuer Tab „Verfügbarkeit“: die Urlaube und Verfügbarkeitseinträge ausgewählter Personen und Gruppen der nächsten 4, 8 oder 12 Wochen, als Balken je Person mit den Abwesenheiten als Text. Die zuletzt gewählten Personen und Gruppen bleiben erhalten, ein Chip fügt die eigene Person hinzu, und die Adresse einer Kollegin oder eines Kollegen öffnet deren Verfügbarkeit. Die Favoriten des Team-Urlaubskalenders lassen sich auswählen, aus der aktuellen Auswahl neu anlegen und löschen (Gruppen ab Server 9.2.18); der Trichter zeigt nur die Personen mit Einträgen.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück- und einen Vor-Button (die App hat keine Browser-Buttons); in die Leiste passen mehr Icons nebeneinander, auf sehr schmalen Bildschirmen wandern die Buttons ins „…“-Menü." ]
     }, {
       "type" : "improved",
-      "items" : [ "Urlaubs- und Verfügbarkeitsdiagramme (Team-Kalender, Verfügbarkeit auf einen Blick, Urlaubs- und Verfügbarkeitsformular): Eine rote Linie markiert den heutigen Tag.", {
-        "title" : "CVE-Pilot",
-        "items" : [ "Upload von Libraries (mit API-Key, im Dialog und beim SBOM-Import): Tausende Libraries werden in Sekunden statt Minuten gespeichert.", "Import der Schwachstellen aus NVD und EUVD: um ein Vielfaches schneller, vor allem der erste Import; keine Log-Zeile mehr pro Schwachstelle." ]
-      }, "Datentransfer: Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", {
+      "items" : [ {
         "title" : "Rechnungsvorlage",
         "items" : [ "Die mitgelieferte Vorlage druckt Bestellnummer, Kostenstelle und Ansprechperson des Käufers, die Auftragsreferenz nur, wenn vorhanden, und den tatsächlichen Umsatzsteuersatz statt fest 19 %.", "Benutzer- und Administrationshandbuch beschreiben, wie eine eigene Vorlage gestaltet und eingespielt wird, mit Beispielvorlagen auf Deutsch und Englisch zum Download.", "Varianten einer Vorlage: Angeboten werden nur Dateien wie „MeineRechnung_en.docx“ neben „MeineRechnung.docx“, keine anderen Dateien mit demselben Namensanfang." ]
-      }, "Team-Urlaubskalender: Monate und Tage bleiben beim Herunterscrollen einer langen Liste oben stehen." ]
+      }, {
+        "title" : "CVE-Pilot",
+        "items" : [ "Reiter „Findings“: Die Spalten „Fundort“ und „Treffer“ zeigen die aller Bibliotheken einer Zeile statt nur der ersten, ohne Duplikate; die ersten drei, die übrigen im Tooltip. Schnellsuche und Fundort-Filter berücksichtigen alle." ]
+      } ]
     }, {
       "type" : "changed",
       "items" : [ "{app} Die eigenen Visitenkarten sind von ihrem Tab ins Adressbuch gezogen: Der Button in dessen Kopfzeile öffnet die einzige Karte direkt, sonst die Liste. Mit einem Tab weniger hat die untere Leiste auf jedem Handy Platz für Vor." ]
     }, {
       "type" : "fixed",
-      "items" : [ "Chat: Eine Nachricht nur mit Dateien zeigt keine leere Sprechblase mehr über den Dateien.", "Nach einem Neustart des Servers zeigt die Rückkehr in einen offenen Tab nicht mehr „Kein Zugriff“ und springt nicht mehr in den Kalender; eine Anmeldung führt zurück auf die zuletzt angezeigte Seite.", "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung.", "{app} Seiten, die nicht geladen werden konnten oder nicht luden, werden beim Zurückkehren in die App oder den Tab automatisch neu geladen, und eine Seite, die nach dem Zurückkehren noch lädt, wird nicht mehr als „lädt nicht“ gemeldet." ]
-    }, {
-      "type" : "security",
-      "items" : [ "npm-Schwachstellen in projectforge-next und projectforge-app behoben: cross-spawn, ws, minimatch, glob, terser und node-forge aktualisiert." ]
+      "items" : [ {
+        "title" : "Veraltete Seiten nach einem Update",
+        "items" : [ "Eine Seite, die vor einem Update von ProjectForge geöffnet wurde, kann nicht mehr speichern: Der Server lehnt ab, die Seite fordert zum Neuladen auf und behält die Eingaben bis dahin. Bisher konnte eine solche Seite einen Eintrag ohne die mit dem Update neu hinzugekommenen Felder speichern.", "Wer auf einer solchen Seite navigiert, bekommt die neue Version, und ein Neuladen bringt sie immer (die Seiten kommen nicht mehr aus dem Browser-Cache)." ]
+      }, "{app} Wechsel auf einen anderen Server: Späte Antworten des alten Servers landen nicht mehr im Adressbuch des neuen.", "{app} Passkey einrichten: Die App kann selbst keinen registrieren, daher geht die Einrichtungsseite jetzt im Browser des Geräts weiter. Seiten des Servers können die App bitten, sie im Browser anzuzeigen, wie es der Menüpunkt „Im Browser öffnen“ für jede Seite tut.", "{app} Abweisung durch den SSO-Proxy: Eine Anmeldung im Browser genügt für alle offenen Tabs, eine abgebrochene Anmeldung wird nicht von der nächsten Anfrage erneut geöffnet, und der Hinweis auf die abgelaufene SSO-Anmeldung verschwindet direkt nach der Anmeldung.", "{app} Seiten, die nicht geladen werden konnten oder nicht luden, werden beim Zurückkehren in die App oder den Tab automatisch neu geladen, und eine Seite, die nach dem Zurückkehren noch lädt, wird nicht mehr als „lädt nicht“ gemeldet." ]
     } ]
   },
   "groups" : [ {
@@ -85,6 +80,34 @@
       } ]
     },
     "updates" : [ {
+      "id" : "9-2-18",
+      "version" : "9.2.18",
+      "date" : "2026-12-02",
+      "title" : "ProjectForge 9.2.18 veröffentlicht",
+      "tag" : "9.2.18-RELEASE",
+      "published" : false,
+      "summary" : [ "**Adressen**: Social-Media-Profile", "**Team-Urlaubskalender**: nur Personen mit Einträgen", "**CVE-Pilot**: deutlich schnellere Importe", "Kein Sprung in den Kalender nach einem Server-Neustart" ],
+      "overview" : [ "**Adressen:** beliebig viele Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub …) je Adresse, als Links angezeigt, von der Suche gefunden und Teil von vCard, CardDAV, Excel-Export und Visitenkarten.", "**Team-Urlaubskalender:** Der Schalter „Nur Personen mit Einträgen“ blendet die Personen ohne Eintrag im Zeitraum aus, Monate und Tage bleiben beim Scrollen oben stehen; eine rote Linie markiert den heutigen Tag in allen Urlaubs- und Verfügbarkeitsdiagrammen.", "**CVE-Pilot:** Uploads von Tausenden Libraries werden in Sekunden gespeichert, der Import der Schwachstellen aus NVD und EUVD ist um ein Vielfaches schneller.", "**Datentransfer:** Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", "**Fehlerbehebungen:** Nach einem Server-Neustart springt ein offener Tab nicht mehr in den Kalender; eine Chat-Nachricht nur mit Dateien hat keine leere Sprechblase mehr; npm-Schwachstellen behoben." ],
+      "sections" : [ {
+        "type" : "added",
+        "items" : [ {
+          "title" : "Adressen",
+          "items" : [ "Social-Media-Profile (LinkedIn, XING, Instagram, Mastodon, GitHub und weitere): beliebig viele je Adresse, als Links angezeigt und von der Suche gefunden.", "Die Profile sind Teil der vCard (Export, CardDAV, vCard-Import) und des Excel-Exports; eine Profil-URL in einer eingefügten Signatur wird als Profil angeboten, nicht als Webseite.", "Meine Visitenkarten: Die Social-Media-Profile werden aus der Adresse übernommen und sind Teil des QR-Codes und des Wallet-Passes." ]
+        }, "Team-Urlaubskalender: Der Schalter „Nur Personen mit Einträgen“ blendet die Personen ohne Urlaub oder Verfügbarkeitseintrag im Zeitraum aus (z. B. einer großen Gruppe); er bleibt fürs nächste Mal erhalten." ]
+      }, {
+        "type" : "improved",
+        "items" : [ "Urlaubs- und Verfügbarkeitsdiagramme (Team-Kalender, Verfügbarkeit auf einen Blick, Urlaubs- und Verfügbarkeitsformular): Eine rote Linie markiert den heutigen Tag.", {
+          "title" : "CVE-Pilot",
+          "items" : [ "Upload von Libraries (mit API-Key, im Dialog und beim SBOM-Import): Tausende Libraries werden in Sekunden statt Minuten gespeichert.", "Import der Schwachstellen aus NVD und EUVD: um ein Vielfaches schneller, vor allem der erste Import; keine Log-Zeile mehr pro Schwachstelle." ]
+        }, "Datentransfer: Die Liste zeigt die Anzahl neuer Uploads eines beobachteten Bereichs als kleinen Zähler.", "Team-Urlaubskalender: Monate und Tage bleiben beim Herunterscrollen einer langen Liste oben stehen." ]
+      }, {
+        "type" : "fixed",
+        "items" : [ "Chat: Eine Nachricht nur mit Dateien zeigt keine leere Sprechblase mehr über den Dateien.", "Nach einem Neustart des Servers zeigt die Rückkehr in einen offenen Tab nicht mehr „Kein Zugriff“ und springt nicht mehr in den Kalender; eine Anmeldung führt zurück auf die zuletzt angezeigte Seite." ]
+      }, {
+        "type" : "security",
+        "items" : [ "npm-Schwachstellen in projectforge-next und projectforge-app behoben: cross-spawn, ws, minimatch, glob, terser und node-forge aktualisiert." ]
+      } ]
+    }, {
       "id" : "9-2-17",
       "version" : "9.2.17",
       "date" : "2026-12-02",

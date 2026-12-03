@@ -3001,6 +3001,16 @@
   "finish": "Finish",
   "firstName": "First name",
   "forceDelete": "Irrevocable deletion",
+  "frontend": {
+    "outdated": {
+      "banner": "A new version of ProjectForge is available. Changes can only be saved after reloading the page.",
+      "error": "Refused: a new version of ProjectForge is available, the page has to be reloaded first.",
+      "later": "Later",
+      "reload": "Reload",
+      "title": "New version available",
+      "writeRefused": "The server refused the action, because this page belongs to an older version of ProjectForge: nothing was saved. After reloading, the action has to be repeated; until then, the input stays visible here and can be copied."
+    }
+  },
   "gantt": {
     "access": {
       "all": "All",

@@ -8,6 +8,13 @@ import type {
   SystemStatus,
   UserStatus,
 } from "./types";
+import {
+  checkServedFrontendBuild,
+  FRONTEND_BUILD_HEADER,
+  FrontendOutdatedBody,
+  frontendBuildHeaders,
+  markWriteRefused,
+} from "./frontend-build";
 
 export class RsError extends Error {
   constructor(
@@ -17,7 +24,12 @@ export class RsError extends Error {
      * A 403 for a stale or missing CSRF token that rawRequest could not recover: the session is in flux (e.g.
      * after a server restart, see refreshCsrfToken), not an access the user lacks.
      */
-    public csrfTokenRequired = false
+    public csrfTokenRequired = false,
+    /**
+     * A 409 of the backend refusing a write of this outdated frontend (a tab opened before a deploy, see
+     * lib/rs/frontend-build.ts). FrontendOutdatedGuard asks for a reload; the form keeps its input until then.
+     */
+    public frontendOutdated = false
   ) {
     super(message);
     this.name = "RsError";
@@ -25,6 +37,26 @@ export class RsError extends Error {
 }
 
 let networkErrorText: (() => string) | null = null;
+let frontendOutdatedText: (() => string) | null = null;
+
+/** The localized text for a write the backend refused because this frontend is outdated (registered by the shell). */
+export function setFrontendOutdatedText(text: (() => string) | null): void {
+  frontendOutdatedText = text;
+}
+
+/**
+ * The error for a write the backend refused because this frontend is outdated (409 `frontendOutdated`, see
+ * lib/rs/frontend-build.ts); marks the tab, so that FrontendOutdatedGuard asks for a reload.
+ */
+export function frontendOutdatedError(path: string): RsError {
+  markWriteRefused();
+  return new RsError(
+    409,
+    frontendOutdatedText?.() ?? `409 frontend outdated: ${path}`,
+    false,
+    true
+  );
+}
 
 /** The localized text for a request that never reached the server (registered by the app shell). */
 export function setNetworkErrorText(text: (() => string) | null): void {
@@ -207,12 +239,25 @@ export async function rawRequest(
       // Identifies this app (RestAuthenticationUtils.isNextClient): lists answer with the lean rows of
       // the page instead of the full DTO. Not a security feature, the backend checks every client alike.
       "X-PF-Frontend": "next",
+      // The id of this build: the backend refuses writes of an outdated frontend (lib/rs/frontend-build.ts).
+      ...frontendBuildHeaders(),
       // Central CSRF protection: no call site can forget it. Only sent where the
       // backend checks it, so a stale token can't break a read.
       ...(sentCsrfToken ? { "X-PF-CSRF-Token": sentCsrfToken } : {}),
       ...(init.headers ?? {}),
     },
   }).catch(rethrowNetworkError);
+  checkServedFrontendBuild(res.headers.get(FRONTEND_BUILD_HEADER));
+  if (res.status === 409) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as FrontendOutdatedBody | null;
+    if (body?.frontendOutdated) {
+      // Thrown here rather than handed to the caller: a write protocol (entity.ts) would read the 409 as an answer.
+      throw frontendOutdatedError(path);
+    }
+  }
   if (res.status === 403) {
     const body = (await res
       .clone()
