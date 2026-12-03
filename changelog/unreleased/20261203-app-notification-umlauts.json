@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "{app} Notifications: umlauts and other special characters of chat notifications were shown as HTML entities (e.g. \"&auml;\").",
+  "de": "{app} Benachrichtigungen: Umlaute und andere Sonderzeichen in Chat-Benachrichtigungen wurden als HTML-Entities angezeigt (z. B. „&auml;“)."
+}

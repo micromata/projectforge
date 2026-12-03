@@ -24,7 +24,7 @@
 package org.projectforge.business.chat
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.text.StringEscapeUtils
+import org.jsoup.nodes.Entities
 import org.projectforge.business.notification.NotificationChannel
 import org.projectforge.business.notification.NotificationDelivery
 import org.projectforge.business.notification.NotificationDeliveryStep
@@ -167,7 +167,7 @@ class ChatNotifier {
                     recipientId = recipientId,
                     title = I18nHelper.getLocalizedMessage(recipient, "chat.notification.secret.title", senderName),
                     // The title names the sender already.
-                    body = "<p>${StringEscapeUtils.escapeHtml4(
+                    body = "<p>${Entities.escape(
                         I18nHelper.getLocalizedMessage(recipient, "chat.notification.secret.text")
                     )}</p>",
                     link = "/chat/$conversationId",
@@ -284,7 +284,7 @@ class ChatNotifier {
             return if (authorI18nKey == null) {
                 info.html
             } else {
-                "<p>${StringEscapeUtils.escapeHtml4(authorName)}:</p>${info.html}"
+                "<p>${Entities.escape(authorName)}:</p>${info.html}"
             }
         }
         val text = if (authorI18nKey == null) {
@@ -292,7 +292,7 @@ class ChatNotifier {
         } else {
             I18nHelper.getLocalizedMessage(user, authorI18nKey, authorName)
         }
-        return "<p>${StringEscapeUtils.escapeHtml4(text)}</p>"
+        return "<p>${Entities.escape(text)}</p>"
     }
 
     private fun mutedUserIds(conversationId: Long): Set<Long> {
