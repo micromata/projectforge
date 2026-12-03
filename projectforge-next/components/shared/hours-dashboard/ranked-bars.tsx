@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { HintTooltip } from "@/components/shared/hint-tooltip";
 import { useFormatContext } from "@/hooks/use-format";
 import { cn } from "@/lib/utils";
-import { formatHours, formatShare } from "./dashboard-format";
+import { formatHours, formatShare } from "./hours-format";
 
 export interface RankedBar {
   key: string;

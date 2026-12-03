@@ -1700,6 +1700,30 @@
       "customerContactEmail": "E-Mail-Adresse Ansprechpartner Kunde (BT-58)",
       "customerContactPerson": "Ansprechpartner Kunde (BT-56)",
       "customerOrderNumber": "Bestellnummer Kunde (BT-13)",
+      "dashboard": {
+        "byPosition": "Stunden je Position",
+        "elapsed": "Leistungszeitraum verstrichen",
+        "empty": "Der Auftrag hat keine Positionen.",
+        "hoursIncomplete": "Nicht alle Zeitberichte der Strukturelemente der Positionen sind sichtbar: Stunden und Leistungsstand umfassen nur die sichtbaren.",
+        "invoicingByMonth": "Fakturierung pro Monat",
+        "invoicingRate": "{arg0} des Auftragswerts",
+        "measurableShare": "Über Stunden gemessen für {arg0} des Werts",
+        "noBudget": "Keine Position hat ein Strukturelement und Personentage: Die Stunden lassen sich mit keinem Budget vergleichen.",
+        "notYetInvoiced": "Noch nicht fakturiert",
+        "orderValue": "Auftragswert (beauftragt)",
+        "overInvoiced": "{arg0} vor dem Leistungsstand fakturiert",
+        "performance": "Leistungsstand und Fakturierung",
+        "performanceInfo": "Leistungsstand je Position: ihr beauftragter Wert × gebuchte / beauftragte Stunden ihres Strukturelements (höchstens 100 %). Eine abgeschlossene Position gilt als voll erbracht, eine Position ohne Strukturelement oder Personentage als in Höhe ihrer Rechnungen erbracht. Keine Kosten: Die Buchungssätze lassen sich nicht auf Strukturelemente aufteilen.",
+        "performedSum": "Leistungsstand",
+        "personDaysWithoutTask": "{arg0} PT beauftragt ohne Strukturelement werden nicht über Stunden gemessen.",
+        "posHours": "Stunden gebucht / beauftragt",
+        "posInvoiced": "Fakturiert / Nettosumme",
+        "savedOnlyHint": "Die Statistik wird über den gespeicherten Auftrag und die sichtbaren Zeitberichte berechnet.",
+        "sharedWith": "Gemeinsam mit {arg0}",
+        "underInvoiced": "{arg0} erbracht, noch nicht fakturiert",
+        "unscheduled": "{arg0} im Zahlungsplan ohne Datum",
+        "userByPosition": "Person × Position"
+      },
       "datum": {
         "_": "Angebotsdatum",
         "short": "Datum"
@@ -3010,6 +3034,16 @@
   "finish": "Fertig",
   "firstName": "Vorname",
   "forceDelete": "Unwiderruflich löschen",
+  "frontend": {
+    "outdated": {
+      "banner": "Eine neue Version von ProjectForge ist verfügbar. Änderungen können erst nach dem Neuladen der Seite gespeichert werden.",
+      "error": "Abgelehnt: Eine neue Version von ProjectForge ist verfügbar, die Seite muss zuerst neu geladen werden.",
+      "later": "Später",
+      "reload": "Neu laden",
+      "title": "Neue Version verfügbar",
+      "writeRefused": "Der Server hat die Aktion abgelehnt, weil diese Seite zu einer älteren Version von ProjectForge gehört: Es wurde nichts gespeichert. Nach dem Neuladen muss die Aktion wiederholt werden, bis dahin bleiben die Eingaben hier sichtbar und können kopiert werden."
+    }
+  },
   "gantt": {
     "access": {
       "all": "Alle",
@@ -3190,6 +3224,21 @@
     "was": "war"
   },
   "hours": "Stunden",
+  "hoursDashboard": {
+    "booked": "Gebucht",
+    "budget": "Budget",
+    "burnUp": "Burn-up gegen das Budget",
+    "byUser": "Stunden je Person",
+    "cumulative": "Gebucht (kumuliert)",
+    "forecast": "Budget aufgebraucht",
+    "forecastNote": "Beim Tempo der letzten 4 Wochen",
+    "ideal": "Plan (linear über den Leistungszeitraum)",
+    "others": "Sonstige",
+    "overTime": "Zeitverlauf",
+    "person": "Person",
+    "total": "Summe",
+    "userByMonth": "Person × Monat"
+  },
   "hr": {
     "planning": {
       "description": "Tätigkeit",
@@ -6230,36 +6279,23 @@
     "bookingGrant": "Ad-hoc-Buchung",
     "dashboard": {
       "avgPerPersonDay": "Ø {arg0} je Personentag",
-      "booked": "Gebucht",
-      "budget": "Budget",
-      "burnUp": "Burn-up gegen das Budget",
       "burnUpIncomplete": "Nur, wenn die Liste alle Zeitberichte des Strukturelements enthält, ohne Einschränkung nach Zeitraum, Person oder anderen Kriterien.",
       "byProject": "Stunden je Projekt",
       "bySubTask": "Stunden je Unterelement",
       "byTask": "Stunden je Strukturelement",
-      "byUser": "Stunden je Person",
       "clickHint": "Klick: danach filtern",
       "costTypes": "Kostenarten",
-      "cumulative": "Gebucht (kumuliert)",
       "direct": "(direkt)",
       "empty": "Keine Zeitberichte in der Liste.",
-      "forecast": "Budget aufgebraucht",
-      "forecastNote": "Beim Tempo der letzten 4 Wochen",
       "locations": "Orte",
       "none": "(ohne)",
-      "others": "Sonstige",
-      "overTime": "Zeitverlauf",
       "overbooked": "Überbucht: {arg0}",
       "period": "Zeitraum",
-      "person": "Person",
       "persons": "{arg0} Personen",
       "remaining": "Rest: {arg0}",
       "tags": "Tags",
       "timesheets": "Zeitberichte",
-      "title": "Statistik",
-      "total": "Summe",
       "truncated": "Die Liste ist unvollständig (Zeilenlimit erreicht): Die Zahlen umfassen nur einen Teil der Zeitberichte.",
-      "userByMonth": "Person × Monat",
       "userByProject": "Person × Projekt",
       "userBySubTask": "Person × Unterelement",
       "userByTask": "Person × Strukturelement"

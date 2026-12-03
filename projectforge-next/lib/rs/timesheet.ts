@@ -305,7 +305,7 @@ export interface TimesheetDashboardData {
   periods: TimesheetDashboardPeriod[];
   months: TimesheetDashboardPeriod[];
   users: TimesheetDashboardUser[];
-  subTaskGrouping: "SUB_TASKS" | "PROJECTS" | "TASKS";
+  subTaskGrouping: "SUB_TASKS" | "PROJECTS" | "TASKS" | "ORDER_POSITIONS";
   subTasks: TimesheetDashboardGroup[];
   costTypes: TimesheetDashboardGroup[];
   tags: TimesheetDashboardGroup[];

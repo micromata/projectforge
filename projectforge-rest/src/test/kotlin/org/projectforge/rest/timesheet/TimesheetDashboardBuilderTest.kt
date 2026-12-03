@@ -181,4 +181,15 @@ class TimesheetDashboardBuilderTest {
         assertFalse(TimesheetDashboardBuilder.isComplete(900 * hour, 1000 * hour))
         assertTrue(TimesheetDashboardBuilder.isComplete(0, 0))
     }
+
+    @Test
+    fun `the span widens the axis beyond the bookings`() {
+        val entries = listOf(Entry(1, 10, null, day(3, 2), hour))
+        val result = builder.build(entries, SubTaskGrouping.TASKS, span = day(1, 1)..day(12, 31))
+        assertEquals(Granularity.MONTH, result.granularity)
+        assertEquals(12, result.periods.size)
+        assertEquals(12, result.months.size)
+        assertEquals(day(3, 2), result.firstDay)
+        assertEquals(listOf(0L, 0L, hour), result.users[0].byPeriod.take(3))
+    }
 }

@@ -85,7 +85,7 @@ export function ConsumptionCell({
       </span>
     );
   }
-  const statistics = t("timesheet.dashboard.title");
+  const statistics = t("statistics");
   return (
     <span className="flex items-center gap-1">
       <MenuLink

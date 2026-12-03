@@ -5,7 +5,11 @@ import { KpiTile } from "@/components/shared/kpi-tile";
 import { useFormatContext } from "@/hooks/use-format";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { TimesheetDashboardData } from "@/lib/rs/timesheet";
-import { HOURS_PER_PERSON_DAY, formatHours, hoursOf } from "./dashboard-format";
+import {
+  HOURS_PER_PERSON_DAY,
+  formatHours,
+  hoursOf,
+} from "@/components/shared/hours-dashboard/hours-format";
 
 /**
  * The key figures above the charts: the booked hours (and person days), the number of sheets and persons, the
@@ -13,6 +17,7 @@ import { HOURS_PER_PERSON_DAY, formatHours, hoursOf } from "./dashboard-format";
  */
 export function DashboardKpis({ data }: { data: TimesheetDashboardData }) {
   const t = useTranslations("timesheet.dashboard");
+  const h = useTranslations("hoursDashboard");
   const root = useTranslations();
   const ctx = useFormatContext();
   const personDays = hoursOf(data.totalMillis) / HOURS_PER_PERSON_DAY;
@@ -21,7 +26,7 @@ export function DashboardKpis({ data }: { data: TimesheetDashboardData }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       <KpiTile
-        label={t("booked")}
+        label={h("booked")}
         note={`${formatNumber(personDays, ctx, 2)} ${root("projectmanagement.personDays.short")}`}
       >
         {formatHours(data.totalMillis, ctx, 2)}
@@ -44,7 +49,7 @@ export function DashboardKpis({ data }: { data: TimesheetDashboardData }) {
       </KpiTile>
       {consumption && (
         <KpiTile
-          label={t("budget")}
+          label={h("budget")}
           note={
             consumption.budget
               ? `${consumption.booked} / ${consumption.budget}`
@@ -63,7 +68,7 @@ export function DashboardKpis({ data }: { data: TimesheetDashboardData }) {
         </KpiTile>
       )}
       {forecastDay && (
-        <KpiTile label={t("forecast")} note={t("forecastNote")}>
+        <KpiTile label={h("forecast")} note={h("forecastNote")}>
           {formatDate(forecastDay, ctx)}
         </KpiTile>
       )}

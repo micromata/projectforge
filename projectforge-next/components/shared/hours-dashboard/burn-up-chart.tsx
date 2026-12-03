@@ -17,42 +17,55 @@ import { useFormatContext } from "@/hooks/use-format";
 import { formatNumber } from "@/lib/format";
 import { niceScale } from "@/lib/chart-scale";
 import { CHART_AREA_FILL_OPACITY, CHART_ROLE } from "@/lib/charts/roles";
-import type { TimesheetDashboardData } from "@/lib/rs/timesheet";
+import { overBudgetGradient } from "./burn-up-gradient";
 import { burnUpRows, overBudgetStop } from "./burn-up-series";
-import { HOUR_MILLIS, formatHours, hoursOf } from "./dashboard-format";
+import { HOUR_MILLIS, formatHours, hoursOf } from "./hours-format";
 
 /**
- * The booked hours summed up over the periods against the budget of the filtered task, as a line: where the curve
- * meets the budget line, the budget is used up; above it the curve and the area below it are red. Only for a list that
- * holds all sheets of the task (`budget.complete`), as the curve of a part of them says nothing about the budget.
+ * The booked hours summed up over the periods against a budget, as a line: where the curve meets the budget line, the
+ * budget is used up; above it the curve and the area below it are red. Optionally with the planned course as a dashed
+ * line (e.g. linear over an order's period of performance). Only for the sheets of all the budget covers, as the curve
+ * of a part of them says nothing about the budget.
  */
 export function BurnUpChart({
-  data,
+  labels,
+  cumulativeMillis,
   budgetMillis,
+  idealMillis,
   className,
 }: {
-  data: TimesheetDashboardData;
+  /** The axis labels of the periods. */
+  labels: string[];
+  /** The booked millis up to and including each period, null after today. */
+  cumulativeMillis: readonly (number | null)[];
   budgetMillis: number;
+  /** The planned millis up to each period, aligned with [labels]. */
+  idealMillis?: readonly (number | null)[] | null;
   className?: string;
 }) {
-  const t = useTranslations("timesheet.dashboard");
+  const t = useTranslations("hoursDashboard");
   const ctx = useFormatContext();
   const config: ChartConfig = useMemo(
     () => ({
       cumulative: { label: t("cumulative"), color: CHART_ROLE.actual },
+      ideal: { label: t("ideal"), color: CHART_ROLE.neutral },
     }),
     [t]
   );
   const budget = hoursOf(budgetMillis);
   const rows = useMemo(
-    () => burnUpRows(data, budget, ctx),
-    [data, budget, ctx]
+    () => burnUpRows(labels, cumulativeMillis, budget, idealMillis),
+    [labels, cumulativeMillis, budget, idealMillis]
   );
   // The line turns red where it crosses the budget (a gradient with a hard stop, see overBudgetStop).
   const gradientId = `burnUp${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const overStop = overBudgetStop(rows, budget);
   const scale = useMemo(
-    () => niceScale([...rows.map((row) => row.cumulative), budget]),
+    () =>
+      niceScale([
+        ...rows.flatMap((row) => [row.cumulative ?? 0, row.ideal ?? 0]),
+        budget,
+      ]),
     [rows, budget]
   );
   return (
@@ -63,25 +76,7 @@ export function BurnUpChart({
       aria-label={t("burnUp")}
     >
       <ComposedChart data={rows} margin={{ left: 4, right: 12, top: 16 }}>
-        {overStop != null && (
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset={0} style={{ stopColor: CHART_ROLE.deficit }} />
-              <stop
-                offset={overStop}
-                style={{ stopColor: CHART_ROLE.deficit }}
-              />
-              <stop
-                offset={overStop}
-                style={{ stopColor: "var(--color-cumulative)" }}
-              />
-              <stop
-                offset={1}
-                style={{ stopColor: "var(--color-cumulative)" }}
-              />
-            </linearGradient>
-          </defs>
-        )}
+        {overStop != null && overBudgetGradient(gradientId, overStop)}
         <CartesianGrid
           vertical={false}
           stroke="var(--muted-foreground)"
@@ -150,6 +145,18 @@ export function BurnUpChart({
           dot={false}
           isAnimationActive={false}
         />
+        {idealMillis && (
+          <Line
+            dataKey="ideal"
+            type="linear"
+            stroke="var(--color-ideal)"
+            strokeDasharray="3 3"
+            strokeWidth={1.5}
+            dot={false}
+            connectNulls
+            isAnimationActive={false}
+          />
+        )}
       </ComposedChart>
     </ChartContainer>
   );

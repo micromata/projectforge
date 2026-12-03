@@ -74,6 +74,9 @@ data class TimesheetDashboard(
 
         /** The booked tasks themselves (no task filtered, no cost units). */
         TASKS,
+
+        /** The positions of an order (by their structure elements), see `OrderDashboard`. */
+        ORDER_POSITIONS,
     }
 
     /**

@@ -22,7 +22,7 @@ import {
   formatHours,
   formatPeriod,
   hoursOf,
-} from "./dashboard-format";
+} from "./hours-format";
 
 /** The key of the summed-up rest of the persons. */
 const OTHERS_KEY = "others";
@@ -38,7 +38,7 @@ export function PeriodChart({
   data: TimesheetDashboardData;
   className?: string;
 }) {
-  const t = useTranslations("timesheet.dashboard");
+  const t = useTranslations("hoursDashboard");
   const ctx = useFormatContext();
   const shown = data.users.slice(0, PERSON_PALETTE.length);
   const rest = data.users.slice(PERSON_PALETTE.length);

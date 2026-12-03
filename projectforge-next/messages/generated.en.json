@@ -1700,6 +1700,30 @@
       "customerContactEmail": "Customer's contact person email (BT-58)",
       "customerContactPerson": "Customer's contact person (BT-56)",
       "customerOrderNumber": "Customer's order number (BT-13)",
+      "dashboard": {
+        "byPosition": "Hours per position",
+        "elapsed": "Period elapsed",
+        "empty": "The order has no positions.",
+        "hoursIncomplete": "Not all time sheets of the positions' structure elements are visible to you: hours and performance status cover only the visible ones.",
+        "invoicingByMonth": "Invoicing per month",
+        "invoicingRate": "{arg0} of the order value",
+        "measurableShare": "Measured by hours for {arg0} of the value",
+        "noBudget": "No position has a structure element and person days: the hours can't be compared with a budget.",
+        "notYetInvoiced": "Not yet invoiced",
+        "orderValue": "Order value (commissioned)",
+        "overInvoiced": "Invoiced {arg0} ahead of the performance",
+        "performance": "Performance status vs. invoicing",
+        "performanceInfo": "Performance status per position: its commissioned value × booked / ordered hours of its structure element (at most 100 %). A closed position counts as fully performed; a position without structure element or person days counts as performed what was invoiced on it. No costs: the accounting records can't be split per structure element.",
+        "performedSum": "Performance status",
+        "personDaysWithoutTask": "{arg0} pd ordered without a structure element are not measured by hours.",
+        "posHours": "Hours booked / ordered",
+        "posInvoiced": "Invoiced / net sum",
+        "savedOnlyHint": "The statistics are calculated over the saved order and the time sheets visible to you.",
+        "sharedWith": "Shared with {arg0}",
+        "underInvoiced": "{arg0} performed, not yet invoiced",
+        "unscheduled": "{arg0} scheduled without date",
+        "userByPosition": "Person × position"
+      },
       "datum": {
         "_": "Date of order",
         "short": "Date"
@@ -3010,6 +3034,16 @@
   "finish": "Finish",
   "firstName": "First name",
   "forceDelete": "Irrevocable deletion",
+  "frontend": {
+    "outdated": {
+      "banner": "A new version of ProjectForge is available. Changes can only be saved after reloading the page.",
+      "error": "Refused: a new version of ProjectForge is available, the page has to be reloaded first.",
+      "later": "Later",
+      "reload": "Reload",
+      "title": "New version available",
+      "writeRefused": "The server refused the action, because this page belongs to an older version of ProjectForge: nothing was saved. After reloading, the action has to be repeated; until then, the input stays visible here and can be copied."
+    }
+  },
   "gantt": {
     "access": {
       "all": "All",
@@ -3190,6 +3224,21 @@
     "was": "was"
   },
   "hours": "Hours",
+  "hoursDashboard": {
+    "booked": "Booked",
+    "budget": "Budget",
+    "burnUp": "Burn-up against the budget",
+    "byUser": "Hours per person",
+    "cumulative": "Booked (cumulative)",
+    "forecast": "Budget used up",
+    "forecastNote": "At the rate of the last 4 weeks",
+    "ideal": "Planned (linear over the period of performance)",
+    "others": "Others",
+    "overTime": "Over time",
+    "person": "Person",
+    "total": "Total",
+    "userByMonth": "Person × month"
+  },
   "hr": {
     "planning": {
       "description": "Activity report",
@@ -6230,36 +6279,23 @@
     "bookingGrant": "Ad hoc booking",
     "dashboard": {
       "avgPerPersonDay": "Ø {arg0} per person-day",
-      "booked": "Booked",
-      "budget": "Budget",
-      "burnUp": "Burn-up against the budget",
       "burnUpIncomplete": "Only shown when the list holds all time sheets of the structure element, without any restriction by period, person or other criteria.",
       "byProject": "Hours per project",
       "bySubTask": "Hours per sub-element",
       "byTask": "Hours per structure element",
-      "byUser": "Hours per person",
       "clickHint": "Click to filter by it",
       "costTypes": "Cost types",
-      "cumulative": "Booked (cumulative)",
       "direct": "(direct)",
       "empty": "No time sheets in the list.",
-      "forecast": "Budget used up",
-      "forecastNote": "At the rate of the last 4 weeks",
       "locations": "Locations",
       "none": "(none)",
-      "others": "Others",
-      "overTime": "Over time",
       "overbooked": "Overbooked: {arg0}",
       "period": "Period",
-      "person": "Person",
       "persons": "{arg0} persons",
       "remaining": "Remaining: {arg0}",
       "tags": "Tags",
       "timesheets": "Time sheets",
-      "title": "Statistics",
-      "total": "Total",
       "truncated": "The list is incomplete (row limit reached): the figures cover only part of the time sheets.",
-      "userByMonth": "Person × month",
       "userByProject": "Person × project",
       "userBySubTask": "Person × sub-element",
       "userByTask": "Person × structure element"

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import type { TimesheetDashboardGroup } from "@/lib/rs/timesheet";
-import type { RankedBar } from "./ranked-bars";
+import type { RankedBar } from "@/components/shared/hours-dashboard/ranked-bars";
 import type { ApplyFilter } from "./types";
 
 /**
@@ -12,8 +12,9 @@ import type { ApplyFilter } from "./types";
  */
 export function useGroupBars(applyFilter: ApplyFilter) {
   const t = useTranslations("timesheet.dashboard");
+  const h = useTranslations("hoursDashboard");
   const groupLabel = (group: TimesheetDashboardGroup): string =>
-    group.others ? t("others") : group.name || t("none");
+    group.others ? h("others") : group.name || t("none");
   const groupBar = (
     group: TimesheetDashboardGroup,
     index: number

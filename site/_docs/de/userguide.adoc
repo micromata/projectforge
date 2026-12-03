@@ -1143,6 +1143,33 @@ nicht, Filter darauf werden ignoriert (die Liste nennt sie). Excel- und Forecast
 Tages; die Mehrfachauswahl steht nicht zur Verfügung. Wer einen Auftrag sehen darf, entscheidet das aktuelle
 Auftragsbuch.
 
+[[order_book_statistics]]
+=== Statistik eines Auftrags
+
+Die Bearbeitungsseite eines Auftrags hat einen Reiter *Statistik* [since]##9.2.19##, berechnet über den gespeicherten
+Auftrag:
+
+* Kennzahlen: der Auftragswert (beauftragt), fakturiert und noch nicht fakturiert, der Leistungsstand gegenüber den
+Rechnungen, die gebuchten Stunden gegenüber den beauftragten Personentagen, wie viel des Leistungszeitraums verstrichen
+ist und der Tag, an dem das Budget beim Tempo der letzten vier Wochen aufgebraucht ist.
+* Ein Burn-up der auf die Strukturelemente der Positionen gebuchten Stunden gegen die beauftragten Personentage, mit
+dem Plan linear über den Leistungszeitraum.
+* Der Leistungsstand gegenüber dem fakturierten Betrag und dem Zahlungsplan im Zeitverlauf. Der Leistungsstand einer
+Position ist ihr beauftragter Wert × gebuchte / beauftragte Stunden ihres Strukturelements (höchstens 100 %). Eine
+abgeschlossene Position gilt als voll erbracht, eine Position ohne Strukturelement oder Personentage als in Höhe
+ihrer Rechnungen erbracht.
+* Die Positionen mit ihren Stunden und Rechnungen, das Strukturelement öffnet seine Zeitbericht-Statistik; die
+Fakturierung pro Monat (fakturiert und Forecast); die Stunden je Position und je Person, im Zeitverlauf und als
+Matrizen Person × Monat und Person × Position.
+
+Ein Zeitbericht zählt für die Position des nächsten Strukturelements nach oben, er wird also nur einmal gezählt, auch
+wenn das Strukturelement einer Position unter dem einer anderen liegt; Positionen auf demselben Strukturelement teilen
+sich dessen Stunden. Zum Budget der beauftragten Personentage zählen nur beauftragte Positionen; die Stunden
+abgelehnter oder ersetzter Positionen zählen für die Position darüber. Burn-up und Prognose erscheinen nur, wenn du
+alle Zeitberichte der Positionen sehen darfst. Unterelemente mit Positionen anderer Aufträge zählen mit, wie beim Verbrauch im Strukturbaum. Es
+zählen nur die Zeitberichte, die du sehen darfst. Kosten gibt es nicht: Die Buchungssätze lassen sich nicht auf
+Strukturelemente aufteilen.
+
 [[e_mail_notification]]
 === E-Mail-Benachrichtigung
 
