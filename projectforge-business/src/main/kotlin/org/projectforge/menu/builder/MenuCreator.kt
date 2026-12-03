@@ -725,6 +725,7 @@ open class MenuCreator {
                     requiredGroups = arrayOf(ProjectForgeGroup.ADMIN_GROUP, ProjectForgeGroup.FINANCE_GROUP)
                 )
             )
+            .add(MenuItemDef(MenuItemDefId.API_KEYS_ADMIN, requiredGroups = arrayOf(ProjectForgeGroup.ADMIN_GROUP)))
 
 
         //////////////////////////////////////

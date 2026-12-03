@@ -284,6 +284,31 @@ für CardDAV und für REST-Clients. Jeder Schlüssel lässt sich erneuern: Alle 
 Schlüssel funktionieren dann sofort nicht mehr. Genau das ist gewünscht, wenn eine Abonnement-URL in
 falsche Hände geraten ist.
 
+[[api_keys]]
+==== API-Schlüssel [since]##9.2.19##
+
+Skripte und andere Anwendungen greifen über die API (`/api/v1`) mit einem *API-Schlüssel* auf ProjectForge®
+zu. Angelegt wird er unter *Mein Zugang* -> *API-Schlüssel*:
+
+* *Name*: wofür der Schlüssel verwendet wird, z. B. der Name des Skripts.
+* *Gültig bis*: der letzte Tag, an dem der Schlüssel funktioniert; höchstens ein Jahr im Voraus (von der
+Administration festgelegt).
+* *Berechtigungen*: was der Schlüssel darf. Ein Schlüssel hat nie mehr Rechte als sein Benutzer: Fällt ein Recht
+weg, schrumpfen seine Berechtigungen mit, und wird der Zugang deaktiviert, ist der Schlüssel sofort unwirksam.
+* *Erlaubte IP-Adressen* (optional): kommaseparierte IP-Adressen oder Netze, z. B. `192.168.1.5, 10.0.0.0/8`.
+Anfragen von anderen Adressen werden abgelehnt.
+
+Zum Anlegen ist ein zweiter Faktor nötig. Der Schlüssel wird nur einmal angezeigt: Er muss sofort kopiert werden und
+lässt sich später nicht mehr anzeigen. Wer den Schlüssel hat, hat dessen Zugriff, ohne Passwort und zweiten Faktor.
+Schlüssel daher geheim halten und nicht mehr benötigte widerrufen. Eine Passwortänderung lässt die Schlüssel gültig:
+Ein möglicherweise kompromittierter Schlüssel muss eigens widerrufen werden. Pro Benutzer sind höchstens 20 Schlüssel
+möglich. Ein Client sendet den Schlüssel in einem Header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
+
 [[calendar]]
 == Kalender
 

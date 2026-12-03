@@ -5,6 +5,7 @@ The documentation for users and administrators is on the website (`site/`, https
 
 | Document                                              | Kind      | Status                                                                                |
 | ----------------------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| [api-keys.md](api-keys.md)                            | Reference | Api keys of users and the api for machine clients (`/api/v1`), adding a scope          |
 | [next/](next/README.md)                               | Reference | Architecture, page concept, list paging and open points of the Next.js frontend       |
 | [deployment.adoc](deployment.adoc)                    | Reference | Release and publish process (`bin/pfDev.sh release`, `publish`)                       |
 | [HOWTO-TEST-GATEWAY.md](HOWTO-TEST-GATEWAY.md)        | Reference | Testing the gateway instance locally and on a server                                  |

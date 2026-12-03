@@ -272,6 +272,29 @@ You'll also find your personal *authentication tokens* here: for subscribing cal
 CardDAV and for REST clients. Each token may be renewed: all URLs and clients using the old token stop
 working immediately, which is what you want if a subscription URL fell into the wrong hands.
 
+[[api_keys]]
+==== API keys [since]##9.2.19##
+
+Scripts and other applications access ProjectForge® through its API (`/api/v1`) with an *API key*, created
+under *My account* -> *API keys*:
+
+* *Name*: what the key is used for, e. g. the name of the script.
+* *Valid until*: the last day the key works; at most one year ahead (configured by the administrator).
+* *Permissions*: what the key may do. A key never has more rights than you: if you lose a right, its
+permissions shrink with it, and if your account is deactivated, the key stops working at once.
+* *Allowed IP addresses* (optional): comma separated IP addresses or networks, e. g. `192.168.1.5, 10.0.0.0/8`.
+Requests from other addresses are refused.
+
+Creating a key requires a second factor. The key is shown only once: copy it right away, it can't be displayed
+again. Whoever has the key has its access, without password or second factor, so keep it secret and revoke keys no
+longer needed. A key stays valid when you change your password: revoke it yourself if it may be compromised. At most
+20 keys per user are possible. A client sends the key in a header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
+
 [[calendar]]
 == Calendar
 

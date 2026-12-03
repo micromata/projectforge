@@ -922,6 +922,31 @@ Please refer to the source code (`LoginProtection`) for details.
 The client's IP address is taken from `X-Forwarded-For` only for requests coming from a trusted proxy
 (`projectforge.security.trustedProxies`, default: localhost and the private networks).
 
+[[api_keys]]
+==== API keys [since]##9.2.19##
+
+Users create API keys for scripts and other applications under _My account_ (see the user guide). A key works only for
+the API (`/api/v1`), never for the web pages, CardDAV or the calendar subscriptions, and never with more rights than
+its user. It has an expiry date, at most `projectforge.apiKeys.maxValidityDays` days ahead (default 365); expired keys
+are deleted by the nightly job 90 days after their expiry. Only a SHA-256 hash of a key is stored.
+
+_Administration_ -> _API keys_ lists the keys of all users; an admin can revoke any of them, but can neither see a
+key nor create one for somebody else. A key of a deactivated or restricted user is refused at once; a password change
+leaves the keys valid. Failed key authentications are written to the security log, but don't count as failed logins
+of the client's IP address (see above).
+
+A key may be restricted to IP addresses or networks. The client's address is the one described above: behind a
+reverse proxy, `X-Forwarded-For` is only believed for requests of a trusted proxy. As the default of
+`projectforge.security.trustedProxies` trusts the whole private networks, a client in such a network that reaches
+ProjectForge® directly can claim any address. Restrict it to the address of the reverse proxy if the IP restriction
+of API keys is relied on.
+
+[source,properties,linenums]
+----
+projectforge.apiKeys.maxValidityDays=365
+projectforge.security.trustedProxies=127.0.0.1
+----
+
 [[salted_passwords_with_pepper]]
 ==== Salted passwords with pepper
 

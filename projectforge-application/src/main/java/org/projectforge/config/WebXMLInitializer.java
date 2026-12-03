@@ -39,6 +39,8 @@ import org.projectforge.security.SecurityHeaderFilter;
 import org.projectforge.web.OrphanedLinkFilter;
 import org.projectforge.web.rest.RestCalendarSubscriptionUserFilter;
 import org.projectforge.web.rest.RestUserFilter;
+import org.projectforge.rest.api.ApiKeyAuthenticationFilter;
+import org.projectforge.rest.api.ApiPaths;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -118,6 +120,8 @@ public class WebXMLInitializer implements ServletContextInitializer {
             RestUtils.registerFilter(sc, "restUserFilter", RestUserFilter.class, false,
                     "/" + RestPaths.REST + "/*");
             RestUtils.registerFilter(sc, "calendarSubscriptionFilter", RestCalendarSubscriptionUserFilter.class, false, Rest.CALENDAR_EXPORT_BASE_URI);
+            // The api for machine clients: api keys only (no session, no other token), see ApiKeyAuthenticationFilter.
+            RestUtils.registerFilter(sc, "apiKeyFilter", ApiKeyAuthenticationFilter.class, false, ApiPaths.V1 + "/*");
         }
 
         final FilterRegistration expire = sc.addFilter("expire", ResponseHeaderFilter.class);

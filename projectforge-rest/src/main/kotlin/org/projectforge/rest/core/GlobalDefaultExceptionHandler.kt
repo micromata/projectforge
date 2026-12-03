@@ -43,6 +43,7 @@ import org.springframework.core.annotation.AnnotationUtils
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ControllerAdvice
+import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.multipart.MaxUploadSizeExceededException
@@ -84,6 +85,13 @@ internal class GlobalDefaultExceptionHandler {
             log.info { "Access denied: ${translateMsg(ex)} ${RequestLog.asJson(request)}" }
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(RestError(status = HttpStatus.FORBIDDEN.value(), message = translateMsg(ex)))
+        }
+        if (ex is HttpRequestMethodNotSupportedException) {
+            // A client calling an endpoint with a wrong method (e. g. a script of the api): its mistake, not ours, so
+            // neither an error log nor a report to the support.
+            log.info { "${ex.message}: ${request.method} ${request.requestURI}" }
+            return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(RestError(status = HttpStatus.METHOD_NOT_ALLOWED.value(), message = ex.message ?: "Method not allowed."))
         }
         if (ex is UserException) {
             if (ex.logHintMessage.isNullOrBlank()) {

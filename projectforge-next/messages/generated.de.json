@@ -6419,6 +6419,63 @@
       "_": "Alternative E-Mail-Adressen",
       "info": "Weitere noch genutzte E-Mail-Adressen, durch Kommas getrennt. Diese Adressen werden ggf. für die Synchronisationsläufe von Fremdsystemen (z. B. Lanes & Planes) benötigt."
     },
+    "apiKey": {
+      "allowedIps": {
+        "_": "Erlaubte IP-Adressen",
+        "tooltip": "Optional: kommaseparierte IP-Adressen oder Netze (CIDR), z. B. 192.168.1.5, 10.0.0.0/8. Anfragen von anderen Adressen werden abgelehnt. Leer: von überall."
+      },
+      "anyIp": "beliebig",
+      "copy": {
+        "hint": "Den Schlüssel jetzt kopieren: Er wird nur dieses eine Mal angezeigt und lässt sich später nicht mehr anzeigen."
+      },
+      "created": {
+        "_": "erstellt",
+        "title": "API-Schlüssel erstellt"
+      },
+      "error": {
+        "invalidDate": "Ungültiges Datum.",
+        "invalidIps": "Keine IP-Adresse und kein Netz (CIDR): {arg0}",
+        "invalidName": "Der Name darf keine Zeilenumbrüche oder andere Steuerzeichen enthalten.",
+        "noScope": "Mindestens eine Berechtigung auswählen.",
+        "scopeNotGrantable": "Die Berechtigung {arg0} kann nicht vergeben werden.",
+        "tooManyKeys": "Höchstens {arg0} API-Schlüssel pro Benutzer: zuerst nicht mehr benötigte Schlüssel widerrufen.",
+        "unknownScope": "Unbekannte Berechtigung: {arg0}",
+        "validUntilInPast": "Das Datum darf nicht in der Vergangenheit liegen.",
+        "validUntilTooLate": "Ein API-Schlüssel darf höchstens {arg0} Tage gültig sein."
+      },
+      "expired": "abgelaufen",
+      "lastUsed": "zuletzt verwendet",
+      "name": {
+        "_": "Name",
+        "tooltip": "Z. B. das Skript oder die Anwendung, die den Schlüssel verwendet."
+      },
+      "new": "Neuer API-Schlüssel",
+      "none": "Keine API-Schlüssel vorhanden.",
+      "revoke": {
+        "_": "Widerrufen",
+        "question": "Diesen API-Schlüssel widerrufen? Clients, die ihn verwenden, verlieren sofort ihren Zugriff.",
+        "successful": "Der API-Schlüssel wurde widerrufen."
+      },
+      "scope": {
+        "PROFILE_READ": {
+          "_": "Eigenes Profil lesen",
+          "description": "Id, Benutzername und Name des Schlüssel-Inhabers (GET /api/v1/me), z. B. zum Testen eines Schlüssels."
+        }
+      },
+      "scopes": "Berechtigungen",
+      "tooltip": "Mit API-Schlüsseln erhalten Skripte und andere Anwendungen Zugriff auf die API von ProjectForge (/api/v1): nur mit den ausgewählten Berechtigungen und nie mit mehr Rechten als den eigenen. Wer einen Schlüssel hat, hat diesen Zugriff ohne Passwort und zweiten Faktor: Schlüssel daher geheim halten und nicht mehr benötigte widerrufen. Zum Anlegen eines Schlüssels ist ein zweiter Faktor nötig.",
+      "user": "Benutzer",
+      "validUntil": {
+        "_": "Gültig bis",
+        "tooltip": "Letzter Tag der Gültigkeit, höchstens {arg0} Tage im Voraus."
+      }
+    },
+    "apiKeys": {
+      "_": "API-Schlüssel",
+      "admin": {
+        "tooltip": "Die API-Schlüssel aller Benutzer. Ein Schlüssel kann hier widerrufen, aber weder angezeigt noch angelegt werden."
+      }
+    },
     "assignedGroups": "Assoziierte Gruppen",
     "authenticationToken": {
       "authenticator_key": {
@@ -6475,6 +6532,7 @@
       "upload": "Bild hochladen"
     },
     "changePassword": {
+      "apiKeysStayValid": "Dieser Zugang hat API-Schlüssel ({arg0}), die nach einer Passwortänderung gültig bleiben. Möglicherweise kompromittierte Schlüssel daher widerrufen (Mein Zugang -> API-Schlüssel, für Admins auch Administration -> API-Schlüssel).",
       "error": {
         "noCharacter": "Passwort muss mindestens einen Buchstaben haben.",
         "noNonCharacter": "Passwort muss mindestens einen Nicht-Buchstaben haben.",

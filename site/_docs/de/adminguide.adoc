@@ -955,6 +955,32 @@ damit viele Benutzer hinter demselben NAT nicht ausgesperrt werden. Details steh
 Die IP-Adresse des Clients wird nur bei Anfragen von einem vertrauenswürdigen Proxy aus `X-Forwarded-For` übernommen
 (`projectforge.security.trustedProxies`, Standard: localhost und die privaten Netze).
 
+[[api_keys]]
+==== API-Schlüssel [since]##9.2.19##
+
+Benutzer legen API-Schlüssel für Skripte und andere Anwendungen unter _Mein Zugang_ an (siehe Benutzerhandbuch). Ein
+Schlüssel gilt nur für die API (`/api/v1`), nie für die Webseiten, CardDAV oder die Kalenderabonnements, und nie mit
+mehr Rechten als sein Benutzer. Er hat ein Ablaufdatum, höchstens `projectforge.apiKeys.maxValidityDays` Tage im
+Voraus (Standard 365); abgelaufene Schlüssel löscht der nächtliche Job 90 Tage nach ihrem Ablauf. Gespeichert wird
+nur ein SHA-256-Hash des Schlüssels.
+
+_Administration_ -> _API-Schlüssel_ listet die Schlüssel aller Benutzer; jeder davon lässt sich dort widerrufen, aber
+weder anzeigen noch für jemand anderen anlegen. Der Schlüssel eines deaktivierten oder eingeschränkten Benutzers wird
+sofort abgelehnt; eine Passwortänderung lässt die Schlüssel gültig. Fehlgeschlagene Anmeldungen mit einem Schlüssel
+stehen im Security-Log, zählen aber nicht als fehlgeschlagene Anmeldungen der IP-Adresse des Clients (siehe oben).
+
+Ein Schlüssel lässt sich auf IP-Adressen oder Netze beschränken. Als Adresse des Clients gilt die oben beschriebene:
+Hinter einem Reverse Proxy wird `X-Forwarded-For` nur bei Anfragen eines vertrauenswürdigen Proxys übernommen. Da der
+Standardwert von `projectforge.security.trustedProxies` den privaten Netzen insgesamt vertraut, kann ein Client in
+einem solchen Netz, der ProjectForge® direkt erreicht, eine beliebige Adresse vorgeben. Wer sich auf die
+IP-Beschränkung von API-Schlüsseln verlässt, beschränkt die Einstellung daher auf die Adresse des Reverse Proxys.
+
+[source,properties,linenums]
+----
+projectforge.apiKeys.maxValidityDays=365
+projectforge.security.trustedProxies=127.0.0.1
+----
+
 [[salted_passwords_with_pepper]]
 ==== Gesalzene Passwörter mit Pepper
 

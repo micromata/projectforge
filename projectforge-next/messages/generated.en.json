@@ -6419,6 +6419,63 @@
       "_": "Alternative e-mail addresses",
       "info": "Further e-mail addresses of the user still in use, comma separated. They may be needed by the synchronization runs of external systems (e.g. Lanes & Planes)."
     },
+    "apiKey": {
+      "allowedIps": {
+        "_": "Allowed IP addresses",
+        "tooltip": "Optional: comma separated IP addresses or networks (CIDR), e.g. 192.168.1.5, 10.0.0.0/8. Requests from other addresses are refused. Empty: from anywhere."
+      },
+      "anyIp": "any",
+      "copy": {
+        "hint": "Copy the key now: it is shown only this once and cannot be displayed again."
+      },
+      "created": {
+        "_": "created",
+        "title": "API key created"
+      },
+      "error": {
+        "invalidDate": "Invalid date.",
+        "invalidIps": "Not an IP address or network (CIDR): {arg0}",
+        "invalidName": "The name must not contain line breaks or other control characters.",
+        "noScope": "Select at least one permission.",
+        "scopeNotGrantable": "The permission {arg0} cannot be granted.",
+        "tooManyKeys": "At most {arg0} API keys per user: revoke keys no longer needed first.",
+        "unknownScope": "Unknown permission: {arg0}",
+        "validUntilInPast": "The date must not be in the past.",
+        "validUntilTooLate": "An API key may be valid for at most {arg0} days."
+      },
+      "expired": "expired",
+      "lastUsed": "last used",
+      "name": {
+        "_": "Name",
+        "tooltip": "E.g. the script or application using the key."
+      },
+      "new": "New API key",
+      "none": "No API keys.",
+      "revoke": {
+        "_": "Revoke",
+        "question": "Revoke this API key? Clients using it lose their access at once.",
+        "successful": "The API key has been revoked."
+      },
+      "scope": {
+        "PROFILE_READ": {
+          "_": "Read own profile",
+          "description": "Id, user name and name of the key's user (GET /api/v1/me), e.g. for testing a key."
+        }
+      },
+      "scopes": "Permissions",
+      "tooltip": "API keys give scripts and other applications access to the ProjectForge API (/api/v1): only with the selected permissions and never with more rights than your own. Whoever has a key has this access, without password or second factor: keep keys secret and revoke the ones no longer needed. Creating a key requires a second factor.",
+      "user": "User",
+      "validUntil": {
+        "_": "Valid until",
+        "tooltip": "Last day of validity, at most {arg0} days ahead."
+      }
+    },
+    "apiKeys": {
+      "_": "API keys",
+      "admin": {
+        "tooltip": "The API keys of all users. A key can be revoked here, but neither displayed nor created."
+      }
+    },
     "assignedGroups": "Assigned groups",
     "authenticationToken": {
       "authenticator_key": {
@@ -6475,6 +6532,7 @@
       "upload": "Upload image"
     },
     "changePassword": {
+      "apiKeysStayValid": "This account has API keys ({arg0}), which stay valid after a password change. Revoke keys that may be compromised (My account -> API keys, for admins also Administration -> API keys).",
       "error": {
         "noCharacter": "Password must have at minimum one letter.",
         "noNonCharacter": "Password must have at minimum one non-letter.",

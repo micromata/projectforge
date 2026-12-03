@@ -133,6 +133,14 @@ export function ChangePasswordFieldset({
       >
         {init.lastChangeFormatted}
       </ReadOnlyValue>
+      {/* The api keys survive a password change: one compromised along with the password needs revoking. */}
+      {init.supported && init.apiKeyCount != null && (
+        <FormAlert tone="info">
+          {t("user.changePassword.apiKeysStayValid", {
+            arg0: init.apiKeyCount,
+          })}
+        </FormAlert>
+      )}
       {init.supported ? (
         <>
           {init.changeOwn &&
