@@ -17,7 +17,10 @@ interface FilterPillProps {
   value: MagicFilterEntryValue | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Default filters stay on the row, so they only offer emptying, not removing. */
+  /**
+   * Whether the pill shows its remove ×. A default filter stays on the row: it shows the × only while it
+   * has a value, and the × then only empties it.
+   */
   removable: boolean;
   /** Applies a value to the list without closing the popover — the list refetches live. */
   onSave: (value: MagicFilterEntryValue | undefined) => void;

@@ -87,6 +87,23 @@ export function timesheetListHref(taskId: number, taskName?: string): string {
 }
 
 /**
+ * The `?tab=` of the statistics view of the time sheet list (TIMESHEET_PAGE.alternativeView), spelled once for the
+ * view and the links into it.
+ */
+export const TIMESHEET_STATISTICS_TAB = "statistics";
+
+/**
+ * The statistics of one task's time sheets: [timesheetListHref] opened in its statistics view, e.g. from the icon
+ * beside a consumption bar.
+ */
+export function timesheetStatisticsHref(
+  taskId: number,
+  taskName?: string
+): string {
+  return `${timesheetListHref(taskId, taskName)}&tab=${TIMESHEET_STATISTICS_TAB}`;
+}
+
+/**
  * The add-a-time-sheet form, preset to one task. The id rides the add url and is handed to the new-entry
  * preset (`taskId` in the timesheet page's `newEntryParams`; `TimesheetEntityRest.newBaseDTO` resolves it
  * into the sheet's task, letting the form auto-pick the single cost unit).

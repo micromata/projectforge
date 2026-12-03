@@ -1078,6 +1078,25 @@ Sollen Kostenträger deaktiviert werden, lässt sich ihr Status auf 'nicht aktiv
 sie werden über die Negativ- oder Positivliste des Strukturelements entfernt.
 ____
 
+[[time_sheet_statistics]]
+=== Statistik
+
+Die Liste der Zeitberichte hat eine zweite Ansicht, *Statistik* (Schaltfläche im Kopf der Liste) [since]##9.2.19##. Sie zeigt die
+Zeitberichte, die die Liste zeigt, mit demselben Filter: Wird der Filter über der Statistik geändert, folgt sie ihm.
+
+* Kennzahlen: gebuchte Stunden und Personentage, Anzahl der Zeitberichte und Personen, der Zeitraum mit dem
+Durchschnitt je Person und Tag. Mit einem Strukturelement im Filter auch sein Budget (Planstunden oder beauftragte
+Personentage) und, beim Buchungstempo der letzten vier Wochen, der Tag, an dem das Budget aufgebraucht ist.
+* Stunden je Person und je Unterelement des gefilterten Strukturelements (ohne eines: je Projekt), im Zeitverlauf
+(gestapelt nach Person), als Burn-up gegen das Budget und als Matrizen Person × Monat und Person × Unterelement.
+* Kostenarten, Tags und Orte, sofern sich die Zeitberichte darin unterscheiden.
+
+Das Symbol neben dem Verbrauchsbalken eines Strukturelements im Strukturbaum öffnet direkt seine Statistik.
+
+Ein Klick auf eine Person oder ein Unterelement nimmt sie in den Filter auf, so geht die Statistik in die Tiefe;
+wird sie aus dem Filter entfernt, geht es zurück. Wie die Liste enthält die Statistik nur Zeitberichte, die man
+sehen darf. Burn-up und Prognose erscheinen nur, wenn die Liste alle Zeitberichte des Strukturelements enthält.
+
 [[monthly_employee_report]]
 === Monatsbericht
 

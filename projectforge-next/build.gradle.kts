@@ -75,6 +75,8 @@ tasks {
                     "test-results/**",
                     "**/*.md",
                     "tsconfig.tsbuildinfo",
+                    // Written by the build itself (scripts/pf-build-id.mjs).
+                    ".pf-build-id",
                     ".gitignore",
                     ".prettierignore",
                     ".prettierrc",

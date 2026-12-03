@@ -199,6 +199,19 @@ export function formatYearMonth(iso: unknown, ctx: FormatContext): string {
 }
 
 /**
+ * The month an ISO date lies in, short, with a two-digit year, e.g. `2026-03-17` → "März 26" — for the axis or the
+ * columns of a series of months. Only the date part is read; empty for anything that is no ISO date.
+ */
+export function formatYearMonthShort(iso: unknown, ctx: FormatContext): string {
+  const match = typeof iso === "string" ? /^(\d{4})-(\d{2})/.exec(iso) : null;
+  if (!match) return "";
+  return new Intl.DateTimeFormat(ctx.locale, {
+    month: "short",
+    year: "2-digit",
+  }).format(new Date(+match[1], +match[2] - 1, 15));
+}
+
+/**
  * A range of whole months, e.g. "Januar 2026 – Juli 2026"; a single month once ("März 2026"). Half-open
  * and empty as [formatDateRange].
  */

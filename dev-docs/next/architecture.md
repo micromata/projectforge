@@ -42,6 +42,17 @@ code:
 - `trailingSlash: true` (so Spring can serve `<route>/index.html`) with
   `skipTrailingSlashRedirect: true` (so a POST is not answered 308 and re-sent — for an upload, that
   means the file twice).
+- **Outdated tabs after a deploy.** A tab keeps running the frontend it was loaded with. Every build gets an
+  id (`scripts/pf-build-id.mjs`: `NEXT_PUBLIC_PF_BUILD_ID` in the bundle, `out/pf-build-id.txt` for Spring), sent
+  as `X-PF-Frontend-Build` with every call (`lib/rs/frontend-build.ts`). `FrontendVersionFilter` (projectforge-rest)
+  answers every `/rs` and `/rsPublic` call with the id it serves and refuses a state changing `/rs` call of another
+  id with 409 `{"frontendOutdated":true}` (except the logout and the reads by POST: `list`, `listPage`, `search`, …,
+  see `READING_POSTS`). `rawRequest` throws that as `RsError.frontendOutdated`,
+  so no write protocol reads it as an answer. `FrontendOutdatedGuard` (root layout) then shows a banner, asks in a
+  dialog after each refused write, and turns the next navigation (path or query) into a full reload; it never reloads
+  by itself where a form could lose input. Calls without the header (the
+  mobile app) and builds without an id (dev) are not checked. `NextCacheControlFilter` serves the pages `no-cache`
+  and `_next/static/` `immutable` (an error `no-store`), so a reload really loads the new build.
 
 ## Directory layout
 

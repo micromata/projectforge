@@ -14,7 +14,13 @@
  * header, `X-PF-Frontend`) is mirrored below.
  */
 
-import { fetchUserStatus, getCsrfToken } from "./client";
+import { fetchUserStatus, frontendOutdatedError, getCsrfToken } from "./client";
+import {
+  checkServedFrontendBuild,
+  FRONTEND_BUILD_HEADER,
+  type FrontendOutdatedBody,
+  frontendBuildHeaders,
+} from "./frontend-build";
 
 export interface UploadProgress {
   /** Bytes sent so far. */
@@ -67,7 +73,7 @@ export class UploadError extends Error {
  *
  * Resolves for **every** HTTP status, error statuses included: the attachment protocol answers a
  * refusal with 200 and a TOAST, so the status is data for the caller rather than a reason to throw.
- * Only a failed transfer rejects.
+ * Only a failed transfer rejects, and the refusal of an outdated frontend (an RsError with `frontendOutdated`).
  */
 export async function uploadWithProgress(
   path: string,
@@ -77,7 +83,23 @@ export async function uploadWithProgress(
   // Stores the token itself (see the file comment). A failure is left to the upload, which then
   // answers with the status the caller knows how to report.
   await fetchUserStatus(options.signal).catch(() => undefined);
-  return send(path, body, options);
+  const res = await send(path, body, options);
+  // Refused because this frontend is outdated: the same error as any other refused write (rawRequest), not a status
+  // each caller would report as a raw "409".
+  if (res.status === 409 && isFrontendOutdated(res.text)) {
+    throw frontendOutdatedError(path);
+  }
+  return res;
+}
+
+function isFrontendOutdated(text: string): boolean {
+  try {
+    return (
+      (JSON.parse(text) as FrontendOutdatedBody)?.frontendOutdated === true
+    );
+  } catch {
+    return false;
+  }
 }
 
 function send(
@@ -98,6 +120,8 @@ function send(
     if (contentType && !(body instanceof FormData))
       xhr.setRequestHeader("Content-Type", contentType);
     xhr.setRequestHeader("X-PF-Frontend", "next");
+    for (const [name, value] of Object.entries(frontendBuildHeaders()))
+      xhr.setRequestHeader(name, value);
     const token = getCsrfToken();
     if (token) xhr.setRequestHeader("X-PF-CSRF-Token", token);
 
@@ -130,6 +154,8 @@ function send(
     }
     xhr.onload = () => {
       done();
+      // Same as rawRequest: an outdated frontend asks for a reload (the 409 itself reaches the caller as a status).
+      checkServedFrontendBuild(xhr.getResponseHeader(FRONTEND_BUILD_HEADER));
       resolve({ status: xhr.status, text: xhr.responseText });
     };
     xhr.onerror = () => {
