@@ -24,10 +24,7 @@ import {
   HISTORY_FILTER_GROUP_ID,
 } from "./history-filter";
 import { HistoryFilterPill } from "./history-filter-pill";
-import {
-  foldedPinnedFilters,
-  isPinnedFilterGroupMember,
-} from "./pinned-filter-group";
+import { foldedPinnedFilters } from "./pinned-filter-group";
 import { PinnedFilterGroupPill } from "./pinned-filter-group-pill";
 
 interface FilterPillsProps {
@@ -179,11 +176,9 @@ export function FilterPills({
                   onOpenChange={(open) =>
                     open ? setOpenId(element.id) : close()
                   }
-                  // A filled member of the pinned group may be removed: emptied, it folds back.
-                  removable={
-                    !element.defaultFilter ||
-                    (isPinnedFilterGroupMember(element) && element.id in values)
-                  }
+                  // A default filter stays on the row, so its × only empties it (a member of the pinned
+                  // group then folds back) — offered only while it has a value to clear.
+                  removable={!element.defaultFilter || element.id in values}
                   onSave={(value) => {
                     // A boolean toggled here stays on the row even once emptied (see keptBooleanIds).
                     if (element.filterType === "BOOLEAN")
