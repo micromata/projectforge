@@ -1,0 +1,15 @@
+{
+  "type": "added",
+  "en": "CVE-Pilot",
+  "de": "CVE-Pilot",
+  "items": [
+    {
+      "en": "API key: may also read the results if switched on for the key (off by default). A list of libraries is checked against a component without storing anything (dry-run): its findings as new, open, assessed or reopened, and the open findings a patch resolves.",
+      "de": "API-Key: darf auch die Ergebnisse lesen, wenn das für den Key eingeschaltet ist (standardmäßig aus). Eine Bibliotheksliste wird gegen eine Komponente geprüft, ohne etwas zu speichern (Dry-run): ihre Findings als neu, offen, bewertet oder wieder geöffnet, und die offenen Findings, die ein Patch behebt."
+    },
+    {
+      "en": "API key: the stored findings of a component, also in the answer of an upload; failOn (e.g. HIGH,KEV) sets the gate of a pipeline, assessed findings don't count.",
+      "de": "API-Key: die gespeicherten Findings einer Komponente, auch in der Antwort eines Uploads; failOn (z. B. HIGH,KEV) setzt das Gate einer Pipeline, bewertete Findings zählen nicht."
+    }
+  ]
+}

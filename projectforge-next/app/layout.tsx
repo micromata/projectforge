@@ -8,6 +8,7 @@ import { QueryProvider } from "@/lib/query-client";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { APP_TITLE } from "@/lib/window-title";
+import { FrontendOutdatedGuard } from "@/components/shared/frontend-outdated-guard";
 
 // The variable font (all weights, 200–800): with a list of static weights, the Turbopack build fails
 // ("next/font/google queries have exactly one entry").
@@ -68,6 +69,8 @@ export default function RootLayout({
                   holds anything clickable. */}
               <TooltipProvider disableHoverableContent>
                 {children}
+                {/* Root layout, not the authenticated one: the login page of an outdated tab reloads too. */}
+                <FrontendOutdatedGuard />
                 {/* More than sonner's three: a job's progress toast stays until the job is done
                     (see JobToasts) and must not be pushed out by the messages of other actions.
                     `pointer-events-auto` on each toast keeps it clickable over a modal dialog: an open

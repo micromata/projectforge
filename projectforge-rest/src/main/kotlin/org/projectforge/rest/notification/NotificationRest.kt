@@ -24,7 +24,7 @@
 
 package org.projectforge.rest.notification
 
-import org.apache.commons.text.StringEscapeUtils
+import org.jsoup.nodes.Entities
 import org.projectforge.business.notification.NotificationDO
 import org.projectforge.business.notification.NotificationDao
 import org.projectforge.business.notification.NotificationDisplay
@@ -120,7 +120,7 @@ class NotificationRest {
             status = notification.status,
             manualDone = notification.isManualDoneAllowed,
             title = notification.title,
-            body = preview?.let { "<p>${StringEscapeUtils.escapeHtml4(it)}</p>" } ?: notification.body,
+            body = preview?.let { "<p>${Entities.escape(it)}</p>" } ?: notification.body,
             link = notification.link,
             created = notification.created,
             acknowledgedAt = notification.acknowledgedAt,

@@ -24,6 +24,8 @@
 # next.js
 /.next/
 /out/
+# id of the last build, see scripts/pf-build-id.mjs
+/.pf-build-id
 
 # production
 /build
