@@ -131,6 +131,12 @@ open class UserStatusRest {
     var avatarVersion: Long? = null,
     /** The grid of the times of time sheets in minutes (5, 10, 15, 20 or 30), see TimesheetTimeGridConfig. */
     var timesheetTimeGridMinutes: Int? = null,
+    /**
+     * The month (1 = January, ..., 12) the fiscal year begins with, the same for every user (see
+     * [org.projectforge.framework.configuration.ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH]). 1: the fiscal
+     * year is the calendar year, and projectforge-next doesn't distinguish the two.
+     */
+    var fiscalYearStartMonth: Int? = null,
   ) {
     /**
      * 0 - Sunday, 1 - Monday, ...
@@ -242,6 +248,7 @@ open class UserStatusRest {
       employeeId = employeeId,
       avatarVersion = userAvatarCache.getVersion(user.id), // The own one, visible anyway.
       timesheetTimeGridMinutes = timesheetTimeGridService.get(),
+      fiscalYearStartMonth = PFDayUtils.fiscalYearStartMonth,
       locale = ThreadLocalUserContext.localeAsString,
       timeZone = ThreadLocalUserContext.timeZone.id,
       timeNotation = DateFormats.ensureAndGetDefaultTimeNotation(),

@@ -34,6 +34,7 @@ import org.projectforge.business.user.service.UserPrefService
 import org.projectforge.common.i18n.Priority
 import org.projectforge.framework.access.AccessChecker
 import org.projectforge.framework.i18n.translate
+import org.projectforge.framework.time.PFDay
 import org.projectforge.framework.utils.FileCheck
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
@@ -47,7 +48,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeParseException
 
@@ -234,10 +234,11 @@ class ReportObjectivesPageRest {
     private fun toData(storage: ReportStorage?): ReportObjectivesData {
         val root = storage?.root
         val loaded = root?.isLoad == true
-        val year = LocalDate.now().year
-        // Without an evaluated period the current year is suggested, as Wicket did.
-        val fromMonth = if (loaded) YearMonth.of(root.fromYear, root.fromMonth) else YearMonth.of(year, 1)
-        val toMonth = if (loaded) YearMonth.of(root.toYear, root.toMonth) else YearMonth.of(year, 12)
+        // Without an evaluated period the current fiscal year is suggested (the calendar year, as Wicket did,
+        // unless another start month is configured).
+        val today = PFDay.now()
+        val fromMonth = if (loaded) YearMonth.of(root.fromYear, root.fromMonth) else YearMonth.from(today.beginOfFiscalYear.localDate)
+        val toMonth = if (loaded) YearMonth.of(root.toYear, root.toMonth) else YearMonth.from(today.endOfFiscalYear.localDate)
         return ReportObjectivesData(
             fileName = storage?.fileName,
             fromMonth = fromMonth.toString(),

@@ -13,6 +13,7 @@ import {
   withYear,
 } from "./date-period-math";
 import type { PeriodKind, PeriodKindId } from "./date-period";
+import type { FormatContext } from "./format";
 
 /**
  * The kinds a period can be given as — the registry ./date-period.ts hands out.
@@ -26,6 +27,10 @@ import type { PeriodKind, PeriodKindId } from "./date-period";
  *   "Monat" from the 15th ends on the 14th. That is what a Leistungszeitraum is.
  * - **until today** (`yearToDate`): the begin as it was given, the end today, paged in whole years. The
  *   business year up to now, against the same window a year back.
+ *
+ * The fiscal year (`fiscalYear`) is calendar-aligned too, only to the company's start month. It exists only
+ * where that month is not January: otherwise it *is* the calendar year, and no surface offers it (see
+ * [isFiscalYearDifferent]).
  *
  * The two meanings of "Monat" are both right, each for its own surface, which is why they are two kinds
  * rather than one with a switch: a field offers the ids that make sense there, and nothing has to be
@@ -101,11 +106,54 @@ const YEAR: PeriodKind = {
 };
 
 /**
+ * The month (1-12) the company's fiscal year begins with; 1 (the calendar year) where the server sends none or
+ * one out of range.
+ */
+export function fiscalYearStartMonthOf(ctx: FormatContext): number {
+  const month = ctx.fiscalYearStartMonth;
+  return month != null && Number.isInteger(month) && month >= 1 && month <= 12
+    ? month
+    : 1;
+}
+
+/**
+ * Whether the fiscal year differs from the calendar year. Only then is there anything to tell apart: a
+ * fiscal year beginning in January is not shown as a fiscal year anywhere.
+ */
+export function isFiscalYearDifferent(ctx: FormatContext): boolean {
+  return fiscalYearStartMonthOf(ctx) !== 1;
+}
+
+/** First day of the fiscal year `iso` falls in, `steps` fiscal years on. */
+function firstOfFiscalYear(iso: string, ctx: FormatContext, steps = 0): string {
+  const start = fiscalYearStartMonthOf(ctx);
+  const { year, month } = partsOf(iso);
+  return isoOfParts((month >= start ? year : year - 1) + steps, start, 1);
+}
+
+/**
+ * Fiscal-year-aligned year: with a fiscal year beginning in November 01.11.–31.10., paged a whole fiscal year
+ * at a time — "welches Geschäftsjahr?" of an invoice list or of the accounting records (BWA). Offered only
+ * where the fiscal year is not the calendar year (see [isFiscalYearDifferent]).
+ */
+const FISCAL_YEAR: PeriodKind = {
+  id: "fiscalYear",
+  labelKey: "calendar.fiscalYear",
+  shortLabelKey: "calendar.short.fiscalYear",
+  tooltipPreviousKey: "calendar.quickselect.tooltip.selectPreviousFiscalYear",
+  tooltipCurrentKey: "calendar.quickselect.tooltip.selectCurrentFiscalYear",
+  tooltipNextKey: "calendar.quickselect.tooltip.selectNextFiscalYear",
+  beginOf: (iso, ctx) => firstOfFiscalYear(iso, ctx),
+  endOf: (iso, ctx) => plusDays(firstOfFiscalYear(iso, ctx, 1), -1),
+  shift: (iso, steps, ctx) => firstOfFiscalYear(iso, ctx, steps),
+};
+
+/**
  * From the day the user entered up to today, paged in whole years.
  *
- * The anchor is **not** snapped: whatever begin stands in the two boxes is where the year starts, so a
- * business year needs no configuration anywhere — 01.11. entered means 01.11., and the backend (whose
- * `getBeginOfYear` and `LocalDatePeriod.wholeYear()` are hard-wired to January) never has to know.
+ * The anchor is **not** snapped: whatever begin stands in the two boxes is where the year starts — 01.11.
+ * entered means 01.11. Only with both boxes empty is the start of the configured fiscal year taken (the
+ * calendar year where none is configured).
  *
  * The end is today's day and month in whichever year lands inside `[anchor, anchor + 1 year)`. One click
  * on the arrow therefore only moves the anchor a year, and the end follows by itself: 01.11.2025–heute
@@ -132,9 +180,9 @@ const YEAR_TO_DATE: PeriodKind = {
     return withYear(today, isEarlierInYear(today, iso) ? year + 1 : year);
   },
   shift: (iso, steps) => plusYears(iso, steps),
-  // With both boxes empty there is no anchor to take, and the calendar year up to today is the neutral
-  // reading of the name — the one thing that needs no business year to be known.
-  currentAnchor: (ctx) => isoOfParts(partsOf(todayOf(ctx)).year, 1, 1),
+  // With both boxes empty there is no anchor to take: the fiscal year up to today, which is the calendar
+  // year where the company configured no other start month.
+  currentAnchor: (ctx) => firstOfFiscalYear(todayOf(ctx), ctx),
 };
 
 /**
@@ -192,7 +240,7 @@ export const TERM_KINDS: readonly PeriodKind[] = [
 
 /**
  * Every kind there is, and this is the order every picker offers its own selection in (see
- * [periodKindsOf]): the calendar week, month, quarter and year, then the terms rising in length, and "Jahr bis heute"
+ * [periodKindsOf]): the calendar week, month, quarter and year, the fiscal year, then the terms rising in length, and "Jahr bis heute"
  * last — it is the year again, only ending today, so it reads as the entry below "Jahr" rather than
  * between the lengths.
  */
@@ -202,6 +250,8 @@ export const PERIOD_KINDS: readonly PeriodKind[] = [
   QUARTER,
   // Before the terms: 01.01.–31.12. reads as the calendar year, not as twelve months from the 1st.
   YEAR,
+  // Before the terms as well: 01.11.–31.10. reads as the fiscal year, not as twelve months from the 1st.
+  FISCAL_YEAR,
   ...TERM_KINDS,
   YEAR_TO_DATE,
 ];

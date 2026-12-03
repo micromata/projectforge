@@ -202,7 +202,7 @@ open class ForecastExport { // open needed by Wicket.
      * values are those the Excel shows without any autofilter set, but skips everything only needed for the file
      * (project overview, formula evaluation, serialization).
      * @param origFilter The filter for the orders, all criteria are applied (see copyAllFilterCriteria of [xlsExport]).
-     * The start month is taken from its period of performance start date (begin of the year, if not given).
+     * The start month is taken from its period of performance start date (begin of the fiscal year, if not given).
      * @param planningDate If given, the plan is calculated from the closest order book snapshot.
      * @return null, if neither order positions nor invoices were found.
      */
@@ -235,7 +235,7 @@ open class ForecastExport { // open needed by Wicket.
      * restricted to the same orders (by id).
      * @param orderList The orders of the forecast. Must reach 3 years back before [startDate] (by their period of
      * performance), so the invoices of the two prior years find their orders, see [buildQueryFilter].
-     * @param startDate The first month of the forecast (any day of it), the begin of the year if not given.
+     * @param startDate The first month of the forecast (any day of it), the begin of the fiscal year if not given.
      * @param unfiltered True, if [orderList] is the whole order book: invoices without any order are then part of the
      * sums as well (for financial and controlling staff only, see [isShowAll]).
      * @param planningDate If given, the plan is calculated from the closest order book snapshot.
@@ -350,7 +350,7 @@ open class ForecastExport { // open needed by Wicket.
     }
 
     private fun getStartDate(startDate: LocalDate?): PFDay {
-        return if (startDate != null) PFDay.from(startDate).beginOfMonth else PFDay.now().beginOfYear
+        return if (startDate != null) PFDay.from(startDate).beginOfMonth else PFDay.now().beginOfFiscalYear
     }
 
     /**
@@ -389,7 +389,7 @@ open class ForecastExport { // open needed by Wicket.
         return getExcelFilename(origFilter.periodOfPerformanceStartDate, distributeUnusedBudget)
     }
 
-    /** The filename of [xlsExport] of the given start date (begin of the year, if not given). */
+    /** The filename of [xlsExport] of the given start date (begin of the fiscal year, if not given). */
     open fun getExcelFilename(startDate: LocalDate?, distributeUnusedBudget: Boolean? = null): String {
         return getFilename(
             getStartDate(startDate),

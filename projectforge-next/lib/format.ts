@@ -32,6 +32,12 @@ export interface FormatContext {
    * `Intl` would otherwise decide by locale alone.
    */
   hour12?: boolean;
+  /**
+   * The month (1-12) the company's fiscal year begins with (userData.fiscalYearStartMonth). Absent or 1:
+   * the fiscal year is the calendar year, and no surface distinguishes the two (see
+   * `fiscalYearStartMonthOf` in ./date-period-kinds.ts).
+   */
+  fiscalYearStartMonth?: number;
 }
 
 /** The hour options every formatter here shares, so time notation is applied in exactly one place. */
@@ -87,6 +93,7 @@ export function formatContextFrom(
     hour12: user?.timeNotation
       ? user.timeNotation.toUpperCase() === "H12"
       : undefined,
+    fiscalYearStartMonth: user?.fiscalYearStartMonth ?? undefined,
   };
 }
 

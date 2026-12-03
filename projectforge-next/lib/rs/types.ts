@@ -173,6 +173,11 @@ export interface UserData {
   avatarVersion?: number | null;
   /** The grid of the timer of the time sheets in minutes (5, 10, 15, 20 or 30), absent on an older server. */
   timesheetTimeGridMinutes?: number | null;
+  /**
+   * The month (1 = January, ..., 12) the fiscal year begins with, company-wide; absent on an older server. 1 means
+   * the fiscal year is the calendar year, and then nothing distinguishes the two.
+   */
+  fiscalYearStartMonth?: number | null;
 }
 
 /**

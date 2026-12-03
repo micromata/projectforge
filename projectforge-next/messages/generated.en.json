@@ -503,6 +503,10 @@
             "_": "Default VAT (in %)",
             "description": "Will be used for pre-filling forms (e.g. for editing invoices)."
           },
+          "fiscalYearStartMonth": {
+            "_": "Fiscal year: start month",
+            "description": "The month (1 = January, ..., 12 = December) the fiscal year begins with, on its first day, e.g. 11 for a fiscal year from 1 November to 31 October. The forecast, the contribution margin, the reporting and \"year to date\" of the list filters then start with the fiscal year, and the period filters of the lists (e.g. invoices, accounting records) offer the period \"Fiscal year\". 1 (default): the fiscal year is the calendar year. Vacation and payroll always use the calendar year."
+          },
           "forecast": {
             "_": "Forecast",
             "description": "Settings of the forecast (order statistics): the hint on the planning date shown in its tooltip."
@@ -913,6 +917,7 @@
       "visible": "visible"
     },
     "firstDayOfWeek": "First day of week",
+    "fiscalYear": "Fiscal year",
     "holiday": {
       "ascension": "Ascension",
       "ashWednesday": "Ash Wednesday",
@@ -959,16 +964,19 @@
     "quickselect": {
       "tooltip": {
         "selectCurrentCalendarYear": "Quick select - current calendar year",
+        "selectCurrentFiscalYear": "Quick select - current fiscal year",
         "selectCurrentMonth": "Quick select - current month",
         "selectCurrentQuarter": "Quick select - current quarter",
         "selectCurrentWeek": "Quick select - current week",
         "selectCurrentYearToDate": "Quick select - year to date",
         "selectNextCalendarYear": "Quick select - next calendar year",
+        "selectNextFiscalYear": "Quick select - next fiscal year",
         "selectNextMonth": "Quick select - next month",
         "selectNextQuarter": "Quick select - next quarter",
         "selectNextWeek": "Quick select - next week",
         "selectNextYearToDate": "Quick select - next year to date",
         "selectPreviousCalendarYear": "Quick select - previous calendar year",
+        "selectPreviousFiscalYear": "Quick select - previous fiscal year",
         "selectPreviousMonth": "Quick select - previous month",
         "selectPreviousQuarter": "Quick select - previous quarter",
         "selectPreviousWeek": "Quick select - previous week",
@@ -999,6 +1007,7 @@
       "intro": "Please note: You may customize the colors of other calendars by simply clicking one calendar pill in the calendar chooser at the top of the calendar page."
     },
     "short": {
+      "fiscalYear": "FY",
       "yearToDate": "Y→"
     },
     "shortday": {

@@ -72,6 +72,12 @@ public enum ConfigurationParam implements IConfigurationParam
    */
   COST_CONFIGURED("fibu.costConfigured", ConfigurationType.BOOLEAN), //
   /**
+   * The month (1 = January, ..., 12 = December) the fiscal year begins with, on its first day. Default 1: the fiscal
+   * year is the calendar year, and nothing in the UI distinguishes the two. Used for the default periods of the
+   * finance pages (contribution margin, forecast, reporting, "year to date"), not for vacation or payroll.
+   */
+  FIBU_FISCAL_YEAR_START_MONTH("fibu.fiscalYearStartMonth", ConfigurationType.LONG, 1), //
+  /**
    * The settings of the contribution margin as JSON object (revenue accounts, hourly rate, target percentage,
    * red threshold, kost2 assignments), see {@code ContributionMarginConfig}.
    */
@@ -271,6 +277,7 @@ public enum ConfigurationParam implements IConfigurationParam
   {
     switch (this) {
       case FIBU_DEFAULT_VAT:
+      case FIBU_FISCAL_YEAR_START_MONTH:
       case END_DATE_VACATION_LAST_YEAR:
       case TIMESHEET_NOTE_SAVINGS_BY_AI:
       case TIMESHEET_TAGS:
@@ -317,6 +324,7 @@ public enum ConfigurationParam implements IConfigurationParam
       case HOLIDAYS:
         return ConfigurationCategory.REGIONAL;
       case FIBU_DEFAULT_VAT:
+      case FIBU_FISCAL_YEAR_START_MONTH:
       case COST_CONFIGURED:
       case FIBU_CONTRIBUTION_MARGIN:
       case FIBU_FORECAST:
