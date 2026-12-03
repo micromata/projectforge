@@ -266,6 +266,8 @@ class FeaturePathIndex {
             "nextPasswordReset",
             // Called by the phone system (sipgate).
             "phoneLookup",
+            // Setup scripts for servers, e.g. the upload of the CVE-Pilot (PublicScriptsRest).
+            "scripts",
             "setup",
             "systemStatus",
         )

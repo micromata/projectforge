@@ -27,4 +27,12 @@ dependencies {
     testImplementation(libs.org.springframework.spring.test)
 }
 
+// The setup scripts for servers (misc/cve-pilot), delivered by PublicScriptsRest in the version of the server.
+tasks.processResources {
+    from(rootProject.file("misc/cve-pilot")) {
+        include("*.sh")
+        into("scripts")
+    }
+}
+
 description = "projectforge-rest"
