@@ -278,7 +278,7 @@ export const TIMESHEET_PAGE = definePage<
   // budget of a filtered task (see TimesheetDashboard, TimesheetEntityRest.dashboard).
   alternativeView: {
     id: TIMESHEET_STATISTICS_TAB,
-    labelKey: "timesheet.dashboard.title",
+    labelKey: "statistics",
     icon: ChartBarLineIcon,
     component: TimesheetDashboard,
   },

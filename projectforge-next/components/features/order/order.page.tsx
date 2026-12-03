@@ -9,6 +9,7 @@ import { JiraLinkedText } from "@/components/shared/jira/jira-linked-text";
 import { makeJiraFieldLinks } from "@/components/shared/jira/jira-field-links";
 import { makeAdditionalContactsField } from "@/components/shared/form/additional-contacts-field";
 import { AttachmentSection } from "./edit/attachment-section";
+import { OrderDashboardPanel } from "./dashboard/order-dashboard-panel";
 import { OrderForecastPanel } from "./forecast/order-forecast-panel";
 import { CustomerContactFromAccountButton } from "./edit/customer-contact-from-account-button";
 import { CustomerProjectFields } from "./edit/customer-project-fields";
@@ -48,6 +49,9 @@ const SNAPSHOT_DATE_FILTER = "snapshotDate";
 
 /** Id of the forecast tab — what the URL carries as `?tab=forecast`. */
 export const FORECAST_TAB_ID = "forecast";
+
+/** Id of the statistics tab — what the URL carries as `?tab=statistics`. */
+export const STATISTICS_TAB_ID = "statistics";
 
 // JIRA issue links below the free-text fields. The reference and the two note fields are the ones that
 // carry issue keys; the title stays plain, a two-column field at the top of the head grid whose links
@@ -450,6 +454,12 @@ export const ORDER_PAGE = definePage<
         id: FORECAST_TAB_ID,
         labelKey: "fibu.auftrag.forecast._",
         component: OrderForecastPanel,
+      },
+      // Over the saved order too (and the time sheets the user may see), see OrderDashboardPanel.
+      {
+        id: STATISTICS_TAB_ID,
+        labelKey: "statistics",
+        component: OrderDashboardPanel,
       },
     ],
   },

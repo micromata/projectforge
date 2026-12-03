@@ -73,17 +73,25 @@ class TimesheetDashboardBuilder(private val resolver: Resolver) {
         fun weekLabel(start: LocalDate): String
     }
 
+    /**
+     * @param span Days the time axis (periods, months, granularity) covers beside the booking days, e.g. an order's
+     *   period of performance and invoice dates, so further series can share the axis. [TimesheetDashboard.firstDay]
+     *   and [TimesheetDashboard.lastDay] stay the booking days.
+     */
     fun build(
         entries: List<Entry>,
         grouping: SubTaskGrouping,
         truncated: Boolean = false,
+        span: ClosedRange<LocalDate>? = null,
     ): TimesheetDashboard {
         val totalMillis = entries.sumOf { it.millis }
         val firstDay = entries.minOfOrNull { it.day }
         val lastDay = entries.maxOfOrNull { it.day }
-        val granularity = granularity(firstDay, lastDay)
-        val periods = periods(firstDay, lastDay, granularity)
-        val months = periods(firstDay, lastDay, Granularity.MONTH)
+        val axisFirst = listOfNotNull(firstDay, span?.start).minOrNull()
+        val axisLast = listOfNotNull(lastDay, span?.endInclusive).maxOrNull()
+        val granularity = granularity(axisFirst, axisLast)
+        val periods = periods(axisFirst, axisLast, granularity)
+        val months = periods(axisFirst, axisLast, Granularity.MONTH)
         val periodIndex = periods.withIndex().associate { (index, period) -> period.start to index }
         val monthIndex = months.withIndex().associate { (index, period) -> period.start to index }
 

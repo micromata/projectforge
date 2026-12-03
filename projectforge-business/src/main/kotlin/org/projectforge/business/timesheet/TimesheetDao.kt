@@ -208,17 +208,29 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
      * stubs carry everything [hasAccess] reads.
      */
     open fun selectDashboardData(ids: Collection<Long>): List<TimesheetDO> {
-        if (ids.isEmpty()) {
+        return selectDashboardProjection("t.id IN :ids", "ids", ids)
+    }
+
+    /**
+     * As [selectDashboardData], but the sheets booked on the given tasks (e.g. all structure elements below an
+     * order's positions). No access check either: the caller checks every row with [hasUserSelectAccess].
+     */
+    open fun selectDashboardDataByTaskIds(taskIds: Collection<Long>): List<TimesheetDO> {
+        return selectDashboardProjection("t.task.id IN :taskIds", "taskIds", taskIds)
+    }
+
+    private fun selectDashboardProjection(where: String, param: String, values: Collection<Long>): List<TimesheetDO> {
+        if (values.isEmpty()) {
             return emptyList()
         }
         return persistenceService.executeQueryBatched(
             "SELECT t.id AS id, t.user.id AS userId, t.task.id AS taskId, t.kost2.id AS kost2Id," +
                     " t.bookingGrant.id AS bookingGrantId, t.startTime AS startTime, t.stopTime AS stopTime," +
                     " t.tag AS tag, t.location AS location" +
-                    " FROM TimesheetDO t WHERE t.id IN :ids AND t.deleted = false",
+                    " FROM TimesheetDO t WHERE $where AND t.deleted = false",
             Tuple::class.java,
-            batchParam = "ids",
-            batchValues = ids,
+            batchParam = param,
+            batchValues = values,
         ).map { tuple ->
             TimesheetDO().also {
                 it.id = tuple.get("id") as Long?

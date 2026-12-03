@@ -59,6 +59,8 @@ import org.projectforge.framework.time.DateHelper
 import org.projectforge.framework.time.PFDay
 import org.projectforge.framework.time.PFDayUtils
 import org.projectforge.model.rest.RestPaths
+import org.projectforge.rest.fibu.dashboard.OrderDashboard
+import org.projectforge.rest.fibu.dashboard.OrderDashboardService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.config.RestUtils
 import org.projectforge.rest.core.AbstractDTOEntityRest
@@ -118,6 +120,9 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   @Autowired
   private lateinit var forecastOrderAnalysis: ForecastOrderAnalysis
+
+  @Autowired
+  private lateinit var orderDashboardService: OrderDashboardService
 
   @Autowired
   private lateinit var orderExport: OrderExport
@@ -889,7 +894,7 @@ open class OrderEntityRest : // open: proxied by Spring.
       }
     }
     val info = Auftrag.calculateOrderInfo(order)
-    val period = effectivePeriodOfPerformance(info)
+    val period = info.effectivePeriodOfPerformance()
     val cutoff = OrderInfo.invoiceCutoff()
     return OrderSums(
       netSum = info.netSum,
@@ -918,30 +923,6 @@ open class OrderEntityRest : // open: proxied by Spring.
         )
       },
     )
-  }
-
-  /**
-   * The period of performance the order actually spans, over all of its positions: the earliest begin
-   * and the latest end each position effectively has.
-   *
-   * A position of type [PeriodOfPerformanceType.OWN] carries its own two dates, every other one refers
-   * to the order's - the same rule [ForecastUtils.getStartLeistungszeitraum] applies, spelled out here
-   * because that one substitutes *today* for a date that is not set. Today is the right answer for a
-   * forecast, which has to distribute the net sum over some months; it is the wrong one for a form,
-   * where it would show a period the user never entered.
-   *
-   * Deleted positions don't count, and an order without any position is its own period.
-   */
-  private fun effectivePeriodOfPerformance(info: OrderInfo): Pair<LocalDate?, LocalDate?> {
-    val positions = info.infoPositions?.filter { !it.deleted }
-    if (positions.isNullOrEmpty()) {
-      return info.periodOfPerformanceBegin to info.periodOfPerformanceEnd
-    }
-    val own = { pos: OrderPositionInfo -> pos.periodOfPerformanceType == PeriodOfPerformanceType.OWN }
-    return positions.mapNotNull { if (own(it)) it.periodOfPerformanceBegin else info.periodOfPerformanceBegin }
-      .minOrNull() to
-        positions.mapNotNull { if (own(it)) it.periodOfPerformanceEnd else info.periodOfPerformanceEnd }
-          .maxOrNull()
   }
 
   /** The customer contact of an order (BT-56: person and department, BT-58: email). */
@@ -1023,6 +1004,19 @@ open class OrderEntityRest : // open: proxied by Spring.
   @GetMapping("forecastAnalysis/{id}", produces = [MediaType.TEXT_PLAIN_VALUE])
   fun forecastAnalysis(@PathVariable("id") id: Long): String {
     return forecastOrderAnalysis.htmlExport(orderId = id)
+  }
+
+  /**
+   * The statistics tab of an order: the hours booked on its positions' structure elements against the ordered person
+   * days, the performance status against what was invoiced, the invoicing per month ([OrderDashboard]). Over the
+   * saved order; the time sheets the user may see only.
+   */
+  @AccessChecked("DAO: AuftragDao.find (AuftragRight); time sheets per row (TimesheetDao.hasUserSelectAccess)")
+  @GetMapping("dashboard/{id}")
+  fun dashboard(@PathVariable("id") id: Long): ResponseEntity<OrderDashboard> {
+    val order = baseDao.find(id) // Throws an AccessException if the user may not read the order.
+      ?: return ResponseEntity.notFound().build()
+    return ResponseEntity.ok(orderDashboardService.build(order))
   }
 
   /**

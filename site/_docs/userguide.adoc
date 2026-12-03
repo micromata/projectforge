@@ -1151,6 +1151,32 @@ order. The snapshot doesn't know descriptions, contact persons, attachments or c
 ignored (the list says which). The Excel export and the forecast export use the state of that day; the multi
 selection is not available. Who may see an order is decided by the current order book.
 
+[[order_book_statistics]]
+=== Statistics of an order
+
+The edit page of an order has a tab *Statistics* [since]##9.2.19##, computed over the saved order:
+
+* Key figures: the order value (commissioned), invoiced and not yet invoiced, the performance status against the
+invoices, the booked hours against the ordered person days, how much of the period of performance has passed and
+the day the budget is used up at the booking rate of the last four weeks.
+* A burn-up of the hours booked on the structure elements of the positions against the ordered person days, with
+the plan spread linearly over the period of performance.
+* The performance status against the invoiced amount and the payment schedule over time. The performance status of a
+position is its commissioned value × booked / ordered hours of its structure element (at most 100 %). A closed
+position counts as fully performed; a position without structure element or person days counts as performed what
+was invoiced on it.
+* The positions with their hours and invoices, the structure element opening its time sheet statistics; the
+invoicing per month (invoiced and forecast); the hours per position and per person, over time and as matrices
+person × month and person × position.
+
+A time sheet counts for the position of the nearest structure element upwards, so it is counted once even if the
+structure element of one position lies below that of another; positions on the same structure element share its
+hours. Only commissioned positions count towards the budget of ordered person days; the hours of rejected or
+replaced positions count for the position above them. The burn-up and the forecast are only shown when you may see
+all time sheets of the positions. Sub-elements carrying positions of other orders count too, as in the consumption of the structure tree. Only
+the time sheets you may see are included. There are no costs: the accounting records can't be split per structure
+element.
+
 [[e_mail_notification]]
 === E-mail notification
 

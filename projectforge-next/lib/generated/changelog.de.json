@@ -3,7 +3,7 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.18",
-    "date" : "2026-12-03",
+    "date" : "2026-12-04",
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
@@ -19,6 +19,9 @@
       }, {
         "title" : "Statistik der Zeitberichte",
         "items" : [ "Die Liste der Zeitberichte hat eine zweite Ansicht „Statistik“ zu ihrem Filter: gebuchte Stunden und Personentage, Stunden je Person, im Zeitverlauf, je Unterelement oder Projekt sowie die Matrizen Person × Monat und Person × Unterelement.", "Mit einem Strukturelement im Filter: sein Budget, ein Burn-up dagegen und der Tag, an dem das Budget beim Tempo der letzten vier Wochen aufgebraucht ist.", "Ein Klick auf eine Person oder ein Unterelement schränkt den Filter darauf ein.", "Strukturbaum und Liste der Strukturelemente haben neben dem Verbrauchsbalken ein Symbol, das die Statistik des Strukturelements öffnet." ]
+      }, {
+        "title" : "Statistik eines Auftrags",
+        "items" : [ "Die Bearbeitungsseite eines Auftrags hat einen Reiter „Statistik“: Auftragswert, fakturiert und offen, der Leistungsstand gegenüber den Rechnungen, die gebuchten Stunden gegenüber den beauftragten Personentagen und wie viel des Leistungszeitraums verstrichen ist.", "Grafiken: ein Burn-up der Stunden der Strukturelemente der Positionen mit dem Plan über den Leistungszeitraum, der Leistungsstand gegenüber Rechnungen und Zahlungsplan, die Fakturierung pro Monat mit dem Forecast sowie die Stunden je Position und Person.", "Die Positionen mit ihren Stunden und Rechnungen; ihr Strukturelement öffnet seine Zeitbericht-Statistik." ]
       }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab.", "{app} Adressbuch: Die Social-Media-Profile einer Adresse (LinkedIn …) öffnen sich mit einem Tipp und werden von der Suche gefunden; Visitenkarten zeigen ihre Profile.", "{app} Neuer Tab „Verfügbarkeit“: die Urlaube und Verfügbarkeitseinträge ausgewählter Personen und Gruppen der nächsten 4, 8 oder 12 Wochen, als Balken je Person mit den Abwesenheiten als Text. Die zuletzt gewählten Personen und Gruppen bleiben erhalten, ein Chip fügt die eigene Person hinzu, und die Adresse einer Kollegin oder eines Kollegen öffnet deren Verfügbarkeit. Die Favoriten des Team-Urlaubskalenders lassen sich auswählen, aus der aktuellen Auswahl neu anlegen und löschen (Gruppen ab Server 9.2.18); der Trichter zeigt nur die Personen mit Einträgen.", "{app} Die Seiten und der Chat haben in der unteren Leiste einen Zurück- und einen Vor-Button (die App hat keine Browser-Buttons); in die Leiste passen mehr Icons nebeneinander, auf sehr schmalen Bildschirmen wandern die Buttons ins „…“-Menü." ]
     }, {
       "type" : "improved",

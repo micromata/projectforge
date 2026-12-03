@@ -3,7 +3,7 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.18",
-    "date" : "2026-12-03",
+    "date" : "2026-12-04",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
@@ -19,6 +19,9 @@
       }, {
         "title" : "Time sheet statistics",
         "items" : [ "The time sheet list has a second view \"Statistics\" for its filter: booked hours and person days, hours per person, over time, per sub-element or project, and the matrices person × month and person × sub-element.", "With a structure element in the filter: its budget, a burn-up against it and the day the budget is used up at the rate of the last four weeks.", "A click on a person or a sub-element narrows the filter to it.", "The structure tree and the structure element list have an icon beside the consumption bar that opens the statistics of the structure element." ]
+      }, {
+        "title" : "Order statistics",
+        "items" : [ "The edit page of an order has a tab \"Statistics\": order value, invoiced and open, the performance status against the invoices, the booked hours against the ordered person days and how much of the period of performance has passed.", "Charts: a burn-up of the hours of the positions' structure elements with the plan over the period of performance, the performance status against invoices and payment schedule, the invoicing per month with the forecast, and the hours per position and person.", "The positions with their hours and invoices; their structure element opens its time sheet statistics." ]
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before.", "{app} Address book: the social media profiles of an address (LinkedIn …) open with a tap and are found by the search; business cards show their profiles.", "{app} New tab \"Availability\": the vacations and availability entries of chosen persons and groups over the next 4, 8 or 12 weeks, as a bar per person with the absences as text. The persons and groups chosen last are kept, a chip adds yourself, and an address of a colleague opens their availability. The favorites of the team vacation calendar can be chosen, created from the current choice and deleted (groups need server 9.2.18); the funnel shows only the persons with entries.", "{app} The pages and the chat have back and forward buttons in the bottom bar (the app has no browser buttons); the bar fits more icons side by side, and on very narrow screens the buttons move into the \"…\" menu." ]
     }, {
       "type" : "improved",

@@ -76,6 +76,7 @@ import org.projectforge.rest.task.Consumption
 import org.projectforge.rest.task.TaskServicesRest
 import org.projectforge.rest.timesheet.TimesheetDashboard
 import org.projectforge.rest.timesheet.TimesheetDashboardBuilder
+import org.projectforge.rest.timesheet.TimesheetDashboardResolver
 import org.projectforge.ui.*
 import org.projectforge.ui.filter.Kost2FilterUtils
 import org.projectforge.ui.filter.UIFilterBooleanElement
@@ -530,11 +531,7 @@ class TimesheetEntityRest : AbstractDTOEntityRest<TimesheetDO, Timesheet, Timesh
                 TimesheetDashboard.SubTaskGrouping.PROJECTS
             else -> TimesheetDashboard.SubTaskGrouping.TASKS
         }
-        val resolver = object : TimesheetDashboardBuilder.Resolver {
-            override fun userName(userId: Long): String {
-                return caches.getUser(userId)?.getFullname() ?: "#$userId"
-            }
-
+        val resolver = object : TimesheetDashboardResolver(caches, kostCache) {
             override fun group(
                 entry: TimesheetDashboardBuilder.Entry,
                 grouping: TimesheetDashboard.SubTaskGrouping,
@@ -558,26 +555,12 @@ class TimesheetEntityRest : AbstractDTOEntityRest<TimesheetDO, Timesheet, Timesh
                         TimesheetDashboardBuilder.GroupKey(projekt?.id, projekt?.displayName ?: "")
                     }
 
-                    TimesheetDashboard.SubTaskGrouping.TASKS -> {
+                    // ORDER_POSITIONS is the order dashboard's own grouping, never chosen here.
+                    TimesheetDashboard.SubTaskGrouping.TASKS, TimesheetDashboard.SubTaskGrouping.ORDER_POSITIONS -> {
                         val task = taskTree.getTaskById(entry.taskId)
                         TimesheetDashboardBuilder.GroupKey(task?.id, task?.title ?: "", taskId = task?.id)
                     }
                 }
-            }
-
-            override fun costType(kost2Id: Long?): String? {
-                if (!costConfigured) {
-                    return null
-                }
-                val kost2 = kostCache.getKost2(kost2Id) ?: return ""
-                val art = kostCache.getKost2Art(kost2.kost2Art?.id) ?: return ""
-                return "%02d %s".format(art.id ?: 0, art.name ?: "").trim()
-            }
-
-            override fun weekStart(day: LocalDate): LocalDate = PFDay.from(day).beginOfWeek.localDate
-
-            override fun weekLabel(start: LocalDate): String {
-                return "${translate("calendar.weekOfYearShortLabel")} ${PFDay.from(start).weekOfYear}"
             }
         }
         val dashboard = TimesheetDashboardBuilder(resolver).build(entries, grouping, truncated = truncated)

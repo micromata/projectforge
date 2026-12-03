@@ -1,0 +1,19 @@
+{
+  "type": "added",
+  "en": "Order statistics",
+  "de": "Statistik eines Auftrags",
+  "items": [
+    {
+      "en": "The edit page of an order has a tab \"Statistics\": order value, invoiced and open, the performance status against the invoices, the booked hours against the ordered person days and how much of the period of performance has passed.",
+      "de": "Die Bearbeitungsseite eines Auftrags hat einen Reiter „Statistik“: Auftragswert, fakturiert und offen, der Leistungsstand gegenüber den Rechnungen, die gebuchten Stunden gegenüber den beauftragten Personentagen und wie viel des Leistungszeitraums verstrichen ist."
+    },
+    {
+      "en": "Charts: a burn-up of the hours of the positions' structure elements with the plan over the period of performance, the performance status against invoices and payment schedule, the invoicing per month with the forecast, and the hours per position and person.",
+      "de": "Grafiken: ein Burn-up der Stunden der Strukturelemente der Positionen mit dem Plan über den Leistungszeitraum, der Leistungsstand gegenüber Rechnungen und Zahlungsplan, die Fakturierung pro Monat mit dem Forecast sowie die Stunden je Position und Person."
+    },
+    {
+      "en": "The positions with their hours and invoices; their structure element opens its time sheet statistics.",
+      "de": "Die Positionen mit ihren Stunden und Rechnungen; ihr Strukturelement öffnet seine Zeitbericht-Statistik."
+    }
+  ]
+}

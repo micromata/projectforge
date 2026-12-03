@@ -7,7 +7,7 @@ import { DataTable } from "@/components/data-table";
 import { useFormatContext } from "@/hooks/use-format";
 import { compareText, formatNumber, type FormatContext } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { hoursOf } from "./dashboard-format";
+import { hoursOf } from "./hours-format";
 
 /** A row of the matrix: a person and their millis per column. */
 export interface MatrixRow {
@@ -32,7 +32,7 @@ export function HoursMatrix({
   columns: string[];
   className?: string;
 }) {
-  const t = useTranslations("timesheet.dashboard");
+  const t = useTranslations("hoursDashboard");
   const ctx = useFormatContext();
   // The persons by name, so a person is found quickly (the bars beside rank them by hours).
   const sorted = useMemo(

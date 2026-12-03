@@ -5,10 +5,12 @@ import type { DashboardTile } from "@/components/shared/dashboard/chart-dashboar
 import { useFormatContext } from "@/hooks/use-format";
 import { formatYearMonthShort } from "@/lib/format";
 import type { TimesheetDashboardData } from "@/lib/rs/timesheet";
-import { BurnUpChart } from "./burn-up-chart";
-import { HoursMatrix } from "./hours-matrix";
-import { PeriodChart } from "./period-chart";
-import { RankedBars } from "./ranked-bars";
+import { BurnUpChart } from "@/components/shared/hours-dashboard/burn-up-chart";
+import { cumulativeOfUsers } from "@/components/shared/hours-dashboard/burn-up-series";
+import { formatPeriod } from "@/components/shared/hours-dashboard/hours-format";
+import { HoursMatrix } from "@/components/shared/hours-dashboard/hours-matrix";
+import { PeriodChart } from "@/components/shared/hours-dashboard/period-chart";
+import { RankedBars } from "@/components/shared/hours-dashboard/ranked-bars";
 import type { ApplyFilter } from "./types";
 import { useGroupBars } from "./use-group-bars";
 
@@ -21,6 +23,7 @@ export function useDashboardTiles(
   applyFilter: ApplyFilter
 ): DashboardTile[] {
   const t = useTranslations("timesheet.dashboard");
+  const h = useTranslations("hoursDashboard");
   const ctx = useFormatContext();
   const { groupBar, groupLabel } = useGroupBars(applyFilter);
   // The titles of the sub-task tiles by what the backend grouped by (keys spelled out for the i18n scan).
@@ -28,6 +31,8 @@ export function useDashboardTiles(
     SUB_TASKS: { bars: t("bySubTask"), matrix: t("userBySubTask") },
     PROJECTS: { bars: t("byProject"), matrix: t("userByProject") },
     TASKS: { bars: t("byTask"), matrix: t("userByTask") },
+    // The order dashboard's grouping, never answered for the list.
+    ORDER_POSITIONS: { bars: t("byTask"), matrix: t("userByTask") },
   }[data.subTaskGrouping];
   const budget = data.budget;
   // Only where the sheets differ in it at all.
@@ -42,7 +47,7 @@ export function useDashboardTiles(
   const tiles: DashboardTile[] = [
     {
       id: "users",
-      title: t("byUser"),
+      title: h("byUser"),
       defaultWidth: "half",
       defaultHeight: "S",
       render: (className) => (
@@ -76,7 +81,7 @@ export function useDashboardTiles(
     },
     {
       id: "overTime",
-      title: t("overTime"),
+      title: h("overTime"),
       defaultWidth: budget?.budgetMillis ? "half" : "full",
       render: (className) => <PeriodChart data={data} className={className} />,
     },
@@ -84,12 +89,15 @@ export function useDashboardTiles(
   if (budget?.budgetMillis) {
     tiles.push({
       id: "burnUp",
-      title: t("burnUp"),
+      title: h("burnUp"),
       defaultWidth: "half",
       render: (className) =>
         budget.complete ? (
           <BurnUpChart
-            data={data}
+            labels={data.periods.map((period) =>
+              formatPeriod(period, data.granularity, ctx)
+            )}
+            cumulativeMillis={cumulativeOfUsers(data)}
             budgetMillis={budget.budgetMillis!}
             className={className}
           />
@@ -103,7 +111,7 @@ export function useDashboardTiles(
   tiles.push(
     {
       id: "userByMonth",
-      title: t("userByMonth"),
+      title: h("userByMonth"),
       defaultWidth: "full",
       // As high as its rows (up to a limit, then it scrolls), not a chart height.
       fixedHeight: true,
