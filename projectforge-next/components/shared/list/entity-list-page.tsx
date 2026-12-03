@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { LeftToRightListBulletIcon } from "@hugeicons/core-free-icons";
 import {
   DataTable,
   CopyTableProvider,
@@ -51,11 +52,13 @@ import {
 } from "@/lib/page-def/define-page";
 import type { EntityMetadata } from "@/lib/metadata/types";
 import type { LegendEntry, PageDef } from "@/lib/page-def/types";
-import type { MagicFilter } from "@/lib/rs/types";
+import type { MagicFilter, MagicFilterEntryValue } from "@/lib/rs/types";
+import { useTabParam } from "@/hooks/use-tab-param";
 import { TableLegend } from "@/components/data-table/table-legend";
 import { ListSelectionSection } from "./list-selection-section";
 import { useSelectFirst } from "./use-select-first";
 import { ListToolbar } from "./list-toolbar";
+import { ViewToggleButton } from "./view-toggle-button";
 import { ListResultInfo } from "./list-result-info";
 import { ListTruncationNotice } from "./list-truncation-notice";
 import { ListNotice } from "./list-notice";
@@ -367,8 +370,34 @@ function DeclaredList<
     () => table.toggleAllRowsSelected(true),
     [table]
   );
-  useSelectAllShortcut(mode.active, selectAll);
+  // The page's second view in place of the table (see PageDef.alternativeView), open while `?tab=` names it.
+  // Only on a list of its own: a host with its own view switch or tab bar (`embedded`) owns `?tab=`.
+  const alternative = embedded || viewSwitch ? undefined : page.alternativeView;
+  const [tab, setTab] = useTabParam(
+    "list",
+    alternative ? [alternative.id] : []
+  );
+  const alternativeOpen = !!alternative && tab === alternative.id;
+  // The selection acts on the table, so it is off while the second view replaces it.
+  useSelectAllShortcut(mode.active && !alternativeOpen, selectAll);
   const selectFirst = useSelectFirst(page.entity, table, list.filter);
+  const { values: filterValues } = list.filters;
+  const { applyValues } = list;
+  const applyFilter = useCallback(
+    (
+      field: string,
+      value: MagicFilterEntryValue | undefined,
+      options?: { showList?: boolean }
+    ) => {
+      const next = { ...filterValues };
+      if (value === undefined) delete next[field];
+      else next[field] = value;
+      applyValues(next);
+      if (options?.showList) setTab("list");
+    },
+    [filterValues, applyValues, setTab]
+  );
+  const AlternativeView = alternative?.component;
 
   // After every hook, so the early return doesn't change their order.
   if (denied) {
@@ -386,7 +415,25 @@ function DeclaredList<
           <ListToolbar
             compact={embedded && compact}
             lead={toolbarLead}
-            viewSwitch={viewSwitch}
+            viewSwitch={
+              viewSwitch ??
+              (alternative && (
+                <ViewToggleButton
+                  icon={alternative.icon}
+                  label={t(alternative.labelKey)}
+                  // A call-to-action both ways: the second view is worth a look, and from there the list is
+                  // named rather than "back".
+                  cta
+                  backLabel={t("list")}
+                  backIcon={LeftToRightListBulletIcon}
+                  pressed={alternativeOpen}
+                  onToggle={() => {
+                    if (!alternativeOpen && mode.active) mode.leave();
+                    setTab(alternativeOpen ? "list" : alternative.id);
+                  }}
+                />
+              ))
+            }
             // Through leafKeyOf: a title key may be a namespace as well (`task.title.list` is both the
             // heading and the parent of `task.title.list.select`), and the bare key would throw.
             title={t(leafKeyOf(page.titleKey, t.has))}
@@ -401,6 +448,7 @@ function DeclaredList<
             selectionActive={mode.active}
             selectionToggle={
               page.massUpdate &&
+              !alternativeOpen &&
               updateAccess !== false && (
                 <SelectionModeToggle
                   active={mode.active}
@@ -483,6 +531,7 @@ function DeclaredList<
       })}
       selectionBar={
         page.massUpdate &&
+        !alternativeOpen &&
         mode.active && (
           <ListSelectionSection<Row, M>
             massUpdate={page.massUpdate}
@@ -495,57 +544,65 @@ function DeclaredList<
         )
       }
     >
-      <DataTable<Row>
-        table={list.table}
-        columns={columns}
-        data={list.data}
-        // The list's table is the page's scroll column, so it is what makes the logo row give way.
-        collapseLogoOnScroll
-        isLoading={list.isLoading}
-        isFetching={list.isFetching}
-        rowClassName={(row) => deletedRowClass(row) ?? page.rowClassName?.(row)}
-        // Coming back from the edit page: the backend remembers which entry that was, so the list
-        // marks it and brings it into view (see useHighlightedRow).
-        highlightRowId={list.highlightRowId}
-        highlightScope={page.entity}
-        // Leaving the list to look at an entry and coming back returns to the page and the offset it
-        // was left with (see useRememberScroll).
-        viewScope={page.entity}
-        // Only where an entry may be opened at all: without the right there is no handler and no
-        // pointer cursor, the way Wicket's list shows a plain label instead of a link (see
-        // useEditTargets.canOpen — it is the entity's answer, not the single entry's).
-        onRowClick={
-          targets.canOpen
-            ? (row) => {
-                // A page may divert a row that is not an ordinary editable entry (a liquidity list's
-                // virtual series occurrence) to a route of its own; anything else opens the entry.
-                const to = page.onRowClick?.(row);
-                if (to) navigateInGesture(router, to);
-                else if (RowDialog)
-                  rowDialogUrl.open({ [ROW_DIALOG_PARAM]: String(row.id) });
-                else targets.openEntry(row.id);
-              }
-            : undefined
-        }
-        // The mode decides what a click means: outside it every click opens the entry, inside it
-        // every click selects (`selection` is undefined outside, so nothing of it is wired up).
-        selection={mode.selection}
-        // Under the table, above the pagination: the colour legend, and the backend's result note
-        // where it sent one — for a hand built list that is the red truncation span (see
-        // ListResultInfo), the same note the legacy React list shows beneath its table.
-        footer={
-          <>
-            {list.resultInfo && (
-              <ListResultInfo
-                info={list.resultInfo}
-                className="border-t px-4 py-2"
-              />
-            )}
-            <TableLegend entries={legendEntries(page)} />
-          </>
-        }
-        className="flex-1"
-      />
+      {AlternativeView && alternativeOpen ? (
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <AlternativeView filter={list.filter} applyFilter={applyFilter} />
+        </div>
+      ) : (
+        <DataTable<Row>
+          table={list.table}
+          columns={columns}
+          data={list.data}
+          // The list's table is the page's scroll column, so it is what makes the logo row give way.
+          collapseLogoOnScroll
+          isLoading={list.isLoading}
+          isFetching={list.isFetching}
+          rowClassName={(row) =>
+            deletedRowClass(row) ?? page.rowClassName?.(row)
+          }
+          // Coming back from the edit page: the backend remembers which entry that was, so the list
+          // marks it and brings it into view (see useHighlightedRow).
+          highlightRowId={list.highlightRowId}
+          highlightScope={page.entity}
+          // Leaving the list to look at an entry and coming back returns to the page and the offset it
+          // was left with (see useRememberScroll).
+          viewScope={page.entity}
+          // Only where an entry may be opened at all: without the right there is no handler and no
+          // pointer cursor, the way Wicket's list shows a plain label instead of a link (see
+          // useEditTargets.canOpen — it is the entity's answer, not the single entry's).
+          onRowClick={
+            targets.canOpen
+              ? (row) => {
+                  // A page may divert a row that is not an ordinary editable entry (a liquidity list's
+                  // virtual series occurrence) to a route of its own; anything else opens the entry.
+                  const to = page.onRowClick?.(row);
+                  if (to) navigateInGesture(router, to);
+                  else if (RowDialog)
+                    rowDialogUrl.open({ [ROW_DIALOG_PARAM]: String(row.id) });
+                  else targets.openEntry(row.id);
+                }
+              : undefined
+          }
+          // The mode decides what a click means: outside it every click opens the entry, inside it
+          // every click selects (`selection` is undefined outside, so nothing of it is wired up).
+          selection={mode.selection}
+          // Under the table, above the pagination: the colour legend, and the backend's result note
+          // where it sent one — for a hand built list that is the red truncation span (see
+          // ListResultInfo), the same note the legacy React list shows beneath its table.
+          footer={
+            <>
+              {list.resultInfo && (
+                <ListResultInfo
+                  info={list.resultInfo}
+                  className="border-t px-4 py-2"
+                />
+              )}
+              <TableLegend entries={legendEntries(page)} />
+            </>
+          }
+          className="flex-1"
+        />
+      )}
       {RowDialog && dialogId !== null && (
         <RowDialog id={dialogId} onClose={rowDialogUrl.close} />
       )}

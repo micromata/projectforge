@@ -23,6 +23,7 @@
 
 package org.projectforge.security
 
+import org.projectforge.rest.apikey.ApiKeyAdminRest
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.plugins.core.IProjectForge2FAInitialization
 import org.projectforge.rest.*
@@ -113,6 +114,8 @@ open class ProjectForge2FAInitialization : IProjectForge2FAInitialization {
       AdminCachesRest::class.java,
       SipgateAdminRest::class.java,
       TaskWizardRest::class.java,
+      // The api keys of all users (the own ones are part of MY_ACCOUNT, as MyApiKeysRest is below /rs/myAccount).
+      ApiKeyAdminRest::class.java,
     )
 
     registerShortCutValues(
@@ -230,6 +233,7 @@ open class ProjectForge2FAInitialization : IProjectForge2FAInitialization {
       My2FAShortCut.ADMIN_WRITE,
       UserServicesRest::logoutAllDevicesOfUser,
       UserEntityRest::resetToken,
+      ApiKeyAdminRest::revoke,
     )
     registerShortCutClasses(
       My2FAShortCut.PASSWORD,

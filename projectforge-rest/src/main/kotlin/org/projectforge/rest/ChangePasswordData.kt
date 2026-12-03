@@ -64,4 +64,9 @@ class ChangePasswordInit(
   var lastChangeFormatted: String? = null,
   /** The rules a new password must follow, null for the WLAN password (not checked). */
   var passwordQualityHint: String? = null,
+  /**
+   * Login password only: the number of the user's api keys, if any. They stay valid after a password change, which
+   * the page points out (a key possibly compromised along with the password has to be revoked on its own).
+   */
+  var apiKeyCount: Int? = null,
 )

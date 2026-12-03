@@ -136,6 +136,8 @@ class LoggingFilter : Filter {
       // Rest services of plugins called with an API key instead of a login. Known, so that the request isn't taken for an
       // attack and its parameters (and with them a form body, e.g. curl --data-binary) aren't read here.
       "/rsApiKey/",
+      // The api for machine clients, authenticated by the api keys of users (ApiKeyAuthenticationFilter).
+      "/api/v1/",
       "/static/", // resources (css, images, js, ...)
       "/assets/", // Vite build artifacts of the React app (js, css, fonts, images)
       "/export/", // ProjectForge.ics

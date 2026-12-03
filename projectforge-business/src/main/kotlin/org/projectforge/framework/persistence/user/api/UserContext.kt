@@ -25,6 +25,7 @@ package org.projectforge.framework.persistence.user.api
 
 import org.projectforge.business.fibu.EmployeeCache
 import org.projectforge.business.user.UserGroupCache
+import org.projectforge.business.user.apikey.ApiKeyAccess
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.projectforge.security.SessionUserMismatchHandler
 import org.slf4j.LoggerFactory
@@ -102,6 +103,12 @@ class UserContext @JvmOverloads constructor(var user: PFUserDO?, nofresh: Boolea
      * See RestAuthenticationInfo of ProjectForge's rest module.
      */
     var loggedInByAuthenticationToken = false
+
+    /**
+     * Set only for a request authenticated by an api key (`/api/v1/...`, see ApiKeyAuthenticationFilter of the rest
+     * module): the key and its effective scopes. Null for sessions and all other tokens.
+     */
+    var apiKey: ApiKeyAccess? = null
 
     /**
      * Clear all fields (user etc.).

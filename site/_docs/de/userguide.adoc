@@ -297,6 +297,31 @@ für CardDAV und für REST-Clients. Jeder Schlüssel lässt sich erneuern: Alle 
 Schlüssel funktionieren dann sofort nicht mehr. Genau das ist gewünscht, wenn eine Abonnement-URL in
 falsche Hände geraten ist.
 
+[[api_keys]]
+==== API-Schlüssel [since]##9.2.19##
+
+Skripte und andere Anwendungen greifen über die API (`/api/v1`) mit einem *API-Schlüssel* auf ProjectForge®
+zu. Angelegt wird er unter *Mein Zugang* -> *API-Schlüssel*:
+
+* *Name*: wofür der Schlüssel verwendet wird, z. B. der Name des Skripts.
+* *Gültig bis*: der letzte Tag, an dem der Schlüssel funktioniert; höchstens ein Jahr im Voraus (von der
+Administration festgelegt).
+* *Berechtigungen*: was der Schlüssel darf. Ein Schlüssel hat nie mehr Rechte als sein Benutzer: Fällt ein Recht
+weg, schrumpfen seine Berechtigungen mit, und wird der Zugang deaktiviert, ist der Schlüssel sofort unwirksam.
+* *Erlaubte IP-Adressen* (optional): kommaseparierte IP-Adressen oder Netze, z. B. `192.168.1.5, 10.0.0.0/8`.
+Anfragen von anderen Adressen werden abgelehnt.
+
+Zum Anlegen ist ein zweiter Faktor nötig. Der Schlüssel wird nur einmal angezeigt: Er muss sofort kopiert werden und
+lässt sich später nicht mehr anzeigen. Wer den Schlüssel hat, hat dessen Zugriff, ohne Passwort und zweiten Faktor.
+Schlüssel daher geheim halten und nicht mehr benötigte widerrufen. Eine Passwortänderung lässt die Schlüssel gültig:
+Ein möglicherweise kompromittierter Schlüssel muss eigens widerrufen werden. Pro Benutzer sind höchstens 20 Schlüssel
+möglich. Ein Client sendet den Schlüssel in einem Header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
+
 [[calendar]]
 == Kalender
 
@@ -1065,6 +1090,25 @@ Fehlen Kostenträger, lassen sie sich über die Bearbeitungsseite des Projekts h
 Sollen Kostenträger deaktiviert werden, lässt sich ihr Status auf 'nicht aktiv' oder 'beendet' setzen, oder
 sie werden über die Negativ- oder Positivliste des Strukturelements entfernt.
 ____
+
+[[time_sheet_statistics]]
+=== Statistik
+
+Die Liste der Zeitberichte hat eine zweite Ansicht, *Statistik* (Schaltfläche im Kopf der Liste) [since]##9.2.19##. Sie zeigt die
+Zeitberichte, die die Liste zeigt, mit demselben Filter: Wird der Filter über der Statistik geändert, folgt sie ihm.
+
+* Kennzahlen: gebuchte Stunden und Personentage, Anzahl der Zeitberichte und Personen, der Zeitraum mit dem
+Durchschnitt je Person und Tag. Mit einem Strukturelement im Filter auch sein Budget (Planstunden oder beauftragte
+Personentage) und, beim Buchungstempo der letzten vier Wochen, der Tag, an dem das Budget aufgebraucht ist.
+* Stunden je Person und je Unterelement des gefilterten Strukturelements (ohne eines: je Projekt), im Zeitverlauf
+(gestapelt nach Person), als Burn-up gegen das Budget und als Matrizen Person × Monat und Person × Unterelement.
+* Kostenarten, Tags und Orte, sofern sich die Zeitberichte darin unterscheiden.
+
+Das Symbol neben dem Verbrauchsbalken eines Strukturelements im Strukturbaum öffnet direkt seine Statistik.
+
+Ein Klick auf eine Person oder ein Unterelement nimmt sie in den Filter auf, so geht die Statistik in die Tiefe;
+wird sie aus dem Filter entfernt, geht es zurück. Wie die Liste enthält die Statistik nur Zeitberichte, die man
+sehen darf. Burn-up und Prognose erscheinen nur, wenn die Liste alle Zeitberichte des Strukturelements enthält.
 
 [[monthly_employee_report]]
 === Monatsbericht

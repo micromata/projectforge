@@ -18,6 +18,8 @@ export interface ChangePasswordInit {
   lastChangeFormatted?: string | null;
   /** The rules a new password must follow, already translated; absent for the WLAN password (not checked). */
   passwordQualityHint?: string | null;
+  /** Login password only: the number of the user's api keys, absent if none. They stay valid after a change. */
+  apiKeyCount?: number | null;
 }
 
 /** Mirror of `ChangePasswordData`: what is posted. */

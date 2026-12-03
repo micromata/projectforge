@@ -24,6 +24,7 @@ import {
   TIME_ZONE_SUGGEST_QUERY_KEY,
 } from "@/lib/rs/configuration";
 import { MY_ACCOUNT_QUERY_KEY, saveMyAccount } from "@/lib/rs/my-account";
+import { MyApiKeys } from "@/components/features/api-keys/my-api-keys";
 import { MyAccountAppDevices } from "./my-account-app-devices";
 import { MyAccountDevices } from "./my-account-devices";
 import { MyAccountTokens } from "./my-account-tokens";
@@ -183,6 +184,11 @@ export function MyAccountForm({ init }: { init: MyAccountInit }) {
       content: (
         <MyAccountDevices devices={data.devices ?? []} canLogout={!readOnly} />
       ),
+    },
+    {
+      id: "apiKeys",
+      label: t("user.apiKeys._"),
+      content: <MyApiKeys />,
     },
     {
       id: "appDevices",

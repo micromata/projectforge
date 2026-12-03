@@ -283,6 +283,29 @@ You'll also find your personal *authentication tokens* here: for subscribing cal
 CardDAV and for REST clients. Each token may be renewed: all URLs and clients using the old token stop
 working immediately, which is what you want if a subscription URL fell into the wrong hands.
 
+[[api_keys]]
+==== API keys [since]##9.2.19##
+
+Scripts and other applications access ProjectForge® through its API (`/api/v1`) with an *API key*, created
+under *My account* -> *API keys*:
+
+* *Name*: what the key is used for, e. g. the name of the script.
+* *Valid until*: the last day the key works; at most one year ahead (configured by the administrator).
+* *Permissions*: what the key may do. A key never has more rights than you: if you lose a right, its
+permissions shrink with it, and if your account is deactivated, the key stops working at once.
+* *Allowed IP addresses* (optional): comma separated IP addresses or networks, e. g. `192.168.1.5, 10.0.0.0/8`.
+Requests from other addresses are refused.
+
+Creating a key requires a second factor. The key is shown only once: copy it right away, it can't be displayed
+again. Whoever has the key has its access, without password or second factor, so keep it secret and revoke keys no
+longer needed. A key stays valid when you change your password: revoke it yourself if it may be compromised. At most
+20 keys per user are possible. A client sends the key in a header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
+
 [[calendar]]
 == Calendar
 
@@ -1037,6 +1060,25 @@ If you are missing cost units you may add them via the project edit page (with s
 If you want to disable cost units you may change the status of such units to 'not active' or 'ended'
 or you may remove them by using the black or white list of the structure element.
 ____
+
+[[time_sheet_statistics]]
+=== Statistics
+
+The time sheet list has a second view, *Statistics* (button in the head of the list) [since]##9.2.19##. It shows the time sheets
+the list shows, with the same filter: change the filter above the statistics and they follow it.
+
+* Key figures: booked hours and person days, number of time sheets and persons, the period with the average per
+person and day. With a structure element in the filter also its budget (planned hours or ordered person days) and,
+at the booking rate of the last four weeks, the day the budget is used up.
+* Hours per person and per sub-element of the filtered structure element (without one: per project), over time
+(stacked by person), as a burn-up against the budget, and as matrices person × month and person × sub-element.
+* Cost types, tags and locations, if the time sheets differ in them.
+
+The icon beside the consumption bar of a structure element in the structure tree opens its statistics directly.
+
+A click on a person or a sub-element adds it to the filter, so the statistics drill down; removing it from the
+filter goes back. Like the list, the statistics only include time sheets you may see. The burn-up and the forecast
+are only shown when the list holds all time sheets of the structure element.
 
 [[monthly_employee_report]]
 === Monthly employee report

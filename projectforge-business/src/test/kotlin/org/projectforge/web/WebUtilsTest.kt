@@ -96,6 +96,10 @@ class WebUtilsTest {
       // header value.
       assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "not-an-ip"))
       assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "evil.com"))
+      // Short IPv4 forms (inet_aton: "10.1" is 10.0.0.1) aren't taken as an address: nobody means them.
+      assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "10.1"))
+      assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "127.1"))
+      assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "1.2.3.256"))
       assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = ""))
       assertEquals("127.0.0.1", clientIp(remoteAddr = "127.0.0.1", forwardedFor = "1.2.3.4.5"))
 
