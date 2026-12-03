@@ -9,7 +9,7 @@ import {
 
 /** The vocabulary itself: which kinds there are, and how one is looked up. What each of them computes is in ./date-period-kinds.test.ts. */
 describe("PERIOD_KINDS", () => {
-  it("offers the calendar week, month, quarter and year, the four terms and the year to date", () => {
+  it("offers the calendar week, month, quarter and year, the fiscal year, the four terms and the year to date", () => {
     // The order a picker shows its selection in: the calendar week, month and year first, then the terms
     // rising in length, and "Jahr bis heute" after "Jahr".
     expect(PERIOD_KINDS.map((kind) => kind.id)).toEqual([
@@ -17,6 +17,7 @@ describe("PERIOD_KINDS", () => {
       "month",
       "quarter",
       "year",
+      "fiscalYear",
       "termWeek",
       "termMonth",
       "termThreeMonths",
@@ -77,6 +78,30 @@ describe("periodKindsOf", () => {
         (kind) => kind.id
       )
     ).toEqual(["month"]);
+  });
+});
+
+describe("periodKindsOf and the fiscal year", () => {
+  const ids: PeriodKindId[] = ["month", "fiscalYear", "termYear", "yearToDate"];
+  const berlin = { locale: "de-DE", timeZone: "Europe/Berlin" };
+
+  it("leaves the fiscal year out where it is the calendar year, so nothing on screen tells them apart", () => {
+    const today = ["month", "termYear", "yearToDate"];
+    expect(periodKindsOf(ids).map((kind) => kind.id)).toEqual(today);
+    expect(periodKindsOf(ids, berlin).map((kind) => kind.id)).toEqual(today);
+    expect(
+      periodKindsOf(ids, { ...berlin, fiscalYearStartMonth: 1 }).map(
+        (kind) => kind.id
+      )
+    ).toEqual(today);
+  });
+
+  it("offers it where the fiscal year begins in another month", () => {
+    expect(
+      periodKindsOf(ids, { ...berlin, fiscalYearStartMonth: 11 }).map(
+        (kind) => kind.id
+      )
+    ).toEqual(["month", "fiscalYear", "termYear", "yearToDate"]);
   });
 });
 

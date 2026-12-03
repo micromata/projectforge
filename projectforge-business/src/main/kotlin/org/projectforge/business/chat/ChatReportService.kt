@@ -24,7 +24,7 @@
 package org.projectforge.business.chat
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.text.StringEscapeUtils
+import org.jsoup.nodes.Entities
 import org.projectforge.business.notification.NotificationChannel
 import org.projectforge.business.notification.NotificationDelivery
 import org.projectforge.business.notification.NotificationDeliveryStep
@@ -155,18 +155,18 @@ open class ChatReportService {
                     ?: return@forEach
                 // All texts are user data (names, the room name, the reason, the message): escaped, so they can't bring
                 // markup into the notification.
-                val text = StringEscapeUtils.escapeHtml4(
+                val text = Entities.escape(
                     I18nHelper.getLocalizedMessage(
                         admin, "chat.report.notification.text", reporterName, authorName, conversationTitle,
                     )
                 )
                 val body = StringBuilder("<p>$text</p>")
                 reason?.let {
-                    body.append("<p><b>${escape(admin, "chat.report.reason")}:</b> ${StringEscapeUtils.escapeHtml4(it)}</p>")
+                    body.append("<p><b>${escape(admin, "chat.report.reason")}:</b> ${Entities.escape(it)}</p>")
                 }
                 snapshot?.let {
                     body.append(
-                        "<p><b>${escape(admin, "chat.report.message")}:</b> ${StringEscapeUtils.escapeHtml4(it)}</p>"
+                        "<p><b>${escape(admin, "chat.report.message")}:</b> ${Entities.escape(it)}</p>"
                     )
                 }
                 notificationService.notifyDirect(
@@ -186,7 +186,7 @@ open class ChatReportService {
     }
 
     private fun escape(admin: org.projectforge.framework.persistence.user.entities.PFUserDO, i18nKey: String): String {
-        return StringEscapeUtils.escapeHtml4(I18nHelper.getLocalizedMessage(admin, i18nKey))
+        return Entities.escape(I18nHelper.getLocalizedMessage(admin, i18nKey))
     }
 
     companion object {

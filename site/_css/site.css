@@ -813,6 +813,31 @@
   vertical-align: 1px;
 }
 
+/*
+ * The version a feature of the docs is offered since: [since]##9.2.19## in AsciiDoc, the same in both languages (see
+ * site/README.adoc). The words come from here, by the language of the page.
+ */
+.since {
+  background: var(--color-info);
+  border: 1px solid rgb(0 155 163 / 0.35);
+  border-radius: 999px;
+  color: var(--color-brand-teal-dark);
+  display: inline-block;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0 8px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.since::before {
+  content: "since version ";
+}
+:lang(de) .since::before {
+  content: "ab Version ";
+}
+
 /* Changelog: the latest release on top, the source line, checksums and the status pills of a release. */
 .changelog-latest {
   background: var(--color-info);

@@ -52,6 +52,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     `translation.yml`, which has the texts of layouts and includes for both languages (keys `en`, `de`)
   - texts in layouts and includes (`site/_layouts/`, `site/_includes/`): via `_data/translation.yml`, or
     `page.lang == 'de'` branches for whole sentences (`latest-binaries.html`, `release-pills.html`, …)
+- A new feature in the docs gets the badge of the release that ships it, `[since]##9.2.19##` (the same in both
+  languages, the text "since version"/"ab Version" comes from the CSS; see `site/README.adoc`).
 - Generated in both languages, never edited by hand: `site/_changelogs/` + `site/_changelogs/de/`,
   `site/changelog-posts.adoc` + `site/de/changelog-posts.adoc` (see Generated files).
 - English only, marked `untranslated: true` in the front matter: the docs `installation`, `development`,

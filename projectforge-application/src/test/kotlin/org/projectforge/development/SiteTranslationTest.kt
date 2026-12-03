@@ -40,7 +40,8 @@ import java.nio.charset.StandardCharsets
  *   translated pages,
  * - a German adoc page has the structure of its English one: the same headings (levels and anchors: every heading of
  *   a translated page has an explicit anchor, the deep link of the app and of the cross references in both
- *   languages), attributes, images, cross references, tables and Liquid includes,
+ *   languages), attributes, images, cross references, tables, Liquid includes and the version badges
+ *   (`[since]##9.2.19##`),
  * - a German data file (`_data/de/`) has the structure of its English one, and `_data/translation.yml` has the same
  *   texts for every language.
  *
@@ -160,7 +161,7 @@ class SiteTranslationTest {
       [[intro]]
       == Introduction
 
-      See <<setup>> and image:a.png[A].
+      See <<setup>> and image:a.png[A], new [since]##9.2.19##.
 
       ----
       == not a heading
@@ -187,6 +188,7 @@ class SiteTranslationTest {
     assertEquals(setOf("setup"), structure.xrefs)
     assertEquals(2, structure.tables)
     assertEquals(listOf("boxes.html"), structure.includes)
+    assertEquals(listOf("9.2.19"), structure.since)
   }
 
   /** The parts of an adoc page a translation must keep, see [adocStructure]. */
@@ -199,6 +201,8 @@ class SiteTranslationTest {
     /** The number of table delimiters (`|===`, two per table). */
     val tables: Int,
     val includes: List<String>,
+    /** The versions of the badges `[since]##9.2.19##`, in their order. */
+    val since: List<String> = emptyList(),
     /** The value of `:imagesdir:`, which relative image paths are resolved against. */
     val imagesDir: String? = null,
   )
@@ -227,6 +231,10 @@ class SiteTranslationTest {
     same("cross references", english.xrefs, german.xrefs)
     same("tables", english.tables, german.tables)
     same("Liquid includes", english.includes, german.includes)
+    same("version badges ([since]##…##)", english.since, german.since)
+    (english.since + german.since).filterNot { VERSION_REGEX.matches(it) }.toSet().forEach {
+      errors.add("$where: '[since]##$it##' must name a release, e.g. 9.2.19.")
+    }
   }
 
   /**
@@ -271,6 +279,7 @@ class SiteTranslationTest {
       xrefs = XREF_REGEX.findAll(body).map { it.groupValues[1] }.toSet(),
       tables = tables,
       includes = includes(text),
+      since = SINCE_REGEX.findAll(body).map { it.groupValues[1] }.toList(),
       imagesDir = imagesDir,
     )
   }
@@ -391,6 +400,10 @@ class SiteTranslationTest {
 
     /** Delimiters of blocks whose content isn't AsciiDoc: listing, literal and comment blocks. */
     val VERBATIM_DELIMITERS = setOf("----", "....", "////")
+
+    /** The badge of the version a feature is offered since, see `.since` in `site/_css/site.css`. */
+    val SINCE_REGEX = Regex("""\[since]##([^#]*)##""")
+    val VERSION_REGEX = Regex("""\d+\.\d+\.\d+""")
 
     val HEADING_REGEX = Regex("""(=+) (\S.*)""")
     val ATTRIBUTE_REGEX = Regex(""":([\w-]+!?):.*""")

@@ -27,6 +27,7 @@ import org.apache.commons.lang3.Validate
 import org.projectforge.common.DateFormatType
 import org.projectforge.common.i18n.UserException
 import org.projectforge.framework.calendar.Holidays
+import org.projectforge.framework.configuration.Configuration
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import java.math.BigDecimal
 import java.time.DayOfWeek
@@ -49,6 +50,36 @@ object PFDayUtils {
     @JvmStatic
     fun getEndOfYear(date: LocalDate): LocalDate {
         return date.with(TemporalAdjusters.lastDayOfYear())
+    }
+
+    /**
+     * The month (1-12) the fiscal year begins with, as configured; 1 (calendar year) without a configuration (tests).
+     */
+    @JvmStatic
+    val fiscalYearStartMonth: Int
+        get() = if (Configuration.instanceInitialized) Configuration.instance.fiscalYearStartMonth else 1
+
+    /**
+     * The first day of the fiscal year the given date falls in. With [startMonth] 11, 31.10.2026 belongs to the fiscal
+     * year beginning 01.11.2025, 01.11.2026 to the one beginning 01.11.2026. With [startMonth] 1 the result equals
+     * [getBeginOfYear].
+     * @param startMonth The month (1-12) the fiscal year begins with.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun getBeginOfFiscalYear(date: LocalDate, startMonth: Int = fiscalYearStartMonth): LocalDate {
+        require(startMonth in 1..12) { "Start month of fiscal year must be 1..12: $startMonth" }
+        val year = if (date.monthValue >= startMonth) date.year else date.year - 1
+        return LocalDate.of(year, startMonth, 1)
+    }
+
+    /**
+     * The last day of the fiscal year the given date falls in, see [getBeginOfFiscalYear].
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun getEndOfFiscalYear(date: LocalDate, startMonth: Int = fiscalYearStartMonth): LocalDate {
+        return getBeginOfFiscalYear(date, startMonth).plusYears(1).minusDays(1)
     }
 
     @JvmStatic

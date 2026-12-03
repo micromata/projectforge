@@ -1184,38 +1184,45 @@ sie einspielt (siehe link:/de/docs/adminguide/#invoice_template[Rechnungsvorlage
 * link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (Deutsch, die mitgelieferte Vorlage)
 * link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (Englisch)
 
-Die Vorlage ist ein gewöhnliches Word-Dokument mit Platzhaltern `${...}`, die ProjectForge ersetzt:
+Die Vorlage ist ein gewöhnliches Word-Dokument mit Platzhaltern `${...}`, die ProjectForge ersetzt. Jeder Platzhalter und
+jede Bedingung (außer der Markierung `${table}`) hat einen deutschen und einen englischen Namen [since]##9.2.19##
+(manche einen zweiten deutschen), beide gehen gleichermaßen; Groß- und Kleinschreibung zählen:
 
-[cols="35%,65%",options="header"]
+[cols="25%,25%,50%",options="header"]
 |===
-|Platzhalter |Inhalt
-|`${Rechnungsadresse}` |Anschrift des Kunden (Name, Abteilung, Straße, PLZ und Ort, Land, falls nicht DE).
-|`${Typ}` |Art der Rechnung, z. B. „Rechnung“ (übersetzt in die Sprache der Vorlagenvariante).
-|`${Rechnungsnummer}`, `${Rechnungsdatum}` |Nummer und Datum der Rechnung.
-|`${Faelligkeit}` |Fälligkeit.
-|`${Skonto}`, `${Faelligkeit_Skonto}` |Skonto (z. B. „3%“) und dessen Fälligkeit.
-|`${Kundenreferenz}` |Kundenreferenz, mehrere Zeilen „Bezeichnung: Wert“ (die Bezeichnung behält das Format des
+|Platzhalter |Englischer Name [since]##9.2.19## |Inhalt
+|`${Rechnungsadresse}` |`${invoiceAddress}` |Anschrift des Kunden (Name, Abteilung, Straße, PLZ und Ort, Land, falls nicht DE).
+|`${Typ}` |`${type}` |Art der Rechnung, z. B. „Rechnung“ (übersetzt in die Sprache der Vorlagenvariante).
+|`${Rechnungsnummer}`, `${Rechnungsdatum}` |`${invoiceNumber}`, `${invoiceDate}` |Nummer und Datum der Rechnung.
+|`${Faelligkeit}` |`${dueDate}` |Fälligkeit.
+|`${Skonto}`, `${Faelligkeit_Skonto}` |`${discount}`, `${discountDueDate}` |Skonto (z. B. „3%“) und dessen Fälligkeit.
+|`${Kundenreferenz}` |`${customerReference}` |Kundenreferenz, mehrere Zeilen „Bezeichnung: Wert“ (die Bezeichnung behält das Format des
 Platzhalters, der Wert ist nicht fett).
-|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |Bestellnummer, Kostenstelle und Ansprechperson des
+|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
+`${contactPerson}` |Bestellnummer, Kostenstelle und Ansprechperson des
 Käufers (wie in der E-Rechnung).
-|`${Auftragsnummer}` |Nummern der Aufträge der Positionen.
-|`${VORNAME_NACHNAME}` |Name der Person, die die Rechnung exportiert (in Großbuchstaben).
-|`${Zwischensumme}`, `${MwSt}`, `${Gesamtbetrag}` |Netto-, Umsatzsteuer- und Bruttobetrag.
-|`${MwStSatz}` |Umsatzsteuersatz der Positionen (z. B. „19“); „??????????“, wenn die Positionen verschiedene Sätze
+|`${Auftragsnummer}` |`${orderNumber}` |Nummern der Aufträge der Positionen.
+|`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name der Person, die die Rechnung exportiert (in Großbuchstaben).
+|`${Zwischensumme}` (oder `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (oder `${Bruttosumme}`) |`${netSum}`,
+`${vatAmount}`, `${grossSum}` |Netto-, Umsatzsteuer- und Bruttobetrag.
+|`${MwStSatz}` |`${vatRate}` |Umsatzsteuersatz der Positionen (z. B. „19“); „??????????“, wenn die Positionen verschiedene Sätze
 haben.
-|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |Bei einer Stornorechnung: Nummer und Datum der
+|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |`${originalInvoiceNumber}`, `${originalInvoiceDate}`
+|Bei einer Stornorechnung: Nummer und Datum der
 stornierten Rechnung.
-|`${Anlage}` |Anlagentext der Rechnung, falls vorhanden.
+|`${Anlage}` |`${attachment}` |Anlagentext der Rechnung, falls vorhanden.
 |===
 
 Textteile, die nur unter einer Bedingung erscheinen sollen, stehen zwischen `{if ...}` und `{endif}`, z. B.
-`{if isSkonto=true}... abzüglich ${Skonto} Skonto ...{endif}`. Bedingungen: `isSkonto` (Skonto vereinbart),
-`isStorno` (Stornorechnung), `isBestellnummer`, `isKostenstelle`, `isAnsprechpartner` und `isAuftragsnummer` (der
+`{if isSkonto=true}... abzüglich ${Skonto} Skonto ...{endif}`. Bedingungen: `isSkonto`/`isDiscount` (Skonto
+vereinbart), `isStorno`/`isCancellation` (Stornorechnung), `isBestellnummer`/`isPurchaseOrderNumber`,
+`isKostenstelle`/`isCostCenter`, `isAnsprechpartner`/`isContactPerson` und `isAuftragsnummer`/`isOrderNumber` (der
 Wert ist angegeben). Steht eine ganze Zeile in der Bedingung, entfällt sie vollständig.
 
 *Positionen:* Die Positionstabelle ist durch `${table}` in ihrer ersten Zelle markiert. Ihre erste Zeile ist die
-Kopfzeile, die zweite die Vorlage einer Position, die für jede Position kopiert wird, mit `${Posnummer}`, `${Text}`,
-`${Leistungszeitraum}`, `${Menge}`, `${Einzelpreis}` und `${Betrag}`. Die Zeilen darunter (Summen) bleiben, wie sie
+Kopfzeile, die zweite die Vorlage einer Position, die für jede Position kopiert wird, mit `${Posnummer}`/`${positionNumber}`,
+`${Text}`/`${text}`, `${Leistungszeitraum}`/`${periodOfPerformance}`, `${Menge}`/`${quantity}`,
+`${Einzelpreis}`/`${unitPrice}` und `${Betrag}`/`${amount}`. Die Zeilen darunter (Summen) bleiben, wie sie
 sind. Die Markierung `${table}` selbst wird entfernt.
 
 Tipps:

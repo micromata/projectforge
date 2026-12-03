@@ -42,6 +42,13 @@ describe('htmlToText', () => {
     expect(htmlToText('a<br/>b')).toBe('a\nb');
     expect(htmlToText('&amp;lt;')).toBe('&lt;');
   });
+
+  it('resolves umlauts and numeric entities', () => {
+    expect(htmlToText('<p>Gr&uuml;&szlig;e, l&auml;uft &ndash; &#228;&#xE4;</p>')).toBe('Grüße, läuft – ää');
+    expect(htmlToText('&amp;auml;')).toBe('&auml;');
+    expect(htmlToText('&unknown; &#0; &#xD800; &constructor;')).toBe('&unknown; &#0; &#xD800; &constructor;');
+    expect(htmlToText('a&#160;b')).toBe('a b');
+  });
 });
 
 describe('notification', () => {
