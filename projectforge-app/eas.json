@@ -8,6 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
+      "node": "24.23.0",
       "environment": "development",
       "env": { "APP_VARIANT": "development" },
       "ios": { "simulator": true }
@@ -19,12 +20,14 @@
     "preview": {
       "distribution": "store",
       "channel": "preview",
+      "node": "24.23.0",
       "environment": "preview",
       "env": { "APP_VARIANT": "production" }
     },
     "production": {
       "distribution": "store",
       "channel": "production",
+      "node": "24.23.0",
       "environment": "production",
       "env": { "APP_VARIANT": "production" }
     }
