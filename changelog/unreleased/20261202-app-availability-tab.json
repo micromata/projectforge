@@ -1,5 +1,0 @@
-{
-  "type": "added",
-  "en": "{app} New tab \"Availability\": the vacations and availability entries of chosen persons and groups over the next 4, 8 or 12 weeks, as a bar per person with the absences as text. The persons and groups chosen last are kept, a chip adds yourself, and an address of a colleague opens their availability. The favorites of the team vacation calendar can be chosen, created from the current choice and deleted (groups need server 9.2.18); the funnel shows only the persons with entries.",
-  "de": "{app} Neuer Tab „Verfügbarkeit“: die Urlaube und Verfügbarkeitseinträge ausgewählter Personen und Gruppen der nächsten 4, 8 oder 12 Wochen, als Balken je Person mit den Abwesenheiten als Text. Die zuletzt gewählten Personen und Gruppen bleiben erhalten, ein Chip fügt die eigene Person hinzu, und die Adresse einer Kollegin oder eines Kollegen öffnet deren Verfügbarkeit. Die Favoriten des Team-Urlaubskalenders lassen sich auswählen, aus der aktuellen Auswahl neu anlegen und löschen (Gruppen ab Server 9.2.18); der Trichter zeigt nur die Personen mit Einträgen."
-}
