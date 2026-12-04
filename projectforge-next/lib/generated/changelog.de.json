@@ -8,6 +8,12 @@
     "sections" : [ {
       "type" : "added",
       "items" : [ "Listenfilter bei einem vom Kalenderjahr abweichenden Geschäftsjahr: Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.", "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
+    }, {
+      "type" : "changed",
+      "items" : [ "Lanes & Planes: Mittelnamen, Kürzel und Referenzkostenstellen werden nicht mehr übertragen, die in Lanes & Planes gepflegten Werte bleiben erhalten. Neue Einstellungen: nur Mitarbeitende mit Personalnummer oder mit Kost1 übertragen. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.", "Ausgangsrechnungsliste: Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme (bisher brutto)." ]
+    }, {
+      "type" : "fixed",
+      "items" : [ "Properties-Editor: Die Parameter der Android-Pushes (`projectforge.push.fcm.*`), des Push-Inhalts, des Chats, der täglichen Auftragszusammenfassung und der Foto-URL der Visitenkarten werden angeboten; von Hand gesetzt wurden sie als nicht mehr verwendet angezeigt." ]
     } ]
   },
   "groups" : [ {

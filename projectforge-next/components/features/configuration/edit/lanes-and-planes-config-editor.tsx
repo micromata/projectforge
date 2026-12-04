@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,6 +9,7 @@ import {
   useFieldIds,
   type FieldMetaState,
 } from "@/components/shared/form/field-shell";
+import { FieldHint } from "@/components/shared/form/field-hint";
 import { useEntityEditForm } from "@/components/shared/form/form-context";
 import { NumberBox } from "@/components/shared/form/number-box";
 import { useFieldErrors } from "@/components/shared/form/use-field-errors";
@@ -239,6 +241,40 @@ export function LanesAndPlanesConfigEditor({
                   </div>
                 )}
               />
+              <div className="grid gap-2">
+                {(
+                  [
+                    [
+                      "requireStaffNumber",
+                      t("requireStaffNumber._"),
+                      t("requireStaffNumber.tooltip"),
+                    ],
+                    [
+                      "requireKost1",
+                      t("requireKost1._"),
+                      t("requireKost1.tooltip"),
+                    ],
+                  ] as const
+                ).map(([key, settingLabel, settingHint]) => (
+                  <div key={key} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`${ids.controlId}-${key}`}
+                      checked={config[key]}
+                      onCheckedChange={(checked) => {
+                        update({ [key]: checked === true });
+                        field.handleBlur();
+                      }}
+                    />
+                    <label
+                      htmlFor={`${ids.controlId}-${key}`}
+                      className="text-sm"
+                    >
+                      {settingLabel}
+                    </label>
+                    <FieldHint hint={settingHint} label={settingLabel} />
+                  </div>
+                ))}
+              </div>
               <LanesAndPlanesUserEmails
                 rows={config.userEmails}
                 invalid={hasError(t("userEmails._"))}

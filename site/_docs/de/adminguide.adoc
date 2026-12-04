@@ -755,6 +755,40 @@ Das Zertifikat ist etwa ein Jahr gültig. Vor Ablauf ein neues für dieselbe Pas
 Start gelesen. Ein ausgestellter Pass wird nicht nachträglich aktualisiert: Eine geänderte Karte muss neu hinzugefügt
 werden.
 
+[[lanes_and_planes]]
+=== Lanes & Planes [since]##9.0.6##
+
+ProjectForge® überträgt die aktiven Mitarbeitenden mit ihren Kostenstellen und Kostenträgern an das
+Reisemanagement Lanes & Planes (L&P, User-Import der ExtAPI). Was übertragen wird und was die Verantwortlichen für
+L&P tun (neue und ausscheidende Mitarbeitende, geänderte E-Mails, Kostenträger), beschreibt das
+link:/de/docs/userguide/#lanes_and_planes[Benutzerhandbuch].
+
+Die technischen Einstellungen stehen in `projectforge.properties` (nur beim Start gelesen):
+
+[source,properties,linenums]
+----
+projectforge.lanesandplanes.enabled=true
+projectforge.lanesandplanes.apiKey=<API-Key von L&P>
+projectforge.lanesandplanes.dryRun=true
+projectforge.lanesandplanes.minUsers=1
+projectforge.lanesandplanes.syncIntervalMs=3600000
+projectforge.lanesandplanes.initialDelayMs=300000
+----
+
+* Den API-Key legt in L&P ein User an, der aktiv bleibt und mit übertragen wird (Mitarbeitende oder weiterer User).
+* `dryRun=true` (Vorgabe): Es wird nichts gesendet, die Daten werden nach
+  `<Arbeitsverzeichnis>/lanes-and-planes-users.json` geschrieben (personenbezogene Daten). Vor der ersten echten
+  Übertragung mit dem User-Export (CSV) von L&P vergleichen.
+* Die Übertragung ersetzt die ganze Userliste von L&P. Sie unterbleibt, wenn weniger als `minUsers` User gefunden
+  werden oder die Zahl der User seit der letzten Übertragung um mehr als die Hälfte gesunken ist. `minUsers` auf
+  etwa 80 % der erwarteten User setzen.
+* Die Zahl der User der letzten Übertragung steht in `<Arbeitsverzeichnis>/lanes-and-planes-state.json`: mit den
+  Backups des Arbeitsverzeichnisses sichern.
+* Die inhaltlichen Einstellungen (Rechnungsprofil-IDs, Kostenstellen, Kostenträger, Muster, weitere User,
+  bestehende Namen, E-Mails, die Regeln *Nur Mitarbeitende mit Personalnummer* und *Nur Mitarbeitende mit Kost1*)
+  werden unter _Administration > Konfiguration_, Parameter *Lanes & Planes*, gepflegt und bei jedem Lauf gelesen.
+* Fehler zeigt das <<system_dashboard_and_log_viewer,System-Dashboard>> (Kachel „Lanes & Planes“).
+
 [[number_ranges_of_customers_projects_and_cost_units]]
 === Nummernkreise von Kunden, Projekten und Kostenträgern
 

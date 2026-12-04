@@ -29,6 +29,7 @@ import org.projectforge.business.fibu.EmployeeDO
 import org.projectforge.business.fibu.EmployeeDao
 import org.projectforge.business.fibu.KontoDO
 import org.projectforge.business.fibu.kost.Kost1DO
+import org.projectforge.business.fibu.kost.Kost1Dao
 import org.projectforge.business.fibu.kost.Kost2ArtDO
 import org.projectforge.business.fibu.kost.Kost2DO
 import org.projectforge.business.fibu.kost.Kost2Dao
@@ -49,6 +50,9 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
 
     @Autowired
     private lateinit var employeeDao: EmployeeDao
+
+    @Autowired
+    private lateinit var kost1Dao: Kost1Dao
 
     @Autowired
     private lateinit var kost2Dao: Kost2Dao
@@ -124,9 +128,6 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             val kost1List = listOf(kost1(1, 5, 2, "Travel costs"), kost1(1, 5, 1, null))
             val user = payloadBuilder.createUser(employee, withAccess, "k.tester@example.org", kost1List, listOf(kost2b, kost2a), settings)
             Assertions.assertEquals("4711", user.personnelNumber)
-            Assertions.assertEquals("", user.middleName, "No middle name in PF: cleared in L&P.")
-            Assertions.assertEquals("", user.abbreviation, "Without nickname: cleared in L&P.")
-            Assertions.assertNull(user.referenceCostCenter)
             Assertions.assertNull(user.creditorAccount)
             Assertions.assertEquals(
                 listOf(LanesAndPlanesCostObject("10050100", "10050100"), LanesAndPlanesCostObject("10050200", "10050200 Travel costs")),
@@ -145,7 +146,11 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             withAccess.nickname = " kt "
             val user2 = payloadBuilder.createUser(employee, withAccess, "k.tester@example.org", emptyList(), emptyList(), settings)
             Assertions.assertEquals("70123", user2.creditorAccount)
-            Assertions.assertEquals("kt", user2.abbreviation)
+            JsonUtils.toJson(user2, ignoreNullableProps = true).let { json ->
+                listOf("middle_name", "abbreviation", "reference_cost_center").forEach {
+                    Assertions.assertFalse(json.contains(it), "$it isn't sent (kept in L&P): $json")
+                }
+            }
             Assertions.assertNull(user2.costCenters, "Without general Kost1 the cost centers of L&P are kept.")
             Assertions.assertEquals(emptyList<LanesAndPlanesCostObject>(), user2.costUnits)
             val existing = "${kost2a.rawNumberString} Entered by hand"
@@ -213,7 +218,9 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
                 "The email of an additional user isn't taken over by an employee.",
             )
             Assertions.assertTrue(result.request.users.any { it.ident == null && it.email == "Extern@example.org" })
-            Assertions.assertEquals(setOf(unmapped.id), result.newUserEmails.keys)
+            // Only the users of this test: employees of other tests are in the same database.
+            val ownIds = setOf(mapped.id, unmapped.id, collision.id, formerCollision.id, additionalCollision.id)
+            Assertions.assertEquals(setOf(unmapped.id), result.newUserEmails.keys.filter { it in ownIds }.toSet())
             Assertions.assertEquals("unmapped@example.org", result.newUserEmails[unmapped.id])
             Assertions.assertFalse(result.newUserEmails.containsKey(mapped.id), "Already in the settings.")
             Assertions.assertFalse(result.newUserEmails.containsKey(collision.id), "Not sent.")
@@ -223,14 +230,57 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
     }
 
     @Test
+    fun requireStaffNumber() {
+        persistenceService.runInTransaction { _ ->
+            logon(TEST_FINANCE_USER)
+            val withStaffNumber = addEmployee("lpWithStaffNumber", "with.staff.number@example.org", staffNumber = "4712")
+            val withoutStaffNumber = addEmployee("lpWithoutStaffNumber", "without.staff.number@example.org", staffNumber = " ")
+            val settings = LanesAndPlanesSettings(accountingInvoiceProfileIds = listOf(1L))
+            val idents = { s: LanesAndPlanesSettings -> payloadBuilder.build(s).request.users.mapNotNull { it.ident } }
+            Assertions.assertTrue(
+                idents(settings).containsAll(listOf("${withStaffNumber.id}", "${withoutStaffNumber.id}")),
+                "Not required by default.",
+            )
+            settings.requireStaffNumber = true
+            val required = idents(settings)
+            Assertions.assertTrue("${withStaffNumber.id}" in required)
+            Assertions.assertFalse("${withoutStaffNumber.id}" in required, "Without staff number: skipped.")
+            null
+        }
+    }
+
+    @Test
+    fun requireKost1() {
+        persistenceService.runInTransaction { _ ->
+            logon(TEST_FINANCE_USER)
+            val active = kost1Dao.find(kost1Dao.insert(kost1(1, 731, 11, "lpActive")))!!
+            val ended = kost1(1, 731, 12, "lpEnded").also { it.kostentraegerStatus = KostentraegerStatus.ENDED }
+            kost1Dao.insert(ended)
+            val withKost1 = addEmployee("lpWithKost1", "with.kost1@example.org", kost1 = active)
+            val endedKost1 = addEmployee("lpEndedKost1", "ended.kost1@example.org", kost1 = kost1Dao.find(ended.id))
+            val withoutKost1 = addEmployee("lpWithoutKost1", "without.kost1@example.org")
+            val settings = LanesAndPlanesSettings(accountingInvoiceProfileIds = listOf(1L))
+            val idents = { s: LanesAndPlanesSettings -> payloadBuilder.build(s).request.users.mapNotNull { it.ident } }
+            Assertions.assertTrue(
+                idents(settings).containsAll(listOf(withKost1, endedKost1, withoutKost1).map { "${it.id}" }),
+                "Not required by default.",
+            )
+            settings.requireKost1 = true
+            val required = idents(settings)
+            Assertions.assertTrue("${withKost1.id}" in required)
+            Assertions.assertFalse("${endedKost1.id}" in required, "Kost1 not active: skipped.")
+            Assertions.assertFalse("${withoutKost1.id}" in required, "Without Kost1: skipped.")
+            null
+        }
+    }
+
+    @Test
     fun json() {
         val user = LanesAndPlanesUser(
             ident = "42",
             firstName = "Kai",
-            middleName = "",
             lastName = "Tester",
             email = "k.tester@example.org",
-            abbreviation = "kt",
             creditorAccount = "70123",
             costUnits = listOf(LanesAndPlanesCostObject("51234501", "51234501 Development - Project")),
             costCenters = listOf(LanesAndPlanesCostObject("10050200", "10050200 Travel costs")),
@@ -238,8 +288,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
         )
         val json = JsonUtils.toJson(LanesAndPlanesUsersRequest(listOf(user)), ignoreNullableProps = true)
         Assertions.assertEquals(
-            """{"users":[{"ident":"42","first_name":"Kai","middle_name":"","last_name":"Tester","email":"k.tester@example.org",""" +
-                    """"abbreviation":"kt",""" +
+            """{"users":[{"ident":"42","first_name":"Kai","last_name":"Tester","email":"k.tester@example.org",""" +
                     """"creditor_account":"70123",""" +
                     """"cost_units":[{"ident":"51234501","name":"51234501 Development - Project"}],""" +
                     """"cost_centers":[{"ident":"10050200","name":"10050200 Travel costs"}],""" +
@@ -250,7 +299,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
         Assertions.assertEquals(json, unzipped)
     }
 
-    private fun addEmployee(username: String, email: String): PFUserDO {
+    private fun addEmployee(username: String, email: String, staffNumber: String? = null, kost1: Kost1DO? = null): PFUserDO {
         val user = PFUserDO().also {
             it.username = username
             it.firstname = "First"
@@ -258,7 +307,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             it.email = email
         }
         initTestDB.addUser(user)
-        employeeDao.insert(EmployeeDO().also { it.user = user }, checkAccess = false)
+        employeeDao.insert(EmployeeDO().also { it.user = user; it.staffNumber = staffNumber; it.kost1 = kost1 }, checkAccess = false)
         return user
     }
 

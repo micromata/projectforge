@@ -49,6 +49,10 @@ export interface LanesAndPlanesConfig {
    * even if the email in ProjectForge changes. Every push adds the employees sent without an entry.
    */
   userEmails: LanesAndPlanesUserEmail[];
+  /** Only employees with a staff number are sent; the others are deactivated in Lanes & Planes. */
+  requireStaffNumber: boolean;
+  /** Only employees with an active Kost1 are sent; the others are deactivated in Lanes & Planes. */
+  requireKost1: boolean;
 }
 
 /** The backend's defaults (`LanesAndPlanesSettings`), for a parameter not set yet. */
@@ -60,6 +64,8 @@ export const LANES_AND_PLANES_DEFAULTS: LanesAndPlanesConfig = {
   additionalUsers: [],
   existingCostObjects: [],
   userEmails: [],
+  requireStaffNumber: false,
+  requireKost1: false,
 };
 
 function arrayOf<T>(value: unknown): T[] {
@@ -101,6 +107,8 @@ export function parseLanesAndPlanesConfig(json: string | null | undefined): {
         userEmails: arrayOf<Partial<LanesAndPlanesUserEmail>>(
           config.userEmails
         ).map((entry) => ({ ...EMPTY_USER_EMAIL, ...entry })),
+        requireStaffNumber: config.requireStaffNumber === true,
+        requireKost1: config.requireKost1 === true,
       },
       invalid: false,
     };

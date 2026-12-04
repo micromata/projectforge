@@ -565,6 +565,90 @@ columns are required:
 
 Rows with an unknown staff number are marked as faulty and are skipped.
 
+[[lanes_and_planes]]
+=== Lanes & Planes (travel management) [since]##9.0.6##
+
+ProjectForge® sends the employees to the travel management Lanes & Planes (L&P) once an hour: name, e-mail,
+staff number, creditor account and the cost centers and cost units they may book travel costs on. The push replaces
+the whole user list of L&P: **a user of L&P who isn't sent anymore is deactivated there.** The settings are in
+_Administration > Configuration_, parameter *Lanes & Planes*; the technical setup is described in the
+link:/docs/adminguide/#lanes_and_planes[Admin guide].
+
+[[lanes_and_planes_who_is_sent]]
+==== Who is sent
+
+Every active employee (_HR > Employees_: no leaving date in the past, user neither deactivated nor deleted) with
+first name, last name and e-mail, and depending on the settings:
+
+* *Only employees with a staff number* [since]##9.2.20##: employees without a staff number (e.g. freelancers or
+  temporary staff) aren't sent.
+* *Only employees with a Kost1* [since]##9.2.20##: employees without an active Kost1 aren't sent.
+
+Not sent either: an employee whose e-mail is already the one of another employee or of an additional user. Every
+employee who isn't sent is listed with the reason in the log (warning).
+
+[[lanes_and_planes_new_employee]]
+==== A new employee gets access to Lanes & Planes
+
+. Create the employee in _HR > Employees_ with entry date, *Staff number* and *Kost1* (both required, if set in the
+  settings) and the *Creditor account* (DATEV account for the travel expenses; without it the creditor account
+  stays empty in L&P).
+. The user needs first name, last name and e-mail. The e-mail is the only key of a user in L&P, so it must be
+  the final one.
+. The cost units come from the time sheet rights (see below): put the user into the groups of their projects.
+. The next push (at most an hour later) creates the user in L&P with the default role (traveller) and without travel
+  manager. Roles, travel managers and travel policy groups are assigned in L&P.
+
+[[lanes_and_planes_leaving_employee]]
+==== Leaving employees
+
+An employee is sent up to and including the leaving date. Afterwards, or as soon as the user is deactivated, the next
+push deactivates the user in L&P. An employee who is responsible for others in L&P (admin, accountant, travel manager
+of other users) must hand over these responsibilities in L&P beforehand: otherwise L&P refuses the whole push and
+no user is updated anymore.
+
+[[lanes_and_planes_changed_email]]
+==== Changed e-mail address
+
+L&P identifies a user by the e-mail only. ProjectForge® therefore stores the e-mail known to L&P per employee
+(setting *E-mails in Lanes & Planes*, filled in by every push) and keeps sending it, even if the e-mail changes in
+ProjectForge® (e.g. after a marriage). To change the e-mail in L&P:
+
+. Change the e-mail in L&P by hand.
+. Then change the entry of the employee in *E-mails in Lanes & Planes*.
+
+Changed the other way round, L&P would deactivate the user and create a new one.
+
+[[lanes_and_planes_cost_centers_and_units]]
+==== Cost centers and cost units
+
+* *Cost centers* (Kost1): the *General Kost1* of the settings, the same for all users.
+* *Cost units* (Kost2): the *General Kost2* of the settings for all users, plus the Kost2 the user may book time
+  sheets on (the groups of the user have the right to book own time sheets on the structure element, which is
+  bookable and has the Kost2), restricted to the *Patterns of the bookable Kost2* (e.g. only the Kost2 types for
+  travel costs). A new project of a user therefore reaches L&P without any further action.
+* Numbers are sent without dots (needed by the DATEV export of L&P). The name of a Kost2 is number, project and
+  Kost2 type.
+* L&P allows a name only once (deleted entries included). A cost center or cost unit that is created in L&P by
+  hand must therefore be entered with its exact name (the number without dots first) in *Existing names in
+  Lanes & Planes*: ProjectForge® then sends it with this name. Take the names from the user export (CSV) of L&P,
+  not copied from the web page, which drops double spaces.
+* Don't use "assign to all users" in L&P: the next push undoes it.
+
+[[lanes_and_planes_kept]]
+==== Maintained in Lanes & Planes
+
+ProjectForge® doesn't send and therefore doesn't change: roles, travel managers, travel policy groups, delegations,
+the company creditor account, middle names and abbreviations. A staff number or creditor account removed in
+ProjectForge® stays in L&P and has to be removed there by hand.
+
+[[lanes_and_planes_additional_users]]
+==== Users who aren't employees
+
+Users of L&P who aren't employees (e.g. an external accountant) are entered in *Additional users (no employees)*,
+otherwise the push would deactivate them. They are sent with name and e-mail only. The service admin of L&P and the
+guest profiles aren't touched by the push and aren't entered.
+
 [[address_book]]
 == Address book
 

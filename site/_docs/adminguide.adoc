@@ -730,6 +730,38 @@ The certificate is valid for about one year. Before it expires, create a new one
 and 3) and replace `pass.p12`; passes already in a Wallet keep working. A newer `.p12` is read at the next start.
 An issued pass is not updated afterwards: a changed card has to be added again.
 
+[[lanes_and_planes]]
+=== Lanes & Planes [since]##9.0.6##
+
+ProjectForge® pushes the active employees with their cost centers and cost units to the travel management Lanes &
+Planes (L&P, ExtAPI user import). What is sent and what the persons responsible for L&P do (new and leaving
+employees, changed e-mails, cost units) is described in the link:/docs/userguide/#lanes_and_planes[User guide].
+
+The technical settings are in `projectforge.properties` (read on start only):
+
+[source,properties,linenums]
+----
+projectforge.lanesandplanes.enabled=true
+projectforge.lanesandplanes.apiKey=<API key of L&P>
+projectforge.lanesandplanes.dryRun=true
+projectforge.lanesandplanes.minUsers=1
+projectforge.lanesandplanes.syncIntervalMs=3600000
+projectforge.lanesandplanes.initialDelayMs=300000
+----
+
+* The API key is created in L&P by a user who stays active and is part of the push (an employee or an additional
+  user).
+* `dryRun=true` (default): nothing is sent, the payload is written to `<work directory>/lanes-and-planes-users.json`
+  (personal data). Compare it with the user export (CSV) of L&P before the first real push.
+* The push replaces the whole user list of L&P. It is refused, if fewer than `minUsers` users are found or if the
+  number of users dropped by more than half since the last push. Set `minUsers` to about 80 % of the expected users.
+* The number of users of the last push is stored in `<work directory>/lanes-and-planes-state.json`: keep it with
+  the backups of the work directory.
+* The content settings (invoice profile ids, cost centers, cost units, patterns, additional users, existing names,
+  e-mails, the rules *Only employees with a staff number* and *Only employees with a Kost1*) are edited in
+  _Administration > Configuration_, parameter *Lanes & Planes*, and read on every run.
+* Errors are shown in the <<system_dashboard_and_log_viewer,System dashboard>> (tile "Lanes & Planes").
+
 [[number_ranges_of_customers_projects_and_cost_units]]
 === Number ranges of customers, projects and cost units
 

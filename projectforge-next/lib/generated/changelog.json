@@ -8,6 +8,12 @@
     "sections" : [ {
       "type" : "added",
       "items" : [ "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+    }, {
+      "type" : "changed",
+      "items" : [ "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1. The user guide describes what to do for new and leaving employees.", "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross)." ]
+    }, {
+      "type" : "fixed",
+      "items" : [ "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used." ]
     } ]
   },
   "groups" : [ {

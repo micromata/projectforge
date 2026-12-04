@@ -38,13 +38,17 @@ class LanesAndPlanesSettingsTest : AbstractTestBase() {
         val defaults = LanesAndPlanesSettings.parse(null)
         Assertions.assertTrue(defaults.accountingInvoiceProfileIds.isEmpty())
         Assertions.assertTrue(defaults.generalKost1.isEmpty())
+        Assertions.assertFalse(defaults.requireStaffNumber)
+        Assertions.assertFalse(defaults.requireKost1)
         Assertions.assertTrue(LanesAndPlanesSettings.parse("no json").generalKost2.isEmpty())
         val settings = LanesAndPlanesSettings.parse(
             """{"accountingInvoiceProfileIds":[12,null],"generalKost1":["1.900.01.00"],"generalKost2":["1.910.01.00"," "],""" +
                     """"kost2Patterns":["5.*.07"," 5.*.11, ,5.*.12 "," "],"costObjectField":"COST_UNITS","unknown":1,""" +
-                    """"additionalUsers":[{"email":"a@example.org","firstName":"A","lastName":"B"},{"email":" "}]}"""
+                    """"additionalUsers":[{"email":"a@example.org","firstName":"A","lastName":"B"},{"email":" "}],"requireStaffNumber":true,"requireKost1":true}"""
         )
         Assertions.assertEquals(listOf(12L), settings.invoiceProfileIds)
+        Assertions.assertTrue(settings.requireStaffNumber)
+        Assertions.assertTrue(settings.requireKost1)
         Assertions.assertEquals(listOf("1.910.01.00"), settings.generalKost2Numbers)
         Assertions.assertEquals(listOf("1.900.01.00"), settings.generalKost1Numbers, "Old JSON with costObjectField still parses.")
         Assertions.assertEquals(listOf(1, 2), settings.kost2PatternGroups.map { it.size }, "Alternatives separated by comma.")

@@ -28,7 +28,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 
 /**
  * Request body of `POST /ext/users`. Fields not set aren't sent at all, so the values maintained in Lanes & Planes
- * (e.g. roles, travel policy groups, managers) are kept: only fields sent empty are cleared there.
+ * (e.g. roles, travel policy groups, managers) are kept: only fields sent empty are cleared there. Never sent:
+ * `middle_name` (there is none in ProjectForge, the one in L&P matters for tickets), `abbreviation` (the nickname
+ * in ProjectForge isn't the abbreviation of L&P) and `reference_cost_center` (the Kost1 of an employee isn't among
+ * the cost centers sent).
  */
 data class LanesAndPlanesUsersRequest(val users: List<LanesAndPlanesUser>)
 
@@ -38,19 +41,12 @@ data class LanesAndPlanesUser(
     val ident: String? = null,
     @param:JsonProperty("first_name")
     val firstName: String,
-    /** Sent empty for the employees (cleared in L&P): there is no middle name in ProjectForge. */
-    @param:JsonProperty("middle_name")
-    val middleName: String? = null,
     @param:JsonProperty("last_name")
     val lastName: String,
     /** The unique key of the user in Lanes & Planes. */
     val email: String,
-    /** The nickname of the user, sent empty if not set (so cleared in L&P). */
-    val abbreviation: String? = null,
     @param:JsonProperty("personnel_number")
     val personnelNumber: String? = null,
-    @param:JsonProperty("reference_cost_center")
-    val referenceCostCenter: String? = null,
     /** The account of the employee (number of the DATEV account). */
     @param:JsonProperty("creditor_account")
     val creditorAccount: String? = null,

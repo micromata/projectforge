@@ -583,6 +583,94 @@ Spalten sind erforderlich:
 
 Zeilen mit unbekannter Personalnummer werden als fehlerhaft markiert und übersprungen.
 
+[[lanes_and_planes]]
+=== Lanes & Planes (Reisemanagement) [since]##9.0.6##
+
+ProjectForge® überträgt die Mitarbeitenden stündlich an das Reisemanagement Lanes & Planes (L&P): Name, E-Mail,
+Personalnummer, Kreditorenkonto und die Kostenstellen und Kostenträger, auf die sie Reisekosten buchen dürfen. Die
+Übertragung ersetzt die ganze Userliste von L&P: **Ein User von L&P, der nicht mehr übertragen wird, wird dort
+deaktiviert.** Die Einstellungen stehen unter _Administration > Konfiguration_, Parameter *Lanes & Planes*; die
+technische Einrichtung beschreibt das link:/de/docs/adminguide/#lanes_and_planes[Administrationshandbuch].
+
+[[lanes_and_planes_who_is_sent]]
+==== Wer übertragen wird
+
+Alle aktiven Mitarbeitenden (_HR > Mitarbeitende_: kein Austrittsdatum in der Vergangenheit, User weder deaktiviert
+noch gelöscht) mit Vorname, Nachname und E-Mail, und je nach Einstellung:
+
+* *Nur Mitarbeitende mit Personalnummer* [since]##9.2.20##: Mitarbeitende ohne Personalnummer (z. B. Freelancer
+  oder Aushilfen) werden nicht übertragen.
+* *Nur Mitarbeitende mit Kost1* [since]##9.2.20##: Mitarbeitende ohne aktive Kost1 werden nicht übertragen.
+
+Ebenfalls nicht übertragen: Mitarbeitende, deren E-Mail schon die anderer Mitarbeitender oder eines weiteren Users
+ist. Alle nicht übertragenen Mitarbeitenden stehen mit dem Grund im Log (Warnung).
+
+[[lanes_and_planes_new_employee]]
+==== Neue Mitarbeitende bekommen Zugang zu Lanes & Planes
+
+. Die Mitarbeitenden unter _HR > Mitarbeitende_ mit Eintrittsdatum, *Personalnummer* und *Kost1* (beide Pflicht,
+  wenn in den Einstellungen gesetzt) und dem *Kreditorenkonto* anlegen (DATEV-Konto für die Reisekosten; ohne
+  bleibt das Kreditorenkonto in L&P leer).
+. Der User braucht Vorname, Nachname und E-Mail. Die E-Mail ist der einzige Schlüssel eines Users in L&P und
+  sollte daher die endgültige sein.
+. Die Kostenträger ergeben sich aus den Zeitberichtsrechten (siehe unten): den User in die Gruppen seiner Projekte
+  aufnehmen.
+. Die nächste Übertragung (spätestens eine Stunde später) legt den User in L&P mit der Standardrolle (Reisender)
+  und ohne Reisemanager an. Rollen, Reisemanager und Reiserichtliniengruppen werden in L&P vergeben.
+
+[[lanes_and_planes_leaving_employee]]
+==== Ausscheidende Mitarbeitende
+
+Mitarbeitende werden bis einschließlich zum Austrittsdatum übertragen. Danach, oder sobald der User deaktiviert ist,
+deaktiviert die nächste Übertragung den User in L&P. Wer in L&P für andere zuständig ist (Admin, Buchhaltung,
+Reisemanager anderer User), muss diese Zuständigkeiten vorher in L&P abgeben: Sonst lehnt L&P die ganze
+Übertragung ab, und kein User wird mehr aktualisiert.
+
+[[lanes_and_planes_changed_email]]
+==== Geänderte E-Mail-Adresse
+
+L&P erkennt einen User nur an der E-Mail. ProjectForge® speichert deshalb die E-Mail, die L&P kennt, je
+Mitarbeitender (Einstellung *E-Mails in Lanes & Planes*, von jeder Übertragung ergänzt) und überträgt weiter
+diese, auch wenn sich die E-Mail in ProjectForge® ändert (z. B. nach einer Heirat). Soll sich die E-Mail in L&P
+ändern:
+
+. Die E-Mail in L&P von Hand ändern.
+. Danach den Eintrag der Mitarbeitenden in *E-Mails in Lanes & Planes* ändern.
+
+In umgekehrter Reihenfolge würde L&P den User deaktivieren und neu anlegen.
+
+[[lanes_and_planes_cost_centers_and_units]]
+==== Kostenstellen und Kostenträger
+
+* *Kostenstellen* (Kost1): die *Allgemeinen Kost1* der Einstellungen, für alle User gleich.
+* *Kostenträger* (Kost2): die *Allgemeinen Kost2* der Einstellungen für alle User, dazu die Kost2, auf die der User
+  Zeitberichte buchen darf (die Gruppen des Users haben das Recht, eigene Zeitberichte auf das Strukturelement zu
+  buchen, das bebuchbar ist und die Kost2 hat), eingeschränkt auf die *Muster der bebuchbaren Kost2* (z. B. nur
+  die Kost2-Arten für Reisekosten). Ein neues Projekt eines Users kommt so ohne weiteres Zutun in L&P an.
+* Nummern werden ohne Punkte übertragen (für den DATEV-Export von L&P). Der Name einer Kost2 besteht aus Nummer,
+  Projekt und Kost2-Art.
+* L&P erlaubt einen Namen nur einmal (auch gelöschte Einträge zählen). Eine Kostenstelle oder ein Kostenträger, der
+  in L&P von Hand angelegt wird, muss deshalb mit seinem genauen Namen (vorne die Nummer ohne Punkte) unter
+  *Bestehende Namen in Lanes & Planes* eingetragen werden: ProjectForge® überträgt ihn dann mit diesem Namen. Die
+  Namen aus dem User-Export (CSV) von L&P übernehmen, nicht von der Webseite kopieren, die doppelte Leerzeichen
+  verschluckt.
+* In L&P nicht „Allen Nutzern zuordnen“ verwenden: Die nächste Übertragung macht es rückgängig.
+
+[[lanes_and_planes_kept]]
+==== In Lanes & Planes gepflegt
+
+ProjectForge® überträgt nicht und ändert daher nicht: Rollen, Reisemanager, Reiserichtliniengruppen,
+Vertretungen, das Firmen-Kreditorenkonto, Mittelnamen und Kürzel. Eine in ProjectForge® entfernte Personalnummer
+oder ein entferntes Kreditorenkonto bleibt in L&P stehen und muss dort von Hand entfernt werden.
+
+[[lanes_and_planes_additional_users]]
+==== User, die keine Mitarbeitenden sind
+
+User von L&P, die keine Mitarbeitenden sind (z. B. eine externe Buchhaltung), werden unter *Weitere User (keine
+Mitarbeitenden)* eingetragen, sonst würde die Übertragung sie deaktivieren. Sie werden nur mit Name und E-Mail
+übertragen. Der Service-Admin von L&P und die Gastprofile werden von der Übertragung nicht berührt und nicht
+eingetragen.
+
 [[address_book]]
 == Adressbuch
 

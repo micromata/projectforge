@@ -532,7 +532,7 @@
         },
         "lanesAndPlanes": {
           "_": "Lanes & Planes",
-          "description": "Einstellungen der Übertragung der Mitarbeitenden an das Reisemanagement Lanes & Planes: die Rechnungsprofil-IDs, die allgemeinen Kost1, die allen Usern als Kostenstellen übertragen werden, die allgemeinen Kost2, die allen Usern als Kostenträger übertragen werden, die Muster der Kost2, die den Usern übertragen werden, die sie bebuchen dürfen, die weiteren User, die keine Mitarbeitenden sind, die Namen der in Lanes & Planes schon bestehenden Kostenstellen und Kostenträger und die E-Mails der Mitarbeitenden in Lanes & Planes. Die technischen Einstellungen (Aktivierung, API-Key, Probelauf) stehen in projectforge.properties."
+          "description": "Einstellungen der Übertragung der Mitarbeitenden an das Reisemanagement Lanes & Planes: die Rechnungsprofil-IDs, die allgemeinen Kost1, die allen Usern als Kostenstellen übertragen werden, die allgemeinen Kost2, die allen Usern als Kostenträger übertragen werden, die Muster der Kost2, die den Usern übertragen werden, die sie bebuchen dürfen, die weiteren User, die keine Mitarbeitenden sind, die Namen der in Lanes & Planes schon bestehenden Kostenstellen und Kostenträger, die E-Mails der Mitarbeitenden in Lanes & Planes und ob nur Mitarbeitende mit Personalnummer oder Kost1 übertragen werden. Die technischen Einstellungen (Aktivierung, API-Key, Probelauf) stehen in projectforge.properties."
         },
         "messageOfTheDay": {
           "_": "Meldung des Tages",
@@ -3432,7 +3432,17 @@
         "text": "Text"
       },
       "remove": "{arg0} entfernen",
+      "requireKost1": {
+        "_": "Nur Mitarbeitende mit Kost1",
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne aktive Kost1 (Bearbeitungsseite der Mitarbeitenden) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert."
+      },
+      "requireStaffNumber": {
+        "_": "Nur Mitarbeitende mit Personalnummer",
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne Personalnummer (z. B. Freelancer oder Aushilfen) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert."
+      },
       "summary": "{arg0} allgemeine Kost1 · {arg1} allgemeine Kost2 · {arg2} Muster · {arg3} weitere User · {arg4} bestehende Namen · {arg5} E-Mails in Lanes & Planes",
+      "summaryRequireKost1": "Nur mit Kost1",
+      "summaryRequireStaffNumber": "Nur mit Personalnummer",
       "textHint": "Ein Eintrag pro Zeile oder durch Komma oder Semikolon getrennt, z. B. aus einer CSV-Datei eingefügt.",
       "userEmails": {
         "_": "E-Mails in Lanes & Planes",

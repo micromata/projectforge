@@ -106,6 +106,18 @@ open class LanesAndPlanesPayloadBuilder {
                     skipped++
                     return@mapNotNull null
                 }
+                if (settings.requireStaffNumber && employee.staffNumber.isNullOrBlank()) {
+                    log.warn { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no staff number (required by the configuration 'lanesAndPlanes')." }
+                    skipped++
+                    return@mapNotNull null
+                }
+                if (settings.requireKost1 &&
+                    kostCache.getKost1(employee.kost1?.id)?.let { LanesAndPlanesSettings.isActive(it) } != true
+                ) {
+                    log.warn { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no active Kost1 (required by the configuration 'lanesAndPlanes')." }
+                    skipped++
+                    return@mapNotNull null
+                }
                 val lowerEmail = email.lowercase()
                 if (lowerEmail in reservedEmails && reservedEmails[lowerEmail] != user.id) {
                     val owner = reservedEmails[lowerEmail]?.let { "user #$it" } ?: "an additional user"
@@ -155,8 +167,7 @@ open class LanesAndPlanesPayloadBuilder {
     }
 
     /**
-     * Only name, email and invoice profiles: ident, middle name, abbreviation, personnel number, cost centers etc.
-     * aren't sent, so they are
+     * Only name, email and invoice profiles: ident, personnel number, cost centers etc. aren't sent, so they are
      * kept as maintained in Lanes & Planes.
      */
     internal fun createAdditionalUser(
@@ -222,14 +233,9 @@ open class LanesAndPlanesPayloadBuilder {
         return LanesAndPlanesUser(
             ident = "${user.id}",
             firstName = user.firstname!!.trim(),
-            middleName = "",
             lastName = user.lastname!!.trim(),
             email = email,
-            abbreviation = user.nickname?.trim() ?: "",
             personnelNumber = employee.staffNumber?.trim()?.takeIf { it.isNotEmpty() },
-            referenceCostCenter = kostCache.getKost1(employee.kost1?.id)?.let {
-                KostFormatter.instance.formatKost1(it, KostFormatter.FormatType.NUMBER)
-            },
             creditorAccount = kontoCache.getKontoIfNotInitialized(employee.konto)?.nummer?.toString(),
             costUnits = kost2List.sortedBy { it.formattedNumber }.map { createCostObject(it, existingNames) },
             costCenters = kost1List.sortedBy { it.formattedNumber }.map { createCostObject(it, existingNames) }.ifEmpty { null },

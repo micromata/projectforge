@@ -80,6 +80,16 @@ class LanesAndPlanesSettings(
      * email, change it in L&P by hand first, then here.
      */
     var userEmails: List<UserEmail> = emptyList(),
+    /**
+     * Only employees with a staff number are sent (e.g. no freelancers or temporary staff without one). Users of
+     * L&P who aren't sent anymore are deactivated there.
+     */
+    var requireStaffNumber: Boolean = false,
+    /**
+     * Only employees with an active Kost1 are sent (the Kost1 itself isn't sent). Users of L&P who aren't sent
+     * anymore are deactivated there.
+     */
+    var requireKost1: Boolean = false,
 ) {
     /** A user sent as is: only the name, the email and the invoice profiles, everything else is kept in L&P. */
     class AdditionalUser(
@@ -266,6 +276,8 @@ class LanesAndPlanesSettings(
         const val ADDITIONAL_USERS = "additionalUsers"
         const val EXISTING_COST_OBJECTS = "existingCostObjects"
         const val USER_EMAILS = "userEmails"
+        const val REQUIRE_STAFF_NUMBER = "requireStaffNumber"
+        const val REQUIRE_KOST1 = "requireKost1"
 
         /** The i18n prefix of the labels of the fields, see [Error.field]. */
         const val I18N_PREFIX = "lanesAndPlanes.config"

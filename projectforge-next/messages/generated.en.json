@@ -532,7 +532,7 @@
         },
         "lanesAndPlanes": {
           "_": "Lanes & Planes",
-          "description": "Settings of the push of the employees to the travel management Lanes & Planes: the invoice profile ids, the general Kost1 sent to all users as cost centers, the general Kost2 sent to all users as cost units, the patterns of the Kost2 sent to the users who may book them, the additional users who aren't employees, the names of the cost centers and cost units already existing in Lanes & Planes and the emails of the employees in Lanes & Planes. The technical settings (activation, API key, dry run) are in projectforge.properties."
+          "description": "Settings of the push of the employees to the travel management Lanes & Planes: the invoice profile ids, the general Kost1 sent to all users as cost centers, the general Kost2 sent to all users as cost units, the patterns of the Kost2 sent to the users who may book them, the additional users who aren't employees, the names of the cost centers and cost units already existing in Lanes & Planes, the emails of the employees in Lanes & Planes and whether only employees with a staff number or a Kost1 are sent. The technical settings (activation, API key, dry run) are in projectforge.properties."
         },
         "messageOfTheDay": {
           "_": "Message of the day",
@@ -3432,7 +3432,17 @@
         "text": "Text"
       },
       "remove": "Remove {arg0}",
+      "requireKost1": {
+        "_": "Only employees with a Kost1",
+        "tooltip": "If set, employees without an active Kost1 (employee edit page) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+      },
+      "requireStaffNumber": {
+        "_": "Only employees with a staff number",
+        "tooltip": "If set, employees without a staff number (e.g. freelancers or temporary staff) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+      },
       "summary": "{arg0} general Kost1 · {arg1} general Kost2 · {arg2} patterns · {arg3} additional users · {arg4} existing names · {arg5} emails in Lanes & Planes",
+      "summaryRequireKost1": "Only with Kost1",
+      "summaryRequireStaffNumber": "Only with staff number",
       "textHint": "One entry per line, or separated by commas or semicolons, e.g. pasted from a CSV file.",
       "userEmails": {
         "_": "Emails in Lanes & Planes",

@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "en": "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1. The user guide describes what to do for new and leaving employees.",
+  "de": "Lanes & Planes: Mittelnamen, Kürzel und Referenzkostenstellen werden nicht mehr übertragen, die in Lanes & Planes gepflegten Werte bleiben erhalten. Neue Einstellungen: nur Mitarbeitende mit Personalnummer oder mit Kost1 übertragen. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist."
+}
