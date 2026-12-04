@@ -612,7 +612,9 @@ ist. Alle nicht übertragenen Mitarbeitenden stehen mit dem Grund im Log (Warnun
   wenn in den Einstellungen gesetzt) und dem *Kreditorenkonto* anlegen (DATEV-Konto für die Reisekosten; ohne
   bleibt das Kreditorenkonto in L&P leer).
 . Der User braucht Vorname, Nachname und E-Mail. Die E-Mail ist der einzige Schlüssel eines Users in L&P und
-  sollte daher die endgültige sein.
+  sollte daher die endgültige sein. Tickets brauchen den Namen wie im Pass: als *Vorname* alle Vornamen wie im
+  Pass eintragen (z. B. „Anna Maria“), den Namen, mit dem die Person angesprochen wird, als *Rufname* (z. B. „Maria“). Einen Mittelnamen gibt es in
+  ProjectForge® nicht, er gehört zum Vornamen.
 . Die Kostenträger ergeben sich aus den Zeitberichtsrechten (siehe unten): den User in die Gruppen seiner Projekte
   aufnehmen.
 . Die nächste Übertragung (spätestens eine Stunde später) legt den User in L&P mit der Standardrolle (Reisender)
@@ -660,7 +662,9 @@ In umgekehrter Reihenfolge würde L&P den User deaktivieren und neu anlegen.
 ==== In Lanes & Planes gepflegt
 
 ProjectForge® überträgt nicht und ändert daher nicht: Rollen, Reisemanager, Reiserichtliniengruppen,
-Vertretungen, das Firmen-Kreditorenkonto, Mittelnamen und Kürzel. Eine in ProjectForge® entfernte Personalnummer
+Vertretungen, das Firmen-Kreditorenkonto, Mittelnamen und Kürzel. Ein Mittelname in L&P steht hinter dem Vornamen
+aus ProjectForge®: Enthält der Vorname in ProjectForge® ihn schon (z. B. „Max Peter“), den Mittelnamen in L&P
+entfernen und dort den ganzen Vornamen eintragen. Eine in ProjectForge® entfernte Personalnummer
 oder ein entferntes Kreditorenkonto bleibt in L&P stehen und muss dort von Hand entfernt werden.
 
 [[lanes_and_planes_additional_users]]
