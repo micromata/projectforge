@@ -128,6 +128,7 @@
     "copyright": "©{years} by Micromata GmbH",
     "company": "www.projectforge.org",
     "changelog": "Changelogs",
+    "help": "Help (user guide)",
     "version": "Version {version}, {buildDate}"
   },
   "select": {
