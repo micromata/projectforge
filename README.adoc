@@ -58,6 +58,7 @@ My account on the iPad
   and the https://projectforge.org/docs/adminguide/[admin guide].
 * https://projectforge.org/docs/development/[Development guide]: architecture, backend, REST API, frontend, plugins, tests.
 * link:dev-docs/README.md[dev-docs]: reference notes and plans for developers.
+* link:CONTRIBUTING.md[Contributing]: how to report issues and submit pull requests.
 * link:changelog/changelog.json[Changelog] and the documentation of the plugins in link:doc[doc].
 
 == Installation
