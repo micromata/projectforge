@@ -5,6 +5,7 @@
       "**Statistics** of time sheets and orders",
       "**Fiscal year** with its own start month",
       "**CVE-Pilot**: server script, kernel CVEs, status per library",
+      "**Mobile app 1.3.0**: availability tab, back button, Android push",
       "Outdated pages after an update can no longer save"
     ],
     "de": [
@@ -12,6 +13,7 @@
       "**Statistik** der Zeitberichte und Aufträge",
       "**Geschäftsjahr** mit eigenem Beginnmonat",
       "**CVE-Pilot**: Server-Script, Kernel-CVEs, Status je Bibliothek",
+      "**Mobile App 1.3.0**: Reiter Verfügbarkeit, Zurück-Button, Android-Push",
       "Veraltete Seiten nach einem Update können nicht mehr speichern"
     ]
   },
@@ -23,8 +25,9 @@
       "**Fiscal year:** a configurable start month; forecast, contribution margin and reporting start with the current fiscal year, the list filters have the period \"Fiscal year\". Default January, nothing changes.",
       "**CVE-Pilot:** a script delivered by the server uploads the packages of Debian and Ubuntu servers and their containers from cron; the kernel CVEs of Debian and Ubuntu are matched; the status of all open findings of a library is set at once; API keys may read the results, also as a pipeline gate.",
       "**Chart dashboards:** in \"Arrange\" a chart is placed freely on the grid and resized at its edges.",
+      "**Mobile app 1.3.0:** a new tab \"Availability\" shows the absences of chosen persons and groups over the next weeks; back and forward buttons in the pages and the chat; business cards in the address book, with social media profiles; push messages on Android too (Firebase, `projectforge.push.fcm.*`); failed pages are retried automatically.",
       "**Invoice template:** prints order number, cost center and contact person of the buyer and the actual VAT rate; the guides describe your own template, with samples for download.",
-      "**Fixes:** a page opened before an update asks for a reload instead of saving without the new fields; umlauts in chat notifications of the app are shown correctly."
+      "**Fixes:** a page opened before an update asks for a reload instead of saving without the new fields; umlauts in chat notifications of the app are shown correctly; passkeys are set up in the browser of the device."
     ],
     "de": [
       "**API-Schlüssel:** in „Mein Zugang“ für Skripte und andere Anwendungen, die die neue API (/api/v1) nutzen, mit Ablaufdatum, ausgewählten Berechtigungen und optional IP-Adressen; nie mehr Rechte als der Benutzer, angelegt mit zweitem Faktor. Die Administration sieht und widerruft die Schlüssel aller Benutzer.",
@@ -33,8 +36,9 @@
       "**Geschäftsjahr:** ein konfigurierbarer Beginnmonat; Forecast, Deckungsbeitrag und Reporting beginnen mit dem aktuellen Geschäftsjahr, die Listenfilter haben den Zeitraum „Geschäftsjahr“. Standard Januar, es ändert sich nichts.",
       "**CVE-Pilot:** Ein vom Server ausgeliefertes Script lädt die Pakete von Debian- und Ubuntu-Servern und ihren Containern per Cron hoch; die Kernel-CVEs von Debian und Ubuntu werden abgeglichen; der Status aller offenen Findings einer Bibliothek wird auf einmal gesetzt; API-Keys dürfen die Ergebnisse lesen, auch als Gate einer Pipeline.",
       "**Diagramm-Dashboards:** Unter „Anordnen“ wird ein Diagramm frei im Raster platziert und an seinen Rändern in der Größe geändert.",
+      "**Mobile App 1.3.0:** Ein neuer Reiter „Verfügbarkeit“ zeigt die Abwesenheiten ausgewählter Personen und Gruppen der nächsten Wochen; Zurück- und Vorwärts-Buttons in den Seiten und im Chat; Visitenkarten im Adressbuch, mit Social-Media-Profilen; Push-Nachrichten auch unter Android (Firebase, `projectforge.push.fcm.*`); fehlgeschlagene Seiten werden automatisch neu geladen.",
       "**Rechnungsvorlage:** druckt Bestellnummer, Kostenstelle und Ansprechperson des Käufers und den tatsächlichen Umsatzsteuersatz; die Handbücher beschreiben eine eigene Vorlage, mit Beispielen zum Download.",
-      "**Fehlerbehebungen:** Eine vor einem Update geöffnete Seite fordert zum Neuladen auf, statt ohne die neuen Felder zu speichern; Umlaute in Chat-Benachrichtigungen der App werden richtig angezeigt."
+      "**Fehlerbehebungen:** Eine vor einem Update geöffnete Seite fordert zum Neuladen auf, statt ohne die neuen Felder zu speichern; Umlaute in Chat-Benachrichtigungen der App werden richtig angezeigt; Passkeys werden im Browser des Geräts eingerichtet."
     ]
   }
 }
