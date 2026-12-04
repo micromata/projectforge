@@ -50,7 +50,7 @@ abstract class AbstractRechnungsStatistik<T : AbstractRechnungDO?> : Serializabl
         protected set
 
     /**
-     * Gross sum of the planned invoices ([RechnungInfo.isPlanned]). They count in no other sum (not issued yet),
+     * Net sum of the planned invoices ([RechnungInfo.isPlanned]). They count in no other sum (not issued yet),
      * this one only shows what is still to come.
      */
     var geplant: BigDecimal = BigDecimal.ZERO
@@ -120,7 +120,7 @@ abstract class AbstractRechnungsStatistik<T : AbstractRechnungDO?> : Serializabl
             // Not issued yet, so no revenue (same as RechnungDO.isValid): only the separate planned sum.
             geplant = add(
                 geplant,
-                convertToSystemCurrency(invoiceRef, rechnungInfo.grossSum, rechnungCurrency, systemCurrency, validAtDate),
+                convertToSystemCurrency(invoiceRef, rechnungInfo.netSum, rechnungCurrency, systemCurrency, validAtDate),
             )
             return
         }

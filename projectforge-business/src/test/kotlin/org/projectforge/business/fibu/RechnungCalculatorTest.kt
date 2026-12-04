@@ -205,7 +205,7 @@ class RechnungCalculatorTest : AbstractTestBase() {
         assertEquals(0, BigDecimal.ZERO.compareTo(statistics.brutto), "brutto")
         assertEquals(0, BigDecimal.ZERO.compareTo(statistics.offen), "offen")
         assertEquals(0, BigDecimal.ZERO.compareTo(statistics.ueberfaellig), "ueberfaellig")
-        assertEquals(0, BigDecimal("119").compareTo(statistics.geplant), "geplant")
+        assertEquals(0, BigDecimal("100").compareTo(statistics.geplant), "geplant")
         RechnungDO().also { invoice ->
             invoice.addPosition(createPositionInfo("1", "100", "0.19"))
             invoice.status = RechnungStatus.GESTELLT
@@ -213,7 +213,7 @@ class RechnungCalculatorTest : AbstractTestBase() {
         }
         assertEquals(1, statistics.counter, "counter")
         assertEquals(0, BigDecimal("100").compareTo(statistics.netto), "netto")
-        assertEquals(0, BigDecimal("119").compareTo(statistics.geplant), "geplant")
+        assertEquals(0, BigDecimal("100").compareTo(statistics.geplant), "geplant")
     }
 
     @Test

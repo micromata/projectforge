@@ -1,0 +1,5 @@
+{
+  "type": "changed",
+  "en": "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross).",
+  "de": "Ausgangsrechnungsliste: Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme (bisher brutto)."
+}
