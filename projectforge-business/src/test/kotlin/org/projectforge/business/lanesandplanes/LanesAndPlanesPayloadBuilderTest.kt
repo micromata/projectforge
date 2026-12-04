@@ -245,6 +245,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             val required = idents(settings)
             Assertions.assertTrue("${withStaffNumber.id}" in required)
             Assertions.assertFalse("${withoutStaffNumber.id}" in required, "Without staff number: skipped.")
+            assertExcludedNotSkipped(settings) { it.requireStaffNumber = false }
             null
         }
     }
@@ -270,6 +271,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             Assertions.assertTrue("${withKost1.id}" in required)
             Assertions.assertFalse("${endedKost1.id}" in required, "Kost1 not active: skipped.")
             Assertions.assertFalse("${withoutKost1.id}" in required, "Without Kost1: skipped.")
+            assertExcludedNotSkipped(settings) { it.requireKost1 = false }
             null
         }
     }
@@ -297,6 +299,15 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
         )
         val unzipped = GZIPInputStream(LanesAndPlanesSyncService.gzip(json).inputStream()).readBytes().toString(Charsets.UTF_8)
         Assertions.assertEquals(json, unzipped)
+    }
+
+    /** Left out by a rule of [settings]: counted as excluded, not as skipped (no errors of the push). */
+    private fun assertExcludedNotSkipped(settings: LanesAndPlanesSettings, withoutRule: (LanesAndPlanesSettings) -> Unit) {
+        val withRule = payloadBuilder.build(settings)
+        withoutRule(settings)
+        val without = payloadBuilder.build(settings)
+        Assertions.assertTrue(withRule.excludedUsers > without.excludedUsers, "Left out by the rule: excluded.")
+        Assertions.assertEquals(without.skippedUsers, withRule.skippedUsers, "Not counted as errors of the push.")
     }
 
     private fun addEmployee(username: String, email: String, staffNumber: String? = null, kost1: Kost1DO? = null): PFUserDO {

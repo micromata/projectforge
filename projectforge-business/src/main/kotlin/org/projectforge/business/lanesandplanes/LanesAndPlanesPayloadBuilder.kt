@@ -48,12 +48,17 @@ private val log = KotlinLogging.logger {}
 /**
  * Builds the user list for Lanes & Planes: every active employee with an email, with the general Kost1 as cost
  * centers, the general Kost2 and the Kost2 the user may book time sheets on (restricted by the patterns of
- * [LanesAndPlanesSettings]) as cost units, the Kost1 of the employee as reference cost center and the account of
- * the employee as creditor account. Plus the additional users of the settings (no employees).
+ * [LanesAndPlanesSettings]) as cost units and the account of the employee as creditor account. With the rules of
+ * the settings only employees with a staff number and/or an active Kost1 (the Kost1 itself isn't sent). Plus the
+ * additional users of the settings (no employees).
  */
 @Service
 open class LanesAndPlanesPayloadBuilder {
     /**
+     * @param skippedUsers Employees and additional users not sent because of a problem (name or email missing, email
+     * used twice): errors of the push.
+     * @param excludedUsers Employees not sent on purpose, by the rules of the settings (no staff number, no active
+     * Kost1): no errors.
      * @param newUserEmails The emails of the sent employees without an entry in [LanesAndPlanesSettings.userEmails]
      * by user id: stored there after a successful push, so they are kept, if the email changes in ProjectForge.
      * @param differingEmails The number of employees sent with an email of the settings differing from the one
@@ -62,6 +67,7 @@ open class LanesAndPlanesPayloadBuilder {
     class Result(
         val request: LanesAndPlanesUsersRequest,
         val skippedUsers: Int,
+        val excludedUsers: Int = 0,
         val newUserEmails: Map<Long, String> = emptyMap(),
         val differingEmails: Int = 0,
     )
@@ -89,6 +95,8 @@ open class LanesAndPlanesPayloadBuilder {
 
     open fun build(settings: LanesAndPlanesSettings): Result {
         var skipped = 0
+        var excludedByStaffNumber = 0
+        var excludedByKost1 = 0
         val emails = mutableSetOf<String>()
         val emailsByUserId = settings.emailsByUserId
         // The emails of the settings belong to their users (sent or not, e.g. a former employee) and the ones of the
@@ -107,15 +115,15 @@ open class LanesAndPlanesPayloadBuilder {
                     return@mapNotNull null
                 }
                 if (settings.requireStaffNumber && employee.staffNumber.isNullOrBlank()) {
-                    log.warn { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no staff number (required by the configuration 'lanesAndPlanes')." }
-                    skipped++
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no staff number (required by the configuration 'lanesAndPlanes')." }
+                    excludedByStaffNumber++
                     return@mapNotNull null
                 }
                 if (settings.requireKost1 &&
                     kostCache.getKost1(employee.kost1?.id)?.let { LanesAndPlanesSettings.isActive(it) } != true
                 ) {
-                    log.warn { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no active Kost1 (required by the configuration 'lanesAndPlanes')." }
-                    skipped++
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no active Kost1 (required by the configuration 'lanesAndPlanes')." }
+                    excludedByKost1++
                     return@mapNotNull null
                 }
                 val lowerEmail = email.lowercase()
@@ -132,6 +140,12 @@ open class LanesAndPlanesPayloadBuilder {
                 }
                 Triple(employee, user, email)
             }
+        if (excludedByStaffNumber + excludedByKost1 > 0) {
+            log.info {
+                "Lanes & Planes: employees not sent by the rules of the configuration 'lanesAndPlanes': " +
+                        "$excludedByStaffNumber without staff number, $excludedByKost1 without active Kost1."
+            }
+        }
         val generalKost1 = getGeneralKost1(settings.generalKost1Numbers)
         val generalKost2 = getGeneralKost2(settings.generalKost2Numbers)
         val kost2ByUser = getBookableKost2(employees.map { it.second }, settings.kost2PatternGroups)
@@ -161,6 +175,7 @@ open class LanesAndPlanesPayloadBuilder {
         return Result(
             LanesAndPlanesUsersRequest((users + additionalUsers).sortedBy { it.email.lowercase() }),
             skipped,
+            excludedByStaffNumber + excludedByKost1,
             newUserEmails,
             differingEmails,
         )

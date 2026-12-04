@@ -124,6 +124,8 @@ open class LanesAndPlanesSyncService(
                             "${users.count { it.creditorAccount != null }} with creditor account, " +
                             "${users.sumOf { countExisting(it, settings) }} cost objects with an existing L&P name, " +
                             "${settings.additionalUserList.size} additional users, " +
+                            "${result.skippedUsers} skipped (see warnings), " +
+                            "${result.excludedUsers} not sent by the rules (staff number, Kost1), " +
                             "${result.differingEmails} with an L&P email differing from ProjectForge, " +
                             "${result.newUserEmails.size} emails to be stored in the configuration, " +
                             "written to ${file.absolutePath}, nothing sent."

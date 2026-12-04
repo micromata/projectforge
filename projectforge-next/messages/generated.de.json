@@ -3434,11 +3434,11 @@
       "remove": "{arg0} entfernen",
       "requireKost1": {
         "_": "Nur Mitarbeitende mit Kost1",
-        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne aktive Kost1 (Bearbeitungsseite der Mitarbeitenden) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert."
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne aktive Kost1 (Bearbeitungsseite der Mitarbeitenden) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert. Fallen dadurch auf einmal viele User weg, wird die Übertragung abgelehnt (Schutz gegen verlorene User): bitte an die Administration wenden."
       },
       "requireStaffNumber": {
         "_": "Nur Mitarbeitende mit Personalnummer",
-        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne Personalnummer (z. B. Freelancer oder Aushilfen) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert."
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne Personalnummer (z. B. Freelancer oder Aushilfen) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert. Fallen dadurch auf einmal viele User weg, wird die Übertragung abgelehnt (Schutz gegen verlorene User): bitte an die Administration wenden."
       },
       "summary": "{arg0} allgemeine Kost1 · {arg1} allgemeine Kost2 · {arg2} Muster · {arg3} weitere User · {arg4} bestehende Namen · {arg5} E-Mails in Lanes & Planes",
       "summaryRequireKost1": "Nur mit Kost1",

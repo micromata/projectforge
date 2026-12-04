@@ -3434,11 +3434,11 @@
       "remove": "Remove {arg0}",
       "requireKost1": {
         "_": "Only employees with a Kost1",
-        "tooltip": "If set, employees without an active Kost1 (employee edit page) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+        "tooltip": "If set, employees without an active Kost1 (employee edit page) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there. If this leaves out many users at once, the push is refused (protection against losing users): ask the administration."
       },
       "requireStaffNumber": {
         "_": "Only employees with a staff number",
-        "tooltip": "If set, employees without a staff number (e.g. freelancers or temporary staff) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+        "tooltip": "If set, employees without a staff number (e.g. freelancers or temporary staff) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there. If this leaves out many users at once, the push is refused (protection against losing users): ask the administration."
       },
       "summary": "{arg0} general Kost1 · {arg1} general Kost2 · {arg2} patterns · {arg3} additional users · {arg4} existing names · {arg5} emails in Lanes & Planes",
       "summaryRequireKost1": "Only with Kost1",
