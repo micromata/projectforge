@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.projectforge.framework.configuration.ConfigurationRenamedProperties
+import java.io.File
 
 /**
  * Guards the format of the bundled application.properties, which is the source of the properties editor (see its
@@ -142,6 +144,32 @@ class ApplicationPropertiesMetadataTest {
             PropertiesMetadata.sortListEntries(keys) { it },
         )
         assertEquals(listOf("b", "a"), PropertiesMetadata.sortListEntries(listOf("b", "a")) { it })
+    }
+
+    /**
+     * A key read by the code (`@Value("\${projectforge.…}")`) but missing in application.properties isn't offered by
+     * the properties editor, and once set by hand it is shown as no longer used.
+     */
+    @Test
+    fun `keys read by the code are known`() {
+        val root = File("..").canonicalFile
+        val sourceDirs = (root.listFiles().orEmpty().toList() + File(root, "plugins").listFiles().orEmpty())
+            .map { File(it, "src/main") }.filter { it.isDirectory }
+        assertTrue(sourceDirs.any { it.path.contains("projectforge-business") }, "Sources not found below $root.")
+        val keyRegex = Regex("""\$\{(projectforge\.[A-Za-z0-9._\-]+)""")
+        // Former keys, still read for a warning or by the start-up guard of the former JCR.
+        val legacy = ConfigurationRenamedProperties.RENAMED.keys + ConfigurationRenamedProperties.OBSOLETE +
+            ConfigurationRenamedProperties.LEGACY_JCR_GUARD
+        val metadata = PropertiesMetadata.instance
+        val unknown = sourceDirs.asSequence()
+            .flatMap { dir -> dir.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java") } }
+            .flatMap { file ->
+                file.readLines().filter { !it.trimStart().startsWith("//") }
+                    .flatMap { line -> keyRegex.findAll(line).map { it.groupValues[1] } }
+            }
+            .filter { it !in legacy && metadata.statusOf(it) == PropertiesMetadata.KeyStatus.OBSOLETE }
+            .toSortedSet()
+        assertTrue(unknown.isEmpty(), "Keys read by the code, missing in application.properties: $unknown")
     }
 
     private fun readResource(path: String): String =
