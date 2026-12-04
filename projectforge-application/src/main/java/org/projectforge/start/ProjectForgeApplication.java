@@ -33,7 +33,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.tomcat.ConnectorStartFailedException;
 import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
-import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.File;
 import java.util.Arrays;
@@ -54,8 +53,6 @@ public class ProjectForgeApplication {
 
   private static final String[] DIR_NAMES = {"ProjectForge", "Projectforge", "projectforge"};
 
-  private static ConfigurableApplicationContext context;
-
   public static void main(String[] args) {
     // Find application home or start the setup wizard, if not found:
     File baseDir = new ProjectForgeHomeFinder().findAndEnsureAppHomeDir();
@@ -68,8 +65,7 @@ public class ProjectForgeApplication {
     try {
       final SpringApplication app = new SpringApplication(ProjectForgeApplication.class);
       app.addListeners(new ProjectForgeStartupListener(baseDir));
-      context = app.run(args);
-      ProjectForgeApp.setSpringApplicationRunContext(context, ProjectForgeApplication.class);
+      app.run(args);
     } catch (Exception ex) {
       log.error("Exception while running application: " + ex.getMessage(), ex);
       Throwable cause = ex;

@@ -47,7 +47,6 @@ import org.projectforge.registry.Registry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -95,10 +94,6 @@ public class ProjectForgeApp {
         return junitTestMode;
     }
 
-    private static ConfigurableApplicationContext springApplicationRunContext;
-
-    private static Class<?> springApplication;
-
     private boolean upAndRunning;
 
     private final long startTime = System.currentTimeMillis();
@@ -118,16 +113,6 @@ public class ProjectForgeApp {
     private SystemInfoCache systemInfoCache;
 
     private SystemStatus systemStatus;
-
-    /**
-     * Will be called by SpringApplication main class (ProjectForgeApplication).
-     *
-     * @param ctx The context returned by run.
-     */
-    public static void setSpringApplicationRunContext(ConfigurableApplicationContext ctx, Class<?> springApplicationClass) {
-        springApplicationRunContext = ctx;
-        springApplication = springApplicationClass;
-    }
 
     /**
      * @param configurationService Not used directly, but it has to be initialized first: it sets the directories
