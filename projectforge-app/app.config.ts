@@ -61,7 +61,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   runtimeVersion: { policy: 'fingerprint' },
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    buildNumber: '12',
+    buildNumber: '13',
     appleTeamId: 'E4Q65AC7LP',
     supportsTablet: true,
     infoPlist: {
@@ -73,7 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: ANDROID_PACKAGE,
-    versionCode: 12,
+    versionCode: 13,
     // The launcher masks the icon (circle, squircle, ...): the flames inside the safe zone, on the plate of the icon
     // (dev-docs/logo/render-logos.py).
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#111d30' },
