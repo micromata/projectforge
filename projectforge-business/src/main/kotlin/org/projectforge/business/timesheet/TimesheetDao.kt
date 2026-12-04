@@ -211,12 +211,56 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
         return selectDashboardProjection("t.id IN :ids", "ids", ids)
     }
 
+    /** One time sheet as [forEachSheetOfTasks] reads it: ids and times only. */
+    class SheetTimes(
+        val id: Long,
+        val userId: Long?,
+        val taskId: Long?,
+        val kost2Id: Long?,
+        val startTime: Date?,
+        val stopTime: Date?,
+    ) {
+        val duration: Long
+            get() = if (startTime != null && stopTime != null) stopTime.time - startTime.time else 0L
+    }
+
     /**
-     * As [selectDashboardData], but the sheets booked on the given tasks (e.g. all structure elements below an
-     * order's positions). No access check either: the caller checks every row with [hasUserSelectAccess].
+     * Calls [action] for every (not deleted) time sheet booked on the given tasks (e.g. all structure elements below an
+     * order's positions), read in pages of [pageSize] (by id), so the caller can sum them up without ever holding all
+     * of them. No access check: the caller checks them with [hasUserSelectAccess] (by task and owner).
      */
-    open fun selectDashboardDataByTaskIds(taskIds: Collection<Long>): List<TimesheetDO> {
-        return selectDashboardProjection("t.task.id IN :taskIds", "taskIds", taskIds)
+    open fun forEachSheetOfTasks(taskIds: Collection<Long>, pageSize: Int = 10_000, action: (SheetTimes) -> Unit) {
+        require(pageSize > 0) { "The page size must be positive: $pageSize" }
+        taskIds.chunked(TASK_ID_CHUNK_SIZE).forEach { chunk ->
+            var lastId = 0L
+            while (true) {
+                val page = persistenceService.executeQuery(
+                    "SELECT t.id AS id, t.user.id AS userId, t.task.id AS taskId, t.kost2.id AS kost2Id," +
+                            " t.startTime AS startTime, t.stopTime AS stopTime FROM TimesheetDO t" +
+                            " WHERE t.task.id IN :taskIds AND t.deleted = false AND t.id > :lastId ORDER BY t.id",
+                    Tuple::class.java,
+                    "taskIds" to chunk,
+                    "lastId" to lastId,
+                    maxResults = pageSize,
+                )
+                page.forEach { tuple ->
+                    action(
+                        SheetTimes(
+                            id = tuple.get("id") as Long,
+                            userId = tuple.get("userId") as Long?,
+                            taskId = tuple.get("taskId") as Long?,
+                            kost2Id = tuple.get("kost2Id") as Long?,
+                            startTime = tuple.get("startTime") as Date?,
+                            stopTime = tuple.get("stopTime") as Date?,
+                        )
+                    )
+                }
+                if (page.size < pageSize) {
+                    break
+                }
+                lastId = page.last().get("id") as Long
+            }
+        }
     }
 
     private fun selectDashboardProjection(where: String, param: String, values: Collection<Long>): List<TimesheetDO> {
@@ -1031,6 +1075,20 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
         return super.hasUserSelectAccess(user, obj, throwException)
     }
 
+    /**
+     * Whether [user] may see the time sheets of [ownerId] on [taskId], as [hasUserSelectAccess] decides for each of
+     * them: the decision depends on the owner and the task only (own sheets always, foreign ones by the finance group,
+     * the time sheet access to the task or as project manager without privacy protection), not on the times or the
+     * booking grant of a sheet. So an aggregation over many sheets checks each (task, owner) pair once.
+     */
+    open fun hasUserSelectAccess(user: PFUserDO, taskId: Long, ownerId: Long): Boolean {
+        val stub = TimesheetDO().also {
+            it.task = TaskDO().also { task -> task.id = taskId }
+            it.user = PFUserDO().also { owner -> owner.id = ownerId }
+        }
+        return hasUserSelectAccess(user, stub, false)
+    }
+
     override fun hasHistoryAccess(user: PFUserDO, obj: TimesheetDO, throwException: Boolean): Boolean {
         return hasAccess(user, obj, null, OperationType.SELECT, throwException)
     }
@@ -1306,6 +1364,9 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
     }
 
     companion object {
+        /** The task ids per query of [forEachSheetOfTasks], well below PostgreSQL's bind-parameter limit. */
+        private const val TASK_ID_CHUNK_SIZE = 1_000
+
         /**
          * Maximum allowed duration of time sheets is 14 hours.
          */

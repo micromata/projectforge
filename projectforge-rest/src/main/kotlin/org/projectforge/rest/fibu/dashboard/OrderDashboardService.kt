@@ -83,22 +83,7 @@ class OrderDashboardService {
         val poolTaskIds = positions.filter { it.status.orderState != AuftragsOrderState.LOST }.mapNotNull { it.taskId }
             .filter { taskTree.getTaskNodeById(it)?.isDeleted == false }.toSet()
         val poolOf = poolOf(poolTaskIds)
-        val user = ThreadLocalUserContext.loggedInUser!!
-        val entries = timesheetDao.selectDashboardDataByTaskIds(poolOf.keys)
-            .filter { timesheetDao.hasUserSelectAccess(user, it, false) }
-            .mapNotNull { sheet ->
-                val userId = sheet.user?.id ?: return@mapNotNull null
-                val start = sheet.startTime ?: return@mapNotNull null
-                TimesheetDashboardBuilder.Entry(
-                    userId = userId,
-                    taskId = poolOf[sheet.task?.id] ?: return@mapNotNull null,
-                    kost2Id = sheet.kost2?.id,
-                    day = PFDay.from(start).localDate,
-                    millis = sheet.duration,
-                    tag = sheet.tag,
-                    location = sheet.location,
-                )
-            }
+        val entries = entries(poolOf)
         // The pools not below another one: their sub trees together are all the pools cover.
         val taskMillis = poolTaskIds.filter { id -> ancestors(id).none { it in poolTaskIds } }
             .sumOf { (taskTree.getTaskNodeById(it)?.getDuration(taskTree, true) ?: 0L) * 1000 }
@@ -119,6 +104,42 @@ class OrderDashboardService {
         )
         return OrderDashboardBuilder(resolver(positions, poolTaskIds)).build(input)
     }
+
+    /**
+     * The visible time sheets of the pools' sub trees, summed up per pool, person, cost unit and day while they are
+     * read (page by page, see [TimesheetDao.forEachSheetOfTasks]): a position on a large project doesn't hold all of
+     * its sheets in memory. The access is checked once per task and owner ([TimesheetDao.hasUserSelectAccess]), as it
+     * depends on nothing else.
+     */
+    private fun entries(poolOf: Map<Long, Long>): List<TimesheetDashboardBuilder.Entry> {
+        val user = ThreadLocalUserContext.loggedInUser!!
+        val access = mutableMapOf<Pair<Long, Long>, Boolean>()
+        val sums = mutableMapOf<SumKey, LongArray>() // millis, count
+        timesheetDao.forEachSheetOfTasks(poolOf.keys) { sheet ->
+            val taskId = sheet.taskId ?: return@forEachSheetOfTasks
+            val ownerId = sheet.userId ?: return@forEachSheetOfTasks
+            val start = sheet.startTime ?: return@forEachSheetOfTasks
+            val pool = poolOf[taskId] ?: return@forEachSheetOfTasks
+            if (!access.getOrPut(taskId to ownerId) { timesheetDao.hasUserSelectAccess(user, taskId, ownerId) }) {
+                return@forEachSheetOfTasks
+            }
+            val sum = sums.getOrPut(SumKey(pool, ownerId, sheet.kost2Id, PFDay.from(start).localDate)) { LongArray(2) }
+            sum[0] += sheet.duration
+            sum[1]++
+        }
+        return sums.map { (key, sum) ->
+            TimesheetDashboardBuilder.Entry(
+                userId = key.userId,
+                taskId = key.pool,
+                kost2Id = key.kost2Id,
+                day = key.day,
+                millis = sum[0],
+                count = sum[1].toInt(),
+            )
+        }
+    }
+
+    private data class SumKey(val pool: Long, val userId: Long, val kost2Id: Long?, val day: LocalDate)
 
     /** Every task below the pools (and the pools themselves) by the pool it counts for: the nearest one upwards. */
     private fun poolOf(poolTaskIds: Set<Long>): Map<Long, Long> {

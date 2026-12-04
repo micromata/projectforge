@@ -24,6 +24,7 @@
 package org.projectforge.rest.fibu.dashboard
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -61,12 +62,14 @@ class OrderDashboardAccessTest : AbstractTestBase() {
     fun `refused without order access, the positions' hours with it`() {
         val prefix = "order-dashboard-"
         var orderId = 0L
+        lateinit var owner: PFUserDO
         persistenceService.runInTransaction { _ ->
             logon(getUser(TEST_ADMIN_USER))
             initTestDB.addTask(prefix + "project", "root")
             initTestDB.addTask(prefix + "design", prefix + "project")
             initTestDB.addTask(prefix + "detail", prefix + "project")
             val user = initTestDB.addUser(prefix + "user")
+            owner = user
             sheet(user, prefix + "project", 9, 10)
             sheet(user, prefix + "design", 10, 12)
             sheet(user, prefix + "detail", 12, 13)
@@ -98,6 +101,26 @@ class OrderDashboardAccessTest : AbstractTestBase() {
         assertEquals(16 * HOUR, result.budgetMillis)
         assertEquals(BigDecimal("2400.00"), result.commissionedNetSum)
         assertTrue(result.hoursComplete)
+        assertEquals(3, result.hours.count)
+
+        // Read page by page (here one sheet per page), every sheet exactly once.
+        val taskIds = listOf("project", "design", "detail").map { initTestDB.getTask(prefix + it)!!.id!! }
+        val read = mutableListOf<Long>()
+        timesheetDao.forEachSheetOfTasks(taskIds, pageSize = 1) { read.add(it.id) }
+        assertEquals(3, read.size)
+        assertEquals(read.sorted(), read.distinct().sorted())
+        // The check by task and owner answers as the check of each sheet: the owner yes, an ordinary user no.
+        val sheets = timesheetDao.selectDashboardData(read)
+        listOf(owner, getUser(TEST_USER), getUser(TEST_FINANCE_USER)).forEach { reader ->
+            sheets.forEach { sheet ->
+                assertEquals(
+                    timesheetDao.hasUserSelectAccess(reader, sheet, false),
+                    timesheetDao.hasUserSelectAccess(reader, sheet.task!!.id!!, sheet.user!!.id!!),
+                )
+            }
+        }
+        assertTrue(timesheetDao.hasUserSelectAccess(owner, taskIds[0], owner.id!!))
+        assertFalse(timesheetDao.hasUserSelectAccess(getUser(TEST_USER), taskIds[0], owner.id!!))
 
         // The project manager of the order (its contact person) reads it too.
         logon(TEST_PROJECT_MANAGER_USER)

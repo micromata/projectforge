@@ -37,7 +37,10 @@ import java.time.temporal.ChronoUnit
  * [Resolver], so it is tested without a database (see `TimesheetEntityRest.dashboard` for the real one).
  */
 class TimesheetDashboardBuilder(private val resolver: Resolver) {
-    /** One time sheet, reduced to what is aggregated. */
+    /**
+     * One time sheet, reduced to what is aggregated, or several of them summed up beforehand (same person, task, cost
+     * unit and day: [count] sheets, see `OrderDashboardService`).
+     */
     class Entry(
         val userId: Long,
         val taskId: Long?,
@@ -47,6 +50,8 @@ class TimesheetDashboardBuilder(private val resolver: Resolver) {
         val millis: Long,
         val tag: String? = null,
         val location: String? = null,
+        /** The number of time sheets this entry stands for. */
+        val count: Int = 1,
     )
 
     /** The group of the sub-task chart a sheet belongs to. */
@@ -139,7 +144,7 @@ class TimesheetDashboardBuilder(private val resolver: Resolver) {
         val personDays = entries.map { it.userId to it.day }.distinct().size
         return TimesheetDashboard(
             totalMillis = totalMillis,
-            count = entries.size,
+            count = entries.sumOf { it.count },
             userCount = users.size,
             firstDay = firstDay,
             lastDay = lastDay,

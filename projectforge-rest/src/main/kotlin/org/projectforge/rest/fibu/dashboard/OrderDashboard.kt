@@ -37,7 +37,10 @@ import java.time.LocalDate
  * Only the time sheets the user may see are counted (each row checked, as in the time sheet list).
  */
 data class OrderDashboard(
-    /** The booked hours by person, period and position ([TimesheetDashboard.SubTaskGrouping.ORDER_POSITIONS]). */
+    /**
+     * The booked hours by person, period and position ([TimesheetDashboard.SubTaskGrouping.ORDER_POSITIONS]); no tags
+     * and locations (always empty).
+     */
     val hours: TimesheetDashboard,
     /** Whether the visible sheets are (nearly) all of the positions' structure elements. */
     val hoursComplete: Boolean,

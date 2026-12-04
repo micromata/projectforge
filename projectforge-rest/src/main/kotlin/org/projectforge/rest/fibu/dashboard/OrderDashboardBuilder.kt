@@ -90,7 +90,10 @@ class OrderDashboardBuilder(private val resolver: TimesheetDashboardBuilder.Reso
 
     fun build(input: Input): OrderDashboard {
         val sheetBuilder = TimesheetDashboardBuilder(resolver)
+        // Without tags and locations: the entries are summed up per pool, person, cost unit and day, so they carry
+        // neither (see OrderDashboardService.entries); one "none" group of all hours would mislead.
         val hours = sheetBuilder.build(input.entries, SubTaskGrouping.ORDER_POSITIONS, span = span(input))
+            .copy(tags = emptyList(), locations = emptyList())
         val periods = hours.periods
         val ends = periods.map { periodEnd(it.start, hours.granularity) }
         val periodIndex = periods.withIndex().associate { (index, period) -> period.start to index }

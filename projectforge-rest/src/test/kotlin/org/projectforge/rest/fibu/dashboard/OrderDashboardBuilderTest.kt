@@ -119,6 +119,7 @@ class OrderDashboardBuilderTest {
         assertEquals(Granularity.MONTH, result.hours.granularity)
         assertEquals(12, result.hours.periods.size)
         assertEquals(SubTaskGrouping.ORDER_POSITIONS, result.hours.subTaskGrouping)
+        assertTrue(result.hours.tags.isEmpty() && result.hours.locations.isEmpty())
         assertEquals(32 * hour, result.budgetMillis)
         assertEquals(listOf(8 * hour, 16 * hour, null), result.cumulativeMillis.take(3))
         // Per position of the pool: 1000 × 8 h / 32 h in January, × 16 h / 32 h in February; position 3: invoiced.

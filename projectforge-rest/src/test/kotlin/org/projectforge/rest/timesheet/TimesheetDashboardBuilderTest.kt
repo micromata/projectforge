@@ -183,6 +183,14 @@ class TimesheetDashboardBuilderTest {
     }
 
     @Test
+    fun `entries summed up beforehand count their sheets`() {
+        val entries = listOf(Entry(1, 10, null, day(3, 2), 3 * hour, count = 3), Entry(2, 10, null, day(3, 2), hour))
+        val result = builder.build(entries, SubTaskGrouping.TASKS)
+        assertEquals(4, result.count)
+        assertEquals(4 * hour, result.totalMillis)
+    }
+
+    @Test
     fun `the span widens the axis beyond the bookings`() {
         val entries = listOf(Entry(1, 10, null, day(3, 2), hour))
         val result = builder.build(entries, SubTaskGrouping.TASKS, span = day(1, 1)..day(12, 31))
