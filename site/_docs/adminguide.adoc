@@ -463,6 +463,8 @@ If the fiscal year differs from the calendar year, set its start month in the pa
   default,
 * "Year to date" in the list filters starts with the fiscal year, and the period filters of the lists (e.g. invoices,
   accounting records) offer the period _Fiscal year_,
+* the period filters of the lists also offer _Calendar year_, _Calendar year to date_ (from 1 January) and _Fiscal year
+  to date_ (from the start of the fiscal year), next to "Year to date" from any day entered [since]##9.2.20##,
 * the net sum chart of the invoices names a period of exactly one fiscal year as "FY 2025/26".
 
 The stored accounting records (year and month of the booking period), vacation, leave accounts and payroll stay with

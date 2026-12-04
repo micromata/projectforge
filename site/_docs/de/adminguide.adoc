@@ -476,6 +476,9 @@ Weicht das Geschäftsjahr vom Kalenderjahr ab, wird sein Beginnmonat im Paramete
 * beginnen Forecast, Forecast-Export, Deckungsbeitrag und Reporting standardmäßig mit dem aktuellen Geschäftsjahr,
 * beginnt „Jahr bis heute“ in den Listenfiltern mit dem Geschäftsjahr, und die Zeitraumfilter der Listen (z. B.
   Rechnungen, Buchungssätze) bieten den Zeitraum _Geschäftsjahr_ an,
+* bieten die Zeitraumfilter der Listen außerdem _Kalenderjahr_, _Kalenderjahr bis heute_ (ab 1. Januar) und
+  _Geschäftsjahr bis heute_ (ab Beginn des Geschäftsjahrs) an, neben „Jahr bis heute“ ab einem beliebigen
+  eingegebenen Tag [since]##9.2.20##,
 * benennt das Nettosummendiagramm der Rechnungen einen Zeitraum von genau einem Geschäftsjahr als „GJ 2025/26“.
 
 Die gespeicherten Buchungssätze (Jahr und Monat der Buchungsperiode), Urlaub, Urlaubskonten und Gehälter bleiben beim

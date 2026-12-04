@@ -1,9 +1,12 @@
 import {
   isCustomPeriod,
   periodKindOf,
+  periodKindsOf,
   type Period,
   type PeriodKind,
+  type PeriodKindId,
 } from "@/lib/date-period";
+import { isFiscalYearDifferent } from "@/lib/date-period-kinds";
 import { boundsOfPeriod, periodOfBounds } from "@/lib/date-period-bounds";
 import {
   instantBoundsOfPeriod,
@@ -220,8 +223,11 @@ export function refreshedPeriodValues(
   const refreshed: FilterValues = {};
   for (const [field, value] of Object.entries(values)) {
     const kind = periodKindOf(value.periodKind);
+    // A kind no longer offered (a fiscal-year kind after the start month went back to January) is a plain
+    // range now, so its end stays where it is.
+    const offered = kind != null && periodKindsOf([kind.id], ctx).length > 0;
     refreshed[field] =
-      kind?.dependsOnToday && value.from
+      offered && kind.dependsOnToday && value.from
         ? { ...value, ...boundsOf(value.from, kind, ctx) }
         : value;
   }
@@ -246,4 +252,23 @@ function boundsOf(
     // period the user last saw.
     return undefined;
   }
+}
+
+const DEFAULT_FILTER_PERIOD_KINDS: readonly PeriodKindId[] = [
+  "month",
+  "fiscalYear",
+  "termThreeMonths",
+  "termYear",
+  "yearToDate",
+  "calendarYearToDate",
+  "fiscalYearToDate",
+];
+
+/** The arts a list's period filter offers unless the page names its own (see `FilterPeriodKindsProvider`). */
+export function defaultFilterPeriodKindIds(
+  ctx: FormatContext
+): readonly PeriodKindId[] {
+  return isFiscalYearDifferent(ctx)
+    ? ["year", ...DEFAULT_FILTER_PERIOD_KINDS]
+    : DEFAULT_FILTER_PERIOD_KINDS;
 }

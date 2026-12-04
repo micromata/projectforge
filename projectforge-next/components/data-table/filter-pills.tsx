@@ -36,7 +36,7 @@ interface FilterPillsProps {
   searchString?: string;
   /**
    * The arts the period filters of this list offer, from the page's declaration. Absent leaves the
-   * default (`Monat`, `Jahr bis heute`) — see [FilterPeriodKindsProvider].
+   * default, which depends on the fiscal year — see [defaultFilterPeriodKindIds].
    */
   periodKinds?: readonly PeriodKindId[];
   /** The art a date typed into an empty period filter snaps to (see [FilterPeriodKindsProvider]). */

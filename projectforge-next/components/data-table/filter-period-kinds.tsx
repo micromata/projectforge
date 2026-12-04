@@ -7,6 +7,7 @@ import {
   type PeriodKindId,
 } from "@/lib/date-period";
 import { useFormatContext } from "@/hooks/use-format";
+import { defaultFilterPeriodKindIds } from "./filter-period";
 
 /**
  * Which arts a period filter of this list offers — the default below unless the page says otherwise (see
@@ -24,16 +25,14 @@ import { useFormatContext } from "@/hooks/use-format";
  * calendar month comes first, so 01.03.–31.03. keeps paging month by month rather than becoming a term of
  * three months, and "Jahr bis heute" is never read off two dates at all.
  *
- * The fiscal year is in the default too, but only shown where it differs from the calendar year (see
- * [periodKindsOf]).
+ * The fiscal year and the calendar and fiscal year up to today are in the default too, but only shown where the
+ * fiscal year differs from the calendar year (see [periodKindsOf]). The calendar year is added to the default
+ * only then, beside the fiscal year: with the calendar year as fiscal year it would come before the 12-month term
+ * and change how 01.01.–31.12. is read back, and "Jahr" already pages it the same way.
  */
-const FilterPeriodKindsContext = createContext<readonly PeriodKindId[]>([
-  "month",
-  "fiscalYear",
-  "termThreeMonths",
-  "termYear",
-  "yearToDate",
-]);
+const FilterPeriodKindsContext = createContext<readonly PeriodKindId[] | null>(
+  null
+);
 
 /** The art a period filter of this list is given as by default (see [PageDef.filterDefaultPeriodKind]). */
 const FilterDefaultPeriodKindContext = createContext<PeriodKindId | null>(null);
@@ -74,5 +73,8 @@ export function useFilterDefaultPeriodKind(): PeriodKind | null {
 export function useFilterPeriodKinds(): PeriodKind[] {
   const ids = useContext(FilterPeriodKindsContext);
   const ctx = useFormatContext();
-  return useMemo(() => periodKindsOf(ids, ctx), [ids, ctx]);
+  return useMemo(
+    () => periodKindsOf(ids ?? defaultFilterPeriodKindIds(ctx), ctx),
+    [ids, ctx]
+  );
 }

@@ -3,11 +3,11 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.19",
-    "date" : "2026-11-25",
+    "date" : "2026-12-04",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+      "items" : [ "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     } ]
   },
   "groups" : [ {

@@ -505,7 +505,7 @@
           },
           "fiscalYearStartMonth": {
             "_": "Geschäftsjahr: Beginnmonat",
-            "description": "Der Monat (1 = Januar, ..., 12 = Dezember), mit dessen Erstem das Geschäftsjahr beginnt, z. B. 11 für ein Geschäftsjahr vom 1. November bis 31. Oktober. Forecast, Deckungsbeitrag, Reporting und \"Jahr bis heute\" der Listenfilter beginnen dann mit dem Geschäftsjahr, und die Zeitraumfilter der Listen (z. B. Rechnungen, Buchungssätze) bieten den Zeitraum \"Geschäftsjahr\" an. 1 (Standard): Das Geschäftsjahr ist das Kalenderjahr. Urlaub und Gehälter beziehen sich immer auf das Kalenderjahr."
+            "description": "Der Monat (1 = Januar, ..., 12 = Dezember), mit dessen Erstem das Geschäftsjahr beginnt, z. B. 11 für ein Geschäftsjahr vom 1. November bis 31. Oktober. Forecast, Deckungsbeitrag, Reporting und \"Jahr bis heute\" der Listenfilter beginnen dann mit dem Geschäftsjahr, und die Zeitraumfilter der Listen (z. B. Rechnungen, Buchungssätze) bieten die Zeiträume \"Kalenderjahr\", \"Geschäftsjahr\", \"Kalenderjahr bis heute\" und \"Geschäftsjahr bis heute\" an. 1 (Standard): Das Geschäftsjahr ist das Kalenderjahr. Urlaub und Gehälter beziehen sich immer auf das Kalenderjahr."
           },
           "forecast": {
             "_": "Forecast",
@@ -885,6 +885,7 @@
   },
   "calendar": {
     "calendarYear": "Kalenderjahr",
+    "calendarYearToDate": "Kalenderjahr bis heute",
     "chooseDate": "Datum auswählen",
     "chooseTime": "Uhrzeit auswählen",
     "day": {
@@ -918,6 +919,7 @@
     },
     "firstDayOfWeek": "Wochenanfang",
     "fiscalYear": "Geschäftsjahr",
+    "fiscalYearToDate": "Geschäftsjahr bis heute",
     "holiday": {
       "ascension": "Christi Himmelfahrt",
       "ashWednesday": "Aschermittwoch",
@@ -964,19 +966,25 @@
     "quickselect": {
       "tooltip": {
         "selectCurrentCalendarYear": "Quickselect - aktuelles Kalenderjahr",
+        "selectCurrentCalendarYearToDate": "Quickselect - Kalenderjahr bis heute",
         "selectCurrentFiscalYear": "Quickselect - aktuelles Geschäftsjahr",
+        "selectCurrentFiscalYearToDate": "Quickselect - Geschäftsjahr bis heute",
         "selectCurrentMonth": "Quickselect - aktueller Monat",
         "selectCurrentQuarter": "Quickselect - aktuelles Quartal",
         "selectCurrentWeek": "Quickselect - aktuelle Woche",
         "selectCurrentYearToDate": "Quickselect - Jahr bis heute",
         "selectNextCalendarYear": "Quickselect - nachfolgendes Kalenderjahr",
+        "selectNextCalendarYearToDate": "Quickselect - nachfolgendes Kalenderjahr bis heute",
         "selectNextFiscalYear": "Quickselect - nachfolgendes Geschäftsjahr",
+        "selectNextFiscalYearToDate": "Quickselect - nachfolgendes Geschäftsjahr bis heute",
         "selectNextMonth": "Quickselect - nachfolgender Monat",
         "selectNextQuarter": "Quickselect - nachfolgendes Quartal",
         "selectNextWeek": "Quickselect - nachfolgende Woche",
         "selectNextYearToDate": "Quickselect - nachfolgendes Jahr bis heute",
         "selectPreviousCalendarYear": "Quickselect - vorangehendes Kalenderjahr",
+        "selectPreviousCalendarYearToDate": "Quickselect - vorangehendes Kalenderjahr bis heute",
         "selectPreviousFiscalYear": "Quickselect - vorangehendes Geschäftsjahr",
+        "selectPreviousFiscalYearToDate": "Quickselect - vorangehendes Geschäftsjahr bis heute",
         "selectPreviousMonth": "Quickselect - vorangehender Monat",
         "selectPreviousQuarter": "Quickselect - vorangehendes Quartal",
         "selectPreviousWeek": "Quickselect - vorangehende Woche",
@@ -1007,7 +1015,9 @@
       "intro": "Beachte: Die Farben von anderen Kalendern kann einfach durch Klicken auf die Pillen in der Kalenderauswahl oben in der Zeile der Kalenderseite verändert werden."
     },
     "short": {
+      "calendarYearToDate": "KJ→",
       "fiscalYear": "GJ",
+      "fiscalYearToDate": "GJ→",
       "yearToDate": "J→"
     },
     "shortday": {

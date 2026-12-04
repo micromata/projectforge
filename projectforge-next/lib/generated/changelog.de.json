@@ -3,11 +3,11 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.19",
-    "date" : "2026-11-25",
+    "date" : "2026-12-04",
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
+      "items" : [ "Listenfilter bei einem vom Kalenderjahr abweichenden Geschäftsjahr: Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.", "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     } ]
   },
   "groups" : [ {
