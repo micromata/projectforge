@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FieldHint } from "@/components/shared/form/field-hint";
 import type { LanesAndPlanesConfig } from "../lanes-and-planes-config";
 
-/** The rules of the Lanes & Planes parameter: which employees are sent (staff number, Kost1). */
+/** The rules of the Lanes & Planes parameter: which employees are sent (staff number, Kost1, creditor account). */
 export function LanesAndPlanesRules({
   config,
   update,
@@ -29,6 +29,11 @@ export function LanesAndPlanesRules({
             t("requireStaffNumber.tooltip"),
           ],
           ["requireKost1", t("requireKost1._"), t("requireKost1.tooltip")],
+          [
+            "requireCreditorAccount",
+            t("requireCreditorAccount._"),
+            t("requireCreditorAccount.tooltip"),
+          ],
         ] as const
       ).map(([key, settingLabel, settingHint]) => (
         <div key={key} className="flex items-center gap-2">

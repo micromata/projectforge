@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test
 import org.projectforge.business.fibu.EmployeeDO
 import org.projectforge.business.fibu.EmployeeDao
 import org.projectforge.business.fibu.KontoDO
+import org.projectforge.business.fibu.KontoDao
 import org.projectforge.business.fibu.kost.Kost1DO
 import org.projectforge.business.fibu.kost.Kost1Dao
 import org.projectforge.business.fibu.kost.Kost2ArtDO
@@ -50,6 +51,9 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
 
     @Autowired
     private lateinit var employeeDao: EmployeeDao
+
+    @Autowired
+    private lateinit var kontoDao: KontoDao
 
     @Autowired
     private lateinit var kost1Dao: Kost1Dao
@@ -301,6 +305,31 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
         Assertions.assertEquals(json, unzipped)
     }
 
+    @Test
+    fun requireCreditorAccount() {
+        persistenceService.runInTransaction { _ ->
+            logon(TEST_FINANCE_USER)
+            val konto = kontoDao.find(kontoDao.insert(KontoDO().also { it.nummer = 79123; it.bezeichnung = "lpCreditor" }))!!
+            val withAccount = addEmployee("lpWithAccount", "with.account@example.org", konto = konto)
+            val known = addEmployee("lpKnownWithoutAccount", "known.without.account@example.org")
+            val newOne = addEmployee("lpNewWithoutAccount", "new.without.account@example.org")
+            val settings = LanesAndPlanesSettings(
+                accountingInvoiceProfileIds = listOf(1L),
+                userEmails = listOf(LanesAndPlanesSettings.UserEmail(known.id, "known.without.account@example.org")),
+            )
+            val build = { payloadBuilder.build(settings).request.users.filter { it.ident != null }.associateBy { it.ident } }
+            Assertions.assertTrue(build().keys.containsAll(listOf(withAccount, known, newOne).map { "${it.id}" }), "Not required by default.")
+            settings.requireCreditorAccount = true
+            val users = build()
+            Assertions.assertEquals("79123", users["${withAccount.id}"]?.creditorAccount)
+            Assertions.assertTrue("${known.id}" in users, "Known to L&P: sent without creditor account.")
+            Assertions.assertNull(users["${known.id}"]?.creditorAccount, "Not sent: kept in L&P.")
+            Assertions.assertFalse("${newOne.id}" in users, "New in L&P without creditor account: skipped.")
+            assertExcludedNotSkipped(settings) { it.requireCreditorAccount = false }
+            null
+        }
+    }
+
     /** Left out by a rule of [settings]: counted as excluded, not as skipped (no errors of the push). */
     private fun assertExcludedNotSkipped(settings: LanesAndPlanesSettings, withoutRule: (LanesAndPlanesSettings) -> Unit) {
         val withRule = payloadBuilder.build(settings)
@@ -310,7 +339,13 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
         Assertions.assertEquals(without.skippedUsers, withRule.skippedUsers, "Not counted as errors of the push.")
     }
 
-    private fun addEmployee(username: String, email: String, staffNumber: String? = null, kost1: Kost1DO? = null): PFUserDO {
+    private fun addEmployee(
+        username: String,
+        email: String,
+        staffNumber: String? = null,
+        kost1: Kost1DO? = null,
+        konto: KontoDO? = null,
+    ): PFUserDO {
         val user = PFUserDO().also {
             it.username = username
             it.firstname = "First"
@@ -318,7 +353,7 @@ class LanesAndPlanesPayloadBuilderTest : AbstractTestBase() {
             it.email = email
         }
         initTestDB.addUser(user)
-        employeeDao.insert(EmployeeDO().also { it.user = user; it.staffNumber = staffNumber; it.kost1 = kost1 }, checkAccess = false)
+        employeeDao.insert(EmployeeDO().also { it.user = user; it.staffNumber = staffNumber; it.kost1 = kost1; it.konto = konto }, checkAccess = false)
         return user
     }
 

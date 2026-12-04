@@ -53,6 +53,11 @@ export interface LanesAndPlanesConfig {
   requireStaffNumber: boolean;
   /** Only employees with an active Kost1 are sent; the others are deactivated in Lanes & Planes. */
   requireKost1: boolean;
+  /**
+   * New employees are only sent with a creditor account; the ones already known to Lanes & Planes (with an
+   * entry in `userEmails`) are sent without one.
+   */
+  requireCreditorAccount: boolean;
 }
 
 /** The backend's defaults (`LanesAndPlanesSettings`), for a parameter not set yet. */
@@ -66,6 +71,7 @@ export const LANES_AND_PLANES_DEFAULTS: LanesAndPlanesConfig = {
   userEmails: [],
   requireStaffNumber: false,
   requireKost1: false,
+  requireCreditorAccount: false,
 };
 
 function arrayOf<T>(value: unknown): T[] {
@@ -109,6 +115,7 @@ export function parseLanesAndPlanesConfig(json: string | null | undefined): {
         ).map((entry) => ({ ...EMPTY_USER_EMAIL, ...entry })),
         requireStaffNumber: config.requireStaffNumber === true,
         requireKost1: config.requireKost1 === true,
+        requireCreditorAccount: config.requireCreditorAccount === true,
       },
       invalid: false,
     };

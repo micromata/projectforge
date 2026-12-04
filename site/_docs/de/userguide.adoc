@@ -601,6 +601,9 @@ noch gelöscht) mit Vorname, Nachname und E-Mail, und je nach Einstellung:
 * *Nur Mitarbeitende mit Personalnummer* [since]##9.2.20##: Mitarbeitende ohne Personalnummer (z. B. Freelancer
   oder Aushilfen) werden nicht übertragen.
 * *Nur Mitarbeitende mit Kost1* [since]##9.2.20##: Mitarbeitende ohne aktive Kost1 werden nicht übertragen.
+* *Neue Mitarbeitende nur mit Kreditorenkonto* [since]##9.2.20##: Mitarbeitende, die noch nicht in L&P sind, werden
+  nur mit Kreditorenkonto übertragen. Mitarbeitende, die schon in L&P sind (unter *E-Mails in Lanes & Planes*
+  aufgeführt), werden ohne übertragen; ihr Kreditorenkonto in L&P bleibt erhalten.
 
 Ebenfalls nicht übertragen: Mitarbeitende, deren E-Mail schon die anderer Mitarbeitender oder eines weiteren Users
 ist. Alle nicht übertragenen Mitarbeitenden stehen mit dem Grund im Log (Warnung).
@@ -608,9 +611,9 @@ ist. Alle nicht übertragenen Mitarbeitenden stehen mit dem Grund im Log (Warnun
 [[lanes_and_planes_new_employee]]
 ==== Neue Mitarbeitende bekommen Zugang zu Lanes & Planes
 
-. Die Mitarbeitenden unter _HR > Mitarbeitende_ mit Eintrittsdatum, *Personalnummer* und *Kost1* (beide Pflicht,
-  wenn in den Einstellungen gesetzt) und dem *Kreditorenkonto* anlegen (DATEV-Konto für die Reisekosten; ohne
-  bleibt das Kreditorenkonto in L&P leer).
+. Die Mitarbeitenden unter _HR > Mitarbeitende_ mit Eintrittsdatum, *Personalnummer*, *Kost1* und
+  *Kreditorenkonto* (DATEV-Konto für die Reisekosten) anlegen. Jedes davon ist Pflicht, wenn die Regel in den
+  Einstellungen gesetzt ist: Ohne Kreditorenkonto bekommen neue Mitarbeitende keinen Zugang zu L&P.
 . Der User braucht Vorname, Nachname und E-Mail. Die E-Mail ist der einzige Schlüssel eines Users in L&P und
   sollte daher die endgültige sein. Tickets brauchen den Namen wie im Pass: als *Vorname* alle Vornamen wie im
   Pass eintragen (z. B. „Anna Maria“), den Namen, mit dem die Person angesprochen wird, als *Rufname* (z. B. „Maria“). Einen Mittelnamen gibt es in
@@ -664,8 +667,11 @@ In umgekehrter Reihenfolge würde L&P den User deaktivieren und neu anlegen.
 ProjectForge® überträgt nicht und ändert daher nicht: Rollen, Reisemanager, Reiserichtliniengruppen,
 Vertretungen, das Firmen-Kreditorenkonto, Mittelnamen und Kürzel. Ein Mittelname in L&P steht hinter dem Vornamen
 aus ProjectForge®: Enthält der Vorname in ProjectForge® ihn schon (z. B. „Max Peter“), den Mittelnamen in L&P
-entfernen und dort den ganzen Vornamen eintragen. Eine in ProjectForge® entfernte Personalnummer
-oder ein entferntes Kreditorenkonto bleibt in L&P stehen und muss dort von Hand entfernt werden.
+entfernen und dort den ganzen Vornamen eintragen.
+
+Das Kreditorenkonto wird in ProjectForge® gepflegt (_HR > Mitarbeitende_, Feld *Kreditorenkonto*) und überschreibt
+das in L&P: für alle Mitarbeitenden eintragen und dort ändern, nicht in L&P. Eine in ProjectForge® entfernte
+Personalnummer oder ein entferntes Kreditorenkonto bleibt in L&P stehen und muss dort von Hand entfernt werden.
 
 [[lanes_and_planes_additional_users]]
 ==== User, die keine Mitarbeitenden sind

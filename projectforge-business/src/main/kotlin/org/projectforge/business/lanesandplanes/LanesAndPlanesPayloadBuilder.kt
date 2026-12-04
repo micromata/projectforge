@@ -49,7 +49,8 @@ private val log = KotlinLogging.logger {}
  * Builds the user list for Lanes & Planes: every active employee with an email, with the general Kost1 as cost
  * centers, the general Kost2 and the Kost2 the user may book time sheets on (restricted by the patterns of
  * [LanesAndPlanesSettings]) as cost units and the account of the employee as creditor account. With the rules of
- * the settings only employees with a staff number and/or an active Kost1 (the Kost1 itself isn't sent). Plus the
+ * the settings only employees with a staff number, an active Kost1 (the Kost1 itself isn't sent) and/or a creditor
+ * account (new ones only). Plus the
  * additional users of the settings (no employees).
  */
 @Service
@@ -97,6 +98,7 @@ open class LanesAndPlanesPayloadBuilder {
         var skipped = 0
         var excludedByStaffNumber = 0
         var excludedByKost1 = 0
+        var excludedByCreditorAccount = 0
         val emails = mutableSetOf<String>()
         val emailsByUserId = settings.emailsByUserId
         // The emails of the settings belong to their users (sent or not, e.g. a former employee) and the ones of the
@@ -126,6 +128,14 @@ open class LanesAndPlanesPayloadBuilder {
                     excludedByKost1++
                     return@mapNotNull null
                 }
+                // An employee known to L&P (sent before) is sent without one, otherwise L&P would deactivate the user.
+                if (settings.requireCreditorAccount && user.id !in emailsByUserId &&
+                    kontoCache.getKontoIfNotInitialized(employee.konto)?.takeIf { !it.deleted } == null
+                ) {
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no creditor account (required by the configuration 'lanesAndPlanes' for employees new in Lanes & Planes)." }
+                    excludedByCreditorAccount++
+                    return@mapNotNull null
+                }
                 val lowerEmail = email.lowercase()
                 if (lowerEmail in reservedEmails && reservedEmails[lowerEmail] != user.id) {
                     val owner = reservedEmails[lowerEmail]?.let { "user #$it" } ?: "an additional user"
@@ -140,10 +150,12 @@ open class LanesAndPlanesPayloadBuilder {
                 }
                 Triple(employee, user, email)
             }
-        if (excludedByStaffNumber + excludedByKost1 > 0) {
+        val excluded = excludedByStaffNumber + excludedByKost1 + excludedByCreditorAccount
+        if (excluded > 0) {
             log.info {
                 "Lanes & Planes: employees not sent by the rules of the configuration 'lanesAndPlanes': " +
-                        "$excludedByStaffNumber without staff number, $excludedByKost1 without active Kost1."
+                        "$excludedByStaffNumber without staff number, $excludedByKost1 without active Kost1, " +
+                        "$excludedByCreditorAccount new ones without creditor account."
             }
         }
         val generalKost1 = getGeneralKost1(settings.generalKost1Numbers)
@@ -175,7 +187,7 @@ open class LanesAndPlanesPayloadBuilder {
         return Result(
             LanesAndPlanesUsersRequest((users + additionalUsers).sortedBy { it.email.lowercase() }),
             skipped,
-            excludedByStaffNumber + excludedByKost1,
+            excluded,
             newUserEmails,
             differingEmails,
         )
