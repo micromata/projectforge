@@ -15,6 +15,9 @@ Neu in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
 [.changelog-source]
 __2026-12-05, Tag https://github.com/micromata/projectforge/tree/9.2.20-RELEASE[9.2.20-RELEASE]__ +++{% include release-pills.html tag="9.2.20-RELEASE" docker="9.2.20" %}+++
 
+[.changelog-checksum]
+SHA-256 von projectforge-application-9.2.20.jar: `+9dc927cd07a48f8a689f67d4c2e73bdda55aab0dca9fa83ee65e8840a177bd1b+`
+
 - **Lanes & Planes**: Regeln für die übertragenen Mitarbeitenden, Namen und Kreditorenkonten bleiben erhalten
 - **Listenfilter**: Kalenderjahr und Jahr bis heute beim Geschäftsjahr
 - **Hilfe** im Benutzermenü

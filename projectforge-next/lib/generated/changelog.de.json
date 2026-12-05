@@ -68,6 +68,7 @@
       "title" : "ProjectForge 9.2.20 veröffentlicht",
       "tag" : "9.2.20-RELEASE",
       "downloadLink" : true,
+      "sha256" : "9dc927cd07a48f8a689f67d4c2e73bdda55aab0dca9fa83ee65e8840a177bd1b",
       "summary" : [ "**Lanes & Planes**: Regeln für die übertragenen Mitarbeitenden, Namen und Kreditorenkonten bleiben erhalten", "**Listenfilter**: Kalenderjahr und Jahr bis heute beim Geschäftsjahr", "**Hilfe** im Benutzermenü", "Ausgangsrechnungsliste: geplante Rechnungen netto summiert" ],
       "overview" : [ "**Lanes & Planes:** Mittelnamen, Kürzel und Referenzkostenstellen bleiben, wie sie in Lanes & Planes gepflegt sind. Neue Einstellungen übertragen nur Mitarbeitende mit Personalnummer oder Kost1 und neue nur mit Kreditorenkonto. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.", "**Listenfilter:** Bei einem vom Kalenderjahr abweichenden Geschäftsjahr die Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.", "**Hilfe:** Das Benutzermenü verlinkt auf das Benutzerhandbuch.", "**Ausgangsrechnungsliste:** Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme." ],
       "sections" : [ {
