@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Data transfer: the list showed only the first area when opened for the first time after a server start (on HSQLDB).",
+  "de": "Datentransfer: Die Liste zeigte beim ersten Aufruf nach einem Serverstart nur die erste Area (bei HSQLDB)."
+}
