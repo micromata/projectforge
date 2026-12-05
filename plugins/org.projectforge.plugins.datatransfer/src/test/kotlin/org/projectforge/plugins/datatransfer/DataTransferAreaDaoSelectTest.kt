@@ -27,6 +27,11 @@ import jakarta.annotation.PostConstruct
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.projectforge.business.chat.ChatFileService
+import org.projectforge.business.chat.ChatNotifier
+import org.projectforge.business.chat.ChatRoomChatHost
+import org.projectforge.business.chat.ChatRoomDO
+import org.projectforge.business.chat.ChatRoomDao
+import org.projectforge.business.chat.ChatService
 import org.projectforge.business.test.AbstractTestBase
 import org.projectforge.framework.persistence.api.QueryFilter
 import org.springframework.beans.factory.annotation.Autowired
@@ -40,6 +45,15 @@ import org.springframework.test.util.AopTestUtils
 class DataTransferAreaDaoSelectTest : AbstractTestBase() {
     @Autowired
     private lateinit var chatFileService: ChatFileService
+
+    @Autowired
+    private lateinit var chatNotifier: ChatNotifier
+
+    @Autowired
+    private lateinit var chatRoomDao: ChatRoomDao
+
+    @Autowired
+    private lateinit var chatService: ChatService
 
     @Autowired
     private lateinit var dataTransferAreaDao: DataTransferAreaDao
@@ -63,6 +77,24 @@ class DataTransferAreaDaoSelectTest : AbstractTestBase() {
         resetSyntheticAreas()
         val listed = dataTransferAreaDao.select(QueryFilter()).mapNotNull { it.id }
         assertTrue(listed.containsAll(ids), "all areas listed: $ids, got $listed")
+    }
+
+    @Test
+    fun `the list isn't cut by the access check of a synthetic area`() {
+        chatNotifier.executor = java.util.concurrent.Executor { it.run() }
+        val owner = logon(TEST_USER)
+        val ids = (1..3).map { testService.createArea("select chat test $it").id!! }.toMutableList()
+        // Newest first: the synthetic area of the room is read before the other ones.
+        val roomId = chatRoomDao.insert(ChatRoomDO().also {
+            it.name = "select test"
+            it.ownerId = owner.id
+        })
+        val conversationId = chatService.open(ChatRoomChatHost.HOST_TYPE, roomId, ChatRoomChatHost.CHANNEL)!!.conversationId
+        val message = chatService.send(conversationId, null, "", listOf(ChatFileService.Upload("notes.txt", "notes".toByteArray())))
+        ids += message.readAttachments().single().areaId!!
+        val listed = dataTransferAreaDao.select(QueryFilter()).mapNotNull { it.id }
+        assertTrue(listed.containsAll(ids), "all areas listed: $ids, got $listed")
+        chatService.deleteRoom(roomId)
     }
 
     /** Forgets the loaded map of synthetic areas, as on a freshly started server. */
