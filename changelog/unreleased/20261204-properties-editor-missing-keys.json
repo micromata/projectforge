@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used.",
-  "de": "Properties-Editor: Die Parameter der Android-Pushes (`projectforge.push.fcm.*`), des Push-Inhalts, des Chats, der täglichen Auftragszusammenfassung und der Foto-URL der Visitenkarten werden angeboten; von Hand gesetzt wurden sie als nicht mehr verwendet angezeigt."
-}

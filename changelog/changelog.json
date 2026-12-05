@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "id": "9-2-20",
+      "version": "9.2.20",
+      "date": "2026-12-05",
+      "title": "ProjectForge 9.2.20 released",
+      "tag": "9.2.20-RELEASE",
+      "downloadLink": true,
+      "summary": [
+        "**Lanes & Planes**: rules for the employees sent, names and creditor accounts kept",
+        "**List filters**: calendar year and year to date with a fiscal year",
+        "**Help** in the user menu",
+        "Outgoing invoice list: planned invoices summed as net"
+      ],
+      "overview": [
+        "**Lanes & Planes:** middle names, abbreviations and reference cost centers are kept as maintained in Lanes & Planes. New settings send only employees with a staff number or a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.",
+        "**List filters:** with a fiscal year other than the calendar year, the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".",
+        "**Help:** the user menu links to the user guide.",
+        "**Outgoing invoice list:** the summary row shows the planned invoices as a net sum."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".",
+            "The user menu links to the user guide (Help)."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.",
+            "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross)."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used."
+          ]
+        }
+      ]
+    },
+    {
       "id": "9-2-19",
       "version": "9.2.19",
       "date": "2026-12-04",

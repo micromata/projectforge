@@ -1,13 +1,59 @@
 ---
 title: "ProjectForge 9"
-date: 2026-12-04
-sort_key: "2026-12-04 0068"
+date: 2026-12-05
+sort_key: "2026-12-05 0069"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json and changelog/changelog.de.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 Neu in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-20.changelog-release]
+=== ProjectForge 9.2.20 veröffentlicht
+
+[.changelog-source]
+__2026-12-05, Tag https://github.com/micromata/projectforge/tree/9.2.20-RELEASE[9.2.20-RELEASE]__ +++{% include release-pills.html tag="9.2.20-RELEASE" docker="9.2.20" %}+++
+
+- **Lanes & Planes**: Regeln für die übertragenen Mitarbeitenden, Namen und Kreditorenkonten bleiben erhalten
+- **Listenfilter**: Kalenderjahr und Jahr bis heute beim Geschäftsjahr
+- **Hilfe** im Benutzermenü
+- Ausgangsrechnungsliste: geplante Rechnungen netto summiert
+
+.Überblick
+[%collapsible]
+====
+- **Lanes & Planes:** Mittelnamen, Kürzel und Referenzkostenstellen bleiben, wie sie in Lanes & Planes gepflegt sind. Neue Einstellungen übertragen nur Mitarbeitende mit Personalnummer oder Kost1 und neue nur mit Kreditorenkonto. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.
+- **Listenfilter:** Bei einem vom Kalenderjahr abweichenden Geschäftsjahr die Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.
+- **Hilfe:** Das Benutzermenü verlinkt auf das Benutzerhandbuch.
+- **Ausgangsrechnungsliste:** Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme.
+====
+
+.Alle Änderungen
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- Listenfilter bei einem vom Kalenderjahr abweichenden Geschäftsjahr: Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.
+- Das Benutzermenü verlinkt auf das Benutzerhandbuch (Hilfe).
+
+++++
+{% include tag.html tag="changed" %}
+++++
+- Lanes & Planes: Mittelnamen, Kürzel und Referenzkostenstellen werden nicht mehr übertragen, die in Lanes & Planes gepflegten Werte bleiben erhalten. Neue Einstellungen: nur Mitarbeitende mit Personalnummer oder mit Kost1 übertragen, neue nur mit Kreditorenkonto. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.
+- Ausgangsrechnungsliste: Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme (bisher brutto).
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Properties-Editor: Die Parameter der Android-Pushes (`+projectforge.push.fcm.*+`), des Push-Inhalts, des Chats, der täglichen Auftragszusammenfassung und der Foto-URL der Visitenkarten werden angeboten; von Hand gesetzt wurden sie als nicht mehr verwendet angezeigt.
+
+++++
+{% include download-link.html %}
+++++
+====
 
 [discrete#release-9-2-19.changelog-release]
 === ProjectForge 9.2.19 veröffentlicht

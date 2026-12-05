@@ -1,5 +1,42 @@
 {
   "releases": {
+    "9-2-20": {
+      "title": "ProjectForge 9.2.20 veröffentlicht",
+      "summary": [
+        "**Lanes & Planes**: Regeln für die übertragenen Mitarbeitenden, Namen und Kreditorenkonten bleiben erhalten",
+        "**Listenfilter**: Kalenderjahr und Jahr bis heute beim Geschäftsjahr",
+        "**Hilfe** im Benutzermenü",
+        "Ausgangsrechnungsliste: geplante Rechnungen netto summiert"
+      ],
+      "overview": [
+        "**Lanes & Planes:** Mittelnamen, Kürzel und Referenzkostenstellen bleiben, wie sie in Lanes & Planes gepflegt sind. Neue Einstellungen übertragen nur Mitarbeitende mit Personalnummer oder Kost1 und neue nur mit Kreditorenkonto. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.",
+        "**Listenfilter:** Bei einem vom Kalenderjahr abweichenden Geschäftsjahr die Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.",
+        "**Hilfe:** Das Benutzermenü verlinkt auf das Benutzerhandbuch.",
+        "**Ausgangsrechnungsliste:** Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "Listenfilter bei einem vom Kalenderjahr abweichenden Geschäftsjahr: Zeiträume „Kalenderjahr“, „Kalenderjahr bis heute“ und „Geschäftsjahr bis heute“.",
+            "Das Benutzermenü verlinkt auf das Benutzerhandbuch (Hilfe)."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "Lanes & Planes: Mittelnamen, Kürzel und Referenzkostenstellen werden nicht mehr übertragen, die in Lanes & Planes gepflegten Werte bleiben erhalten. Neue Einstellungen: nur Mitarbeitende mit Personalnummer oder mit Kost1 übertragen, neue nur mit Kreditorenkonto. Das Benutzerhandbuch beschreibt, was bei neuen und ausscheidenden Mitarbeitenden zu tun ist.",
+            "Ausgangsrechnungsliste: Die Summenzeile zeigt die geplanten Rechnungen als Nettosumme (bisher brutto)."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Properties-Editor: Die Parameter der Android-Pushes (`projectforge.push.fcm.*`), des Push-Inhalts, des Chats, der täglichen Auftragszusammenfassung und der Foto-URL der Visitenkarten werden angeboten; von Hand gesetzt wurden sie als nicht mehr verwendet angezeigt."
+          ]
+        }
+      ]
+    },
     "9-2-19": {
       "title": "ProjectForge 9.2.19 veröffentlicht",
       "summary": [

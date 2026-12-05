@@ -1,13 +1,59 @@
 ---
 title: "ProjectForge 9"
-date: 2026-12-04
-sort_key: "2026-12-04 0068"
+date: 2026-12-05
+sort_key: "2026-12-05 0069"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 What's new in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-20.changelog-release]
+=== ProjectForge 9.2.20 released
+
+[.changelog-source]
+__2026-12-05, tag https://github.com/micromata/projectforge/tree/9.2.20-RELEASE[9.2.20-RELEASE]__ +++{% include release-pills.html tag="9.2.20-RELEASE" docker="9.2.20" %}+++
+
+- **Lanes & Planes**: rules for the employees sent, names and creditor accounts kept
+- **List filters**: calendar year and year to date with a fiscal year
+- **Help** in the user menu
+- Outgoing invoice list: planned invoices summed as net
+
+.Overview
+[%collapsible]
+====
+- **Lanes & Planes:** middle names, abbreviations and reference cost centers are kept as maintained in Lanes & Planes. New settings send only employees with a staff number or a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.
+- **List filters:** with a fiscal year other than the calendar year, the periods "Calendar year", "Calendar year to date" and "Fiscal year to date".
+- **Help:** the user menu links to the user guide.
+- **Outgoing invoice list:** the summary row shows the planned invoices as a net sum.
+====
+
+.All changes
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- List filters with a fiscal year other than the calendar year: the periods "Calendar year", "Calendar year to date" and "Fiscal year to date".
+- The user menu links to the user guide (Help).
+
+++++
+{% include tag.html tag="changed" %}
+++++
+- Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.
+- Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross).
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Properties editor: the parameters of the Android pushes (`+projectforge.push.fcm.*+`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used.
+
+++++
+{% include download-link.html %}
+++++
+====
 
 [discrete#release-9-2-19.changelog-release]
 === ProjectForge 9.2.19 released
