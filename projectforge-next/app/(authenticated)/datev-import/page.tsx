@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PageHelpLink } from "@/components/shared/page-help-link";
 import { PageShell } from "@/components/shared/page-shell";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { DatevImport } from "@/components/features/datev-import/datev-import";
@@ -24,6 +25,7 @@ export default function DatevImportPage() {
     <PageShell>
       <div className="flex items-center gap-3 border-b bg-background px-4 py-3">
         <h1 className="text-lg font-bold tracking-tight">{title}</h1>
+        <PageHelpLink />
         <div className="flex-1" />
         <DatevImportLogViewerLink />
       </div>

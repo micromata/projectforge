@@ -1,0 +1,15 @@
+{
+  "type": "added",
+  "en": "First steps",
+  "de": "Erste Schritte",
+  "items": [
+    {
+      "en": "On a fresh installation, administrators find the first steps on the start page: accounts of the team, a project by the access wizard, the quick start.",
+      "de": "Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite: Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart."
+    },
+    {
+      "en": "A help icon beside the title of a page opens its chapter of the user guide; so does the help entry of the user menu.",
+      "de": "Ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch, ebenso der Hilfe-Eintrag im Benutzermenü."
+    }
+  ]
+}

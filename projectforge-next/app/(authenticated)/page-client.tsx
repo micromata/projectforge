@@ -1,8 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageShell } from "@/components/shared/page-shell";
+import { GettingStartedCard } from "@/components/features/getting-started/getting-started-card";
+import { useGettingStarted } from "@/components/features/getting-started/use-getting-started";
+import { useAuth } from "@/hooks/use-auth";
 import { useFeatureEnabled } from "@/hooks/use-feature-enabled";
 import { useMenu } from "@/hooks/use-menu";
 import { resolveMenuUrl } from "@/lib/menu-url";
@@ -26,7 +29,8 @@ function firstPage(items: MenuItem[] | undefined): string | undefined {
 
 /**
  * The start page (/next) has no content of its own; it forwards to the calendar, or, with the calendar switched
- * off (projectforge.features.*), to the first page of the user's favourites or main menu.
+ * off (projectforge.features.*), to the first page of the user's favourites or main menu. Only an administrator of
+ * a fresh installation sees the first steps here first (GettingStartedCard), until they are done or dismissed.
  *
  * A client-side replace is used on purpose: prod ships as a static export with no
  * server, so a runtime `redirect()` is not available. `replace` (not `push`) keeps
@@ -37,8 +41,14 @@ export function HomePageClient() {
   const router = useRouter();
   const calendar = useFeatureEnabled(CALENDAR_FEATURE);
   const { data: menu } = useMenu();
+  const { isAdmin, isLoading: authLoading } = useAuth();
+  const gettingStarted = useGettingStarted(isAdmin);
+  const [continued, setContinued] = useState(false);
+  // An administrator waits for the answer; a failed one forwards like for everybody else.
+  const deciding = authLoading || (isAdmin && gettingStarted.isPending);
+  const showCard = !continued && gettingStarted.data?.show === true;
 
-  useEffect(() => {
+  const forward = useCallback(() => {
     if (calendar) {
       router.replace("/calendar");
       return;
@@ -50,5 +60,18 @@ export function HomePageClient() {
     if (href) router.replace(href);
   }, [calendar, menu, router]);
 
-  return <PageShell>{null}</PageShell>;
+  useEffect(() => {
+    if (!deciding && !showCard) forward();
+  }, [deciding, showCard, forward]);
+
+  return (
+    <PageShell>
+      {showCard && gettingStarted.data && (
+        <GettingStartedCard
+          status={gettingStarted.data}
+          onContinue={() => setContinued(true)}
+        />
+      )}
+    </PageShell>
+  );
 }

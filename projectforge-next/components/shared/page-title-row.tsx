@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ExperimentalBadge } from "@/components/shared/experimental-badge";
+import { PageHelpLink } from "@/components/shared/page-help-link";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { cn } from "@/lib/utils";
 
@@ -88,14 +89,11 @@ export function PageTitleRow({
             {category}
           </p>
         )}
-        {titleAddon ? (
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className={titleClass}>{title}</h1>
-            {titleAddon}
-          </div>
-        ) : (
-          <h1 className={titleClass}>{title}</h1>
-        )}
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className={cn(titleClass, "min-w-0")}>{title}</h1>
+          {titleAddon}
+          <PageHelpLink />
+        </div>
       </div>
       {experimental && <ExperimentalBadge label={experimentalLabel} />}
       {/* The flexible middle: a header control if the page gives one, otherwise a plain spacer that

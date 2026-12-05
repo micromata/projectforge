@@ -2,18 +2,18 @@
   "_generated" : "Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.",
   "unreleased" : {
     "id" : "unreleased",
-    "version" : "9.2.19",
+    "version" : "9.2.20",
     "date" : "2026-12-05",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".", "The user menu links to the user guide (Help).", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
-    }, {
-      "type" : "changed",
-      "items" : [ "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1. The user guide describes what to do for new and leaving employees.", "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross)." ]
+      "items" : [ {
+        "title" : "First steps",
+        "items" : [ "On a fresh installation, administrators find the first steps on the start page: accounts of the team, a project by the access wizard, the quick start.", "A help icon beside the title of a page opens its chapter of the user guide; so does the help entry of the user menu." ]
+      }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "fixed",
-      "items" : [ "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used.", "Access management: the tooltips of the filters \"ancestors\" and \"descendants\" were swapped; the hint of the wizards names finishing the wizard instead of a \"create button\"." ]
+      "items" : [ "Access management: the English tooltips of the filters \"ancestors\" and \"descendants\" were swapped; the hint of the wizards names finishing the wizard instead of a \"create button\", the access wizard the group PF_ProjectManager instead of PF_MANAGER.", "Configuration parameters are logged without their value on saving (it may contain secrets or personal data, e.g. the e-mails of the Lanes & Planes settings).", "Data transfer: the list showed only the first area when opened for the first time after a server start (on HSQLDB)." ]
     } ]
   },
   "groups" : [ {
@@ -68,6 +68,26 @@
       } ]
     },
     "updates" : [ {
+      "id" : "9-2-20",
+      "version" : "9.2.20",
+      "date" : "2026-12-05",
+      "title" : "ProjectForge 9.2.20 released",
+      "tag" : "9.2.20-RELEASE",
+      "downloadLink" : true,
+      "sha256" : "9dc927cd07a48f8a689f67d4c2e73bdda55aab0dca9fa83ee65e8840a177bd1b",
+      "summary" : [ "**Lanes & Planes**: rules for the employees sent, names and creditor accounts kept", "**List filters**: calendar year and year to date with a fiscal year", "**Help** in the user menu", "Outgoing invoice list: planned invoices summed as net" ],
+      "overview" : [ "**Lanes & Planes:** middle names, abbreviations and reference cost centers are kept as maintained in Lanes & Planes. New settings send only employees with a staff number or a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.", "**List filters:** with a fiscal year other than the calendar year, the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".", "**Help:** the user menu links to the user guide.", "**Outgoing invoice list:** the summary row shows the planned invoices as a net sum." ],
+      "sections" : [ {
+        "type" : "added",
+        "items" : [ "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".", "The user menu links to the user guide (Help)." ]
+      }, {
+        "type" : "changed",
+        "items" : [ "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.", "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross)." ]
+      }, {
+        "type" : "fixed",
+        "items" : [ "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used." ]
+      } ]
+    }, {
       "id" : "9-2-19",
       "version" : "9.2.19",
       "date" : "2026-12-04",

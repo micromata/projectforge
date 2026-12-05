@@ -532,7 +532,7 @@
         },
         "lanesAndPlanes": {
           "_": "Lanes & Planes",
-          "description": "Settings of the push of the employees to the travel management Lanes & Planes: the invoice profile ids, the general Kost1 sent to all users as cost centers, the general Kost2 sent to all users as cost units, the patterns of the Kost2 sent to the users who may book them, the additional users who aren't employees, the names of the cost centers and cost units already existing in Lanes & Planes, the emails of the employees in Lanes & Planes and whether only employees with a staff number or a Kost1 are sent. The technical settings (activation, API key, dry run) are in projectforge.properties."
+          "description": "Settings of the push of the employees to the travel management Lanes & Planes: the invoice profile ids, the general Kost1 sent to all users as cost centers, the general Kost2 sent to all users as cost units, the patterns of the Kost2 sent to the users who may book them, the additional users who aren't employees, the names of the cost centers and cost units already existing in Lanes & Planes, the emails of the employees in Lanes & Planes and whether only employees with a staff number, a Kost1 or (new ones) a creditor account are sent. The technical settings (activation, API key, dry run) are in projectforge.properties."
         },
         "messageOfTheDay": {
           "_": "Message of the day",
@@ -3141,6 +3141,25 @@
     "male": "male",
     "unknown": "unknown"
   },
+  "gettingStarted": {
+    "continue": "Continue to ProjectForge",
+    "dismiss": "Don't show again",
+    "done": "Done",
+    "intro": "Three steps until your team books its first time sheets. This card disappears once accounts and a first project exist.",
+    "quickStart": {
+      "info": "Step by step on the website, with leave, calendars, roles and cost units.",
+      "title": "Read the quick start"
+    },
+    "title": "First steps",
+    "users": {
+      "info": "One account per team member, with an initial password or later via \"Forgotten credentials?\" on the login page.",
+      "title": "Create the accounts of your team"
+    },
+    "wizard": {
+      "info": "Creates the structure element, the group of the team and its access rights in one go, with a preview.",
+      "title": "Set up a project with the access wizard"
+    }
+  },
   "group": {
     "_": "Group",
     "assignedUsers": "Assigned users",
@@ -3432,15 +3451,20 @@
         "text": "Text"
       },
       "remove": "Remove {arg0}",
+      "requireCreditorAccount": {
+        "_": "New employees only with a creditor account",
+        "tooltip": "If set, employees not yet in Lanes & Planes are only sent with a creditor account (employee edit page, DATEV account for the travel expenses). Employees already in Lanes & Planes (listed in the emails in Lanes & Planes) are sent without one; their creditor account in Lanes & Planes is kept."
+      },
       "requireKost1": {
         "_": "Only employees with a Kost1",
-        "tooltip": "If set, employees without an active Kost1 (employee edit page) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+        "tooltip": "If set, employees without an active Kost1 (employee edit page) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there. If this leaves out many users at once, the push is refused (protection against losing users): ask the administration."
       },
       "requireStaffNumber": {
         "_": "Only employees with a staff number",
-        "tooltip": "If set, employees without a staff number (e.g. freelancers or temporary staff) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there."
+        "tooltip": "If set, employees without a staff number (e.g. freelancers or temporary staff) aren't sent to Lanes & Planes. Users of Lanes & Planes who aren't sent are deactivated there. If this leaves out many users at once, the push is refused (protection against losing users): ask the administration."
       },
       "summary": "{arg0} general Kost1 · {arg1} general Kost2 · {arg2} patterns · {arg3} additional users · {arg4} existing names · {arg5} emails in Lanes & Planes",
+      "summaryRequireCreditorAccount": "New ones only with creditor account",
       "summaryRequireKost1": "Only with Kost1",
       "summaryRequireStaffNumber": "Only with staff number",
       "textHint": "One entry per line, or separated by commas or semicolons, e.g. pasted from a CSV file.",

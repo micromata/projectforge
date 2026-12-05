@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useCramped } from "@/hooks/use-cramped";
 import { Separator } from "@/components/ui/separator";
 import { AddEntryButton } from "@/components/shared/add-entry-button";
+import { PageHelpLink } from "@/components/shared/page-help-link";
 import { ExperimentalBadge } from "@/components/shared/experimental-badge";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { CollapsibleActions } from "@/components/shared/collapsible-actions";
@@ -164,6 +165,7 @@ export function ListToolbar({
                   </h1>
                 </div>
                 {experimental && <ExperimentalBadge />}
+                <PageHelpLink />
               </div>
             )}
           </div>
