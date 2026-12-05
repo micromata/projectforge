@@ -332,6 +332,16 @@ open class ConfigurationDO : DefaultBaseDO {
         return this
     }
 
+    /**
+     * Without the value: it may hold secrets or personal data (e.g. the e-mails of the Lanes & Planes settings), and
+     * every insert and update of an entity is logged with its toString (see BaseDOPersistenceService).
+     */
+    override fun toString(): String {
+        val length = runCatching { stringValue?.length }.getOrNull()
+        return "ConfigurationDO(id=$id, parameter=$parameter, configurationType=$configurationType, " +
+                "stringValue=${length?.let { "<$it characters>" } ?: "null"}, deleted=$deleted)"
+    }
+
     companion object {
         internal const val FIND_BY_PARAMETER = "ConfigurationDO_FindByParameter"
 

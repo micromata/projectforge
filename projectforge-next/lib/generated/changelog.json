@@ -3,11 +3,14 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.20",
-    "date" : "2026-11-25",
+    "date" : "2026-12-05",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+    }, {
+      "type" : "fixed",
+      "items" : [ "Configuration parameters are logged without their value on saving (it may contain secrets or personal data, e.g. the e-mails of the Lanes & Planes settings)." ]
     } ]
   },
   "groups" : [ {
