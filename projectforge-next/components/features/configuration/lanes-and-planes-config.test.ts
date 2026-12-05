@@ -61,11 +61,16 @@ describe("parseLanesAndPlanesConfig", () => {
     expect(config.userEmails).toEqual([]);
     expect(config.requireStaffNumber).toBe(false);
     expect(config.requireKost1).toBe(false);
+    expect(config.requireCreditorAccount).toBe(false);
   });
 
   it("reads the Kost1 rule", () => {
     expect(
       parseLanesAndPlanesConfig('{"requireKost1":true}').config.requireKost1
+    ).toBe(true);
+    expect(
+      parseLanesAndPlanesConfig('{"requireCreditorAccount":true}').config
+        .requireCreditorAccount
     ).toBe(true);
   });
 

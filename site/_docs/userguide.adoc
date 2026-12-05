@@ -583,6 +583,9 @@ first name, last name and e-mail, and depending on the settings:
 * *Only employees with a staff number* [since]##9.2.20##: employees without a staff number (e.g. freelancers or
   temporary staff) aren't sent.
 * *Only employees with a Kost1* [since]##9.2.20##: employees without an active Kost1 aren't sent.
+* *New employees only with a creditor account* [since]##9.2.20##: an employee who isn't in L&P yet is only sent with
+  a creditor account. Employees already in L&P (listed in *E-mails in Lanes & Planes*) are sent without one; their
+  creditor account in L&P is kept.
 
 Not sent either: an employee whose e-mail is already the one of another employee or of an additional user. Every
 employee who isn't sent is listed with the reason in the log (warning).
@@ -590,11 +593,13 @@ employee who isn't sent is listed with the reason in the log (warning).
 [[lanes_and_planes_new_employee]]
 ==== A new employee gets access to Lanes & Planes
 
-. Create the employee in _HR > Employees_ with entry date, *Staff number* and *Kost1* (both required, if set in the
-  settings) and the *Creditor account* (DATEV account for the travel expenses; without it the creditor account
-  stays empty in L&P).
+. Create the employee in _HR > Employees_ with entry date, *Staff number*, *Kost1* and *Creditor account* (the
+  DATEV account for the travel expenses). Each of them is required, if the rule is set in the settings: without a
+  creditor account a new employee doesn't get access to L&P.
 . The user needs first name, last name and e-mail. The e-mail is the only key of a user in L&P, so it must be
-  the final one.
+  the final one. Tickets need the name as in the passport: enter all first names as in the passport as *First
+  name* (e.g. "Anna Maria"), the name the person goes by as *Nickname* (e.g. "Maria"). There is no middle name in
+  ProjectForge®, it belongs to the first name.
 . The cost units come from the time sheet rights (see below): put the user into the groups of their projects.
 . The next push (at most an hour later) creates the user in L&P with the default role (traveller) and without travel
   manager. Roles, travel managers and travel policy groups are assigned in L&P.
@@ -639,8 +644,13 @@ Changed the other way round, L&P would deactivate the user and create a new one.
 ==== Maintained in Lanes & Planes
 
 ProjectForge® doesn't send and therefore doesn't change: roles, travel managers, travel policy groups, delegations,
-the company creditor account, middle names and abbreviations. A staff number or creditor account removed in
-ProjectForge® stays in L&P and has to be removed there by hand.
+the company creditor account, middle names and abbreviations. A middle name in L&P is shown after the first name
+of ProjectForge®: if the first name in ProjectForge® already contains it (e.g. "Max Peter"), remove the middle
+name in L&P and enter the whole first name there.
+
+The creditor account is maintained in ProjectForge® (_HR > Employees_, field *Creditor account*) and overwrites the
+one in L&P: enter it for every employee and change it there, not in L&P. A staff number or creditor account removed
+in ProjectForge® stays in L&P and has to be removed there by hand.
 
 [[lanes_and_planes_additional_users]]
 ==== Users who aren't employees

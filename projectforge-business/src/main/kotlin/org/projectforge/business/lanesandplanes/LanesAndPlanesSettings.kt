@@ -90,6 +90,12 @@ class LanesAndPlanesSettings(
      * anymore are deactivated there.
      */
     var requireKost1: Boolean = false,
+    /**
+     * New employees are only sent with a creditor account (DATEV account of the employee edit page). An employee
+     * already known to L&P (with an entry in [userEmails], i.e. sent before) is still sent without one: otherwise
+     * L&P would deactivate the user; the creditor account maintained in L&P is kept then.
+     */
+    var requireCreditorAccount: Boolean = false,
 ) {
     /** A user sent as is: only the name, the email and the invoice profiles, everything else is kept in L&P. */
     class AdditionalUser(
@@ -210,9 +216,6 @@ class LanesAndPlanesSettings(
             } else if (!numbers.add(number)) {
                 errors += Error(EXISTING_COST_OBJECTS, "$ERROR_PREFIX.existingCostObjectDuplicate", index, number)
             }
-            if (name.length > LanesAndPlanesPayloadBuilder.MAX_NAME_LENGTH) {
-                errors += Error(EXISTING_COST_OBJECTS, "$ERROR_PREFIX.existingCostObjectLength", index, name)
-            }
         }
         val userIds = mutableSetOf<Long>()
         val userEmailSet = mutableSetOf<String>()
@@ -278,6 +281,7 @@ class LanesAndPlanesSettings(
         const val USER_EMAILS = "userEmails"
         const val REQUIRE_STAFF_NUMBER = "requireStaffNumber"
         const val REQUIRE_KOST1 = "requireKost1"
+        const val REQUIRE_CREDITOR_ACCOUNT = "requireCreditorAccount"
 
         /** The i18n prefix of the labels of the fields, see [Error.field]. */
         const val I18N_PREFIX = "lanesAndPlanes.config"

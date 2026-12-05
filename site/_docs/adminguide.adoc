@@ -755,10 +755,14 @@ projectforge.lanesandplanes.initialDelayMs=300000
   (personal data). Compare it with the user export (CSV) of L&P before the first real push.
 * The push replaces the whole user list of L&P. It is refused, if fewer than `minUsers` users are found or if the
   number of users dropped by more than half since the last push. Set `minUsers` to about 80 % of the expected users.
+  To push a smaller user list on purpose (e.g. after switching on *Only employees with a staff number*), set `users`
+  in the push state file (see below) to `0` (and lower `minUsers`, if it is above the new number); the next run
+  pushes then.
 * The number of users of the last push is stored in `<work directory>/lanes-and-planes-state.json`: keep it with
   the backups of the work directory.
 * The content settings (invoice profile ids, cost centers, cost units, patterns, additional users, existing names,
-  e-mails, the rules *Only employees with a staff number* and *Only employees with a Kost1*) are edited in
+  e-mails, the rules *Only employees with a staff number*, *Only employees with a Kost1* and *New employees only
+  with a creditor account*) are edited in
   _Administration > Configuration_, parameter *Lanes & Planes*, and read on every run.
 * Errors are shown in the <<system_dashboard_and_log_viewer,System dashboard>> (tile "Lanes & Planes").
 

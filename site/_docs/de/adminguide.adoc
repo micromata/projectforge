@@ -781,11 +781,14 @@ projectforge.lanesandplanes.initialDelayMs=300000
   Übertragung mit dem User-Export (CSV) von L&P vergleichen.
 * Die Übertragung ersetzt die ganze Userliste von L&P. Sie unterbleibt, wenn weniger als `minUsers` User gefunden
   werden oder die Zahl der User seit der letzten Übertragung um mehr als die Hälfte gesunken ist. `minUsers` auf
-  etwa 80 % der erwarteten User setzen.
+  etwa 80 % der erwarteten User setzen. Soll eine kleinere Userliste bewusst übertragen werden (z. B. nach dem
+  Einschalten von *Nur Mitarbeitende mit Personalnummer*), in der Statusdatei (siehe unten) `users` auf `0` setzen
+  (und `minUsers` senken, falls es über der neuen Zahl liegt); der nächste Lauf überträgt dann.
 * Die Zahl der User der letzten Übertragung steht in `<Arbeitsverzeichnis>/lanes-and-planes-state.json`: mit den
   Backups des Arbeitsverzeichnisses sichern.
 * Die inhaltlichen Einstellungen (Rechnungsprofil-IDs, Kostenstellen, Kostenträger, Muster, weitere User,
-  bestehende Namen, E-Mails, die Regeln *Nur Mitarbeitende mit Personalnummer* und *Nur Mitarbeitende mit Kost1*)
+  bestehende Namen, E-Mails, die Regeln *Nur Mitarbeitende mit Personalnummer*, *Nur Mitarbeitende mit Kost1* und
+  *Neue Mitarbeitende nur mit Kreditorenkonto*)
   werden unter _Administration > Konfiguration_, Parameter *Lanes & Planes*, gepflegt und bei jedem Lauf gelesen.
 * Fehler zeigt das <<system_dashboard_and_log_viewer,System-Dashboard>> (Kachel „Lanes & Planes“).
 
