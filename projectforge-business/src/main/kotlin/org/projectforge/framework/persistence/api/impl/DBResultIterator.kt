@@ -90,7 +90,9 @@ internal class DBCriteriaResultIterator<O : ExtendedBaseDO<Long>>(
             }
             return scrollableResults.get()
         } catch (ex: Exception) {
-            log.error(ex) { "Error in DBCriteriaResultIterator.next(), counter=$counter: " }
+            // The result list ends here (truncated). A closed cursor ("cursor is not open") is mostly caused by a query in
+            // the same context while the rows are read, e.g. in an access check (see PfPersistenceService.runIsolatedReadOnly).
+            log.error(ex) { "Error in DBCriteriaResultIterator.next(), result list truncated after ${counter - 1} rows: ${ex.message}" }
             return null
         }
     }
