@@ -260,6 +260,25 @@ const SHOTS = {
     await open(page, "/chat");
     await closeBanners(page);
   },
+  // A new time sheet from the calendar, filled in from the recent ones; taken as an ordinary team member
+  // (PF_USER=max) and not saved.
+  TimesheetNew: async (page, lang) => {
+    const day = new Date();
+    // The last working day, so the calendar behind the form shows a booked week.
+    while (day.getDay() === 0 || day.getDay() === 6)
+      day.setDate(day.getDate() - 1);
+    const at = (hour) =>
+      Math.floor(new Date(day).setHours(hour, 0, 0, 0) / 1000);
+    await open(
+      page,
+      `/calendar/timesheet/new?startDate=${at(9)}&endDate=${at(12)}`
+    );
+    await page
+      .getByRole("button", { name: t(lang, "timesheet.recent"), exact: true })
+      .click();
+    await page.getByRole("dialog").last().getByRole("row").nth(1).click();
+    await page.waitForTimeout(2000);
+  },
   // Rights and wizards: nothing is saved, the wizards are left before their finish button.
   UserRights: async (page, lang) => {
     await open(page, "/user");

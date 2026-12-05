@@ -23,8 +23,9 @@ every single field: most pages explain themselves through their labels and tool 
 Since version 9.0 ProjectForge® comes with a completely reworked user interface. This guide describes
 the current interface.
 
-* New to ProjectForge? The link:/docs/quickstart/[Quick start] shows how to set up users, groups,
-structure elements and cost units step by step.
+* New in your team? Start with the <<first_steps>>.
+* Setting up ProjectForge for your company? The link:/docs/quickstart/[Quick start] shows how to set up users,
+groups, structure elements and cost units step by step.
 * Installation, configuration and plugins are described in the link:/docs/adminguide/[Admin guide].
 
 *Hint*
@@ -34,6 +35,44 @@ You only see the menu entries and pages you have access to. Some features also h
 or configured by your administrator first (e. g. plugins, telephony, CardDAV or e-invoices). If
 something described here is missing, please ask your administrator.
 ____
+
+[[first_steps]]
+== First steps
+
+New in your team's ProjectForge®? These steps take about ten minutes, and afterwards you know everything you need
+for your daily work. Your administrator has already created your account and given you access to your projects.
+
+. *Log in.* Your administrator gives you your user name and either an initial password or the hint to choose
+_Forgotten credentials?_ on the login page, which mails you a link for setting your own password. Change an initial
+password in the user menu (top right, showing your name) with _Change password_. Tick *Remember my login on this computer.* on
+your own devices, see <<stay_logged_in>>.
+. *Second factor.* If your company protects areas such as HR or finance, ProjectForge® asks for a second factor the
+first time you open them. Set up an authenticator app in the user menu under *Two-factor authentication*, see
+<<two_factor_authentication>>.
+. *Your settings.* Check your language, time zone and date format under *My account* in the user menu, see
+<<my_account>>.
+. *Find your way.* The button *Menu* (or kbd:[Ctrl+K], on macOS kbd:[Cmd+K]) opens the menu: just start typing. Put
+what you use daily into your favorites bar (_Customize my menu_), see <<main_menu>>.
+. *Book your first time sheet.* Open the _Calendar_, select the time you worked and choose the structure element,
+e.g. your project, and describe what you did. *Recent* and *Templates* above the form fill in what you book often, see
+<<creating_and_changing_entries>> and <<templates_and_recent_entries>>. The structure tree shows how much of the
+budget of your project is used, see <<consumption>>.
+. *Apply for leave.* Under _Common > Application for leave_ choose the days, your manager and your substitutes, see
+<<application_for_leave>>. Your remaining days are shown in your *Leave account*.
+. *Talk to your team.* The address book has your colleagues' phone numbers and e-mail addresses, the chat their
+messages and the rooms of your projects, see <<address_book>> and <<chat>>.
+. *On the go.* The ProjectForge app for iPhone and iPad books time sheets, shows the chat with push notifications and
+the addresses, see the link:/features/#mobile_app[features of the app].
+
+image::/uploads/screenshots/2026-TimesheetNew.png[image]
+
+[cols="1,4",]
+|===
+|Figure 1: |A new time sheet from the calendar, filled in from a recent one.
+|===
+
+TIP: Something described in this guide is missing? You only see what you have access to. If you need more, e.g. a
+project you can't book on, ask your administrator.
 
 [[common_concepts]]
 == Common concepts
@@ -401,7 +440,7 @@ image::/uploads/userguide/PF-TeamCal-Access.png[image]
 
 [cols="1,4",]
 |===
-|Figure 1: |You may configure the access to any calendar for groups and/or users.
+|Figure 2: |You may configure the access to any calendar for groups and/or users.
 |===
 
 A team calendar may also show the leave of selected users and groups (section *Vacation*).
@@ -444,7 +483,7 @@ image::/uploads/userguide/PF-TeamCal-ical.png[image]
 
 [cols="1,4",]
 |===
-|Figure 2: |An example of subscribed calendars of ProjectForge in Apple's calendar.
+|Figure 3: |An example of subscribed calendars of ProjectForge in Apple's calendar.
 |===
 
 [[subscribing_external_calendars]]
@@ -768,7 +807,7 @@ image::/uploads/screenshots/2026-ChatList.png[image]
 
 [cols="1,4",]
 |===
-|Figure 3: |The chat page with the direct messages, the chat rooms and their unread messages.
+|Figure 4: |The chat page with the direct messages, the chat rooms and their unread messages.
 |===
 
 [[chat_rooms]]
@@ -790,7 +829,7 @@ image::/uploads/screenshots/2026-ChatRoom.png[image]
 
 [cols="1,4",]
 |===
-|Figure 4: |A project room with a code block, an image, reactions and a thread.
+|Figure 5: |A project room with a code block, an image, reactions and a thread.
 |===
 
 [[chat_direct_messages]]
@@ -798,7 +837,7 @@ image::/uploads/screenshots/2026-ChatRoom.png[image]
 
 A direct message (*Direct message*) goes to one person: anybody shown in the user selection can be written
 to. There is one conversation per pair of users. Below your own last message a small avatar shows that the
-other side has read it (see figure 6). Files of a direct message go into the personal box of the recipient in the data
+other side has read it (see figure 7). Files of a direct message go into the personal box of the recipient in the data
 transfer.
 
 [[chat_writing_messages]]
@@ -828,7 +867,7 @@ image::/uploads/screenshots/2026-ChatThread.png[image]
 
 [cols="1,4",]
 |===
-|Figure 5: |An open thread beside the conversation of the room.
+|Figure 6: |An open thread beside the conversation of the room.
 |===
 
 [[chat_unread_messages_and_notifications]]
@@ -891,14 +930,14 @@ image::/uploads/screenshots/2026-ChatSecretOffer.png[image]
 
 [cols="1,4",]
 |===
-|Figure 6: |The recipient is offered a confidential conversation in the direct message.
+|Figure 7: |The recipient is offered a confidential conversation in the direct message.
 |===
 
 image::/uploads/screenshots/2026-ChatSecretDialog.png[image]
 
 [cols="1,4",]
 |===
-|Figure 7: |A confidential conversation with its fingerprint; the first message has been read.
+|Figure 8: |A confidential conversation with its fingerprint; the first message has been read.
 |===
 
 Both sides have to be online. The conversation also ends after 10 minutes without a message, after 2 hours at
@@ -944,7 +983,7 @@ image::/uploads/userguide/TaskTree.png[image]
 
 [cols="1,4",]
 |===
-|Figure 8: |Hierarchy of structure elements in ProjectForge®
+|Figure 9: |Hierarchy of structure elements in ProjectForge®
 |===
 
 The following table describes the fields of structure elements:
@@ -1161,7 +1200,7 @@ image::/uploads/screenshots/2026-UserRights.png[image]
 
 [cols="1,4",]
 |===
-|Figure 9: |The groups and rights of a user; the list of rights follows the assigned groups.
+|Figure 10: |The groups and rights of a user; the list of rights follows the assigned groups.
 |===
 
 [[structure_element_access]]
@@ -1214,7 +1253,7 @@ image::/uploads/screenshots/2026-AccessEdit.png[image]
 
 [cols="1,4",]
 |===
-|Figure 10: |An access entry with the access templates and the matrix of access types and operations.
+|Figure 11: |An access entry with the access templates and the matrix of access types and operations.
 |===
 
 [[project_manager_group]]
@@ -1273,7 +1312,7 @@ image::/uploads/screenshots/2026-AccessWizard.png[image]
 
 [cols="1,4",]
 |===
-|Figure 11: |The access wizard with a structure element, the groups of the team and its managers and the preview
+|Figure 12: |The access wizard with a structure element, the groups of the team and its managers and the preview
 of the access rights.
 |===
 
@@ -1303,7 +1342,7 @@ image::/uploads/screenshots/2026-CustomerWizard.png[image]
 
 [cols="1,4",]
 |===
-|Figure 12: |The customer wizard: an existing customer, a new project, its structure elements and groups.
+|Figure 13: |The customer wizard: an existing customer, a new project, its structure elements and groups.
 |===
 
 [[time_sheets]]
@@ -1695,7 +1734,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[image]
 
 [cols="1,4",]
 |===
-|Figure 13: |Excel format for the DATEV import of accounting records
+|Figure 14: |Excel format for the DATEV import of accounting records
 |===
 
 The import works in the same steps as all imports of ProjectForge®:
@@ -1844,7 +1883,7 @@ image::/uploads/userguide/ExportJFreeChart.png[image]
 
 [cols="1,4",]
 |===
-|Figure 14: |Example of a script producing a chart
+|Figure 15: |Example of a script producing a chart
 |===
 
 [source,kotlin,linenums]
@@ -1924,13 +1963,13 @@ Nested and indexed properties are supported as well: `users[3].name` or `result.
 [[import_of_excel_files]]
 === Import of Excel files
 
-Figure 15 shows an example file.
+Figure 16 shows an example file.
 
 image::/uploads/userguide/Excel-import-example.png[image]
 
 [cols="1,4",]
 |===
-|Figure 15: |Example file for an Excel import
+|Figure 16: |Example file for an Excel import
 |===
 
 The file uploaded to the script is available as variable `file` (byte array) and its name as

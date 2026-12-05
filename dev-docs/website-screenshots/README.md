@@ -109,3 +109,10 @@ their finish button. Their labels come from `I18nResources*.properties`, so they
 PF_PASS='Screenshots-2026!' PF_BASE=http://localhost:8085/next node e2e/tools/site-screenshots.mjs \
   UserRights AccessEdit AccessWizard CustomerWizard
 ```
+The new time sheet of the first steps (`2026-TimesheetNew`, user guide and quick start) is taken as an ordinary team
+member, `max`, who shares the password: the form over the calendar of the last working day, filled in from his recent
+time sheets, not saved:
+```
+PF_USER=max PF_PASS='Screenshots-2026!' PF_BASE=http://localhost:8085/next node e2e/tools/site-screenshots.mjs \
+  TimesheetNew
+```

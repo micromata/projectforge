@@ -18,18 +18,54 @@ tags: [setup]
 
 ProjectForge® soll Projekte und Projektteams effizienter machen, vom Ein-Personen-Projekt bis zum Großprojekt. Dieser
 Schnellstart führt Schritt für Schritt durch die Einrichtung der eigenen Firma, des Teams und des ersten Projekts und
-gibt dabei einige bewährte Tipps.
+gibt dabei einige bewährte Tipps. Mit den Assistenten bucht das Team nach etwa 15 Minuten seine ersten Zeitberichte.
 
 ProjectForge ist noch nicht installiert? Dann geht es mit der link:/docs/installation/[Installation] los (Docker oder
 JAR, dauert nur wenige Minuten). Themen der Konfiguration wie Mail, LDAP, 2FA oder Backups beschreibt das
-link:/de/docs/adminguide/[Administrationshandbuch].
+link:/de/docs/adminguide/[Administrationshandbuch]. Die Teammitglieder brauchen diese Seite nicht: Für sie gibt es die
+link:/de/docs/userguide/#first_steps[Ersten Schritte] im Benutzerhandbuch.
 
 Die folgenden Namen (Benutzer, Gruppen, Strukturelemente) sind nur Beispiele, eigene Namen sind natürlich willkommen.
 
-TIP: Sind die Benutzer angelegt, erledigen die Assistenten den Rest in wenigen Minuten, siehe <<quick_way_wizards>>.
-Die Abschnitte danach zeigen dieselben Schritte von Hand, damit klar ist, was die Assistenten tun. Wie Gruppen,
-Benutzerrechte und Zugriff auf Strukturelemente zusammenspielen, beschreibt das
-link:/de/docs/userguide/#users_groups_and_access_rights[Benutzerhandbuch].
+[[which_chapters_do_you_need]]
+=== Welche Kapitel werden gebraucht?
+
+Klein anfangen: Alles lässt sich später einschalten und erweitern, nichts muss vorab entschieden werden.
+
+[cols="2,3",options="header"]
+|===
+| Ziel                                                  | Kapitel
+| Arbeitszeit auf Projekte buchen                       | <<your_first_project_in_15_minutes>>, <<time_sheet_booking>>
+| dazu Urlaubsanträge und Urlaubskonten                 | <<leave_and_employees>>
+| dazu Projekte planen                                  | <<structure_of_your_projects>>, <<gantt_charts>>
+| dazu Aufträge, Rechnungen und Auswertungen je Projekt | <<cost_unit_accounting>>, link:/de/docs/userguide/#order_book[Auftragsbuch], link:/de/docs/userguide/#invoices[Rechnungen]
+|===
+
+[[explore_with_the_test_system]]
+=== Mit dem Testsystem ausprobieren
+
+Noch unentschlossen? Auf der link:/docs/installation/[Setup-Seite] das Ziel _Testsystem_ wählen: Dann bringt
+ProjectForge Beispieldaten mit (Kunden, Projekte, Aufträge, Rechnungen, Zeitberichte, Urlaub) und Beispielbenutzer,
+die sich mit dem Administratorpasswort aus dem Setup anmelden. Eine Anmeldung als jede dieser Personen zeigt, wie
+ProjectForge für die Menschen in der eigenen Firma aussieht:
+
+[cols="1,2,3",options="header"]
+|===
+| Benutzer | Rolle                 | Zeigt
+| laura    | Leitung Delivery      | alles: alle Systemgruppen und Rechte
+| joe      | Projektleitung        | Auftragsbuch, Projekte und Personalplanung einer Projektleitung (PF_ProjectManager)
+| michael  | Finanzen              | Rechnungen, Konten, Kostenträger, DATEV-Import und Controlling (PF_Finance, PF_Controlling)
+| julia    | Beratung              | das Auftragsbuch einer Projektassistenz (PF_ProjectAssistant)
+| max      | Entwicklung           | was ein normales Teammitglied sieht: Kalender, Zeitberichte, Urlaub, Chat, Adressen
+|===
+
+Alex, Ann, Chris und Mona sind weitere Entwickler:innen ohne Systemgruppen, wie max.
+
+NOTE: Ein Testsystem ist zum Ausprobieren da. Für den produktiven Einsatz eine neue Instanz mit dem Ziel
+_Produktivsystem_ (leere Datenbank) aufsetzen.
+
+[[your_first_project_in_15_minutes]]
+== Das erste Projekt in 15 Minuten
 
 [[set_up_of_your_team_members]]
 === Teammitglieder einrichten
@@ -45,6 +81,12 @@ diesem Beispiel starten wir mit drei Teammitgliedern, einer Projektleiterin und 
 | betty        | Entwicklung                  | betty@acme.com | -
 |===
 
+ProjectForge verschickt keine Einladungsmails. Beim Anlegen eines Benutzers kann ein Erstpasswort vergeben und
+weitergegeben werden; geändert wird es im Benutzermenü (_Passwort ändern_). Ist der Mailversand eingerichtet (siehe
+link:/de/docs/adminguide/#sending_e_mails[Administrationshandbuch – E-Mails versenden]), wählen Benutzer ohne Passwort
+auf der Anmeldeseite einfach _Zugangsdaten vergessen?_ und setzen ihr eigenes. Mit LDAP oder einem Identity Provider
+melden sich die Benutzer mit ihren vorhandenen Konten an, siehe link:/de/docs/adminguide/#ldap[Administrationshandbuch].
+
 [[quick_way_wizards]]
 === Der schnelle Weg: die Assistenten
 
@@ -56,7 +98,7 @@ internes Projekt ohne Kunden, z. B. „ACME web portal".
 * *Kundenassistent* (Button _Kundenassistent_ im _Strukturbaum_, in der Kunden- oder der Projektliste): für einen
 Kunden und seine Projekte, samt Projektnummer und Kost2-Arten, siehe <<define_customers_and_projects>>.
 
-Mit dem Zugriffsassistenten braucht die Einrichtung der folgenden Abschnitte vier Schritte:
+Mit dem Zugriffsassistenten braucht die Einrichtung vier Schritte:
 
 . Das übergeordnete Element wählen und mit _Strukturelement anlegen_ das Strukturelement „ACME web portal" anlegen.
 . _Team_: mit _Gruppe anlegen_ die Gruppe „ACME web portal team" mit Linda, Dave und Betty anlegen. Sie erhält die
@@ -69,10 +111,30 @@ image::/uploads/screenshots/2026-AccessWizard-de.png[Bild]
 Mehr dazu: link:/de/docs/userguide/#access_wizard[Zugriffsassistent] und
 link:/de/docs/userguide/#customer_wizard[Kundenassistent] im Benutzerhandbuch.
 
+[[check_the_first_time_sheet]]
+=== Probe: der erste Zeitbericht
+
+Als Teammitglied anmelden, z. B. als dave (oder dafür ein privates Browserfenster öffnen), und den _Kalender_ öffnen.
+Einen Zeitraum markieren, das Strukturelement „ACME web portal" wählen, eine Beschreibung eingeben und speichern. Der
+Zeitbericht erscheint im Kalender und zählt im _Strukturbaum_ zum Verbrauch des Strukturelements.
+
+image::/uploads/screenshots/2026-TimesheetNew-de.png[Bild]
+
+Das war's: Das Team kann loslegen. Die link:/de/docs/userguide/#first_steps[Ersten Schritte] im Benutzerhandbuch an
+die Teammitglieder schicken und mit den benötigten Kapiteln weitermachen (<<which_chapters_do_you_need>>) oder mit
+<<next_steps>>.
+
+Kann dave das Strukturelement nicht wählen, fehlt der Zugriff: Die _Zugriffsverwaltung_ listet die Gruppen mit Zugriff
+darauf, siehe link:/de/docs/userguide/#structure_element_access[Benutzerhandbuch – Zugriff auf Strukturelemente].
+
+[[what_the_wizard_does_step_by_step]]
+== Was der Assistent tut, Schritt für Schritt
+
+Die folgenden Abschnitte zeigen dieselbe Einrichtung von Hand. Wer den Assistenten benutzt hat, braucht sie nicht, sie
+erklären aber, was er getan hat, und helfen bei späteren Änderungen.
+
 [[set_up_your_company_acme_inc]]
 === Die eigene Firma einrichten: ACME Inc.
-
-Dieser und die folgenden Abschnitte zeigen die Einrichtung von Hand, Schritt für Schritt.
 
 [[create_your_companys_top_level_structure_element]]
 ==== Oberstes Strukturelement der Firma anlegen
@@ -148,10 +210,6 @@ Strukturunterelemente).
 Jetzt können die Teammitglieder Zeitberichte auf das Projekt ACME web portal buchen. Außerdem können sie ihrem Projekt
 eine Unterstruktur geben, wie im nächsten Kapitel beschrieben.
 
-TIP: Der _Zugriffsassistent_ erledigt die Schritte dieses und der vorigen Abschnitte in einem Rutsch: Er legt das
-Strukturelement an (oder verwendet ein vorhandenes), dazu die Gruppen und ihre Zugriffsrechte, und zeigt vor dem
-Speichern eine Vorschau jedes Rechts. Geändert werden die Rechte später jederzeit unter _Zugriffsverwaltung_.
-
 [[structure_of_your_projects]]
 == Struktur der Projekte
 
@@ -209,6 +267,15 @@ eingetragen. Hat ein Strukturelement kein eigenes Budget, aber seine Unterelemen
 berechnet (Summe der Budgets aller Unterelemente). Alternativ werden Budgets über die Zuordnung von Aufträgen
 festgelegt (hier nicht beschrieben). Beide Ansätze lassen sich kombinieren.
 
+[[leave_and_employees]]
+== Urlaub und Mitarbeitende (optional)
+
+Für Urlaubsanträge braucht jedes Teammitglied einen Mitarbeitenden-Datensatz: _HR_ -> _Mitarbeitende_, mit dem
+Benutzer, dem Eintrittsdatum und den *Urlaubstagen pro Jahr* (Mitglieder von PF_HR mit dem Recht _Mitarbeitende_).
+Danach beantragen die Teammitglieder Urlaub unter _Allgemein_ -> _Urlaubseinträge_, wählen die genehmigende
+Führungskraft und ihre Vertretungen und sehen die verbleibenden Tage in ihrem _Urlaubskonto_. Der Urlaub des Teams
+erscheint im Kalender und im Team-Urlaubskalender. Siehe link:/de/docs/userguide/#leave[Benutzerhandbuch – Urlaub].
+
 [[gantt_charts]]
 == Gantt-Diagramme
 
@@ -219,11 +286,16 @@ geht es aber direkt im Gantt-Diagramm.
 Den Menüeintrag _Gantt_ wählen, ein neues Diagramm hinzufügen und das zu planende Strukturelement (Projekt, Release
 oder Projektphase) auswählen. In diesem Beispiel wählen wir das Haupt-Strukturelement des Projekts 'ACME web portal'.
 
+Das Diagramm listet die Strukturelemente darunter in einer Tabelle neben den Balken: Start, Dauer und Fortschritt
+eintragen, im Menü einer Zeile einen Vorgänger markieren und dort direkt neue Unterelemente anlegen. Die Balken werden
+aus diesen Werten berechnet.
+
 [[cost_unit_accounting]]
-== Kostenträgerrechnung
+== Kostenträgerrechnung (optional)
 
 Projektleitungen und vor allem das Controlling lieben Auswertungen, Auswertungen und nochmals Auswertungen. Wer Fragen
-wie die folgenden beantworten möchte, nutzt die unten vorgestellten Kostenfunktionen von ProjectForge®.
+wie die folgenden beantworten möchte, nutzt die unten vorgestellten Kostenfunktionen von ProjectForge®. Wer nur Arbeitszeit
+bucht, überspringt dieses Kapitel: Es lässt sich jederzeit später einschalten.
 
 * Wie hoch ist der Gewinn unseres Projekts ACME web portal und insgesamt beim Kunden ACME?
 * Wie viel haben wir für Reisen im Projekt ACME web portal und insgesamt beim Kunden ACME ausgegeben?
@@ -314,7 +386,11 @@ Bearbeitungsseite eines Strukturelements macht das besser verständlich.
 [[calendars]]
 == Kalender
 
-Weitere Informationen dazu gibt es im link:/de/docs/userguide/[Benutzerhandbuch].
+Der Kalender jedes Benutzers zeigt die eigenen Zeitberichte und bucht neue. Für Termine werden unter _Allgemein_ ->
+_Kalenderliste_ Teamkalender angelegt und für Gruppen freigegeben, z. B. für das „ACME web portal team": Vollzugriff,
+nur lesend oder nur die Zeiten (belegt/frei). Kalender lassen sich in Outlook, Apple- oder Google-Kalendern abonnieren,
+und externe Kalender lassen sich in ProjectForge anzeigen. Siehe
+link:/de/docs/userguide/#calendar[Benutzerhandbuch – Kalender].
 
 [[best_practices]]
 == Bewährte Vorgehensweisen
@@ -360,3 +436,23 @@ Benutzeroberfläche erlaubt.
 ==== Marketing
 
 Mitglieder von PF_Marketing dürfen alle Adressen nach Excel exportieren.
+
+[[next_steps]]
+== Nächste Schritte
+
+Das Team arbeitet. In den ersten Tagen lohnt sich noch Folgendes:
+
+* *Erste Schritte verteilen:* die link:/de/docs/userguide/#first_steps[Ersten Schritte] im Benutzerhandbuch an das Team
+schicken.
+* *Mail:* den Mailserver einrichten, damit ProjectForge Mails zum Zurücksetzen des Passworts, Urlaubsbenachrichtigungen
+und 2FA-Codes senden kann, siehe link:/de/docs/adminguide/#sending_e_mails[Administrationshandbuch – E-Mails versenden].
+* *Sicherheit:* Administration, Finanzen und HR mit einem zweiten Faktor schützen, siehe
+link:/de/docs/adminguide/#2fa_two_factor_authentication[Administrationshandbuch – 2FA].
+* *Backups:* regelmäßige Backups der Datenbank und des Home-Verzeichnisses einrichten, siehe
+link:/de/docs/adminguide/#backup[Administrationshandbuch – Backup].
+* *App:* Die App für iPhone und iPad bucht Zeitberichte und zeigt den Chat unterwegs, siehe
+link:/de/docs/adminguide/#mobile_app[Administrationshandbuch – Mobile App].
+* *Plugins:* die benötigten Plugins unter _Administration_ -> _Plugins_ aktivieren, z. B. _Datentransfer_.
+* *Rollen:* Administration, Finanzen und Projektleitung aufteilen, siehe <<best_practices>>.
+
+Fragen? Die link:/de/misc/faqs.html[FAQ] beantworten die häufigsten.

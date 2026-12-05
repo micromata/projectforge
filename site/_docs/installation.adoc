@@ -211,6 +211,9 @@ Click *Finish*. ProjectForge initializes the database and takes you to the login
 administrator account you've just created.
 
 Now continue with the link:/docs/quickstart/[Quick start] to set up your users, groups and first project.
+On a test system, the sample users (laura, joe, michael, max, ...) log in with the administrator's password you've just
+chosen: see link:/docs/quickstart/#explore_with_the_test_system[Quick start – Explore with the test system] for who
+shows what.
 
 === Activation of built-in plugins
 

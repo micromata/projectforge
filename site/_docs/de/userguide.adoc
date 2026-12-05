@@ -23,8 +23,9 @@ nicht jedes einzelne Feld: Die meisten Seiten erklären sich über ihre Beschrif
 Seit Version 9.0 hat ProjectForge® eine vollständig überarbeitete Benutzeroberfläche. Dieses Handbuch
 beschreibt die aktuelle Oberfläche.
 
-* Neu bei ProjectForge? Der link:/de/docs/quickstart/[Schnellstart] zeigt Schritt für Schritt, wie Benutzer,
-Gruppen, Strukturelemente und Kostenträger angelegt werden.
+* Neu im Team? Los geht es mit den <<first_steps>>.
+* ProjectForge für die eigene Firma einrichten? Der link:/de/docs/quickstart/[Schnellstart] zeigt Schritt für Schritt,
+wie Benutzer, Gruppen, Strukturelemente und Kostenträger angelegt werden.
 * Installation, Konfiguration und Plugins sind im link:/de/docs/adminguide/[Administrationshandbuch]
 beschrieben.
 
@@ -35,6 +36,44 @@ Sichtbar sind nur die Menüeinträge und Seiten, auf die du Zugriff hast. Manche
 erst von der Administration aktiviert oder konfiguriert werden (z. B. Plugins, Telefonie, CardDAV oder
 E-Rechnungen). Fehlt etwas, das hier beschrieben ist, hilft die Administration weiter.
 ____
+
+[[first_steps]]
+== Erste Schritte
+
+Neu im ProjectForge® des Teams? Diese Schritte dauern etwa zehn Minuten, danach ist alles bekannt, was für die tägliche
+Arbeit nötig ist. Das Konto und der Zugriff auf die eigenen Projekte sind von der Administration bereits eingerichtet.
+
+. *Anmelden.* Von der Administration kommen der Benutzername und entweder ein Erstpasswort oder der Hinweis, auf der
+Anmeldeseite _Zugangsdaten vergessen?_ zu wählen; dann kommt ein Link per Mail, mit dem sich ein eigenes Passwort
+setzen lässt. Ein Erstpasswort wird im Benutzermenü (oben rechts, mit dem eigenen Namen) unter _Passwort ändern_
+geändert. Auf eigenen Geräten *An diesem Browser angemeldet bleiben.* ankreuzen, siehe <<stay_logged_in>>.
+. *Zweiter Faktor.* Schützt die Firma Bereiche wie HR oder Finanzen, fragt ProjectForge® beim ersten Öffnen nach einem
+zweiten Faktor. Eine Authenticator-App wird im Benutzermenü unter *2. Faktor einrichten* eingerichtet, siehe
+<<two_factor_authentication>>.
+. *Eigene Einstellungen.* Sprache, Zeitzone und Datumsformat unter *Mein Zugang* im Benutzermenü prüfen, siehe
+<<my_account>>.
+. *Zurechtfinden.* Der Button *Menü* (oder kbd:[Strg+K], unter macOS kbd:[Cmd+K]) öffnet das Menü: einfach lostippen.
+Was täglich gebraucht wird, kommt in die Favoritenleiste (_Mein Menü gestalten_), siehe <<main_menu>>.
+. *Den ersten Zeitbericht buchen.* Den _Kalender_ öffnen, die gearbeitete Zeit markieren, das Strukturelement wählen,
+z. B. das eigene Projekt, und beschreiben, was getan wurde. *Zuletzt verwendet* und *Vorlagen* über dem Formular füllen aus, was
+häufig gebucht wird, siehe <<creating_and_changing_entries>> und <<templates_and_recent_entries>>. Der Strukturbaum
+zeigt, wie viel vom Budget des Projekts verbraucht ist, siehe <<consumption>>.
+. *Urlaub beantragen.* Unter _Allgemein > Urlaubseinträge_ die Tage, die genehmigende Führungskraft und die
+Vertretungen wählen, siehe <<application_for_leave>>. Die verbleibenden Tage zeigt das *Urlaubskonto*.
+. *Mit dem Team reden.* Das Adressbuch hat Telefonnummern und E-Mail-Adressen der Kolleg:innen, der Chat ihre
+Nachrichten und die Räume der Projekte, siehe <<address_book>> und <<chat>>.
+. *Unterwegs.* Die ProjectForge-App für iPhone und iPad bucht Zeitberichte, zeigt den Chat mit Push-Benachrichtigungen
+und die Adressen, siehe link:/de/features/#mobile_app[Funktionen der App].
+
+image::/uploads/screenshots/2026-TimesheetNew-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 1: |Ein neuer Zeitbericht aus dem Kalender, ausgefüllt aus einem der letzten.
+|===
+
+TIP: Etwas, das hier beschrieben ist, fehlt? Sichtbar ist nur, worauf Zugriff besteht. Wird mehr gebraucht, z. B. ein
+Projekt, auf das sich nicht buchen lässt, hilft die Administration weiter.
 
 [[common_concepts]]
 == Grundlegende Konzepte
@@ -417,7 +456,7 @@ image::/uploads/userguide/PF-TeamCal-Access.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 1: |Der Zugriff auf jeden Kalender lässt sich für Gruppen und/oder Benutzer konfigurieren.
+|Abbildung 2: |Der Zugriff auf jeden Kalender lässt sich für Gruppen und/oder Benutzer konfigurieren.
 |===
 
 Ein Teamkalender kann auch den Urlaub ausgewählter Benutzer und Gruppen anzeigen (Abschnitt *Urlaub*).
@@ -460,7 +499,7 @@ image::/uploads/userguide/PF-TeamCal-ical.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 2: |Beispiel für abonnierte Kalender von ProjectForge im Kalender von Apple.
+|Abbildung 3: |Beispiel für abonnierte Kalender von ProjectForge im Kalender von Apple.
 |===
 
 [[subscribing_external_calendars]]
@@ -789,7 +828,7 @@ image::/uploads/screenshots/2026-ChatList-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 3: |Die Chat-Seite mit den Direktnachrichten, den Chaträumen und ihren ungelesenen Nachrichten.
+|Abbildung 4: |Die Chat-Seite mit den Direktnachrichten, den Chaträumen und ihren ungelesenen Nachrichten.
 |===
 
 [[chat_rooms]]
@@ -811,7 +850,7 @@ image::/uploads/screenshots/2026-ChatRoom-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 4: |Ein Projektraum mit Code-Block, Bild, Reaktionen und einem Thread.
+|Abbildung 5: |Ein Projektraum mit Code-Block, Bild, Reaktionen und einem Thread.
 |===
 
 [[chat_direct_messages]]
@@ -819,7 +858,7 @@ image::/uploads/screenshots/2026-ChatRoom-de.png[Bild]
 
 Eine Direktnachricht (*Direktnachricht*) geht an eine Person: Angeschrieben werden kann jede, die in der
 Benutzerauswahl erscheint. Pro Paar gibt es ein Gespräch. Unter der eigenen letzten Nachricht zeigt ein kleiner
-Avatar, dass die Gegenseite sie gelesen hat (siehe Abbildung 6). Dateien einer Direktnachricht landen in der
+Avatar, dass die Gegenseite sie gelesen hat (siehe Abbildung 7). Dateien einer Direktnachricht landen in der
 persönlichen Box der Empfängerin oder des Empfängers im Datentransfer.
 
 [[chat_writing_messages]]
@@ -850,7 +889,7 @@ image::/uploads/screenshots/2026-ChatThread-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 5: |Ein geöffneter Thread neben dem Gespräch des Raums.
+|Abbildung 6: |Ein geöffneter Thread neben dem Gespräch des Raums.
 |===
 
 [[chat_unread_messages_and_notifications]]
@@ -914,14 +953,14 @@ image::/uploads/screenshots/2026-ChatSecretOffer-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 6: |Der Empfänger bekommt in der Direktnachricht ein vertrauliches Gespräch angeboten.
+|Abbildung 7: |Der Empfänger bekommt in der Direktnachricht ein vertrauliches Gespräch angeboten.
 |===
 
 image::/uploads/screenshots/2026-ChatSecretDialog-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 7: |Ein vertrauliches Gespräch mit seinem Fingerabdruck; die erste Nachricht ist gelesen.
+|Abbildung 8: |Ein vertrauliches Gespräch mit seinem Fingerabdruck; die erste Nachricht ist gelesen.
 |===
 
 Beide Seiten müssen online sein. Das Gespräch endet außerdem nach 10 Minuten ohne Nachricht, spätestens nach
@@ -969,7 +1008,7 @@ image::/uploads/userguide/TaskTree.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 8: |Hierarchie der Strukturelemente in ProjectForge®
+|Abbildung 9: |Hierarchie der Strukturelemente in ProjectForge®
 |===
 
 Die folgende Tabelle beschreibt die Felder von Strukturelementen:
@@ -1195,7 +1234,7 @@ image::/uploads/screenshots/2026-UserRights-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 9: |Gruppen und Rechte einer Benutzer:in; die Liste der Rechte folgt den zugeordneten Gruppen.
+|Abbildung 10: |Gruppen und Rechte einer Benutzer:in; die Liste der Rechte folgt den zugeordneten Gruppen.
 |===
 
 [[structure_element_access]]
@@ -1249,7 +1288,7 @@ image::/uploads/screenshots/2026-AccessEdit-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 10: |Ein Zugriffseintrag mit den Zugriffsschablonen und der Matrix aus Zugriffsarten und Operationen.
+|Abbildung 11: |Ein Zugriffseintrag mit den Zugriffsschablonen und der Matrix aus Zugriffsarten und Operationen.
 |===
 
 [[project_manager_group]]
@@ -1308,7 +1347,7 @@ image::/uploads/screenshots/2026-AccessWizard-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 11: |Der Zugriffsassistent mit Strukturelement, den Gruppen von Team und Teammanager:innen und der
+|Abbildung 12: |Der Zugriffsassistent mit Strukturelement, den Gruppen von Team und Teammanager:innen und der
 Vorschau der Zugriffsrechte.
 |===
 
@@ -1339,7 +1378,7 @@ image::/uploads/screenshots/2026-CustomerWizard-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 12: |Der Kundenassistent: ein vorhandener Kunde, ein neues Projekt, seine Strukturelemente und Gruppen.
+|Abbildung 13: |Der Kundenassistent: ein vorhandener Kunde, ein neues Projekt, seine Strukturelemente und Gruppen.
 |===
 
 [[time_sheets]]
@@ -1740,7 +1779,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 13: |Excel-Format für den DATEV-Import von Buchungssätzen
+|Abbildung 14: |Excel-Format für den DATEV-Import von Buchungssätzen
 |===
 
 Der Import läuft in denselben Schritten ab wie alle Importe von ProjectForge®:
@@ -1893,7 +1932,7 @@ image::/uploads/userguide/ExportJFreeChart.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 14: |Beispiel für ein Script, das ein Diagramm erzeugt
+|Abbildung 15: |Beispiel für ein Script, das ein Diagramm erzeugt
 |===
 
 [source,kotlin,linenums]
@@ -1974,13 +2013,13 @@ Verschachtelte und indizierte Properties werden ebenfalls unterstützt: `users[3
 [[import_of_excel_files]]
 === Import von Excel-Dateien
 
-Abbildung 15 zeigt eine Beispieldatei.
+Abbildung 16 zeigt eine Beispieldatei.
 
 image::/uploads/userguide/Excel-import-example.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 15: |Beispieldatei für einen Excel-Import
+|Abbildung 16: |Beispieldatei für einen Excel-Import
 |===
 
 Die zum Script hochgeladene Datei steht als Variable `file` (Byte-Array) zur Verfügung, ihr Name als
