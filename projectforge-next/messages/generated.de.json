@@ -6179,7 +6179,7 @@
       "action": {
         "_": "Aktion",
         "noactionRequired": "Keine Aktion notwendig, da keine Gruppen ausgewählt wurden. Demnach müssen keine Zugriffsrechte angelegt werden.",
-        "taskAndgroupsGiven": "Die notwendigen Zugriffsrechte für die oben angegebene(n) Gruppe(n) werden angelegt, nachdem der Anlegen-Button gedrückt wird. Diese können jederzeit unter dem Menüpunkt Zugriffsverwaltung eingesehen und geändert werden."
+        "taskAndgroupsGiven": "Die notwendigen Zugriffsrechte für die oben angegebene(n) Gruppe(n) werden angelegt, sobald der Assistent abgeschlossen wird. Diese können jederzeit unter dem Menüpunkt Zugriffsverwaltung eingesehen und geändert werden."
       },
       "button": {
         "createGroup": {
@@ -6201,7 +6201,7 @@
       "managerGroup": {
         "_": "Teammanager:in (optional)",
         "groupNameSuffix": "pm",
-        "intro": "Die Teammanager:innen haben mehr Rechte, so dürfen sie beispielsweise die Zeitberichte anderer Nutzer ändern. Wenn sie die Rolle Projektmanagement (Gruppe PF_MANAGER) haben, dürfen sie auch Personal-Planungen vornehmen."
+        "intro": "Die Teammanager:innen haben mehr Rechte, so dürfen sie beispielsweise die Zeitberichte anderer Nutzer ändern. Wenn sie die Rolle Projektmanagement (Gruppe PF_ProjectManager) haben, dürfen sie auch Personal-Planungen vornehmen."
       },
       "pageTitle": "Zugriffsassistent",
       "preview": {

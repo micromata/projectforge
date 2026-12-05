@@ -952,7 +952,8 @@ Arbeitspakete usw. Strukturelemente sind hierarchisch im *Strukturbaum* organisi
 Strukturbaum_). Zugriffsrechte können von Strukturelementen abhängen (und werden, falls so konfiguriert,
 von übergeordneten Strukturelementen abgeleitet). Zeitberichte werden immer auf Strukturelemente gebucht.
 Neue Strukturelemente mit Gruppen und Zugriffsrechten sowie Kunden und Projekte werden am besten mit den
-Assistenten angelegt, siehe <<structure_element_wizards>>.
+Assistenten angelegt, siehe <<structure_element_wizards>>; zu Gruppen und Zugriffsrechten siehe
+<<users_groups_and_access_rights>>.
 
 image::/uploads/userguide/TaskTree.png[Bild]
 
@@ -1017,28 +1018,6 @@ allen geändert werden, die das Strukturelement bearbeiten dürfen.
 Die Felder des Abschnitts *Finanzbuchhaltung* (außer *Strukturelement mit geteilten Kosten*) dürfen nur
 von der Finanzbuchhaltung geändert werden (Kost2-Liste und Buchungsstatus auch von den Projektleitungen des
 zugeordneten Projekts).
-
-[[structure_element_wizards]]
-=== Assistenten für Strukturelemente, Kunden und Projekte
-
-Statt ein Strukturelement, seine Gruppen und deren Zugriffsrechte (oder einen Kunden und seine Projekte)
-einzeln anzulegen, sind die Assistenten der bessere Weg:
-
-* *Zugriffsassistent* (Button im *Strukturbaum* und in der Liste der Strukturelemente oder im Menü eines
-Strukturelements; für Administrator:innen): legt ein neues Strukturelement an oder verwendet ein
-vorhandenes und legt die Gruppen von Team, Teammanager:innen und Externen an oder wählt vorhandene. Eine
-Vorschau zeigt das Zugriffsrecht jeder Gruppe auf jedem Element des Pfads, geschrieben wird erst mit
-_Fertig stellen_.
-* *Kundenassistent* (Button im *Strukturbaum*, in der Liste der Strukturelemente, der Kunden- und der
-Projektliste; für alle, die Kunden oder Projekte und Strukturelemente anlegen dürfen): legt einen neuen
-Kunden an, ein Projekt eines neuen oder vorhandenen Kunden oder beides. Das Strukturelement des Projekts
-wird unterhalb dem des Kunden angelegt (oder ein vorhandenes verwendet) und mit dem Projekt verknüpft; bei
-Bedarf legt der Assistent auch die Gruppen von Team, Teammanager:innen und Externen samt ihrer
-Zugriffsrechte an. Gespeichert wird erst am Ende, dann alles auf einmal.
-
-Beide Assistenten schlagen die Namen neuer Gruppen nach der Namenskonvention der Konfiguration vor
-(_Administration > Konfiguration_). Die Zugriffsrechte lassen sich später jederzeit unter _Administration >
-Zugriffsverwaltung_ ändern.
 
 [[consumption]]
 === Verbrauch
@@ -1133,6 +1112,225 @@ Projekts (z. B. Abrechnung und Projektexporte) zählt jeder Zeitbericht mit sein
 Ist ein Strukturelement geschützt, lassen sich weiterhin Felder ändern, die keine finanziellen Parameter
 betreffen (etwa Beschreibung und Ort, nicht aber Zeiten oder Kostenträger). Tippfehler usw. in
 Zeitberichten lassen sich also korrigieren.
+
+[[users_groups_and_access_rights]]
+== Benutzer:innen, Gruppen und Zugriffsrechte
+
+Wer in ProjectForge® was darf, wird auf drei Ebenen festgelegt, alle von Administrator:innen gepflegt (Menü
+_Administration_):
+
+. *Gruppen*: Benutzer:innen sind Mitglieder von Gruppen. Einige _Systemgruppen_ (PF_…) schalten ganze Bereiche
+frei, etwa Finanzen oder Personal, siehe <<system_groups>>. Alle anderen Gruppen sind eigene, z. B. das Team
+eines Projekts.
+. *Benutzerrechte*: Innerhalb der Bereiche ihrer Systemgruppen erhalten Benutzer:innen einzelne Rechte wie
+_Debitorenrechnungen: Nur lesend_ oder _Auftragsbuch: Lesend und schreibend_, siehe <<user_rights>>.
+. *Zugriff auf Strukturelemente*: Gruppen erhalten Zugriff auf Strukturelemente und die darauf gebuchten
+Zeitberichte, siehe <<structure_element_access>>. Davon hängt ab, wer ein Projekt sieht und darauf buchen darf.
+
+TIP: Für einen neuen Kunden, ein neues Projekt oder Team sind die Assistenten der schnellste Weg
+(<<access_wizard>>, <<customer_wizard>>): Sie legen Strukturelement, Gruppen und Zugriffsrechte in einem Zug an
+und zeigen vorher, was sie tun werden. Spätere Änderungen erfolgen in der _Zugriffsverwaltung_.
+
+[[system_groups]]
+=== Systemgruppen
+
+Die Systemgruppen legt ProjectForge® selbst an; ihre Namen lassen sich nicht ändern. Benutzer:innen werden ihnen
+unter _Administration > Benutzer:innen_ (Reiter _Rechte_, Feld _Assoziierte Gruppen_) oder _Administration > Gruppen_ zugeordnet.
+
+[cols="1,4",options="header"]
+|===
+|Gruppe |Gedacht für
+
+|PF_Admin |Systemadministration: Benutzer:innen, Gruppen, Zugriffsverwaltung, Konfiguration und Systemaufgaben.
+Administrator:innen haben vollen Zugriff auf alle Strukturelemente, aber nicht auf Finanzen, Auftragsbuch oder
+Gehälter (dafür brauchen sie die anderen Gruppen und Rechte).
+
+|PF_Finance |Buchhaltung: Kunden, Projekte, Kostenträger, Rechnungen, Konten, Auftragsbuch, DATEV-Import. Nur
+sie dürfen einen Auftrag als vollständig fakturiert markieren.
+
+|PF_Controlling |Controlling: Lesezugriff auf die meisten Bereiche von Finanzen und Organisation, auch auf
+Projekte und Auftragsbuch. Wie PF_Finance dürfen sie Scripte schreiben und ausführen.
+
+|PF_HR |Personal: Mitarbeiter:innen, Gehälter und Urlaub.
+
+|PF_Organization |Organisation: Posteingang und Postausgang, Verträge, Besucherbuch, Adressbuch sowie
+(standardmäßig nur lesend) Teile der Finanzen.
+
+|PF_ProjectManager |Projektmanagement: Auftragsbuch, Gantt-Diagramme und Ressourcenplanung der Projekte, in deren
+Projektmanagergruppe sie sind (<<project_manager_group>>), Lesezugriff auf Kunden und Projekte.
+
+|PF_ProjectAssistant |Projektassistenz: wie das Projektmanagement, aber mit weniger Rechten im Auftragsbuch.
+
+|PF_Marketing |Marketing: darf alle Adressen nach Excel exportieren.
+|===
+
+Benutzer:innen können in mehreren Systemgruppen sein. Normale Teammitglieder sind in keiner: Sie buchen
+Zeitberichte und planen ihren Urlaub mit dem Zugriff ihrer Projektgruppen.
+
+[[user_rights]]
+=== Benutzerrechte
+
+Die Benutzerrechte werden auf der Bearbeitungsseite der Benutzer:in (_Administration > Benutzer:innen_) im Reiter
+_Rechte_ unter den assoziierten Gruppen gesetzt. Angezeigt werden nur die Rechte, die die Gruppen der
+Benutzer:in freischalten: z. B. _Debitorenrechnungen_ nur für Mitglieder von PF_Finance, PF_Organization oder PF_Controlling, _Mitarbeiter:in_ nur für
+PF_HR. Nach einer Änderung der Gruppen passt sich die Liste sofort an; ohne passende Gruppe steht dort „Mit den
+zugeordneten Gruppen ist kein Recht konfigurierbar."
+
+Die meisten Rechte haben die Werte _Nein_, _Nur lesend_ oder _Lesend und schreibend_, einige nur _Ja_/_Nein_
+(z. B. _Datev-Import_). _Teilweise lesend und schreibend_ (Auftragsbuch) erlaubt das Schreiben nur der Aufträge
+der eigenen Projekte. Nicht jeder Wert steht jeder Gruppe zur Verfügung: Das Controlling erhält z. B. höchstens
+Lesezugriff, das Projektmanagement sieht Kunden und Projekte nur lesend.
+
+image::/uploads/screenshots/2026-UserRights-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 9: |Gruppen und Rechte einer Benutzer:in; die Liste der Rechte folgt den zugeordneten Gruppen.
+|===
+
+[[structure_element_access]]
+=== Zugriff auf Strukturelemente
+
+Unter _Administration > Zugriffsverwaltung_ erhält eine Gruppe Zugriff auf ein Strukturelement (siehe
+<<structure_elements_in_projectforge_former_tasks>>). Jeder Eintrag hat vier Zugriffsarten, jede mit den
+Operationen _Lesen_, _Anlegen_, _Ändern_ und _Löschen_:
+
+[cols="1,4",options="header"]
+|===
+|Zugriffsart |Gilt für
+
+|Zugriffsverwaltung |Die Zugriffseinträge des Strukturelements selbst: wer sie lesen und ändern darf.
+
+|Strukturelemente |Das Strukturelement und seine Unterelemente (Lesen heißt: im Strukturbaum sichtbar).
+
+|Zeitberichte |Die Zeitberichte anderer Benutzer:innen auf dem Strukturelement.
+
+|Eigene Zeitberichte |Die eigenen Zeitberichte der Mitglieder der Gruppe.
+|===
+
+Die _Zugriffsschablonen_ setzen alle vier Arten auf einmal:
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Schablone |Zugriffsverwaltung |Strukturelemente |Zeitberichte |Eigene Zeitberichte
+|Gast |– |lesen |– |–
+|Mitarbeiter:in |lesen |alle |lesen |alle
+|Projektmanagement |lesen |alle |alle |alle
+|Administrator:in |alle |alle |alle |alle
+|Leeren |– |– |– |–
+|===
+
+*Rekursiv* (Standard) bedeutet, dass der Eintrag auch für alle Unterelemente gilt. Ohne eigenen Eintrag gilt
+für ein Strukturelement der nächste rekursive Eintrag seiner übergeordneten Elemente. Beispiel: Die Gruppe „ACME
+web portal team" mit der Schablone _Mitarbeiter:in_, rekursiv auf „ACME web portal", darf auf jedes Arbeitspaket
+darunter buchen, sieht aber nichts von anderen Projekten.
+
+Die Liste der _Zugriffsverwaltung_ zeigt die Rechte jedes Eintrags als kompakte Zeile von Symbolen; _Aufklappen_
+zeigt die vollständige Matrix. Gefiltert auf ein Strukturelement (das macht der Link _Zugriffsrechte_ auf seiner
+Bearbeitungsseite), ergänzen die Optionen _vererbt_, _Strukturoberelemente_ und _Strukturunterelemente_ die
+Einträge, die von oben gelten oder darunter definiert sind; _Benutzer:in_ zeigt die Einträge aller Gruppen
+einer Benutzer:in. Der Filter _Analyse / Auffälligkeiten_ beschränkt die Liste auf vermutlich fehlerhafte
+Einträge, jeder mit Begründung: zu weitreichende Rechte auf einem Oberelement (seine anderen Unterelemente
+werden sichtbar), eine Gruppe über nicht zusammenhängende Zweige oder eine fremde Gruppe im Baum eines
+Projekts. Administrator:innen sehen alle Einträge, andere Benutzer:innen die Einträge ihrer Gruppen; ändern
+lassen sie sich nur mit Schreibzugriff der Art _Zugriffsverwaltung_ auf dem Strukturelement.
+
+image::/uploads/screenshots/2026-AccessEdit-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 10: |Ein Zugriffseintrag mit den Zugriffsschablonen und der Matrix aus Zugriffsarten und Operationen.
+|===
+
+[[project_manager_group]]
+=== Projektmanagergruppe und Ansprechpartner:innen
+
+Auf der Bearbeitungsseite eines Projekts nennt das Feld _Projektmanagergruppe_ die Gruppe, deren Mitglieder das
+Projekt leiten. Sind sie auch in PF_ProjectManager oder PF_ProjectAssistant, sehen sie seine Aufträge im
+Auftragsbuch (mit dem Recht _Auftragsbuch_ mindestens auf _Teilweise lesend und schreibend_), sein
+Gantt-Diagramm und seine Ressourcenplanung. Auch die Ansprechpartner:innen des Projekts sehen seine Aufträge.
+Der <<customer_wizard>> macht die Gruppe der Teammanager:innen zur Projektmanagergruppe.
+
+[[structure_element_wizards]]
+=== Assistenten für Strukturelemente, Kunden und Projekte
+
+Statt Strukturelemente, Gruppen und Zugriffsrechte einzeln anzulegen, erledigen zwei Assistenten das in einem
+Zug. Beide zeigen vor dem Speichern eine Vorschau jedes Zugriffsrechts, und beide schlagen die Namen neuer
+Gruppen nach der Namenskonvention der Konfiguration vor (_Administration > Konfiguration_, siehe
+link:/de/docs/adminguide/#group_nomenclature[Administrationshandbuch]).
+
+[cols="1,2,2",options="header"]
+|===
+| |Zugriffsassistent |Kundenassistent
+|Für |Administrator:innen (PF_Admin) |alle, die Kunden oder Projekte und Strukturelemente anlegen dürfen
+|Legt an |Strukturelement (oder verwendet eines), Gruppen, Zugriffsrechte |Kunde und/oder Projekt, ihre
+Strukturelemente, Gruppen, Zugriffsrechte, Projektmanagergruppe
+|Gedacht für |Teams, interne Projekte, jedes Element ohne Kunden |Kunden und ihre Projekte
+|===
+
+[[access_wizard]]
+==== Zugriffsassistent
+
+Geöffnet wird er mit dem Button _Zugriffsassistent_ im *Strukturbaum*, in der Liste der Strukturelemente und in
+der Liste der _Zugriffsverwaltung_ oder im Menü _Mehr_ der Bearbeitungsseite eines Strukturelements (mit diesem
+Element vorbelegt). Die Seite besteht aus Karten:
+
+. *Strukturelement*: ein vorhandenes Element wählen oder mit _Strukturelement anlegen_ ein neues anlegen.
+. *Team (optional)*: die Gruppe der Teammitglieder. Sie erhält die Schablone _Mitarbeiter:in_: Die Mitglieder
+dürfen Unterelemente anlegen und ändern und ihre Zeitberichte buchen.
+. *Teammanager:in (optional)*: erhält die Schablone _Projektmanagement_ und darf auch die Zeitberichte der
+anderen ändern (vorgeschlagener Name mit der Endung `pm`).
+. *Externe (optional)*: Externe sehen die Strukturelemente und buchen und sehen nur ihre eigenen Zeitberichte
+(Endung `extern`).
+
+Für jede Gruppe eine vorhandene wählen oder mit _Gruppe anlegen_ eine neue anlegen (Name und Mitglieder). Die
+Tabelle *Was der Assistent einrichten würde* zeigt jedes Element des Pfads mit dem Recht, das jede Gruppe darauf
+erhielte: Das gewählte Element erhält die Schablone der Rolle, rekursiv; jedes übergeordnete Element bis zur
+Wurzel nur Lesezugriff auf die Strukturelemente (_Gast_, nicht rekursiv), damit der Pfad im Strukturbaum
+sichtbar ist, nicht aber die anderen Projekte daneben. Ein vorhandener Eintrag einer Gruppe wird auf diese Rechte
+gesetzt (in der Vorschau als geändert markiert).
+
+_Fertig stellen_ speichert alles auf einmal. Das Ergebnis (*Was der Assistent eingerichtet hat*) zählt die
+Zugriffsrechte nach neuen, geänderten und schon richtigen auf; von dort beginnt _Weiteres Element einrichten_ von
+vorn, _Zum Strukturbaum_ führt zum Baum.
+
+image::/uploads/screenshots/2026-AccessWizard-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 11: |Der Zugriffsassistent mit Strukturelement, den Gruppen von Team und Teammanager:innen und der
+Vorschau der Zugriffsrechte.
+|===
+
+[[customer_wizard]]
+==== Kundenassistent
+
+Geöffnet wird er mit dem Button _Kundenassistent_ im *Strukturbaum*, in der Liste der Strukturelemente, der
+Kunden- und der Projektliste. Die Schritte sind Reiter einer Seite; gespeichert wird erst mit dem Button unten:
+
+. *Kunde*: ein vorhandener Kunde oder ein neuer (mit den Feldern des Kundenformulars).
+. *Projekt*: ein neues Projekt (seine Nummer folgt dem Nummernkreis des Kunden, siehe
+link:/de/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Administrationshandbuch]) oder _Kein
+Projekt_ für einen neuen Kunden allein. Hier werden auch die Kost2-Arten des Projekts gewählt.
+. *Strukturelemente*: das Element des Kunden unterhalb eines gewählten übergeordneten Elements (z. B. eines
+Geschäftsbereichs oder der obersten Ebene) und das Element des Projekts unterhalb dem des Kunden. Jedes kann neu
+oder vorhanden sein; der Pfad wird als Vorschau angezeigt. Der Kasten _Wie der Aufbau gedacht ist_ erklärt die
+Idee: Das Element des Kunden ist das übergeordnete Element der Elemente all seiner Projekte.
+. *Gruppen*: Team, Teammanager:innen und Externe wie beim <<access_wizard>> (jeweils eine vorhandene Gruppe, eine
+neue mit ihren Mitgliedern oder keine Gruppe). Die Gruppe der Teammanager:innen wird zugleich die
+Projektmanagergruppe des Projekts (<<project_manager_group>>). Anders als der Zugriffsassistent ergänzt er
+vorhandene Einträge nur und nimmt keine Rechte weg.
+. *Aktion*: eine Zusammenfassung dessen, was angelegt wird, und die Vorschau der Zugriffsrechte.
+
+_Projekt einrichten_ (bzw. _Kunde anlegen_ ohne Projekt) speichert alles auf einmal und zeigt, was eingerichtet
+wurde.
+
+image::/uploads/screenshots/2026-CustomerWizard-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 12: |Der Kundenassistent: ein vorhandener Kunde, ein neues Projekt, seine Strukturelemente und Gruppen.
+|===
 
 [[time_sheets]]
 == Zeitberichte
@@ -1532,7 +1730,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 9: |Excel-Format für den DATEV-Import von Buchungssätzen
+|Abbildung 13: |Excel-Format für den DATEV-Import von Buchungssätzen
 |===
 
 Der Import läuft in denselben Schritten ab wie alle Importe von ProjectForge®:
@@ -1685,7 +1883,7 @@ image::/uploads/userguide/ExportJFreeChart.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 10: |Beispiel für ein Script, das ein Diagramm erzeugt
+|Abbildung 14: |Beispiel für ein Script, das ein Diagramm erzeugt
 |===
 
 [source,kotlin,linenums]
@@ -1766,13 +1964,13 @@ Verschachtelte und indizierte Properties werden ebenfalls unterstützt: `users[3
 [[import_of_excel_files]]
 === Import von Excel-Dateien
 
-Abbildung 11 zeigt eine Beispieldatei.
+Abbildung 15 zeigt eine Beispieldatei.
 
 image::/uploads/userguide/Excel-import-example.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 11: |Beispieldatei für einen Excel-Import
+|Abbildung 15: |Beispieldatei für einen Excel-Import
 |===
 
 Die zum Script hochgeladene Datei steht als Variable `file` (Byte-Array) zur Verfügung, ihr Name als

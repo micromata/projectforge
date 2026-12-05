@@ -6179,7 +6179,7 @@
       "action": {
         "_": "Action",
         "noactionRequired": "Nothing will be further done because you haven't defined any group, therefore no access rights will be created.",
-        "taskAndgroupsGiven": "The required access rights of the group(s) defined above will be set if you click on the create button. You can change these access rights via the menu item access management whenever needed."
+        "taskAndgroupsGiven": "The required access rights of the group(s) defined above will be set when the wizard is finished. You can change these access rights via the menu item access management whenever needed."
       },
       "button": {
         "createGroup": {

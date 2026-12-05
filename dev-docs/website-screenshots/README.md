@@ -101,3 +101,11 @@ cd projectforge-next
 PF_PASS='Screenshots-2026!' PF_BASE=http://localhost:8085/next node e2e/tools/site-screenshots.mjs \
   ChatList ChatRoom ChatThread ChatSecretOffer ChatSecretDialog
 ```
+The pictures of rights and wizards in the user guide and the quick start (`2026-UserRights`, `2026-AccessEdit`,
+`2026-AccessWizard`, `2026-CustomerWizard`) as well: the rights of `michael`, the template _Employee_ on the entry of
+"Example Consulting", and both wizards filled in with the sample groups. Nothing is saved, the wizards are left before
+their finish button. Their labels come from `I18nResources*.properties`, so they follow renamed texts:
+```
+PF_PASS='Screenshots-2026!' PF_BASE=http://localhost:8085/next node e2e/tools/site-screenshots.mjs \
+  UserRights AccessEdit AccessWizard CustomerWizard
+```

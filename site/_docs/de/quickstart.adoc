@@ -26,12 +26,10 @@ link:/de/docs/adminguide/[Administrationshandbuch].
 
 Die folgenden Namen (Benutzer, Gruppen, Strukturelemente) sind nur Beispiele, eigene Namen sind natürlich willkommen.
 
-TIP: Sind die Benutzer angelegt, wird der Rest am besten mit den Assistenten statt von Hand angelegt: Der
-_Zugriffsassistent_ (Button im _Strukturbaum_ oder Menü eines Strukturelements, für Administrator:innen) legt ein
-Strukturelement samt den Gruppen von Team, Teammanager:innen und Externen und ihren Zugriffsrechten an. Der
-_Kundenassistent_ (Button im _Strukturbaum_, in der Kunden- oder der Projektliste) legt einen Kunden und/oder ein
-Projekt samt Strukturelement, Gruppen und Zugriffsrechten in einem Rutsch an. Dieses Tutorial zeigt die einzelnen
-Schritte hinter den Assistenten, damit klar ist, was sie tun.
+TIP: Sind die Benutzer angelegt, erledigen die Assistenten den Rest in wenigen Minuten, siehe <<quick_way_wizards>>.
+Die Abschnitte danach zeigen dieselben Schritte von Hand, damit klar ist, was die Assistenten tun. Wie Gruppen,
+Benutzerrechte und Zugriff auf Strukturelemente zusammenspielen, beschreibt das
+link:/de/docs/userguide/#users_groups_and_access_rights[Benutzerhandbuch].
 
 [[set_up_of_your_team_members]]
 === Teammitglieder einrichten
@@ -47,8 +45,34 @@ diesem Beispiel starten wir mit drei Teammitgliedern, einer Projektleiterin und 
 | betty        | Entwicklung                  | betty@acme.com | -
 |===
 
+[[quick_way_wizards]]
+=== Der schnelle Weg: die Assistenten
+
+Zwei Assistenten legen Strukturelemente, Gruppen und Zugriffsrechte in einem Zug an und zeigen vor dem Speichern eine
+Vorschau jedes Zugriffsrechts:
+
+* *Zugriffsassistent* (für Administrator:innen; Button _Zugriffsassistent_ im _Strukturbaum_): für ein Team oder ein
+internes Projekt ohne Kunden, z. B. „ACME web portal".
+* *Kundenassistent* (Button _Kundenassistent_ im _Strukturbaum_, in der Kunden- oder der Projektliste): für einen
+Kunden und seine Projekte, samt Projektnummer und Kost2-Arten, siehe <<define_customers_and_projects>>.
+
+Mit dem Zugriffsassistenten braucht die Einrichtung der folgenden Abschnitte vier Schritte:
+
+. Das übergeordnete Element wählen und mit _Strukturelement anlegen_ das Strukturelement „ACME web portal" anlegen.
+. _Team_: mit _Gruppe anlegen_ die Gruppe „ACME web portal team" mit Linda, Dave und Betty anlegen. Sie erhält die
+Schablone _Mitarbeiter:in_: Zeitberichte buchen, Unterelemente anlegen.
+. _Teammanager:in_ (optional): z. B. eine Gruppe mit Linda, die auch die Zeitberichte der anderen ändern darf.
+. Die Tabelle _Was der Assistent einrichten würde_ prüfen und auf _Fertig stellen_ klicken.
+
+image::/uploads/screenshots/2026-AccessWizard-de.png[Bild]
+
+Mehr dazu: link:/de/docs/userguide/#access_wizard[Zugriffsassistent] und
+link:/de/docs/userguide/#customer_wizard[Kundenassistent] im Benutzerhandbuch.
+
 [[set_up_your_company_acme_inc]]
 === Die eigene Firma einrichten: ACME Inc.
+
+Dieser und die folgenden Abschnitte zeigen die Einrichtung von Hand, Schritt für Schritt.
 
 [[create_your_companys_top_level_structure_element]]
 ==== Oberstes Strukturelement der Firma anlegen
@@ -112,6 +136,11 @@ Strukturelement wird unter _Zugriffsverwaltung_ (Menü _Administration_) festgel
 | ACME Inc.       | ACME employees       | ja       | Das Haupt-Strukturelement der Mitarbeiter:innen, z. B. für Zeitberichte, die keinem Projekt zugeordnet sind, etwa Krankheit, Urlaub, Forschung und Entwicklung usw. | Vorlage 'Mitarbeiter:in' wählen.
 | ACME web portal | ACME web portal team | ja       | Das oberste Strukturelement des Projekts ACME web portal. | Vorlage 'Mitarbeiter:in' wählen.
 |===
+
+Die Schablone _Mitarbeiter:in_ erlaubt das Lesen der Zugriffsrechte, alles auf den Strukturelementen und den eigenen
+Zeitberichten und das Lesen der Zeitberichte der anderen; _Projektmanagement_ erlaubt zusätzlich, die Zeitberichte der
+anderen zu ändern, _Gast_ nur, die Strukturelemente zu sehen. Alle Schablonen und Zugriffsarten stehen im
+link:/de/docs/userguide/#structure_element_access[Benutzerhandbuch].
 
 Viele Felder bieten ein Hilfe-Symbol oder einen Tooltip mit einer Erklärung, z. B. _Rekursiv_ (gilt auch für alle
 Strukturunterelemente).
@@ -264,7 +293,9 @@ Kunden und Projekte werden am besten mit dem _Kundenassistent_ angelegt (Button 
 der Projektliste): Er legt einen neuen Kunden an, ein Projekt eines neuen oder vorhandenen Kunden oder beides, dazu das
 Strukturelement des Projekts unterhalb dem des Kunden. Er verknüpft das Strukturelement mit dem Projekt und legt bei
 Bedarf die Gruppen von Team, Teammanager:innen und Externen samt ihrer Zugriffsrechte an. Gespeichert wird erst, wenn
-der Assistent abgeschlossen ist.
+der Assistent abgeschlossen ist. Seine Schritte beschreibt das link:/de/docs/userguide/#customer_wizard[Benutzerhandbuch].
+
+image::/uploads/screenshots/2026-CustomerWizard-de.png[Bild]
 
 [[define_cost2]]
 ==== Kost2 definieren
@@ -291,13 +322,16 @@ Weitere Informationen dazu gibt es im link:/de/docs/userguide/[Benutzerhandbuch]
 [[roles_administrators_financial_staff_project_managers_and_controllers]]
 === Rollen: Administration, Finanzbuchhaltung, Projektleitung und Controlling
 
-In größeren Firmen ist es sinnvoll, diese Rollen aufzuteilen.
+In größeren Firmen ist es sinnvoll, diese Rollen aufzuteilen. Jede Rolle ist eine Systemgruppe; innerhalb davon werden
+die einzelnen Rechte auf der Bearbeitungsseite der Benutzer:in gesetzt (Reiter _Rechte_). Alle Systemgruppen und
+Rechte beschreibt das link:/de/docs/userguide/#system_groups[Benutzerhandbuch].
 
 [[system_administrators]]
 ==== Systemadministration
 
 Es sollte Systemadministrator:innen geben, die für die Verwaltung von Benutzern, Gruppen und Zugriffsrechten auf
-Strukturelemente und Funktionen zuständig sind (Gruppe PF_Admin).
+Strukturelemente und Funktionen zuständig sind (Gruppe PF_Admin). Administrator:innen haben vollen Zugriff auf alle
+Strukturelemente, sehen aber Finanzen, Auftragsbuch und Gehälter nur, wenn sie auch Mitglied dieser Gruppen sind.
 
 [[financial_administrative_users]]
 ==== Finanzbuchhaltung
@@ -305,12 +339,14 @@ Strukturelemente und Funktionen zuständig sind (Gruppe PF_Admin).
 Die Finanzbuchhaltung ist zuständig für Mitarbeiter:innen (und Gehälter), Kunden, Auftragsbuch, Kostenträger, Projekte
 sowie Rechnungen (Ausgangs- und Eingangsrechnungen), siehe Gruppe PF_Finance. Welche Rechte jede einzelne Person
 erhält, lässt sich festlegen. Die Mitglieder der Gruppe PF_Organization haben standardmäßig eingeschränkte Rechte.
+Mitarbeiter:innen, Gehälter und Urlaub sind der Bereich von PF_HR.
 
 [[project_managers]]
 ==== Projektleitung
 
 Projektleiter:innen (Gruppe PF_ProjectManager) können die Personalplanung vornehmen und das Auftragsbuch für die
-Projekte pflegen, in deren Projektleitungsgruppe sie Mitglied sind (festgelegt in den Projektdetails).
+Projekte pflegen, in deren Projektleitungsgruppe sie Mitglied sind (festgelegt in den Projektdetails). Die
+Projektassistenz (PF_ProjectAssistant) unterstützt sie mit weniger Rechten im Auftragsbuch.
 
 [[controllers]]
 ==== Controlling
@@ -319,3 +355,8 @@ Mitglieder der Gruppe PF_Controlling haben standardmäßig Lesezugriff auf die m
 Mitglieder von PF_Controlling und PF_Finance dürfen außerdem Scripte anlegen, ändern und ausführen (z. B. für
 Auswertungen). Diesen Zugriff bitte nur vertrauenswürdigen Personen geben: Ein Script kann mehr, als die
 Benutzeroberfläche erlaubt.
+
+[[marketing]]
+==== Marketing
+
+Mitglieder von PF_Marketing dürfen alle Adressen nach Excel exportieren.

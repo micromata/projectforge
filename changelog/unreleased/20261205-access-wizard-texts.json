@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Access management: the tooltips of the filters \"ancestors\" and \"descendants\" were swapped; the hint of the wizards names finishing the wizard instead of a \"create button\".",
+  "de": "Zugriffsverwaltung: Der Hinweis der Assistenten nennt den Abschluss des Assistenten statt eines „Anlegen-Buttons“, der Zugriffsassistent die Gruppe PF_ProjectManager statt PF_MANAGER."
+}

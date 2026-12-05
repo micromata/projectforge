@@ -25,6 +25,7 @@
  */
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -89,6 +90,38 @@ const LANGUAGES = {
     secretAnswer: "Angekommen, danke – klappt.",
   },
 };
+/**
+ * The texts of the bundle (I18nResources*.properties of projectforge-business) by language, for scenes that look
+ * for many labels: `t(lang, "task.wizard.team")`. A key of the frontend ending in "._" is the bare key of the bundle;
+ * MessageFormat's doubled quotes are undone, arguments are not filled in.
+ */
+const bundles = {};
+function t(lang, key) {
+  const file =
+    lang.suffix === "-de"
+      ? "I18nResources_de.properties"
+      : "I18nResources.properties";
+  bundles[file] ??= Object.fromEntries(
+    readFileSync(
+      path.resolve(
+        path.dirname(fileURLToPath(import.meta.url)),
+        "../../../projectforge-business/src/main/resources",
+        file
+      ),
+      "utf8"
+    )
+      .split("\n")
+      .filter((line) => /^[\w.]+=/.test(line))
+      .map((line) => {
+        const at = line.indexOf("=");
+        return [line.slice(0, at), line.slice(at + 1).replace(/''/g, "'")];
+      })
+  );
+  const text = bundles[file][key.replace(/\._$/, "")];
+  if (text === undefined) throw new Error(`no text for ${key}`);
+  return text;
+}
+
 const langs = (process.env.PF_LANGS ?? "en,de").split(",");
 if (langs.some((lang) => !LANGUAGES[lang])) {
   console.error(`PF_LANGS: ${Object.keys(LANGUAGES).join(", ")}`);
@@ -122,6 +155,20 @@ async function pick(page, trigger, text) {
     .first()
     .click();
   await page.waitForTimeout(1500);
+}
+
+/** Picks an entry of a combobox by its accessible name (an autocomplete of groups, users, customers). */
+async function pickIn(page, name, text) {
+  await pick(page, page.getByRole("combobox", { name, exact: true }), text);
+}
+
+/** Scrolls the heading of a card to the top of the page. */
+async function scrollToHeading(page, name) {
+  await page
+    .getByRole("heading", { name, exact: true })
+    .first()
+    .evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(800);
 }
 
 /** The sample chat (chat-seed.mjs): its project room, and the partner of laura's direct message. */
@@ -212,6 +259,101 @@ const SHOTS = {
   ChatList: async (page) => {
     await open(page, "/chat");
     await closeBanners(page);
+  },
+  // Rights and wizards: nothing is saved, the wizards are left before their finish button.
+  UserRights: async (page, lang) => {
+    await open(page, "/user");
+    await page
+      .getByRole("row", { name: /^michael / })
+      .first()
+      .click();
+    await settle(page);
+    await page
+      .getByRole("tab", { name: t(lang, "access.rights"), exact: true })
+      .click();
+    await page.waitForTimeout(1500);
+  },
+  AccessEdit: async (page, lang) => {
+    await open(page, "/access");
+    await page
+      .getByRole("cell", { name: "Example Consulting", exact: true })
+      .first()
+      .click();
+    await settle(page);
+    // Shows the template of the team members (not saved).
+    await page
+      .getByRole("button", {
+        name: t(lang, "access.templates.employee"),
+        exact: true,
+      })
+      .click();
+    await page.waitForTimeout(1000);
+  },
+  AccessWizard: async (page, lang) => {
+    await open(page, "/taskWizard");
+    await page
+      .getByRole("button", {
+        name: `${t(lang, "search._")} ${t(lang, "task._")}`,
+        exact: true,
+      })
+      .click();
+    await pick(page, null, "Fleet Tracking Platform");
+    const team = t(lang, "task.wizard.team._");
+    const managers = t(lang, "task.wizard.managerGroup._");
+    await pickIn(page, `${t(lang, "group._")}: ${team}`, "Example Consulting");
+    await pickIn(page, `${t(lang, "group._")}: ${managers}`, "Delivery leads");
+    await scrollToHeading(page, `3. ${managers}`);
+  },
+  CustomerWizard: async (page, lang) => {
+    await open(page, "/projectWizard");
+    await pickIn(page, t(lang, "fibu.kunde._"), "Bluefin");
+    await page
+      .getByRole("button", {
+        name: new RegExp(
+          `^${t(lang, "fibu.projekt.nextFreeNumber").replace("{0}", "")}`
+        ),
+      })
+      .click();
+    await page
+      .getByRole("textbox", { name: t(lang, "fibu.projekt.name"), exact: true })
+      .fill("Route Optimization");
+    await page
+      .getByRole("textbox", {
+        name: t(lang, "fibu.projekt.identifier"),
+        exact: true,
+      })
+      .fill("Route");
+    await page
+      .getByRole("button", {
+        name: t(lang, "fibu.projekt.edit.selectStandardKost2Arts"),
+      })
+      .click();
+    const team = t(lang, "task.wizard.team._");
+    const managers = t(lang, "task.wizard.managerGroup._");
+    await page
+      .getByRole("radiogroup", { name: team })
+      .getByRole("radio", { name: t(lang, "project.wizard.new.group") })
+      .click();
+    await pickIn(
+      page,
+      `${t(lang, "group.assignedUsers")}: ${team}`,
+      "Max Bach"
+    );
+    // The picker of the users stays open and focused after a pick.
+    await pick(page, null, "Alex Peters");
+    // Closes the list of the users' picker, which keeps it open for further picks.
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("radiogroup", { name: managers })
+      .getByRole("radio", { name: t(lang, "project.wizard.existing.group") })
+      .click();
+    await pickIn(page, `${t(lang, "group._")}: ${managers}`, "Delivery leads");
+    // Closes an open list of the pickers.
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("tab", { name: t(lang, "group.groups"), exact: true })
+      .click();
+    await page.waitForTimeout(1500);
   },
 };
 

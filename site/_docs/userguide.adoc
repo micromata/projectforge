@@ -927,7 +927,8 @@ work packages etc. They're organized hierarchically in the *Structure tree* (_Pr
 Structure tree_). Access rights may depend on structure elements (and are derived from ancestor
 structure elements if configured). Time sheets are always booked on structure elements. New structure
 elements with groups and access rights, as well as customers and projects, are best created with the
-wizards, see <<structure_element_wizards>>.
+wizards, see <<structure_element_wizards>>; for groups and access rights see
+<<users_groups_and_access_rights>>.
 
 image::/uploads/userguide/TaskTree.png[image]
 
@@ -990,27 +991,6 @@ other fields of this section, it may be changed by everybody allowed to edit the
 The fields of the section *Finance administration* (except *Shared cost element*) may only be changed
 by the financial staff (cost 2 list and booking status also by the project managers of the assigned
 project).
-
-[[structure_element_wizards]]
-=== Wizards for structure elements, customers and projects
-
-Instead of creating a structure element, its groups and their access rights (or a customer and its
-projects) one by one, use the wizards:
-
-* *Access wizard* (button in the *Structure tree* and the list of structure elements, or in the menu of a
-structure element; for administrators): creates a new structure element or uses an existing one, and
-creates or picks the groups of its team, managers and externals. It shows a preview of the access right
-each group gets on every element of the path, and nothing is written before you click _Finish_.
-* *Customer wizard* (button in the *Structure tree*, the list of structure elements, the customer and the
-project list; for users who may create customers or projects and structure elements): creates a new
-customer, a project of a new or an existing customer, or both. The project's structure element is
-created below the customer's one (or an existing one is used) and linked to the project; if wanted, the
-wizard also creates the groups of the team, managers and externals with their access rights. Nothing is
-saved before the wizard is finished, then everything at once.
-
-Both wizards suggest the names of new groups according to the naming convention of the configuration
-(_Administration > Configuration_). The access rights can be changed later in _Administration > Access
-management_ whenever needed.
 
 [[consumption]]
 === Consumption
@@ -1100,6 +1080,221 @@ project (e. g. invoicing and project exports) every time sheet counts with its f
 If a structure element is protected, the user may still modify fields not affecting financial
 parameters (such as description and location but not times or cost units). The user may therefore
 correct typos etc. in time sheets.
+
+[[users_groups_and_access_rights]]
+== Users, groups and access rights
+
+Who may do what in ProjectForge® is decided on three levels, all maintained by administrators (menu
+_Administration_):
+
+. *Groups*: users are members of groups. A few _system groups_ (PF_…) unlock whole areas such as finances or
+HR, see <<system_groups>>. All other groups are your own, e.g. the team of a project.
+. *User rights*: within the areas of their system groups, users get single rights such as _Outgoing invoices: Read-only_
+or _Order book: Read and write_, see <<user_rights>>.
+. *Access to structure elements*: groups get access to structure elements and to the time sheets booked on
+them, see <<structure_element_access>>. This decides who can see a project and book time on it.
+
+TIP: For a new customer, project or team, use the wizards (<<access_wizard>>, <<customer_wizard>>): they create
+the structure element, the groups and the access rights in one go and show beforehand what they'll do. Use
+_Access management_ for changes later on.
+
+[[system_groups]]
+=== System groups
+
+The system groups are created by ProjectForge®; their names can't be changed. Assign users to them under
+_Administration > Users_ (tab _Rights_, field _Assigned groups_) or _Administration > Groups_.
+
+[cols="1,4",options="header"]
+|===
+|Group |Meant for
+
+|PF_Admin |System administrators: users, groups, access management, configuration and system tasks. Admins
+have full access to all structure elements, but not to finances, the order book or salaries (they need the
+other groups and rights for these).
+
+|PF_Finance |Financial staff: customers, projects, cost units, invoices, accounts, order book, DATEV import.
+Only they may mark an order as fully invoiced.
+
+|PF_Controlling |Controllers: read access to most areas of finance and organization, including projects and
+the order book. Like PF_Finance, they may write and run scripts.
+
+|PF_HR |Human resources: employees, salaries and leave.
+
+|PF_Organization |Organization: incoming and outgoing mail, contracts, visitor book, address book, and
+(read-only by default) parts of the finances.
+
+|PF_ProjectManager |Project managers: the order book, Gantt charts and HR planning of the projects whose
+project manager group they're in (<<project_manager_group>>), read access to customers and projects.
+
+|PF_ProjectAssistant |Project assistants: like project managers, but with less rights in the order book.
+
+|PF_Marketing |Marketing: may export all addresses to Excel.
+|===
+
+A user may be in several system groups. Ordinary team members are in none of them: they book time sheets
+and plan their leave with the access of their project groups.
+
+[[user_rights]]
+=== User rights
+
+The user rights are set in the user's edit page (_Administration > Users_), tab _Rights_, below the assigned
+groups. Only the rights that the user's groups make available are shown: e.g. _Outgoing invoices_ only for
+members of PF_Finance, PF_Organization or PF_Controlling, _Employees_ only for PF_HR. After a change of the groups, the list adapts at
+once; without a matching group the page says "No right is configurable with the assigned groups."
+
+Most rights take one of the values _False_, _Read-only_ or _Read and write_, some just _True_/_False_ (e.g.
+_Datev import_). _Partly read and write_ (order book) allows writing only the orders of the user's own
+projects. Not every value is offered to every group: e.g. controllers get read-only at most, project managers
+see customers and projects read-only.
+
+image::/uploads/screenshots/2026-UserRights.png[image]
+
+[cols="1,4",]
+|===
+|Figure 9: |The groups and rights of a user; the list of rights follows the assigned groups.
+|===
+
+[[structure_element_access]]
+=== Access to structure elements
+
+Under _Administration > Access management_ a group gets access to a structure element (see
+<<structure_elements_in_projectforge_former_tasks>>). Each entry has four access types, each with the
+operations _Select_, _Insert_, _Update_ and _Delete_:
+
+[cols="1,4",options="header"]
+|===
+|Access type |Applies to
+
+|Access management |The access entries of the structure element itself: who may read and change them.
+
+|Structure elements |The structure element and its sub elements (read means: visible in the structure tree).
+
+|Time sheets |The time sheets of other users booked on the structure element.
+
+|Own time sheets |The own time sheets of the members of the group.
+|===
+
+The _Access templates_ set all four types at once:
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Template |Access management |Structure elements |Time sheets |Own time sheets
+|Guest |– |select |– |–
+|Employee |select |all |select |all
+|Leader |select |all |all |all
+|Administrator |all |all |all |all
+|Clear |– |– |– |–
+|===
+
+*Recursive* (default) means the entry applies to all sub elements, too. Without an entry of its own, a
+structure element uses the next recursive entry of its ancestors. Example: the group "ACME web portal team"
+with the template _Employee_, recursive on "ACME web portal", may book time sheets on every work package below
+it, but sees nothing of other projects.
+
+The list of _Access management_ shows the rights of each entry as a compact line of icons; _Expand_ shows the
+full matrix. Filtered by a structure element (the link _Access rights_ in its edit page does this), the options
+_inherit_, _ancestors_ and _descendants_ add the entries that apply from above or are defined below it, and
+_User_ shows the entries of all groups of a user. The filter _Analysis / anomaly check_ narrows the list to
+entries that are likely wrong, each with a reason: over-broad rights on a parent element (its other children
+become visible), a group spanning unrelated branches, or a foreign group in the tree of a project. Admins see
+all entries, other users the entries of their groups; changing them requires write access of the type _Access
+management_ on the structure element.
+
+image::/uploads/screenshots/2026-AccessEdit.png[image]
+
+[cols="1,4",]
+|===
+|Figure 10: |An access entry with the access templates and the matrix of access types and operations.
+|===
+
+[[project_manager_group]]
+=== Project manager group and contact persons
+
+In the edit page of a project, the field _Group of project managers_ names the group whose members manage the
+project. If they're also in PF_ProjectManager or PF_ProjectAssistant, they see its orders in the order book
+(with the right _Order book_ set to at least _Partly read and write_), its Gantt chart and its HR planning.
+The contact persons of the project see its orders, too. The <<customer_wizard>> makes the group of the managers
+the project manager group.
+
+[[structure_element_wizards]]
+=== Wizards for structure elements, customers and projects
+
+Instead of creating structure elements, groups and access rights one by one, two wizards do it in one go.
+Both show a preview of every access right before anything is saved, and both suggest the names of new groups
+following the group nomenclature of the configuration (_Administration > Configuration_, see the
+link:/docs/adminguide/#group_nomenclature[Administration guide]).
+
+[cols="1,2,2",options="header"]
+|===
+| |Access wizard |Customer wizard
+|For |administrators (PF_Admin) |users who may create customers or projects and structure elements
+|Creates |structure element (or uses one), groups, access rights |customer and/or project, their structure
+elements, groups, access rights, project manager group
+|Use it for |teams, internal projects, any element without a customer |customers and their projects
+|===
+
+[[access_wizard]]
+==== Access wizard
+
+Opened with the button _Access wizard_ in the *Structure tree*, the list of structure elements and the list
+of _Access management_, or in the menu _More_ of a structure element's edit page (preset with this element).
+The page consists of cards:
+
+. *Structure element*: pick an existing element or create a new one with _create structure element_.
+. *Team users (optional)*: the group of the team members. They get the template _Employee_: they may create
+and modify sub elements and book their time sheets.
+. *Managing users (optional)*: they get the template _Leader_ and may also change the time sheets of the
+others (suggested name with the suffix `pm`).
+. *External stuff (optional)*: externals see the structure elements and book and see only their own time sheets
+(suffix `external`).
+
+For each group, pick an existing one or create a new one with _create group_ (name and members). The table
+*What the wizard would do* lists every element of the path with the right each group would get: the picked
+element gets the template of the role, recursively; every ancestor up to the root only gets read access on the
+structure elements (_Guest_, not recursive), so that the path is visible in the structure tree, but not the
+other projects next to it. An existing entry of a group is set to these rights (marked as changed in the
+preview).
+
+_Finish_ saves everything at once. The result (*What the wizard did*) lists the access rights by new, changed
+and already correct ones; from there, _Configure another element_ starts over and _To the structure tree_ leads
+to the tree.
+
+image::/uploads/screenshots/2026-AccessWizard.png[image]
+
+[cols="1,4",]
+|===
+|Figure 11: |The access wizard with a structure element, the groups of the team and its managers and the preview
+of the access rights.
+|===
+
+[[customer_wizard]]
+==== Customer wizard
+
+Opened with the button _Customer wizard_ in the *Structure tree*, the list of structure elements, the customer
+list and the project list. The steps are tabs of one page; nothing is saved before the button at the bottom:
+
+. *Customer*: an existing customer or a new one (with the fields of the customer form).
+. *Project*: a new project (its number follows the number range of the customer, see
+link:/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Administration guide]), or _No project_
+for a new customer on its own. The project's cost 2 types are chosen here, too.
+. *Structure elements*: the element of the customer, below a parent you pick (e.g. a business unit or the top
+level), and the element of the project below the customer's. Each one may be new or existing; the path is
+shown as preview. The box _How the structure is meant_ explains the idea: the customer's element is the parent
+of the elements of all its projects.
+. *Groups*: team, managers and externals, as in the <<access_wizard>> (each an existing group, a new one with
+its members, or no group). The group of the managers also becomes the project manager group of the project
+(<<project_manager_group>>). Unlike the access wizard, it only adds rights to existing entries and never
+reduces them.
+. *Action*: a summary of what will be created and the preview of the access rights.
+
+_Set up project_ (or _Create customer_ without a project) saves everything at once and shows what was set up.
+
+image::/uploads/screenshots/2026-CustomerWizard.png[image]
+
+[cols="1,4",]
+|===
+|Figure 12: |The customer wizard: an existing customer, a new project, its structure elements and groups.
+|===
 
 [[time_sheets]]
 == Time sheets
@@ -1490,7 +1685,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[image]
 
 [cols="1,4",]
 |===
-|Figure 9: |Excel format for the DATEV import of accounting records
+|Figure 13: |Excel format for the DATEV import of accounting records
 |===
 
 The import works in the same steps as all imports of ProjectForge®:
@@ -1639,7 +1834,7 @@ image::/uploads/userguide/ExportJFreeChart.png[image]
 
 [cols="1,4",]
 |===
-|Figure 10: |Example of a script producing a chart
+|Figure 14: |Example of a script producing a chart
 |===
 
 [source,kotlin,linenums]
@@ -1719,13 +1914,13 @@ Nested and indexed properties are supported as well: `users[3].name` or `result.
 [[import_of_excel_files]]
 === Import of Excel files
 
-Figure 11 shows an example file.
+Figure 15 shows an example file.
 
 image::/uploads/userguide/Excel-import-example.png[image]
 
 [cols="1,4",]
 |===
-|Figure 11: |Example file for an Excel import
+|Figure 15: |Example file for an Excel import
 |===
 
 The file uploaded to the script is available as variable `file` (byte array) and its name as
