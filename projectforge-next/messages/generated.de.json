@@ -3840,6 +3840,7 @@
     "button": "Mehrfachauswahl"
   },
   "name": "Name",
+  "next": "Weiter",
   "nickname": "Rufname",
   "no": "Nein",
   "nothingFound": "Nichts gefunden.",
@@ -6398,6 +6399,224 @@
   },
   "timestamp": "Zeitstempel",
   "timezone": "Zeitzone",
+  "tips": {
+    "address": {
+      "businessCards": {
+        "text": "**Meine Visitenkarten** (Schaltfläche über der Liste, auch im Benutzermenü) zeigt die Adressen der eigenen Visitenkarten, bereit zum Weitergeben.",
+        "title": "Meine Visitenkarten"
+      },
+      "duplicates": {
+        "text": "Während eine neue Adresse erfasst wird, erscheinen über dem Formular Adressen mit gleichem Namen und Vornamen, damit niemand doppelt angelegt wird.",
+        "title": "Keine Adresse doppelt"
+      },
+      "parser": {
+        "text": "**Daten einlesen (Text/VCard)**: eine E-Mail-Signatur einfügen oder eine vCard ins Formular ziehen. Die erkannten Felder werden einzeln angeboten und lassen sich einem anderen Telefon-, E-Mail- oder Adressblock zuordnen.",
+        "title": "Signatur übernehmen"
+      },
+      "phone": {
+        "text": "Ein Klick auf eine Telefonnummer ruft direkt oder über die Telefon-App an; bei Mobilnummern lässt sich dort auch eine SMS senden.",
+        "title": "Anrufen mit einem Klick"
+      },
+      "vcf": {
+        "text": "Über der Liste lässt sich eine VCF-Datei importieren (vCards, z. B. aus Outlook oder einem Telefon); jeder Eintrag wird Feld für Feld mit einer schon gespeicherten Adresse verglichen.",
+        "title": "vCards importieren"
+      }
+    },
+    "attachments": {
+      "drop": {
+        "text": "Dateien lassen sich an beliebiger Stelle in die Anhänge ziehen. Mehrere ausgewählte Dateien werden als ein ZIP heruntergeladen; eine Datei kann mit einem Passwort verschlüsselt werden, und die Vorschau blättert mit den Pfeiltasten durch die Dateien.",
+        "title": "Anhänge per Drag & Drop"
+      }
+    },
+    "backToPage": "Tipps dieser Seite",
+    "calendar": {
+      "allDay": {
+        "text": "Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.",
+        "title": "Mehr Platz für ganztägige Termine"
+      },
+      "availability": {
+        "text": "**Wer ist verfügbar?** (Symbol mit der Person): Kolleginnen und Kollegen auswählen und ihren Urlaub und ihre Verfügbarkeit der nächsten Wochen auf einen Blick sehen.",
+        "title": "Wer ist verfügbar?"
+      },
+      "favorite": {
+        "text": "Ein Kalender-Favorit lässt sich mit der aktuellen Auswahl der Kalender überschreiben oder direkt umbenennen.",
+        "title": "Favoriten aktualisieren"
+      },
+      "touch": {
+        "text": "Auf Telefon oder Tablet zeigt das ⓘ in der Ecke eines Termins seine Details, ohne ihn zu öffnen.",
+        "title": "Details auf Touch-Geräten"
+      }
+    },
+    "chat": {
+      "drafts": {
+        "text": "Eine noch nicht gesendete Nachricht bleibt je Unterhaltung und Thread erhalten, auch über ein Neuladen hinweg (auf diesem Gerät).",
+        "title": "Nichts geht verloren"
+      },
+      "lightbox": {
+        "text": "In der Bildansicht blättern ← und → durch die Bilder der Unterhaltung.",
+        "title": "Durch Bilder blättern"
+      },
+      "markdown": {
+        "text": "Drei Backticks (```) beginnen einen Code-Block, und eingefügtes Markdown wird zu Formatierung.",
+        "title": "Code und Formatierung"
+      },
+      "newLine": {
+        "text": "**Umschalt+Return** beginnt eine neue Zeile; Return sendet.",
+        "title": "Neue Zeile"
+      }
+    },
+    "counter": "{arg0} / {arg1}",
+    "datatransfer": {
+      "chat": {
+        "text": "Jeder Datentransferbereich ist zugleich ein Chatraum: Die Chat-Schaltfläche öffnet ihn. In einer persönlichen Box beginnt sie eine direkte Unterhaltung mit der Besitzerin oder dem Besitzer.",
+        "title": "Jeder Bereich ist ein Chatraum"
+      }
+    },
+    "edit": {
+      "chips": {
+        "text": "Einträge eines Mehrfachauswahlfelds (z. B. Gruppenmitglieder) lassen sich per Klick oder durch Überstreichen auswählen und dann in ein anderes Feld derselben Art ziehen oder mit **Strg/Cmd+C** kopieren und mit **Strg/Cmd+V** einfügen, auch in einem anderen Tab. **Strg/Cmd+Z** macht eine Änderung rückgängig.",
+        "title": "Einträge zwischen Feldern kopieren"
+      },
+      "date": {
+        "text": "Datumsangaben dürfen kurz sein: `9.8.26`, `090826` oder `2026-08-09`. **↑/↓** verschiebt das Datum um einen Tag.",
+        "title": "Datum in Kurzform"
+      },
+      "selectMe": {
+        "text": "Der Smiley neben einem Benutzerfeld wählt mit einem Klick sich selbst aus.",
+        "title": "Sich selbst wählen"
+      },
+      "submit": {
+        "text": "**Return** speichert das Formular; in einem mehrzeiligen Feld ist es **Strg/Cmd+Return**.",
+        "title": "Speichern per Tastatur"
+      },
+      "time": {
+        "text": "Uhrzeiten gehen ohne Doppelpunkt: `9` ist 09:00, `930` ist 09:30, `1430` ist 14:30.",
+        "title": "Uhrzeit ohne Doppelpunkt"
+      },
+      "typeToOpen": {
+        "text": "Einfach auf einem Auswahlfeld lostippen: Es öffnet sich mit der Suche nach dem Getippten.",
+        "title": "Einfach lostippen"
+      }
+    },
+    "general": {
+      "edit": "Allgemeine Formularfunktionen",
+      "list": "Allgemeine Tabellenfunktionen",
+      "page": "Allgemeine Funktionen"
+    },
+    "global": {
+      "costSearch": {
+        "text": "**Alt/Option+K** öffnet die Kostensuche über jeder Seite, auch während in einem Feld getippt wird.",
+        "title": "Kostensuche überall"
+      },
+      "menu": {
+        "text": "**Strg/Cmd+K** öffnet das Menü mit einer Suche über Menü, Daten und Volltext. **Strg/Cmd+Return** führt dort die Schnellaktion der gewählten Zeile aus (z. B. einen Chat beginnen).",
+        "title": "Das Menü per Tastatur"
+      }
+    },
+    "invoice": {
+      "comparison": {
+        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahr.",
+        "title": "Vergleich mit dem Vorjahr"
+      },
+      "kostCopy": {
+        "text": "Die Kopier-Schaltfläche neben einem Kostenträger kopiert ihn nur als Ziffern, ohne Punkte, wie andere Buchhaltungssysteme ihn erwarten.",
+        "title": "Kostenträger für andere Systeme"
+      }
+    },
+    "list": {
+      "columns": {
+        "text": "**Spalten** (über der Tabelle): Spalten in eine andere Reihenfolge ziehen, links anheften oder ausblenden. Die Breite einer Spalte ändert sich an ihrem rechten Rand im Kopf. Das Layout wird je Benutzer gespeichert.",
+        "title": "Eigene Spalten"
+      },
+      "copyTable": {
+        "text": "**Export → Tabelle kopieren** kopiert das ganze Ergebnis mit den angezeigten Spalten, bereit zum Einfügen in Excel oder Numbers.",
+        "title": "Tabelle nach Excel"
+      },
+      "filterApply": {
+        "text": "In einem geöffneten Filter übernimmt **Strg/Cmd+Return** ihn, egal welches Feld den Fokus hat.",
+        "title": "Filter schnell übernehmen"
+      },
+      "memory": {
+        "text": "Zurück aus einem Eintrag, kehrt die Liste auf die Seite und Zeile zurück, auf der sie verlassen wurde.",
+        "title": "Die Liste merkt sich"
+      },
+      "newEntry": {
+        "text": "**N** oder **+** legt einen neuen Eintrag an; **Alt/Option+N** geht auch in einem Feld.",
+        "title": "Neuer Eintrag per Tastatur"
+      },
+      "selectAll": {
+        "text": "Im Auswahlmodus wählt **Strg/Cmd+A** das ganze Ergebnis aus, nicht nur die angezeigte Seite; **Umschalt+Klick** wählt einen Bereich, und die Pfeiltasten mit **Umschalt** und **Leertaste** wählen per Tastatur.",
+        "title": "Alles auswählen"
+      },
+      "sort": {
+        "text": "**Umschalt+Klick** auf einen Spaltenkopf sortiert nach mehreren Spalten.",
+        "title": "Nach mehreren Spalten sortieren"
+      }
+    },
+    "more": "Weitere Tipps im Benutzerhandbuch",
+    "myAccount": {
+      "apps": {
+        "text": "Jede verbundene ProjectForge-App ist aufgeführt und lässt sich einzeln abmelden, z. B. bei einem verlorenen Telefon.",
+        "title": "Eine App abmelden"
+      },
+      "tokens": {
+        "text": "Die Info-Schaltfläche eines Zugangstokens zeigt, welche Clients ihn benutzt haben (IP, letzter Zugriff), um einen Missbrauch zu erkennen, und für den REST-Client einen QR-Code zum Einrichten einer App.",
+        "title": "Wer hat meinen Token benutzt?"
+      }
+    },
+    "order": {
+      "calculator": {
+        "text": "Der Rechner neben der Nettosumme einer Position summiert Tagessatz × Personentage je Rolle; **Übernehmen** setzt Summe und Personentage ein, und die Rechnung bleibt bei der Position gespeichert.",
+        "title": "Rechner für die Nettosumme"
+      }
+    },
+    "taskTree": {
+      "click": {
+        "text": "Ein Klick auf das Symbol oder den Titel eines Strukturelements öffnet oder schließt es; ein Klick an anderer Stelle der Zeile wählt es aus.",
+        "title": "Öffnen oder auswählen"
+      },
+      "keyboard": {
+        "text": "Der Baum funktioniert wie ein Datei-Explorer: **↑/↓** bewegen, **→/←** öffnen und schließen, **Return** wählt aus.",
+        "title": "Der Baum per Tastatur"
+      }
+    },
+    "timesheet": {
+      "duration": {
+        "text": "Wird der Beginn verschoben, wandert das Ende mit, die Dauer bleibt. Ein Ende vor oder gleich dem Beginn zählt als nächster Tag: 22:00–01:30 geht über Mitternacht.",
+        "title": "Beginn und Ende"
+      },
+      "recent": {
+        "text": "**Zuletzt verwendet** öffnet die letzten eigenen Zeitberichte als Tabelle zum Suchen und Sortieren, mit dem Verbrauch jedes Strukturelements; ein Klick übernimmt den Eintrag.",
+        "title": "Mit einem Klick erneut buchen"
+      },
+      "taskPath": {
+        "text": "Ein Klick auf ein übergeordnetes Element im Pfad des Strukturelements ersetzt das ausgewählte durch dieses.",
+        "title": "Zum übergeordneten Element wechseln"
+      },
+      "timer": {
+        "text": "**Timer** in der oberen Leiste: zu Arbeitsbeginn starten, am Ende stoppen, und der neue Zeitbericht ist mit Beginn und Ende ausgefüllt. Er läuft auf dem Server, lässt sich also auch in der App stoppen.",
+        "title": "Der Timer"
+      }
+    },
+    "title": "Tipps",
+    "unread": "Tipps (neue)",
+    "vacation": {
+      "overlap": {
+        "text": "Das Diagramm im Formular zeigt den Urlaub der Vertretungen im selben Zeitraum, so fallen Tage ohne Vertretung schon beim Eintippen auf.",
+        "title": "Wer vertritt wann?"
+      },
+      "teamCalendar": {
+        "text": "Der **Team-Urlaubskalender** (Schaltfläche über der Liste) zeigt den Urlaub gewählter Kolleginnen, Kollegen und Gruppen je Quartal, Jahr oder beliebigem Zeitraum, mit Verfügbarkeit und als Excel-Arbeitsmappe.",
+        "title": "Team-Urlaubskalender"
+      }
+    },
+    "vacationExport": {
+      "period": {
+        "text": "Der Zeitraum ist Teil der Adresse der Seite, ein Lesezeichen oder Link öffnet also dieselbe Ansicht; die Auswahl der Kolleginnen, Kollegen und Gruppen bleibt erhalten.",
+        "title": "Eine Ansicht merken"
+      }
+    }
+  },
   "title": "Titel",
   "tooltip": {
     "export": {

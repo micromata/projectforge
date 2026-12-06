@@ -67,27 +67,27 @@ function LoginForm() {
    * successful login rotates the http session (LoginService.internalLogin, session
    * fixation), so nothing the server stored before the login survives it. The legacy
    * login form carried the url through that rotation in `serverData`; here it simply
-   * stays in the address bar, through the 2FA step as well. The server's `redirectUrl`
-   * is therefore only the default for a login opened without one - and that default is
-   * `/react/calendar`, not this app's start page, so don't substitute "/" for it.
+   * stays in the address bar, through the 2FA step as well.
+   *
+   * Without one, the start page of this app: it decides where to go (the calendar, the
+   * first page of the menu with the calendar switched off, or the first steps of a fresh
+   * installation, see HomePageClient). The server's `redirectUrl` (always the calendar,
+   * LoginServiceRest.getRedirectUrl) is not followed, it would skip that decision.
    */
-  const goTo = useCallback(
-    async (redirectUrl?: string | null) => {
-      await queryClient.invalidateQueries({ queryKey: ["userStatus"] });
-      const safeUrl = returnUrl ?? sanitizeRedirectUrl(redirectUrl);
-      if (!safeUrl) {
-        router.push("/");
-        return;
-      }
-      const target = resolveMenuUrl(safeUrl);
-      if (target.kind === "internal") {
-        router.push(target.href);
-      } else {
-        window.location.assign(toAbsoluteUrl(target));
-      }
-    },
-    [queryClient, returnUrl, router]
-  );
+  const goTo = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ["userStatus"] });
+    const safeUrl = returnUrl;
+    if (!safeUrl) {
+      router.push("/");
+      return;
+    }
+    const target = resolveMenuUrl(safeUrl);
+    if (target.kind === "internal") {
+      router.push(target.href);
+    } else {
+      window.location.assign(toAbsoluteUrl(target));
+    }
+  }, [queryClient, returnUrl, router]);
 
   // The session may already be logged-in, or pre-logged-in with a pending
   // second factor (e.g. after a browser reload during the 2FA step).
@@ -104,7 +104,7 @@ function LoginForm() {
         if (state.twoFactorRequired) {
           setMethods(state.methods ?? null);
         } else if (state.loggedIn) {
-          void goTo(null);
+          void goTo();
         }
       })
       .catch(() => {
@@ -122,7 +122,7 @@ function LoginForm() {
     try {
       const result = await login(username, password, stayLoggedIn);
       if (result.status === "SUCCESS") {
-        await goTo(result.redirectUrl);
+        await goTo();
       } else if (result.status === "TWO_FACTOR_REQUIRED") {
         setMethods(
           result.methods ?? {
@@ -148,7 +148,7 @@ function LoginForm() {
         <TwoFactorForm
           context="login"
           methods={methods}
-          onSuccess={(result) => void goTo(result.redirectUrl)}
+          onSuccess={() => void goTo()}
           onCancel={async () => {
             await cancelLogin();
             setMethods(null);

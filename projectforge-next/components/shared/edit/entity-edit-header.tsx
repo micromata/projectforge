@@ -7,6 +7,7 @@ import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { ExperimentalBadge } from "@/components/shared/experimental-badge";
 import { GuardedLink } from "@/components/shared/guarded-link";
 import { PageHelpLink } from "@/components/shared/page-help-link";
+import { PageTips } from "@/components/shared/page-tips";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ export function EntityEditHeader({
         )}
         {experimental && <ExperimentalBadge />}
         <PageHelpLink />
+        <PageTips context="edit" />
         <span className="flex-1" />
         {trailing}
         {crossLinks}
