@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import type { CalendarApi } from "@fullcalendar/core";
+import type { CalendarApi } from "@fullcalendar/react";
 import { PageTitleRow } from "@/components/shared/page-title-row";
 import { AddEntryButton } from "@/components/shared/add-entry-button";
 import { Skeleton } from "@/components/ui/skeleton";

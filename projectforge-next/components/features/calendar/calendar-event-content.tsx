@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { EventContentArg } from "@fullcalendar/core";
+import type { EventDisplayInfo } from "@fullcalendar/react";
 import { AiMagicIcon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
@@ -24,15 +24,15 @@ import type { CalendarEventExtendedProps } from "@/lib/rs/calendar-types";
 const OPEN_DELAY = 200;
 
 /**
- * FullCalendar's per-event body. Month cells show a coloured dot plus title, time-grid and list rows
- * show the time and title (with the optional description below). When the event carries a tooltip,
+ * FullCalendar's per-event body. Month cells show the time and title in a line (FullCalendar draws the coloured
+ * dot before), time-grid and list rows show the time and title (with the optional description below). When the event carries a tooltip,
  * pointing at the body opens a card next to the cursor (see CalendarEventTooltip for why it is pinned
  * to the cursor rather than anchored to the event).
  *
  * The event's colours stay FullCalendar's own inline styles (contrast-computed by the backend), so
  * this only lays out the text.
  */
-export function CalendarEventContent({ arg }: { arg: EventContentArg }) {
+export function CalendarEventContent({ arg }: { arg: EventDisplayInfo }) {
   const t = useTranslations();
   const format = useFormatContext();
   // A touch device has no hover, so the card that hovering opens is unreachable; there the event carries
@@ -40,6 +40,9 @@ export function CalendarEventContent({ arg }: { arg: EventContentArg }) {
   const coarsePointer = useCoarsePointer();
   const props = arg.event.extendedProps as CalendarEventExtendedProps;
   const isMonth = arg.view.type.startsWith("dayGrid");
+  // A list row lays out the time and the title as columns of its own (its inner element is `display: contents`),
+  // so the two are handed over as they are, without a wrapper.
+  const isList = arg.view.type.startsWith("list");
   // The booked span for the tooltip footer (before the duration), only for a timed event with both
   // ends — an all-day entry has no clock time to show. Same locale/time-notation as the grid times.
   const timeRange =
@@ -74,39 +77,43 @@ export function CalendarEventContent({ arg }: { arg: EventContentArg }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const body = isMonth ? (
-    <div className="fc-event-main-frame flex items-center gap-1 overflow-hidden">
-      {!arg.event.allDay && (
-        <span
-          className="fc-daygrid-event-dot"
-          style={{ borderColor: arg.borderColor }}
-        />
-      )}
-      {arg.timeText && <span className="fc-event-time">{arg.timeText}</span>}
-      <span className="fc-event-title truncate">{arg.event.title}</span>
+  // FullCalendar 7 lays out the event itself (the dot of a month-cell entry, the colours, the paddings) and puts this
+  // content inside; the time and title classes are the theme's, handed over in [arg].
+  const body = isList ? (
+    <>
+      <span className={arg.timeClass}>{arg.timeText}</span>
+      <span className={arg.titleClass}>{arg.event.title}</span>
+    </>
+  ) : isMonth ? (
+    <div
+      className="flex min-w-0 items-center gap-1 overflow-hidden"
+      data-calendar-event=""
+    >
+      {arg.timeText && <span className={arg.timeClass}>{arg.timeText}</span>}
+      <span className={cn(arg.titleClass, "truncate")}>{arg.event.title}</span>
     </div>
   ) : (
-    <div className="fc-event-main-frame">
-      {arg.timeText && <div className="fc-event-time">{arg.timeText}</div>}
-      <div className="fc-event-title-container">
-        <div className="fc-event-title fc-sticky">
-          {arg.event.title}
-          {props.description && (
-            <div className="whitespace-pre-wrap">{props.description}</div>
-          )}
-          {/* AI time savings, compact: the icon carries the label (see the popover for the full one),
-              only present on time-sheet events with a non-zero saving (see TimesheetEventsProvider). */}
-          {props.timeSavedByAI && (
-            <div className="flex items-center gap-1 opacity-80">
-              <HugeiconsIcon
-                icon={AiMagicIcon}
-                size={12}
-                aria-label={t("timesheet.ai.timeSavedByAI._")}
-              />
-              <span>{props.timeSavedByAI}</span>
-            </div>
-          )}
-        </div>
+    <div className="flex min-w-0 flex-col" data-calendar-event="">
+      {arg.timeText && <div className={arg.timeClass}>{arg.timeText}</div>}
+      <div className={cn(arg.titleClass, "sticky top-0")}>
+        {arg.event.title}
+        {props.description && (
+          <div className="whitespace-pre-wrap font-normal">
+            {props.description}
+          </div>
+        )}
+        {/* AI time savings, compact: the icon carries the label (see the popover for the full one),
+            only present on time-sheet events with a non-zero saving (see TimesheetEventsProvider). */}
+        {props.timeSavedByAI && (
+          <div className="flex items-center gap-1 font-normal opacity-80">
+            <HugeiconsIcon
+              icon={AiMagicIcon}
+              size={12}
+              aria-label={t("timesheet.ai.timeSavedByAI._")}
+            />
+            <span>{props.timeSavedByAI}</span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -120,7 +127,10 @@ export function CalendarEventContent({ arg }: { arg: EventContentArg }) {
   if (coarsePointer) {
     return (
       <div
-        className={cn("relative h-full w-full", isMonth && "overflow-hidden")}
+        className={cn(
+          isList ? "contents" : "relative h-full w-full",
+          isMonth && "overflow-hidden"
+        )}
       >
         {body}
         <Popover>
@@ -149,7 +159,10 @@ export function CalendarEventContent({ arg }: { arg: EventContentArg }) {
 
   return (
     <div
-      className={cn("h-full w-full", isMonth && "overflow-hidden")}
+      className={cn(
+        isList ? "contents" : "h-full w-full",
+        isMonth && "overflow-hidden"
+      )}
       onPointerEnter={(e) => {
         // Freeze the cursor point now; the card opens there after the delay and stays put.
         const { clientX: x, clientY: y } = e;

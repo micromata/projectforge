@@ -29,7 +29,7 @@ import type {
  */
 test.describe.configure({ timeout: 120_000 });
 
-/** All eight view keys the header offers; a button carries the class `fc-<key>-button`. */
+/** All eight view keys the header offers; a button carries `data-calendar-view="<key>"` (CalendarNavToolbar). */
 const VIEW_KEYS = [
   "dayGridMonth",
   "dayGridWorkingMonth",
@@ -54,7 +54,7 @@ test.describe("calendar", { tag: "@lane-calendar" }, () => {
   }) => {
     await goto(page, "/calendar");
     await expect(page.locator(".pf-calendar")).toBeVisible();
-    await expect(page.locator(".fc-toolbar-title")).not.toBeEmpty();
+    await expect(page.locator("[data-calendar-title]")).not.toBeEmpty();
 
     // A date well outside any range the page opens at: useGotoDate then moves the calendar to it, so
     // its year (locale-independent digits) shows in the title.
@@ -62,7 +62,7 @@ test.describe("calendar", { tag: "@lane-calendar" }, () => {
     future.setFullYear(future.getFullYear() + 3);
     const year = String(future.getFullYear());
     await goto(page, `/calendar?gotoDate=${year}-06-15`);
-    await expect(page.locator(".fc-toolbar-title")).toContainText(year);
+    await expect(page.locator("[data-calendar-title]")).toContainText(year);
   });
 
   test("remembers the view across a reload", async ({ loggedInPage: page }) => {
@@ -72,17 +72,17 @@ test.describe("calendar", { tag: "@lane-calendar" }, () => {
     const current = await activeViewKey(page);
     // Switch to a view that is not the current one, so the assertion cannot pass by accident.
     const target = current === "timeGridDay" ? "dayGridMonth" : "timeGridDay";
-    await page.locator(`.fc-${target}-button`).click();
-    await expect(page.locator(`.fc-${target}-button`)).toHaveClass(
-      /fc-button-active/
-    );
+    await page.locator(`[data-calendar-view="${target}"]`).click();
+    await expect(
+      page.locator(`[data-calendar-view="${target}"]`)
+    ).toHaveAttribute("data-state", "on");
 
     // storeState is debounced (300 ms); give it room to reach the backend before the reload.
     await page.waitForTimeout(700);
     await page.reload();
-    await expect(page.locator(`.fc-${target}-button`)).toHaveClass(
-      /fc-button-active/
-    );
+    await expect(
+      page.locator(`[data-calendar-view="${target}"]`)
+    ).toHaveAttribute("data-state", "on");
   });
 
   test("remembers a changed grid size across a reload", async ({
@@ -261,10 +261,10 @@ test.describe("calendar", { tag: "@lane-calendar" }, () => {
       await expect(page.locator(".pf-calendar")).toBeVisible();
       // Today, in the time grid; the event is found by its unique description, so leftover timesheets
       // from an earlier run (which cannot always be cleaned up) cannot be picked by mistake.
-      await page.locator(".fc-timeGridDay-button").click();
-      await page.locator(".fc-today-button").click();
+      await page.locator('[data-calendar-view="timeGridDay"]').click();
+      await page.locator("[data-calendar-today]").click();
 
-      const event = page.locator(".fc-timegrid-event", {
+      const event = page.locator("[data-calendar-event]", {
         hasText: timesheet.description,
       });
       await expect(event).toBeVisible();
@@ -458,15 +458,15 @@ async function seedTimesheet(
   return { id: event.extendedProps.dbId, description };
 }
 
-/** Which view button carries FullCalendar's active class, or null before the grid has mounted. */
+/** Which view button is pressed, or null before the grid has mounted. */
 async function activeViewKey(page: Page): Promise<string | null> {
   for (const key of VIEW_KEYS) {
-    const button = page.locator(`.fc-${key}-button`);
+    const button = page.locator(`[data-calendar-view="${key}"]`);
     if (
       (await button.count()) > 0 &&
       (await button
         .first()
-        .evaluate((el) => el.classList.contains("fc-button-active")))
+        .evaluate((el) => el.getAttribute("data-state") === "on"))
     ) {
       return key;
     }

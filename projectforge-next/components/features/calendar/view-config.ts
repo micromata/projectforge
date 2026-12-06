@@ -5,7 +5,7 @@
  */
 
 import { addMonths, parseISO, startOfMonth } from "date-fns";
-import type { CalendarOptions } from "@fullcalendar/core";
+import type { CalendarOptions } from "@fullcalendar/react";
 import type { CalendarViewKey } from "@/lib/rs/calendar-types";
 
 /** Longest range `POST /rs/calendar/events` serves before a `BadRequestException` (CalendarServicesRest). */
@@ -65,19 +65,16 @@ export function clampVisibleEnd(start: Date, end: Date): Date {
 }
 
 /**
- * Button layout of the calendar's own header; the labels come from `use-view-buttons.ts`. The "new
- * entry" button is not here: it lives in the page header as the shared AddEntryButton (see
- * CalendarPage), so it carries the same icon, tooltip and `N`/`+` shortcut as every list page.
- *
- * `gotoDate` is a custom button registered in FullCalendarPanel: it opens the jump-to-date popover
- * (a month grid with a year dropdown) next to "today", so a date years back is one pick away.
+ * The view switch of the calendar's header (CalendarNavToolbar), one toggle group per span: the month views, the week
+ * views, the day; the labels come from `use-view-buttons.ts`. The "new entry" button is not here: it lives in the page
+ * header as the shared AddEntryButton (see CalendarPage), so it carries the same icon, tooltip and `N`/`+` shortcut as
+ * every list page.
  */
-export const HEADER_TOOLBAR: CalendarOptions["headerToolbar"] = {
-  left: "title",
-  center:
-    "dayGridMonth,dayGridWorkingMonth,listMonth timeGridWeek,timeGridWorkingWeek,dayGridWeek,listWeek timeGridDay",
-  right: "gotoDate today prev,next",
-};
+export const TOOLBAR_VIEW_GROUPS: readonly (readonly CalendarViewKey[])[] = [
+  ["dayGridMonth", "dayGridWorkingMonth", "listMonth"],
+  ["timeGridWeek", "timeGridWorkingWeek", "dayGridWeek", "listWeek"],
+  ["timeGridDay"],
+];
 
 /** Per-view labels for the header buttons (resolved from i18n in `use-view-buttons.ts`). */
 export interface ViewLabels {
@@ -146,6 +143,22 @@ export const EVENT_ORDER = [
   "title",
 ] as unknown as CalendarOptions["eventOrder"];
 
+/** The label of each view's button in the view switch (CalendarNavToolbar). */
+export function viewButtonLabels(
+  labels: ViewLabels
+): Record<CalendarViewKey, string> {
+  return {
+    dayGridMonth: labels.month,
+    dayGridWorkingMonth: labels.workDays,
+    listMonth: labels.agenda,
+    timeGridWeek: labels.week,
+    timeGridWorkingWeek: labels.workDays,
+    dayGridWeek: labels.overview,
+    listWeek: labels.agenda,
+    timeGridDay: labels.day,
+  };
+}
+
 /**
  * The `views` map, including the two weekend-less "working" variants the backend can send and
  * FullCalendar does not know out of the box. Time-grid views get their slot size and scroll position
@@ -155,7 +168,6 @@ export function buildViews(opts: {
   gridSize: number;
   firstHour: number;
   hour12?: boolean;
-  labels: ViewLabels;
 }): CalendarOptions["views"] {
   const timeGrid = {
     slotDuration: slotDuration(opts.gridSize),
@@ -168,29 +180,27 @@ export function buildViews(opts: {
     },
     timeGrid: {
       titleFormat: { year: "numeric", month: "long", day: "2-digit" },
-      slotLabelFormat: {
+      slotHeaderFormat: {
         hour: "2-digit",
         minute: "2-digit",
         hour12: opts.hour12,
       },
     },
-    dayGridMonth: { fixedWeekCount: false, buttonText: opts.labels.month },
+    dayGridMonth: { fixedWeekCount: false },
     dayGridWorkingMonth: {
       type: "dayGridMonth",
       weekends: false,
       fixedWeekCount: false,
-      buttonText: opts.labels.workDays,
     },
-    timeGridWeek: { ...timeGrid, buttonText: opts.labels.week },
+    timeGridWeek: { ...timeGrid },
     timeGridWorkingWeek: {
       type: "timeGridWeek",
       weekends: false,
       ...timeGrid,
-      buttonText: opts.labels.workDays,
     },
-    timeGridDay: { ...timeGrid, buttonText: opts.labels.day },
-    dayGridWeek: { buttonText: opts.labels.overview },
-    listMonth: { buttonText: opts.labels.agenda },
-    listWeek: { buttonText: opts.labels.agenda },
+    timeGridDay: { ...timeGrid },
+    dayGridWeek: {},
+    listMonth: {},
+    listWeek: {},
   };
 }

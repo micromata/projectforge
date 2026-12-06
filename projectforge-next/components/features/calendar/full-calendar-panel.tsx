@@ -1,42 +1,33 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
-import { createPortal } from "react-dom";
-import { useTranslations } from "next-intl";
+import { useCallback, useMemo, type RefObject } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Calendar01Icon } from "@hugeicons/core-free-icons";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
-import type {
-  CalendarApi,
-  CalendarOptions,
-  DateSelectArg,
-  DatesSetArg,
-  EventInput,
-} from "@fullcalendar/core";
-import type { EventDropArg } from "@fullcalendar/core";
-import type { EventResizeDoneArg } from "@fullcalendar/interaction";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import {
+  useCalendarController,
+  type CalendarApi,
+  type DateSelectInfo,
+  type DatesSetInfo,
+  type EventDropInfo,
+  type EventInput,
+  type EventResizeDoneInfo,
+} from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/react/daygrid";
+import interactionPlugin from "@fullcalendar/react/interaction";
+import listPlugin from "@fullcalendar/react/list";
+import timeGridPlugin from "@fullcalendar/react/timegrid";
+import deLocale from "@fullcalendar/react/locales/de";
+import { EventCalendarViews } from "@/components/shared/event-calendar/event-calendar-views";
 import { useFormatContext } from "@/hooks/use-format";
 import type {
   CalendarViewKey,
   FullCalendarEventDto,
 } from "@/lib/rs/calendar-types";
-import { cn } from "@/lib/utils";
-import { CalendarDateJump } from "./calendar-date-jump";
 import { CalendarEventContent } from "./calendar-event-content";
-import { useAllDayResizer } from "./use-allday-resizer";
 import { useCalendarAction } from "./use-calendar-action";
 import { useViewButtons } from "./use-view-buttons";
+import { calendarClasses } from "./calendar-classes";
+import { CalendarNavToolbar } from "./calendar-nav-toolbar";
 import { clampVisibleEnd, EVENT_ORDER } from "./view-config";
 import type { CalendarRange } from "./types";
 
@@ -54,6 +45,30 @@ interface FullCalendarPanelProps {
   apiRef?: RefObject<CalendarApi | null>;
 }
 
+/**
+ * An event of the backend (FullCalendar 6's field names) as FullCalendar 7 takes it: `classNames` (availability,
+ * holiday shading) is `className`, the colours are `color` (background and border) and `contrastColor` (text).
+ */
+function toEventInput({
+  classNames,
+  backgroundColor,
+  textColor,
+  borderColor,
+  ...event
+}: FullCalendarEventDto): EventInput {
+  return {
+    ...event,
+    className: classNames ?? undefined,
+    color: backgroundColor ?? borderColor ?? undefined,
+    contrastColor: textColor ?? undefined,
+  } as EventInput;
+}
+
+/** English is built in; German (the app's other language) has to be registered. */
+const LOCALES = [deLocale];
+
+const PLUGINS = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin];
+
 const str = (value: unknown): string | undefined =>
   value == null ? undefined : String(value);
 
@@ -61,7 +76,8 @@ const str = (value: unknown): string | undefined =>
  * The FullCalendar itself. Presentational: the events arrive as an array from the query cache (not the
  * `fetchEvents` callback the legacy panel used, which forced the mirror refs and manual `refetchEvents`
  * calls), the view config is memoised rather than frozen into a stale subtree, and interactions are
- * resolved by `use-calendar-action`. The grid size rides a `data-grid-size` attribute the CSS reads.
+ * resolved by `use-calendar-action`. FullCalendar 7 leaves the header to the app (CalendarNavToolbar, driven through
+ * the controller) and is themed by class options (EventCalendarViews, plus the calendar's own in calendar-classes).
  */
 export function FullCalendarPanel({
   events,
@@ -73,55 +89,19 @@ export function FullCalendarPanel({
   onRangeChange,
   apiRef,
 }: FullCalendarPanelProps) {
-  const calendarRef = useRef<FullCalendar>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const t = useTranslations("calendar");
+  const controller = useCalendarController();
   const { locale, weekStartsOn, hour12 } = useFormatContext();
   const { handleEventClick, requestAction } = useCalendarAction();
-  useAllDayResizer(containerRef);
-
-  const { views, headerToolbar, buttonText } = useViewButtons({
-    gridSize,
-    firstHour,
-  });
-
-  // The jump-to-date control is a custom toolbar button next to "today" (see HEADER_TOOLBAR).
-  // FullCalendar buttons are plain DOM and take only a text/icon label, so the Hugeicons icon is
-  // portaled into the button node and the popover anchors to it. `getApi()` moves the calendar the
-  // same way the prev/next buttons do; the resulting `datesSet` drives the events refetch.
-  const [jumpOpen, setJumpOpen] = useState(false);
-  const [jumpButton, setJumpButton] = useState<HTMLElement | null>(null);
-  const jumpAnchor = useRef<HTMLElement | null>(null);
-  const chooseDateLabel = t("chooseDate");
-
-  const getApi = useCallback(() => calendarRef.current?.getApi() ?? null, []);
-  const handleGoto = useCallback(
-    (date: Date) => getApi()?.gotoDate(date),
-    [getApi]
+  const { views, labels } = useViewButtons({ gridSize, firstHour });
+  // Memoised like every option: a new object or array per render makes FullCalendar update itself again.
+  const classes = useMemo(
+    () => calendarClasses({ alternateHoursBackground }),
+    [alternateHoursBackground]
   );
-  const getCurrentDate = useCallback(
-    () => getApi()?.getDate() ?? null,
-    [getApi]
-  );
-
-  const customButtons = useMemo<CalendarOptions["customButtons"]>(
-    () => ({ gotoDate: { text: "", click: () => setJumpOpen((o) => !o) } }),
-    []
-  );
-
-  // Locate the button FullCalendar rendered for `gotoDate` so the icon can be portaled into it and
-  // the popover can anchor to it. Re-run when the toolbar config changes, in case the node is rebuilt.
-  useEffect(() => {
-    const el =
-      containerRef.current?.querySelector<HTMLElement>(".fc-gotoDate-button") ??
-      null;
-    jumpAnchor.current = el;
-    setJumpButton(el);
-    if (el) el.setAttribute("aria-label", chooseDateLabel);
-  }, [headerToolbar, buttonText, views, chooseDateLabel]);
+  const eventInputs = useMemo(() => events.map(toEventInput), [events]);
 
   const handleDatesSet = useCallback(
-    (arg: DatesSetArg) => {
+    (arg: DatesSetInfo) => {
       // From the event, not `calendarRef.current?.getApi()`: FullCalendar fires the first `datesSet`
       // before React has assigned the ref, so reading the ref here yields null on the initial mount
       // and `use-goto-date` would never get an api (see its KDoc). `arg.view.calendar` is always set.
@@ -137,7 +117,7 @@ export function FullCalendarPanel({
   );
 
   const handleSelect = useCallback(
-    (arg: DateSelectArg) =>
+    (arg: DateSelectInfo) =>
       void requestAction({
         action: "slotSelected",
         startDate: arg.start.toISOString(),
@@ -150,7 +130,7 @@ export function FullCalendarPanel({
   const handleEventChange = useCallback(
     (
       action: "resize" | "dragAndDrop",
-      info: EventResizeDoneArg | EventDropArg
+      info: EventResizeDoneInfo | EventDropInfo
     ) => {
       // Always undo: the refetch after the edit is saved shows the authoritative position.
       info.revert();
@@ -174,56 +154,44 @@ export function FullCalendarPanel({
   );
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "pf-calendar h-full",
-        alternateHoursBackground && "pf-calendar-alt"
-      )}
-      data-grid-size={gridSize}
-    >
-      <FullCalendar
-        ref={calendarRef}
-        plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-        initialView={initialView}
-        initialDate={initialDate}
-        headerToolbar={headerToolbar}
-        buttonText={buttonText}
-        customButtons={customButtons}
-        views={views}
-        events={events as unknown as EventInput[]}
-        // All-day row order: calendar weeks, birthdays, holidays, vacations, then the rest (see view-config).
-        eventOrder={EVENT_ORDER}
-        eventContent={(arg) => <CalendarEventContent arg={arg} />}
-        eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12 }}
-        locale={locale}
-        firstDay={weekStartsOn}
-        height="100%"
-        // Pin the weekday column headers and the all-day row while the hours scroll, so the column a
-        // scrolled-to event belongs to stays labelled.
-        stickyHeaderDates
-        nowIndicator
-        editable
-        eventResizableFromStart
-        selectable
-        datesSet={handleDatesSet}
-        eventClick={handleEventClick}
-        select={handleSelect}
-        eventResize={(info) => handleEventChange("resize", info)}
-        eventDrop={(info) => handleEventChange("dragAndDrop", info)}
-      />
-      {jumpButton &&
-        createPortal(
-          <HugeiconsIcon icon={Calendar01Icon} size={16} />,
-          jumpButton
-        )}
-      <CalendarDateJump
-        open={jumpOpen}
-        onOpenChange={setJumpOpen}
-        anchorRef={jumpAnchor}
-        onGoto={handleGoto}
-        getCurrentDate={getCurrentDate}
-      />
+    // The grid size as an attribute: what the e2e test of the setting reads.
+    <div className="pf-calendar flex h-full flex-col" data-grid-size={gridSize}>
+      <CalendarNavToolbar controller={controller} labels={labels} />
+      <div className="min-h-0 grow">
+        <EventCalendarViews
+          controller={controller}
+          plugins={PLUGINS}
+          initialView={initialView}
+          initialDate={initialDate}
+          views={views}
+          events={eventInputs}
+          // All-day row order: calendar weeks, birthdays, holidays, vacations, then the rest (see view-config).
+          eventOrder={EVENT_ORDER}
+          eventContent={(arg) => <CalendarEventContent arg={arg} />}
+          eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12 }}
+          locales={LOCALES}
+          locale={locale}
+          firstDay={weekStartsOn}
+          height="100%"
+          // Pin the weekday column headers and the all-day row while the hours scroll, so the column a
+          // scrolled-to event belongs to stays labelled.
+          tableHeaderSticky
+          nowIndicator
+          editable
+          eventResizableFromStart
+          selectable
+          datesSet={handleDatesSet}
+          eventClick={handleEventClick}
+          select={handleSelect}
+          eventResize={(info) => handleEventChange("resize", info)}
+          eventDrop={(info) => handleEventChange("dragAndDrop", info)}
+          popoverCloseContent={() => (
+            <HugeiconsIcon icon={Cancel01Icon} size={16} />
+          )}
+          {...classes}
+          className="h-full border bg-card"
+        />
+      </div>
     </div>
   );
 }

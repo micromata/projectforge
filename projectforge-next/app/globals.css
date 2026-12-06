@@ -714,124 +714,15 @@ span.row-inactive {
 }
 
 /*
- * FullCalendar v6, themed through its own CSS variables bound to the shadcn tokens rather than the
- * Bootstrap theme the legacy app used. Dark mode needs almost no duplicate rules, because the tokens
- * these point at already flip under `.dark`. Event colours are NOT set here — they arrive as inline
- * styles on each event (contrast-computed by the backend, see CalendarStyle).
+ * FullCalendar 7 is themed by class options (components/shared/event-calendar/event-calendar-views.tsx and the
+ * calendar's own in calendar-classes.ts); event colours arrive with each event (contrast-computed by the backend, see
+ * CalendarStyle). Left here: the text size and the classes the backend puts on events (`classNames`).
+ *
+ * The calendar inherited the browser default 16px while the rest of the app runs at 14px, so it read oversized; 13px
+ * matches the app more closely.
  */
 .pf-calendar {
-  --fc-border-color: var(--border);
-  --fc-page-bg-color: var(--card);
-  --fc-neutral-bg-color: var(--muted);
-  --fc-neutral-text-color: var(--muted-foreground);
-  --fc-today-bg-color: color-mix(in oklab, var(--primary) 8%, transparent);
-  --fc-now-indicator-color: var(--destructive);
-  --fc-highlight-color: color-mix(in oklab, var(--primary) 14%, transparent);
-  --fc-list-event-hover-bg-color: var(--accent);
-  --fc-event-selected-overlay-color: color-mix(
-    in oklab,
-    var(--foreground) 12%,
-    transparent
-  );
-  color: var(--foreground);
-  /*
-   * The calendar inherited the browser default 16px while the rest of the app runs at 14px, so it read
-   * oversized. 13px both matches the app more closely and, because FullCalendar's time-grid slot heights
-   * are em-based, shortens the rows so more hours fit on screen.
-   */
   font-size: 0.8125rem;
-}
-
-/* Toolbar buttons as quiet outline buttons; the active view reads as the primary. */
-.pf-calendar .fc .fc-button {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--foreground);
-  box-shadow: none;
-  text-transform: none;
-  font-weight: 500;
-  /* Compact: match the smaller calendar text and reclaim vertical space in the header. */
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
-}
-.pf-calendar .fc .fc-button:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--accent-foreground);
-}
-.pf-calendar .fc .fc-button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-.pf-calendar .fc .fc-button-primary:not(:disabled).fc-button-active,
-.pf-calendar .fc .fc-button-primary:not(:disabled):active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
-}
-.pf-calendar .fc .fc-button:disabled {
-  opacity: 0.5;
-}
-.pf-calendar .fc .fc-toolbar-title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-/* Tighten the gap under the header toolbar so the compacted controls give the grid more room. */
-.pf-calendar .fc .fc-toolbar.fc-header-toolbar {
-  margin-bottom: 0.5rem;
-}
-/* Day/weekday column headers default to a larger, heavier link; bring them down to the grid's size. */
-.pf-calendar .fc .fc-col-header-cell-cushion {
-  padding: 4px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-/*
- * All-day section in the time-grid views. FullCalendar renders it as a non-liquid body section, so on a
- * day with many all-day entries (a full vacation column) it grows without bound and pushes the timed grid
- * off screen — the lower hours become unreachable. Cap its height and let it scroll on its own. The
- * all-day chunk is the only one inside `.fc-timegrid` that hosts a `.fc-daygrid-body`, so `:has()` targets
- * it without touching the timed body or the pure day-grid views. The height is a variable so a future
- * drag-to-resize splitter can override it inline. */
-.pf-calendar .fc-timegrid .fc-scroller-harness:has(.fc-daygrid-body) {
-  max-height: var(--pf-allday-max-height, 2.5rem);
-}
-.pf-calendar
-  .fc-timegrid
-  .fc-scroller-harness:has(.fc-daygrid-body)
-  > .fc-scroller {
-  max-height: var(--pf-allday-max-height, 2.5rem);
-  overflow-y: auto !important;
-}
-/* The all-day/timed divider doubles as the resize handle (see use-allday-resizer): a taller, row-resize
-   strip with a centred grip that brightens on hover. `touch-action: none` keeps a touch-drag from
-   scrolling the page instead of resizing. */
-.pf-calendar .fc .fc-timegrid-divider {
-  cursor: row-resize;
-  padding: 3px 0;
-  touch-action: none;
-  background-image: linear-gradient(var(--border), var(--border));
-  background-size: 2rem 2px;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-.pf-calendar .fc .fc-timegrid-divider:hover {
-  background-image: linear-gradient(var(--primary), var(--primary));
-}
-
-/*
- * Legacy readability patches ported verbatim, since they make the semi-transparent event colours
- * legible: a little event padding, a slight blur behind stacked events, and bold time-grid titles.
- */
-.pf-calendar .fc-event {
-  padding: 1px 2px;
-}
-.pf-calendar .fc-timegrid-event {
-  backdrop-filter: blur(1px);
-}
-.pf-calendar .fc-timegrid-event .fc-event-title {
-  font-weight: 600;
 }
 
 /*
@@ -839,91 +730,21 @@ span.row-inactive {
  * tell it apart from a vacation (as ABSENT_BAR_CLASS in the vacation charts), in the text colour, so it stays as
  * legible in light and dark mode; the others (reachable, remote, …) have a dashed border.
  */
-.pf-calendar .fc-event.availability-absent {
+.pf-calendar .availability-absent {
   background-image: repeating-linear-gradient(
     135deg,
     color-mix(in oklab, currentColor 14%, transparent) 0 4px,
     transparent 4px 8px
   );
 }
-.pf-calendar .fc-event.availability-event:not(.availability-absent) {
+.pf-calendar .availability-event:not(.availability-absent) {
   border-style: dashed;
 }
 
 /* Weekend/holiday background events shade the whole day column/cell. */
-.pf-calendar .fc-holiday-weekend,
-.pf-calendar .fc-bg-event.fc-holiday-weekend {
+.pf-calendar .fc-holiday-weekend {
   background: color-mix(in oklab, var(--muted-foreground) 12%, transparent);
   opacity: 1;
-}
-
-/*
- * Alternate-hours banding in the time-grid views. `nth-of-type` cannot take a custom property, so the
- * rhythm is one explicit rule set per grid size (rows per hour = 60 / gridSize): shade the first hour
- * of every two-hour band. The colour is `--foreground`-derived, not the legacy `#00000007`, which is
- * invisible on a dark grid.
- */
-.pf-calendar-alt .fc-timegrid-slots tr {
-  --pf-alt-bg: color-mix(in oklab, var(--foreground) 3%, transparent);
-}
-.pf-calendar-alt[data-grid-size="60"]
-  .fc-timegrid-slots
-  tr:nth-of-type(2n + 1) {
-  background: var(--pf-alt-bg);
-}
-.pf-calendar-alt[data-grid-size="30"] .fc-timegrid-slots tr:nth-of-type(4n + 1),
-.pf-calendar-alt[data-grid-size="30"]
-  .fc-timegrid-slots
-  tr:nth-of-type(4n + 2) {
-  background: var(--pf-alt-bg);
-}
-.pf-calendar-alt[data-grid-size="15"] .fc-timegrid-slots tr:nth-of-type(8n + 1),
-.pf-calendar-alt[data-grid-size="15"] .fc-timegrid-slots tr:nth-of-type(8n + 2),
-.pf-calendar-alt[data-grid-size="15"] .fc-timegrid-slots tr:nth-of-type(8n + 3),
-.pf-calendar-alt[data-grid-size="15"]
-  .fc-timegrid-slots
-  tr:nth-of-type(8n + 4) {
-  background: var(--pf-alt-bg);
-}
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 1),
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 2),
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 3),
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 4),
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 5),
-.pf-calendar-alt[data-grid-size="10"]
-  .fc-timegrid-slots
-  tr:nth-of-type(12n + 6) {
-  background: var(--pf-alt-bg);
-}
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 1),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 2),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 3),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 4),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 5),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 6),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 7),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 8),
-.pf-calendar-alt[data-grid-size="5"] .fc-timegrid-slots tr:nth-of-type(24n + 9),
-.pf-calendar-alt[data-grid-size="5"]
-  .fc-timegrid-slots
-  tr:nth-of-type(24n + 10),
-.pf-calendar-alt[data-grid-size="5"]
-  .fc-timegrid-slots
-  tr:nth-of-type(24n + 11),
-.pf-calendar-alt[data-grid-size="5"]
-  .fc-timegrid-slots
-  tr:nth-of-type(24n + 12) {
-  background: var(--pf-alt-bg);
 }
 
 /*
