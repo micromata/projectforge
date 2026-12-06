@@ -497,7 +497,7 @@ function Setup() {
               )}
             />
           </CollapsibleTrigger>
-          <CollapsibleContent className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+          <CollapsibleContent className="grid items-start gap-4 px-4 pb-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <LabelRow
                 htmlFor="sysopEMail"
