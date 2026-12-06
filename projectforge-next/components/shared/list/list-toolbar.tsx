@@ -8,6 +8,7 @@ import { useCramped } from "@/hooks/use-cramped";
 import { Separator } from "@/components/ui/separator";
 import { AddEntryButton } from "@/components/shared/add-entry-button";
 import { PageHelpLink } from "@/components/shared/page-help-link";
+import { PageTips } from "@/components/shared/page-tips";
 import { ExperimentalBadge } from "@/components/shared/experimental-badge";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { CollapsibleActions } from "@/components/shared/collapsible-actions";
@@ -165,7 +166,6 @@ export function ListToolbar({
                   </h1>
                 </div>
                 {experimental && <ExperimentalBadge />}
-                <PageHelpLink />
               </div>
             )}
           </div>
@@ -177,6 +177,13 @@ export function ListToolbar({
             focusIfIdle
           />
         </div>
+        {/* Help and tips behind the search, beside the heading they belong to (not with the host's tabs). */}
+        {!lead && !compact && (
+          <div className="flex items-center gap-2">
+            <PageHelpLink />
+            <PageTips context="list" />
+          </div>
+        )}
         {filterPills && (
           <CrampedToggleButton
             icon={FilterIcon}

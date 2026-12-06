@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ExperimentalBadge } from "@/components/shared/experimental-badge";
 import { PageHelpLink } from "@/components/shared/page-help-link";
+import { PageTips } from "@/components/shared/page-tips";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { cn } from "@/lib/utils";
 
@@ -93,6 +94,7 @@ export function PageTitleRow({
           <h1 className={cn(titleClass, "min-w-0")}>{title}</h1>
           {titleAddon}
           <PageHelpLink />
+          <PageTips context="page" />
         </div>
       </div>
       {experimental && <ExperimentalBadge label={experimentalLabel} />}

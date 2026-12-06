@@ -38,10 +38,12 @@ export function GettingStartedStep({
         )}
       </span>
       <div className="min-w-0">
-        <div className={cn("font-medium", done && "text-muted-foreground")}>
+        <div
+          className={cn("text-sm font-medium", done && "text-muted-foreground")}
+        >
           {title}
         </div>
-        <p className="text-sm text-muted-foreground">{info}</p>
+        <p className="text-muted-foreground">{info}</p>
       </div>
     </li>
   );

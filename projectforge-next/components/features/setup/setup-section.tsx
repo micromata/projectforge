@@ -23,7 +23,7 @@ export function SetupSection({
           <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="grid items-start gap-4 sm:grid-cols-2">{children}</div>
     </section>
   );
 }

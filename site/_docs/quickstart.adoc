@@ -433,7 +433,9 @@ Members of PF_Marketing may export all addresses to Excel.
 
 Your team is working. A few things are worth doing in the first days:
 
-* *Hand out the first steps:* send your team the link:/docs/userguide/#first_steps[First steps] of the User guide.
+* *Hand out the first steps:* send your team the link:/docs/userguide/#first_steps[First steps] of the User guide. The
+link:/docs/userguide/#tips[Tips and tricks] show the shortcuts; the bulb beside a page title (on lists behind the search
+field) shows those of the page.
 * *Mail:* set up the mail server, so ProjectForge can send password reset mails, leave notifications and 2FA codes,
 see link:/docs/adminguide/#sending_e_mails[Admin guide – Sending e-mails].
 * *Security:* protect administration, finance and HR by a second factor, see

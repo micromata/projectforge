@@ -494,6 +494,10 @@ class E2ETestAccountsService {
 
         /** Followed by `.<role>`: comma separated names of further groups the account is a member of. */
         const val EXTRA_GROUPS_PROPERTY = "projectforge.development.e2e-accounts.groups"
+
+        /** Whether this is the name of one of the E2E test accounts (by their default names), no member of a team. */
+        @JvmStatic
+        fun isTestAccount(username: String?): Boolean = E2ETestAccount.entries.any { it.username == username }
     }
 }
 

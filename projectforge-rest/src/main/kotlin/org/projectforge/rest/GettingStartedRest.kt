@@ -25,6 +25,7 @@
 package org.projectforge.rest
 
 import org.projectforge.business.task.TaskTree
+import org.projectforge.business.user.E2ETestAccountsService
 import org.projectforge.business.user.UserGroupCache
 import org.projectforge.business.user.service.UserPrefService
 import org.projectforge.framework.access.AccessChecker
@@ -63,7 +64,8 @@ class GettingStartedRest {
 
     /**
      * @param show True if the card is shown: the installation is fresh and the card wasn't dismissed.
-     * @param usersDone True if somebody besides the administrator has an active account.
+     * @param usersDone True if somebody besides the administrator has an active account (the E2E test accounts of the
+     *   development mode don't count).
      * @param structureDone True if a structure element exists below the root.
      */
     data class Status(
@@ -80,7 +82,9 @@ class GettingStartedRest {
     fun status(): Status {
         accessChecker.checkIsLoggedInUserMemberOfAdminGroup()
         val loggedInUserId = ThreadLocalUserContext.loggedInUserId
-        val usersDone = userGroupCache.allUsers.any { it.id != loggedInUserId && it.hasSystemAccess() }
+        val usersDone = userGroupCache.allUsers.any {
+            it.id != loggedInUserId && it.hasSystemAccess() && !E2ETestAccountsService.isTestAccount(it.username)
+        }
         val structureDone = taskTree.rootTaskNode.children.orEmpty().any { !it.isDeleted }
         val dismissed = userPrefService.getEntry(PREF_AREA, PREF_NAME, Pref::class.java)?.dismissed == true
         return status(usersDone = usersDone, structureDone = structureDone, dismissed = dismissed)

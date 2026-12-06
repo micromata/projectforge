@@ -1,0 +1,11 @@
+{
+  "type": "added",
+  "en": "Tips",
+  "de": "Tipps",
+  "items": [
+    {
+      "en": "A bulb beside the title of a page opens the tips of that page on features that can't be seen at first glance (shortcuts, input tricks, …) as cards to page through; a dot marks new ones. Links below the cards lead to the general functions of every list or form (column panel, copying a table, entering dates, …) and to the global ones (menu, cost search); the tooltip of the bulb counts them. The user guide has them all in the chapter \"Tips and tricks\".",
+      "de": "Eine Glühbirne neben dem Titel einer Seite öffnet die Tipps dieser Seite zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, …), als Karten zum Durchblättern; ein Punkt markiert neue. Links unter den Karten führen zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Spaltenverwaltung, Tabelle kopieren, Datumseingabe, …) und zu den globalen (Menü, Kostensuche); der Tooltip der Glühbirne zählt sie. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“."
+    }
+  ]
+}

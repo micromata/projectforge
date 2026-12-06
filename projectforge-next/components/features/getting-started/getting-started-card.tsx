@@ -96,16 +96,14 @@ export function GettingStartedCard({
         </ol>
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={onContinue}>
-          {t("gettingStarted.continue")}
-        </Button>
         <Button
-          variant="ghost"
+          variant="outline"
           disabled={dismiss.isPending}
           onClick={() => dismiss.mutate()}
         >
           {t("gettingStarted.dismiss")}
         </Button>
+        <Button onClick={onContinue}>{t("gettingStarted.continue")}</Button>
       </CardFooter>
     </Card>
   );
