@@ -900,6 +900,7 @@
     },
     "dayOfWeekShortLabel": "WT",
     "defaultCalendar": "Standardkalender",
+    "eventDetails": "Details",
     "filter": {
       "absenceKinds": {
         "_": "Anzeigen",

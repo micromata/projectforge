@@ -3,7 +3,7 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.20",
-    "date" : "2026-12-06",
+    "date" : "2026-12-07",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
@@ -14,6 +14,9 @@
         "title" : "Tips",
         "items" : [ "A bulb beside the title of a page opens the tips of that page on features that can't be seen at first glance (shortcuts, input tricks, …) as cards to page through; a dot marks new ones. Links below the cards lead to the general functions of every list or form (column panel, copying a table, entering dates, …) and to the global ones (menu, cost search); the tooltip of the bulb counts them. The user guide has them all in the chapter \"Tips and tricks\"." ]
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+    }, {
+      "type" : "changed",
+      "items" : [ "Calendar: on FullCalendar 7, with a new look in the app's style; the view switch and the navigation are buttons of the app." ]
     }, {
       "type" : "fixed",
       "items" : [ "Access management: the English tooltips of the filters \"ancestors\" and \"descendants\" were swapped; the hint of the wizards names finishing the wizard instead of a \"create button\", the access wizard the group PF_ProjectManager instead of PF_MANAGER.", "Configuration parameters are logged without their value on saving (it may contain secrets or personal data, e.g. the e-mails of the Lanes & Planes settings).", "Data transfer: the list showed only the first area when opened for the first time after a server start (on HSQLDB).", "Time zone selection (setup, my account, users): the deprecated three-letter aliases (e.g. EST, PST, AET) are no longer offered; they are ambiguous and filled the log with warnings. A time zone already stored this way keeps working." ]

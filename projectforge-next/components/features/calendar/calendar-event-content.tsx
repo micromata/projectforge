@@ -153,7 +153,7 @@ export function CalendarEventContent({ arg }: { arg: EventDisplayInfo }) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label={`${t("info")}: ${arg.event.title}`}
+              aria-label={`${t("calendar.eventDetails")}: ${arg.event.title}`}
               // FullCalendar catches the tap through its own native click delegation, which the React
               // `stopPropagation` below cannot reach; this marker lets `handleEventClick` recognise the
               // tap as the info button's and skip navigating to the edit page (see useCalendarAction).
