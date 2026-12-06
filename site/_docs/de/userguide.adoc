@@ -80,9 +80,10 @@ Projekt, auf das sich nicht buchen lässt, hilft die Administration weiter.
 == Tipps und Tricks
 
 Viele Funktionen von ProjectForge® sind nicht auf den ersten Blick zu sehen. Die Glühbirne neben dem Titel einer Seite
-[since]##9.2.21## zeigt die Tipps dieser Seite; ein Punkt markiert noch nicht gesehene. Der Link unter den Karten führt
-zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Sortieren, Spalten, Tabelle kopieren, Datumseingabe, …),
-die auf jeder Seite gleich sind; eine Seite ohne eigene Tipps zeigt sie gleich. Dieses Kapitel sammelt sie alle.
+[since]##9.2.21## zeigt die Tipps dieser Seite; ein Punkt markiert noch nicht gesehene. Die Links unter den Karten führen
+zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Sortieren, Spalten, Tabelle kopieren, Datumseingabe, …)
+und zu den globalen (Menü, Kostensuche), die auf jeder Seite gleich sind; eine Seite ohne eigene Tipps beginnt mit
+ihnen. Über der Glühbirne steht, wie viele Tipps es gibt und wie viele davon neu sind. Dieses Kapitel sammelt sie alle.
 
 [[tips_everywhere]]
 === Überall

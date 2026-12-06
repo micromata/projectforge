@@ -6428,7 +6428,6 @@
         "title": "Attachments by drag and drop"
       }
     },
-    "backToPage": "Tips of this page",
     "calendar": {
       "allDay": {
         "text": "The area of all-day events can be made higher or lower by dragging its lower edge.",
@@ -6498,11 +6497,6 @@
         "title": "Just start typing"
       }
     },
-    "general": {
-      "edit": "General form functions",
-      "list": "General table functions",
-      "page": "General functions"
-    },
     "global": {
       "costSearch": {
         "text": "**Alt/Option+K** opens the cost search above any page, even while typing in a field.",
@@ -6570,6 +6564,12 @@
         "title": "Calculator for the net sum"
       }
     },
+    "set": {
+      "edit": "General form functions",
+      "global": "Global functions",
+      "list": "General table functions",
+      "page": "Tips of this page"
+    },
     "taskTree": {
       "click": {
         "text": "A click on the icon or the title of a structure element opens or closes it; a click elsewhere in the row selects it.",
@@ -6600,6 +6600,7 @@
     },
     "title": "Tips",
     "unread": "Tips (new ones)",
+    "unreadCount": "{arg0} new",
     "vacation": {
       "overlap": {
         "text": "The chart in the form shows the leave of your substitutes in the same period, so days with nobody on duty stand out while you type.",

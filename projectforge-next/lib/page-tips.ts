@@ -57,6 +57,11 @@ export interface Tip {
   icon: typeof KeyboardIcon;
   /** The section of the chapter "Tips and tricks" of the user guide. */
   anchor: string;
+  /**
+   * For a feature not everybody has: the id of its main menu entry (`MenuItemDefId`). The tip is shown only to users
+   * whose menu has it, the rule the feature itself follows (rights or groups, or a feature switched off by the admin).
+   */
+  menuId?: string;
 }
 
 /** Every tip once, by its id (remembered as read in the browser, so stable). */
@@ -72,12 +77,15 @@ export const TIPS = {
     textKey: "tips.global.costSearch.text",
     icon: Search01Icon,
     anchor: "tips_everywhere",
+    menuId: "COST_SEARCH",
   },
   "timesheet.timer": {
     titleKey: "tips.timesheet.timer.title",
     textKey: "tips.timesheet.timer.text",
     icon: Timer02Icon,
     anchor: "tips_everywhere",
+    // No rights rule: gone only when the time sheets are switched off (TimesheetTimerButton, useFeatureEnabled).
+    menuId: "TIMESHEET_LIST",
   },
   "list.newEntry": {
     titleKey: "tips.list.newEntry.title",
@@ -402,7 +410,7 @@ export const CONTEXT_TIPS: Readonly<Record<TipContext, readonly TipId[]>> = {
   page: [],
 };
 
-/** The tips of every page, at the end of the general ones: the menu and the cost search work everywhere. */
+/** The tips of every page, a set of their own: the menu and the cost search work everywhere. */
 export const GLOBAL_TIPS: readonly TipId[] = [
   "global.menu",
   "global.costSearch",
@@ -410,23 +418,34 @@ export const GLOBAL_TIPS: readonly TipId[] = [
 
 export type PageTip = Tip & { id: TipId };
 
-/** The tips at a path: the page's own, and the general ones of every list, form or page. */
+/**
+ * The tips at a path, in three sets, each of its own cards: the page's own, those of every list or every edit form
+ * (`general`), and the global ones (menu, cost search).
+ */
 export interface PageTipSets {
   own: PageTip[];
   general: PageTip[];
+  global: PageTip[];
 }
 
-const toTips = (ids: Iterable<TipId>): PageTip[] =>
-  [...ids].map((id) => ({ id, ...TIPS[id] }));
+const toTips = (
+  ids: Iterable<TipId>,
+  menuIds: ReadonlySet<string> | null
+): PageTip[] =>
+  [...ids]
+    .map((id): PageTip => ({ id, ...TIPS[id] }))
+    .filter((tip) => !tip.menuId || menuIds?.has(tip.menuId) === true);
 
 /**
- * The tips at this path (without the base path) in this context: the page's own (shown first), and the general
- * ones, those of every list or edit form and the global ones (behind a link, the same on every page). Each tip once,
- * a tip of the page's own not again in the general ones.
+ * The tips at this path (without the base path) in this context: the page's own (shown first), those of every list
+ * or edit form, and the global ones (both behind a link, the same on every page). Each tip once, in the first set
+ * that has it. A tip of a feature (`menuId`) only if `menuIds`, the ids of
+ * the user's main menu, have it (none while it loads).
  */
 export function pageTips(
   pathname: string | null | undefined,
-  context: TipContext
+  context: TipContext,
+  menuIds: ReadonlySet<string> | null
 ): PageTipSets {
   const segment = pathname?.split("/").find((part) => part.length > 0);
   const placements = (segment ? PAGE_TIPS[segment] : undefined) ?? [];
@@ -439,8 +458,11 @@ export function pageTips(
           : []
     )
   );
-  const general = new Set(
-    [...CONTEXT_TIPS[context], ...GLOBAL_TIPS].filter((id) => !own.has(id))
-  );
-  return { own: toTips(own), general: toTips(general) };
+  const general = new Set(CONTEXT_TIPS[context].filter((id) => !own.has(id)));
+  const global = GLOBAL_TIPS.filter((id) => !own.has(id) && !general.has(id));
+  return {
+    own: toTips(own, menuIds),
+    general: toTips(general, menuIds),
+    global: toTips(global, menuIds),
+  };
 }

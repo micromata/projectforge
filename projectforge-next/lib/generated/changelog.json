@@ -12,7 +12,7 @@
         "items" : [ "On a fresh installation, administrators find the first steps on the start page: accounts of the team, a project by the access wizard, the quick start.", "A help icon beside the title of a page opens its chapter of the user guide; so does the help entry of the user menu." ]
       }, {
         "title" : "Tips",
-        "items" : [ "A bulb beside the title of a page opens the tips of that page on features that can't be seen at first glance (shortcuts, input tricks, …) as cards to page through; a dot marks new ones. A link below the cards leads to the general functions of every list or form (column panel, copying a table, entering dates, …). The user guide has them all in the chapter \"Tips and tricks\"." ]
+        "items" : [ "A bulb beside the title of a page opens the tips of that page on features that can't be seen at first glance (shortcuts, input tricks, …) as cards to page through; a dot marks new ones. Links below the cards lead to the general functions of every list or form (column panel, copying a table, entering dates, …) and to the global ones (menu, cost search); the tooltip of the bulb counts them. The user guide has them all in the chapter \"Tips and tricks\"." ]
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "fixed",

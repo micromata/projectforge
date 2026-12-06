@@ -12,7 +12,7 @@
         "items" : [ "Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite: Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart.", "Ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch, ebenso der Hilfe-Eintrag im Benutzermenü." ]
       }, {
         "title" : "Tipps",
-        "items" : [ "Eine Glühbirne neben dem Titel einer Seite öffnet die Tipps dieser Seite zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, …), als Karten zum Durchblättern; ein Punkt markiert neue. Ein Link unter den Karten führt zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Spaltenverwaltung, Tabelle kopieren, Datumseingabe, …). Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“." ]
+        "items" : [ "Eine Glühbirne neben dem Titel einer Seite öffnet die Tipps dieser Seite zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, …), als Karten zum Durchblättern; ein Punkt markiert neue. Links unter den Karten führen zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Spaltenverwaltung, Tabelle kopieren, Datumseingabe, …) und zu den globalen (Menü, Kostensuche); der Tooltip der Glühbirne zählt sie. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“." ]
       }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
       "type" : "fixed",

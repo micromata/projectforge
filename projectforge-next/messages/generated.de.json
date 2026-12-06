@@ -6428,7 +6428,6 @@
         "title": "Anhänge per Drag & Drop"
       }
     },
-    "backToPage": "Tipps dieser Seite",
     "calendar": {
       "allDay": {
         "text": "Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.",
@@ -6498,11 +6497,6 @@
         "title": "Einfach lostippen"
       }
     },
-    "general": {
-      "edit": "Allgemeine Formularfunktionen",
-      "list": "Allgemeine Tabellenfunktionen",
-      "page": "Allgemeine Funktionen"
-    },
     "global": {
       "costSearch": {
         "text": "**Alt/Option+K** öffnet die Kostensuche über jeder Seite, auch während in einem Feld getippt wird.",
@@ -6570,6 +6564,12 @@
         "title": "Rechner für die Nettosumme"
       }
     },
+    "set": {
+      "edit": "Allgemeine Formularfunktionen",
+      "global": "Globale Funktionen",
+      "list": "Allgemeine Tabellenfunktionen",
+      "page": "Tipps dieser Seite"
+    },
     "taskTree": {
       "click": {
         "text": "Ein Klick auf das Symbol oder den Titel eines Strukturelements öffnet oder schließt es; ein Klick an anderer Stelle der Zeile wählt es aus.",
@@ -6600,6 +6600,7 @@
     },
     "title": "Tipps",
     "unread": "Tipps (neue)",
+    "unreadCount": "{arg0} neu",
     "vacation": {
       "overlap": {
         "text": "Das Diagramm im Formular zeigt den Urlaub der Vertretungen im selben Zeitraum, so fallen Tage ohne Vertretung schon beim Eintippen auf.",

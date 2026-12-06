@@ -64,21 +64,31 @@ describe("TIPS", () => {
   });
 });
 
+/** A menu with every feature a tip names. */
+const FULL_MENU = new Set(
+  ALL.flatMap((tip) => ("menuId" in tip ? [tip.menuId] : []))
+);
+
 describe("pageTips", () => {
-  const ids = (pathname: string, context: TipContext) => {
-    const { own, general } = pageTips(pathname, context);
+  const ids = (
+    pathname: string,
+    context: TipContext,
+    menuIds: ReadonlySet<string> | null = FULL_MENU
+  ) => {
+    const { own, general, global } = pageTips(pathname, context, menuIds);
     return {
       own: own.map((tip) => tip.id),
       general: general.map((tip) => tip.id),
+      global: global.map((tip) => tip.id),
     };
   };
 
   it("keeps the page's own tips apart from those of every form and the global ones", () => {
-    const { own, general } = ids("/timesheet/12", "edit");
+    const { own, general, global } = ids("/timesheet/12", "edit");
     expect(own[0]).toBe("timesheet.duration");
     expect(own).not.toContain("edit.submit");
-    expect(general[0]).toBe("edit.submit");
-    expect(general.at(-1)).toBe("global.costSearch");
+    expect(general).toEqual([...CONTEXT_TIPS.edit]);
+    expect(global).toEqual([...GLOBAL_TIPS]);
   });
 
   it("keeps a tip of a form off the list of the same page", () => {
@@ -87,24 +97,38 @@ describe("pageTips", () => {
   });
 
   it("has only general tips on a list without tips of its own", () => {
-    const { own, general } = ids("/kunde", "list");
+    const { own, general, global } = ids("/kunde", "list");
     expect(own).toEqual([]);
-    expect(general).toEqual([...CONTEXT_TIPS.list, ...GLOBAL_TIPS]);
+    expect(general).toEqual([...CONTEXT_TIPS.list]);
+    expect(global).toEqual([...GLOBAL_TIPS]);
   });
 
   it("has the global tips on any other page", () => {
     expect(ids("/books", "page")).toEqual({
       own: [],
-      general: [...GLOBAL_TIPS],
+      general: [],
+      global: [...GLOBAL_TIPS],
     });
   });
 
   it("shows each tip once", () => {
     for (const segment of Object.keys(PAGE_TIPS))
       for (const context of ["list", "edit", "page"] as const) {
-        const { own, general } = ids(`/${segment}`, context);
-        const all = [...own, ...general];
+        const { own, general, global } = ids(`/${segment}`, context);
+        const all = [...own, ...general, ...global];
         expect(all.length).toBe(new Set(all).size);
       }
+  });
+
+  it("leaves out the tips of a feature the user's menu hasn't", () => {
+    expect(ids("/calendar", "page").own).toContain("timesheet.timer");
+    expect(ids("/books", "page").global).toContain("global.costSearch");
+    const without = new Set(["TIMESHEET_LIST"]);
+    expect(ids("/books", "page", without).global).toEqual(["global.menu"]);
+    expect(ids("/calendar", "page", new Set()).own).not.toContain(
+      "timesheet.timer"
+    );
+    // Not before the menu is loaded either.
+    expect(ids("/books", "page", null).global).toEqual(["global.menu"]);
   });
 });

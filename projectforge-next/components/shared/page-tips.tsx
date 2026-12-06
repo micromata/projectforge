@@ -5,21 +5,25 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Idea01Icon } from "@hugeicons/core-free-icons";
+import { useMenuIds } from "@/hooks/use-menu-ids";
 import { useSeenTips } from "@/hooks/use-seen-tips";
 import { pageTips, type TipContext } from "@/lib/page-tips";
 import { HintTooltip } from "@/components/shared/hint-tooltip";
 import { PageTipsDialog } from "@/components/shared/page-tips-dialog";
+import { PageTipsSummary } from "@/components/shared/page-tips-summary";
+import { useTipSets } from "@/components/shared/use-tip-sets";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 /**
  * A bulb beside the title of a page, beside its help icon ([PageHelpLink]): opens the tips of the page (PAGE_TIPS)
  * as cards to page through, and behind a link those of every list or edit form and the global ones
- * ([PageTipsDialog]). A dot marks tips not seen yet, of either set.
+ * ([PageTipsDialog]). A dot marks tips not seen yet, of either set. Tips of a feature the user hasn't are left out.
  */
 export function PageTips({ context }: { context: TipContext }) {
   const t = useTranslations();
-  const sets = pageTips(usePathname(), context);
-  const tips = [...sets.own, ...sets.general];
+  const sets = pageTips(usePathname(), context, useMenuIds());
+  const available = useTipSets(sets, context);
+  const tips = available.flatMap((set) => set.tips);
   const { seen, markSeen } = useSeenTips();
   const [open, setOpen] = useState(false);
   const onShown = useCallback((id: string) => markSeen([id]), [markSeen]);
@@ -28,7 +32,10 @@ export function PageTips({ context }: { context: TipContext }) {
   const label = t("tips.title");
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <HintTooltip text={label}>
+      <HintTooltip
+        title={label}
+        content={<PageTipsSummary sets={available} seen={seen} />}
+      >
         <DialogTrigger asChild>
           <button
             type="button"
@@ -47,8 +54,7 @@ export function PageTips({ context }: { context: TipContext }) {
       </HintTooltip>
       {open && (
         <PageTipsDialog
-          sets={sets}
-          context={context}
+          available={available}
           seen={seen}
           onShown={onShown}
           onClose={() => setOpen(false)}
