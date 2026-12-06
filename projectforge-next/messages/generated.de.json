@@ -6428,6 +6428,7 @@
         "title": "Anhänge per Drag & Drop"
       }
     },
+    "backToPage": "Tipps dieser Seite",
     "calendar": {
       "allDay": {
         "text": "Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.",
@@ -6496,6 +6497,11 @@
         "text": "Einfach auf einem Auswahlfeld lostippen: Es öffnet sich mit der Suche nach dem Getippten.",
         "title": "Einfach lostippen"
       }
+    },
+    "general": {
+      "edit": "Allgemeine Formularfunktionen",
+      "list": "Allgemeine Tabellenfunktionen",
+      "page": "Allgemeine Funktionen"
     },
     "global": {
       "costSearch": {

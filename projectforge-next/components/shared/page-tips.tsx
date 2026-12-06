@@ -12,13 +12,14 @@ import { PageTipsDialog } from "@/components/shared/page-tips-dialog";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 /**
- * A bulb beside the title of a page, beside its help icon ([PageHelpLink]): opens the tips of the page (PAGE_TIPS),
- * of every list or edit form, and the global ones, as cards to page through ([PageTipsDialog]). A dot marks tips
- * not seen yet.
+ * A bulb beside the title of a page, beside its help icon ([PageHelpLink]): opens the tips of the page (PAGE_TIPS)
+ * as cards to page through, and behind a link those of every list or edit form and the global ones
+ * ([PageTipsDialog]). A dot marks tips not seen yet, of either set.
  */
 export function PageTips({ context }: { context: TipContext }) {
   const t = useTranslations();
-  const tips = pageTips(usePathname(), context);
+  const sets = pageTips(usePathname(), context);
+  const tips = [...sets.own, ...sets.general];
   const { seen, markSeen } = useSeenTips();
   const [open, setOpen] = useState(false);
   const onShown = useCallback((id: string) => markSeen([id]), [markSeen]);
@@ -46,7 +47,8 @@ export function PageTips({ context }: { context: TipContext }) {
       </HintTooltip>
       {open && (
         <PageTipsDialog
-          tips={tips}
+          sets={sets}
+          context={context}
           seen={seen}
           onShown={onShown}
           onClose={() => setOpen(false)}

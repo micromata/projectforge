@@ -65,30 +65,46 @@ describe("TIPS", () => {
 });
 
 describe("pageTips", () => {
-  const ids = (pathname: string, context: TipContext) =>
-    pageTips(pathname, context).map((tip) => tip.id);
+  const ids = (pathname: string, context: TipContext) => {
+    const { own, general } = pageTips(pathname, context);
+    return {
+      own: own.map((tip) => tip.id),
+      general: general.map((tip) => tip.id),
+    };
+  };
 
-  it("puts the page's own tips first, then those of the context and the global ones", () => {
-    const tips = ids("/timesheet/12", "edit");
-    expect(tips[0]).toBe("timesheet.duration");
-    expect(tips).toContain("edit.submit");
-    expect(tips.at(-1)).toBe("global.costSearch");
+  it("keeps the page's own tips apart from those of every form and the global ones", () => {
+    const { own, general } = ids("/timesheet/12", "edit");
+    expect(own[0]).toBe("timesheet.duration");
+    expect(own).not.toContain("edit.submit");
+    expect(general[0]).toBe("edit.submit");
+    expect(general.at(-1)).toBe("global.costSearch");
   });
 
   it("keeps a tip of a form off the list of the same page", () => {
-    expect(ids("/timesheet", "list")).not.toContain("timesheet.duration");
-    expect(ids("/timesheet", "list")).toContain("timesheet.timer");
+    expect(ids("/timesheet", "list").own).not.toContain("timesheet.duration");
+    expect(ids("/timesheet", "list").own).toContain("timesheet.timer");
+  });
+
+  it("has only general tips on a list without tips of its own", () => {
+    const { own, general } = ids("/kunde", "list");
+    expect(own).toEqual([]);
+    expect(general).toEqual([...CONTEXT_TIPS.list, ...GLOBAL_TIPS]);
   });
 
   it("has the global tips on any other page", () => {
-    expect(ids("/books", "page")).toEqual([...GLOBAL_TIPS]);
+    expect(ids("/books", "page")).toEqual({
+      own: [],
+      general: [...GLOBAL_TIPS],
+    });
   });
 
   it("shows each tip once", () => {
     for (const segment of Object.keys(PAGE_TIPS))
       for (const context of ["list", "edit", "page"] as const) {
-        const tips = ids(`/${segment}`, context);
-        expect(tips.length).toBe(new Set(tips).size);
+        const { own, general } = ids(`/${segment}`, context);
+        const all = [...own, ...general];
+        expect(all.length).toBe(new Set(all).size);
       }
   });
 });

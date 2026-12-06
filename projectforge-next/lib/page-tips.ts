@@ -380,7 +380,7 @@ export const PAGE_TIPS: Readonly<Record<string, readonly TipPlacement[]>> = {
   myAccount: ["myAccount.tokens", "myAccount.apps"],
 };
 
-/** The tips of every list, or every edit form, after those of the page. */
+/** The general tips of every list, or every edit form (behind the link below the page's own tips). */
 export const CONTEXT_TIPS: Readonly<Record<TipContext, readonly TipId[]>> = {
   list: [
     "list.newEntry",
@@ -402,7 +402,7 @@ export const CONTEXT_TIPS: Readonly<Record<TipContext, readonly TipId[]>> = {
   page: [],
 };
 
-/** The tips of every page, last: the menu and the cost search work everywhere. */
+/** The tips of every page, at the end of the general ones: the menu and the cost search work everywhere. */
 export const GLOBAL_TIPS: readonly TipId[] = [
   "global.menu",
   "global.costSearch",
@@ -410,26 +410,37 @@ export const GLOBAL_TIPS: readonly TipId[] = [
 
 export type PageTip = Tip & { id: TipId };
 
+/** The tips at a path: the page's own, and the general ones of every list, form or page. */
+export interface PageTipSets {
+  own: PageTip[];
+  general: PageTip[];
+}
+
+const toTips = (ids: Iterable<TipId>): PageTip[] =>
+  [...ids].map((id) => ({ id, ...TIPS[id] }));
+
 /**
- * The tips at this path (without the base path) in this context: the page's own first, then those of every
- * list or edit form, then the global ones. Each tip once.
+ * The tips at this path (without the base path) in this context: the page's own (shown first), and the general
+ * ones, those of every list or edit form and the global ones (behind a link, the same on every page). Each tip once,
+ * a tip of the page's own not again in the general ones.
  */
 export function pageTips(
   pathname: string | null | undefined,
   context: TipContext
-): PageTip[] {
+): PageTipSets {
   const segment = pathname?.split("/").find((part) => part.length > 0);
-  const own = (segment ? PAGE_TIPS[segment] : undefined) ?? [];
-  const ids = [
-    ...own.flatMap((placement) =>
+  const placements = (segment ? PAGE_TIPS[segment] : undefined) ?? [];
+  const own = new Set(
+    placements.flatMap((placement) =>
       typeof placement === "string"
         ? [placement]
         : placement.context === context
           ? [placement.id]
           : []
-    ),
-    ...CONTEXT_TIPS[context],
-    ...GLOBAL_TIPS,
-  ];
-  return [...new Set(ids)].map((id) => ({ id, ...TIPS[id] }));
+    )
+  );
+  const general = new Set(
+    [...CONTEXT_TIPS[context], ...GLOBAL_TIPS].filter((id) => !own.has(id))
+  );
+  return { own: toTips(own), general: toTips(general) };
 }

@@ -6428,6 +6428,7 @@
         "title": "Attachments by drag and drop"
       }
     },
+    "backToPage": "Tips of this page",
     "calendar": {
       "allDay": {
         "text": "The area of all-day events can be made higher or lower by dragging its lower edge.",
@@ -6496,6 +6497,11 @@
         "text": "Just start typing on a selection field: it opens with the search for what was typed.",
         "title": "Just start typing"
       }
+    },
+    "general": {
+      "edit": "General form functions",
+      "list": "General table functions",
+      "page": "General functions"
     },
     "global": {
       "costSearch": {
