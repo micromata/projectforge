@@ -741,6 +741,31 @@ span.row-inactive {
   border-style: dashed;
 }
 
+/*
+ * The all-day row of the time-grid views: FullCalendar renders it at its natural height, so on a day with many all-day
+ * entries (a full vacation column) it grows without bound and pushes the hours off screen. Capped here and scrolling
+ * on its own; the height is a variable, so dragging the divider below it (useAllDayResizer) overrides it. The row is
+ * the element right before the divider, which carries `pf-allday-divider` (calendarClasses).
+ */
+.pf-calendar [role="row"]:has(+ .pf-allday-divider) {
+  max-height: var(--pf-allday-max-height, 2.5rem);
+  overflow-y: auto;
+}
+/* The divider doubles as the resize handle: a taller, row-resize strip with a centred grip that brightens on hover.
+   `touch-action: none` keeps a touch-drag from scrolling the page instead of resizing. */
+.pf-calendar .pf-allday-divider {
+  cursor: row-resize;
+  padding: 3px 0;
+  touch-action: none;
+  background-image: linear-gradient(var(--border), var(--border));
+  background-size: 2rem 2px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.pf-calendar .pf-allday-divider:hover {
+  background-image: linear-gradient(var(--primary), var(--primary));
+}
+
 /* Weekend/holiday background events shade the whole day column/cell. */
 .pf-calendar .fc-holiday-weekend {
   background: color-mix(in oklab, var(--muted-foreground) 12%, transparent);

@@ -159,6 +159,14 @@ export function viewButtonLabels(
   };
 }
 
+/** The column headers of the week and day views: weekday, day and month. */
+const DAY_HEADER_FORMAT = {
+  weekday: "short",
+  day: "numeric",
+  month: "numeric",
+  omitCommas: true,
+} as const;
+
 /**
  * The `views` map, including the two weekend-less "working" variants the backend can send and
  * FullCalendar does not know out of the box. Time-grid views get their slot size and scroll position
@@ -180,6 +188,8 @@ export function buildViews(opts: {
     },
     timeGrid: {
       titleFormat: { year: "numeric", month: "long", day: "2-digit" },
+      // Weekday with day and month ("Mo. 19.10."), as FullCalendar 6 showed it; 7 shows the day only.
+      dayHeaderFormat: DAY_HEADER_FORMAT,
       slotHeaderFormat: {
         hour: "2-digit",
         minute: "2-digit",
@@ -199,7 +209,7 @@ export function buildViews(opts: {
       ...timeGrid,
     },
     timeGridDay: { ...timeGrid },
-    dayGridWeek: {},
+    dayGridWeek: { dayHeaderFormat: DAY_HEADER_FORMAT },
     listMonth: {},
     listWeek: {},
   };

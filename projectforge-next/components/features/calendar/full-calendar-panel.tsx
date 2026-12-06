@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, type RefObject } from "react";
+import { useCallback, useMemo, useRef, type RefObject } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
@@ -27,6 +27,7 @@ import { CalendarEventContent } from "./calendar-event-content";
 import { useCalendarAction } from "./use-calendar-action";
 import { useViewButtons } from "./use-view-buttons";
 import { calendarClasses } from "./calendar-classes";
+import { useAllDayResizer } from "./use-allday-resizer";
 import { CalendarNavToolbar } from "./calendar-nav-toolbar";
 import { clampVisibleEnd, EVENT_ORDER } from "./view-config";
 import type { CalendarRange } from "./types";
@@ -90,6 +91,8 @@ export function FullCalendarPanel({
   apiRef,
 }: FullCalendarPanelProps) {
   const controller = useCalendarController();
+  const containerRef = useRef<HTMLDivElement>(null);
+  useAllDayResizer(containerRef);
   const { locale, weekStartsOn, hour12 } = useFormatContext();
   const { handleEventClick, requestAction } = useCalendarAction();
   const { views, labels } = useViewButtons({ gridSize, firstHour });
@@ -155,7 +158,11 @@ export function FullCalendarPanel({
 
   return (
     // The grid size as an attribute: what the e2e test of the setting reads.
-    <div className="pf-calendar flex h-full flex-col" data-grid-size={gridSize}>
+    <div
+      ref={containerRef}
+      className="pf-calendar flex h-full flex-col"
+      data-grid-size={gridSize}
+    >
       <CalendarNavToolbar controller={controller} labels={labels} />
       <div className="min-h-0 grow">
         <EventCalendarViews
