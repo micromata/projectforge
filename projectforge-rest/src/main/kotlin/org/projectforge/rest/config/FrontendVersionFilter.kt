@@ -31,6 +31,7 @@ import jakarta.servlet.ServletResponse
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.projectforge.rest.core.RestCsrfProtection
+import java.io.File
 
 private val log = KotlinLogging.logger {}
 
@@ -50,13 +51,17 @@ private val log = KotlinLogging.logger {}
  * tests). `/rsPublic` (login, password reset) only gets the header: an outdated login page must not lock its user
  * out, the page after the login is a navigation and reloads anyway. The logout isn't refused either.
  */
-class FrontendVersionFilter @JvmOverloads constructor(
-    /** The id of the served frontend, null if there is none (dev, tests): the check is off then. */
-    private val servedBuildId: String? = NextFrontendBuild.id,
+class FrontendVersionFilter(
+    /**
+     * The id of the served frontend, null if there is none (dev, tests): the check is off then. Asked per call: an
+     * exploded export (a run from the IDE) can be rebuilt under the running server.
+     */
+    private val servedBuildIdSupplier: () -> String? = NextFrontendBuild::id,
 ) : Filter {
     override fun doFilter(request: ServletRequest, response: ServletResponse, chain: FilterChain) {
         val httpRequest = request as HttpServletRequest
         val httpResponse = response as HttpServletResponse
+        val servedBuildId = servedBuildIdSupplier()
         if (servedBuildId == null) {
             chain.doFilter(request, response)
             return
@@ -99,12 +104,23 @@ class FrontendVersionFilter @JvmOverloads constructor(
     }
 }
 
-/** The id of the projectforge-next build packaged into this jar (see [FrontendVersionFilter]). */
+/**
+ * The id of the projectforge-next build packaged into this jar (see [FrontendVersionFilter]).
+ *
+ * Read once from a jar. An exploded export (`build/resources/main`, a run from the IDE) is rebuilt by every Gradle
+ * build under the running server: the server then serves the new pages, and a cached id would mark every tab
+ * outdated for good, even after a reload. So a file is read again whenever it changed.
+ */
 object NextFrontendBuild {
     private const val RESOURCE = "static/next/pf-build-id.txt"
 
-    /** Null if no export is packaged (dev, tests) or it has no id (built before the id was introduced). */
-    val id: String? by lazy {
+    private val file: File? by lazy {
+        NextFrontendBuild::class.java.classLoader.getResource(RESOURCE)
+            ?.takeIf { it.protocol == "file" }
+            ?.let { runCatching { File(it.toURI()) }.getOrNull() }
+    }
+
+    private val packagedId: String? by lazy {
         val id = NextFrontendBuild::class.java.classLoader.getResourceAsStream(RESOURCE)
             ?.use { it.readBytes().toString(Charsets.UTF_8).trim() }
             ?.takeIf { it.isNotEmpty() }
@@ -115,4 +131,22 @@ object NextFrontendBuild {
         }
         id
     }
+
+    @Volatile
+    private var fileState: Pair<Long, String?>? = null
+
+    /** Null if no export is packaged (dev, tests) or it has no id (built before the id was introduced). */
+    val id: String?
+        get() {
+            val file = file ?: return packagedId
+            val lastModified = file.lastModified() // 0 while the file is missing (a build in progress).
+            fileState?.let { (modified, id) -> if (modified == lastModified) return id }
+            val previous = fileState?.second ?: packagedId
+            val id = runCatching { file.readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }
+            if (id != previous) {
+                log.info { "Frontend build id changed (rebuilt export): $previous -> $id" }
+            }
+            fileState = lastModified to id
+            return id
+        }
 }

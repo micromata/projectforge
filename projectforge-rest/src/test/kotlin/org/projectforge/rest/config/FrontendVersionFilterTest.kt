@@ -32,7 +32,7 @@ import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 
 class FrontendVersionFilterTest {
-    private val filter = FrontendVersionFilter("new")
+    private val filter = FrontendVersionFilter { "new" }
 
     @Test
     fun `refuses a write of an outdated frontend`() {
@@ -87,10 +87,24 @@ class FrontendVersionFilterTest {
 
     @Test
     fun `is off without a packaged build id`() {
-        val (response, chain) = run("POST", "/rs/timesheet/save", "old", FrontendVersionFilter(null))
+        val (response, chain) = run("POST", "/rs/timesheet/save", "old", FrontendVersionFilter { null })
         assertEquals(200, response.status)
         assertNotNull(chain.request)
         assertNull(response.getHeader(FrontendVersionFilter.HEADER))
+    }
+
+    @Test
+    fun `answers the current id of a rebuilt frontend`() {
+        // An exploded export (a run from the IDE) rebuilt under the running server.
+        var served = "old"
+        val filter = FrontendVersionFilter { served }
+        assertEquals(200, run("POST", "/rs/timesheet/save", "old", filter).first.status)
+        served = "new"
+        val (response, chain) = run("POST", "/rs/timesheet/save", "new", filter)
+        assertEquals(200, response.status)
+        assertNotNull(chain.request)
+        assertEquals("new", response.getHeader(FrontendVersionFilter.HEADER))
+        assertEquals(409, run("POST", "/rs/timesheet/save", "old", filter).first.status)
     }
 
     private fun run(

@@ -24,6 +24,7 @@
 package org.projectforge.rest.core
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 import org.projectforge.business.test.TestSetup
@@ -41,6 +42,8 @@ class TimeZoneServiceTest {
         timeZones = TimeZoneService().getAllTimeZones()
         timeZone = timeZones.find { it.value == "Europe/Berlin" }
         assertEquals("Europe/Berlin (CET)", timeZone?.label)
+        // The deprecated three-letter aliases aren't offered.
+        listOf("EST", "PST", "AET").forEach { id -> assertNull(timeZones.find { it.value == id }, id) }
     }
 
     /**

@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Time zone selection (setup, my account, users): the deprecated three-letter aliases (e.g. EST, PST, AET) are no longer offered; they are ambiguous and filled the log with warnings. A time zone already stored this way keeps working.",
+  "de": "Zeitzonenauswahl (Einrichtung, Mein Zugang, Benutzer): Die veralteten Kürzel aus drei Buchstaben (z. B. EST, PST, AET) werden nicht mehr angeboten; sie sind mehrdeutig und füllten das Log mit Warnungen. Eine so bereits gespeicherte Zeitzone funktioniert weiter."
+}

@@ -32,6 +32,7 @@ import org.projectforge.framework.persistence.database.DatabaseService
 import org.projectforge.framework.time.TimeNotation
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
+import org.projectforge.rest.core.TimeZoneService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -128,7 +129,7 @@ open class SetupPageRest {
         if (databaseService.databaseTablesWithEntriesExist()) {
             return SetupState(alreadyInitialized = true)
         }
-        val timeZones = TimeZone.getAvailableIDs()
+        val timeZones = TimeZoneService.availableTimeZoneIds()
             .map { id -> TimeZoneInfo(id, TimeZone.getTimeZone(id).getDisplayName(false, TimeZone.LONG)) }
             .sortedBy { it.id }
         return SetupState(
