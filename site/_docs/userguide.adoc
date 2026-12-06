@@ -78,8 +78,8 @@ project you can't book on, ask your administrator.
 [[tips]]
 == Tips and tricks
 
-Many features of ProjectForge® can't be seen at first glance. The bulb beside the title of a page [since]##9.2.21##
-shows the tips of that page; a dot marks tips you haven't seen yet. The links below the cards lead to the general
+Many features of ProjectForge® can't be seen at first glance. The bulb beside the title of a page (on lists behind
+the search field) [since]##9.2.21## shows the tips of that page; a dot marks tips you haven't seen yet. The links below the cards lead to the general
 functions of every list or form (sorting, columns, copying the table, entering dates, …) and to the global ones (menu,
 cost search), the same on every page; a page without tips of its own starts with them. Hovering the bulb shows how
 many tips there are, and how many are new. This chapter collects them all.

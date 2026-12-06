@@ -444,8 +444,8 @@ Das Team arbeitet. In den ersten Tagen lohnt sich noch Folgendes:
 
 * *Erste Schritte verteilen:* die link:/de/docs/userguide/#first_steps[Ersten Schritte] im Benutzerhandbuch an das Team
 schicken. Die
-link:/de/docs/userguide/#tips[Tipps und Tricks] zeigen die Tastenkürzel; die Glühbirne neben einem Seitentitel zeigt
-die der Seite.
+link:/de/docs/userguide/#tips[Tipps und Tricks] zeigen die Tastenkürzel; die Glühbirne neben einem Seitentitel (bei Listen
+hinter dem Suchfeld) zeigt die der Seite.
 * *Mail:* den Mailserver einrichten, damit ProjectForge Mails zum Zurücksetzen des Passworts, Urlaubsbenachrichtigungen
 und 2FA-Codes senden kann, siehe link:/de/docs/adminguide/#sending_e_mails[Administrationshandbuch – E-Mails versenden].
 * *Sicherheit:* Administration, Finanzen und HR mit einem zweiten Faktor schützen, siehe

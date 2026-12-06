@@ -29,17 +29,19 @@ export function PageTipsDialog({
   );
   const [current, setCurrent] = useState<TipSetKey>(available[0]?.key ?? "own");
   const set = available.find((each) => each.key === current) ?? available[0];
+  // The set shown, not `current`: that one may have dropped out of `available` (the menu reloaded meanwhile).
+  const shown = set?.key;
   const onShownInSet = useCallback(
     (id: string) => {
-      lastShown.current[current] = id;
+      if (shown) lastShown.current[shown] = id;
       onShown(id);
     },
-    [current, onShown]
+    [shown, onShown]
   );
   if (!set) return null;
 
   const switchTo = (next: TipSetKey) => {
-    setStartIds((ids) => ({ ...ids, [current]: lastShown.current[current] }));
+    setStartIds((ids) => ({ ...ids, [set.key]: lastShown.current[set.key] }));
     setCurrent(next);
   };
   const others = available.filter((each) => each.key !== set.key);

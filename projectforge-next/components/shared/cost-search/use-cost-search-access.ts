@@ -3,7 +3,7 @@
 import { useMenuIds } from "@/hooks/use-menu-ids";
 
 /** The id of the menu entry (`MenuItemDefId.COST_SEARCH`). */
-export const COST_SEARCH_MENU_ID = "COST_SEARCH";
+const COST_SEARCH_MENU_ID = "COST_SEARCH";
 
 /**
  * Whether the logged-in user may use the cost search: the backend sends its main menu entry only to

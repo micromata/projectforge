@@ -15,7 +15,7 @@ import { useTipSets } from "@/components/shared/use-tip-sets";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 /**
- * A bulb beside the title of a page, beside its help icon ([PageHelpLink]): opens the tips of the page (PAGE_TIPS)
+ * A bulb beside the title of a page (on lists behind the search field, see ListToolbar), beside its help icon ([PageHelpLink]): opens the tips of the page (PAGE_TIPS)
  * as cards to page through, and behind a link those of every list or edit form and the global ones
  * ([PageTipsDialog]). A dot marks tips not seen yet, of either set. Tips of a feature the user hasn't are left out.
  */
