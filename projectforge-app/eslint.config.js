@@ -8,6 +8,10 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'ios/*', 'android/*'],
   },
   {
+    // eslint-plugin-react's "detect" calls context.getFilename(), which ESLint 10 removed: give the version.
+    settings: { react: { version: require('react/package.json').version } },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/**/__tests__/**', 'src/testing/**'],
     rules: {
