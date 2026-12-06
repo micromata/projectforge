@@ -3,13 +3,16 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.20",
-    "date" : "2026-12-05",
+    "date" : "2026-12-06",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ {
         "title" : "First steps",
         "items" : [ "On a fresh installation, administrators find the first steps on the start page: accounts of the team, a project by the access wizard, the quick start.", "A help icon beside the title of a page opens its chapter of the user guide; so does the help entry of the user menu." ]
+      }, {
+        "title" : "Tips",
+        "items" : [ "A bulb beside the title of a page opens tips on features that can't be seen at first glance (shortcuts, input tricks, the column panel, copying a table, …) as cards to page through; a dot marks new ones. The user guide has them all in the chapter \"Tips and tricks\"." ]
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "fixed",

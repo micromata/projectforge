@@ -1,0 +1,11 @@
+{
+  "type": "added",
+  "en": "Tips",
+  "de": "Tipps",
+  "items": [
+    {
+      "en": "A bulb beside the title of a page opens tips on features that can't be seen at first glance (shortcuts, input tricks, the column panel, copying a table, …) as cards to page through; a dot marks new ones. The user guide has them all in the chapter \"Tips and tricks\".",
+      "de": "Eine Glühbirne neben dem Titel einer Seite öffnet Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, Spaltenverwaltung, Tabelle kopieren, …), als Karten zum Durchblättern; ein Punkt markiert neue. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“."
+    }
+  ]
+}

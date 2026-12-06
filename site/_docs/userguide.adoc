@@ -24,6 +24,7 @@ Since version 9.0 ProjectForge® comes with a completely reworked user interface
 the current interface.
 
 * New in your team? Start with the <<first_steps>>.
+* Shortcuts and features that can't be seen at first glance: <<tips>>.
 * Setting up ProjectForge for your company? The link:/docs/quickstart/[Quick start] shows how to set up users,
 groups, structure elements and cost units step by step.
 * Installation, configuration and plugins are described in the link:/docs/adminguide/[Admin guide].
@@ -73,6 +74,104 @@ image::/uploads/screenshots/2026-TimesheetNew.png[image]
 
 TIP: Something described in this guide is missing? You only see what you have access to. If you need more, e.g. a
 project you can't book on, ask your administrator.
+
+[[tips]]
+== Tips and tricks
+
+Many features of ProjectForge® can't be seen at first glance. The bulb beside the title of a page [since]##9.2.21##
+shows the tips of that page; a dot marks tips you haven't seen yet. This chapter collects them all.
+
+[[tips_everywhere]]
+=== Everywhere
+
+* kbd:[Ctrl+K] (macOS: kbd:[Cmd+K]) opens the menu with a search over menu, data and full text, see <<main_menu>>.
+kbd:[Ctrl+Return] (kbd:[Cmd+Return]) there runs the quick action of the selected row, e.g. starts a chat with a person.
+* kbd:[Alt+K] (macOS: kbd:[Option+K]) opens the cost search above any page, even while typing in a field.
+* The *timer* in the top bar: start it when work begins, stop it at the end, and the new time sheet is filled in with
+start and stop (rounded to your time grid). It runs on the server, so it can be stopped in the app as well.
+
+[[tips_lists]]
+=== Lists
+
+* kbd:[N] or kbd:[+] creates a new entry; kbd:[Alt+N] (kbd:[Option+N]) works inside a field too.
+* kbd:[Shift]+click on a column header sorts by several columns.
+* *Columns* above the table: drag columns into another order, pin them left or hide them. A column's width is
+changed at its right edge in the header. The layout is kept per user.
+* *Export > Copy table* copies the whole result with the columns shown, ready to paste into Excel or Numbers.
+* In selection mode (<<multi_selection_and_mass_update>>), kbd:[Ctrl+A] (kbd:[Cmd+A]) selects the whole result, not
+only the page shown. The arrow keys with kbd:[Shift] and kbd:[Space] select by keyboard.
+* In an open filter, kbd:[Ctrl+Return] (kbd:[Cmd+Return]) applies it, whatever field has the focus.
+* Back from an entry, the list returns to the page and row it was left on.
+
+[[tips_forms]]
+=== Forms
+
+* kbd:[Return] saves the form; in a multi-line field it is kbd:[Ctrl+Return] (kbd:[Cmd+Return]).
+* Dates can be typed short: `9.8.26`, `090826` or `2026-08-09` (in the order of your language). kbd:[↑] and kbd:[↓]
+move the date by one day.
+* Times can be typed without a colon: `9` is 09:00, `930` is 09:30, `1430` is 14:30.
+* Just start typing on a selection field: it opens with the search for what was typed.
+* Entries of a multi-select field (e.g. group members) can be selected by click or by sweeping over them, then
+dragged into another field of the same kind, or copied with kbd:[Ctrl+C] and pasted with kbd:[Ctrl+V] (macOS:
+kbd:[Cmd]), even in another tab. kbd:[Ctrl+Z] (kbd:[Cmd+Z]) undoes a change of the field.
+* The smiley beside a user field picks yourself with one click.
+* Files can be dropped anywhere into the attachments. Several selected files are downloaded as one ZIP, a file can be
+encrypted with a password, and the viewer pages through the files with the arrow keys.
+
+[[tips_calendar_and_time_sheets]]
+=== Calendar and time sheets
+
+* The area of all-day events can be made higher or lower by dragging its lower edge.
+* *Who is available?* (icon with the person) shows the leave and availability of chosen colleagues for the coming
+weeks.
+* On a phone or tablet, the ⓘ in the corner of an event shows its details without opening it.
+* A favorite of the calendar can be overwritten with the current choice of calendars, or renamed in place.
+* In the time sheet, moving the start moves the stop as well, the length stays. A stop at or before the start counts as
+the next day: 22:00–01:30 runs past midnight.
+* *Recent* opens your latest time sheets as a table to search and sort, with the consumption of each structure
+element, see <<templates_and_recent_entries>>.
+* A click on a parent in the path of the structure element replaces the selected one with it.
+* The structure tree works like a file explorer: kbd:[↑] and kbd:[↓] move, kbd:[→] and kbd:[←] open and close,
+kbd:[Return] selects. A click on the icon or the title opens or closes an element, a click elsewhere in the row selects
+it.
+
+[[tips_leave]]
+=== Leave
+
+* The chart in the leave form shows the leave of your substitutes in the same period, so days with nobody on duty stand
+out while you type.
+* The *Team vacation calendar* (button above the leave list) shows the leave of chosen colleagues and groups per
+quarter, year or any period, with availability and as Excel workbook. The period is part of the address of the page, so
+a bookmark opens the same view.
+
+[[tips_address_book_and_chat]]
+=== Address book, chat and data transfer
+
+* *Import Data (Text/VCard)* in the address form: paste an e-mail signature or drop a vCard. The fields found are offered
+one by one and can be assigned to another phone, e-mail or address block.
+* While a new address is entered, addresses with the same name and first name are shown above the form.
+* Above the address list, a VCF file can be imported; each entry is compared field by field with an address already
+stored. *My business cards* lists the addresses of your own business cards.
+* In the chat, kbd:[Shift+Return] starts a new line. Three backticks (```) start a code block, and pasted Markdown
+becomes formatting. A message not sent yet is kept per conversation and thread (on this device). In the picture view,
+kbd:[←] and kbd:[→] page through the pictures.
+* Every data transfer area is a chat room too; in a personal box the chat button starts a direct conversation with its
+owner.
+
+[[tips_finance]]
+=== Orders and invoices
+
+* The calculator beside the net sum of an order position adds up daily rate × person days per role and takes the sum
+over.
+* The copy button beside a cost unit copies it as digits only, without dots, as other accounting systems expect.
+* A click anywhere on the statistics line above the invoice list compares the figures with the previous year.
+
+[[tips_my_account]]
+=== My account
+
+* The info button of an access token shows which clients used it (IP, last access), to spot a misuse, and for the REST
+client a QR code for setting up an app.
+* Every connected ProjectForge app is listed and can be logged out on its own, e.g. a lost phone.
 
 [[common_concepts]]
 == Common concepts

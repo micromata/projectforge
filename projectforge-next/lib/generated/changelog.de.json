@@ -3,13 +3,16 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.20",
-    "date" : "2026-12-05",
+    "date" : "2026-12-06",
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
       "items" : [ {
         "title" : "Erste Schritte",
         "items" : [ "Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite: Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart.", "Ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch, ebenso der Hilfe-Eintrag im Benutzermenü." ]
+      }, {
+        "title" : "Tipps",
+        "items" : [ "Eine Glühbirne neben dem Titel einer Seite öffnet Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, Spaltenverwaltung, Tabelle kopieren, …), als Karten zum Durchblättern; ein Punkt markiert neue. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“." ]
       }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
       "type" : "fixed",

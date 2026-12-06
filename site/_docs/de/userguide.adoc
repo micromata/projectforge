@@ -24,6 +24,7 @@ Seit Version 9.0 hat ProjectForge® eine vollständig überarbeitete Benutzerobe
 beschreibt die aktuelle Oberfläche.
 
 * Neu im Team? Los geht es mit den <<first_steps>>.
+* Tastenkürzel und Funktionen, die nicht auf den ersten Blick zu sehen sind: <<tips>>.
 * ProjectForge für die eigene Firma einrichten? Der link:/de/docs/quickstart/[Schnellstart] zeigt Schritt für Schritt,
 wie Benutzer, Gruppen, Strukturelemente und Kostenträger angelegt werden.
 * Installation, Konfiguration und Plugins sind im link:/de/docs/adminguide/[Administrationshandbuch]
@@ -74,6 +75,111 @@ image::/uploads/screenshots/2026-TimesheetNew-de.png[Bild]
 
 TIP: Etwas, das hier beschrieben ist, fehlt? Sichtbar ist nur, worauf Zugriff besteht. Wird mehr gebraucht, z. B. ein
 Projekt, auf das sich nicht buchen lässt, hilft die Administration weiter.
+
+[[tips]]
+== Tipps und Tricks
+
+Viele Funktionen von ProjectForge® sind nicht auf den ersten Blick zu sehen. Die Glühbirne neben dem Titel einer Seite
+[since]##9.2.21## zeigt die Tipps dieser Seite; ein Punkt markiert noch nicht gesehene. Dieses Kapitel sammelt sie
+alle.
+
+[[tips_everywhere]]
+=== Überall
+
+* kbd:[Strg+K] (macOS: kbd:[Cmd+K]) öffnet das Menü mit einer Suche über Menü, Daten und Volltext, siehe <<main_menu>>.
+kbd:[Strg+Return] (kbd:[Cmd+Return]) führt dort die Schnellaktion der gewählten Zeile aus, z. B. einen Chat mit einer
+Person beginnen.
+* kbd:[Alt+K] (macOS: kbd:[Option+K]) öffnet die Kostensuche über jeder Seite, auch während in einem Feld getippt wird.
+* Der *Timer* in der oberen Leiste: zu Arbeitsbeginn starten, am Ende stoppen, und der neue Zeitbericht ist mit Beginn
+und Ende ausgefüllt (auf das eigene Zeitraster gerundet). Er läuft auf dem Server, lässt sich also auch in der App
+stoppen.
+
+[[tips_lists]]
+=== Listen
+
+* kbd:[N] oder kbd:[+] legt einen neuen Eintrag an; kbd:[Alt+N] (kbd:[Option+N]) geht auch in einem Feld.
+* kbd:[Umschalt]+Klick auf einen Spaltenkopf sortiert nach mehreren Spalten.
+* *Spalten* über der Tabelle: Spalten in eine andere Reihenfolge ziehen, links anheften oder ausblenden. Die Breite
+einer Spalte ändert sich an ihrem rechten Rand im Kopf. Das Layout wird je Benutzer gespeichert.
+* *Export > Tabelle kopieren* kopiert das ganze Ergebnis mit den angezeigten Spalten, bereit zum Einfügen in Excel oder
+Numbers.
+* Im Auswahlmodus (<<multi_selection_and_mass_update>>) wählt kbd:[Strg+A] (kbd:[Cmd+A]) das ganze Ergebnis aus, nicht
+nur die angezeigte Seite. Die Pfeiltasten mit kbd:[Umschalt] und kbd:[Leertaste] wählen per Tastatur.
+* In einem geöffneten Filter übernimmt kbd:[Strg+Return] (kbd:[Cmd+Return]) ihn, egal welches Feld den Fokus hat.
+* Zurück aus einem Eintrag, kehrt die Liste auf die Seite und Zeile zurück, auf der sie verlassen wurde.
+
+[[tips_forms]]
+=== Formulare
+
+* kbd:[Return] speichert das Formular; in einem mehrzeiligen Feld ist es kbd:[Strg+Return] (kbd:[Cmd+Return]).
+* Datumsangaben dürfen kurz sein: `9.8.26`, `090826` oder `2026-08-09`. kbd:[↑] und kbd:[↓] verschieben das Datum um
+einen Tag.
+* Uhrzeiten gehen ohne Doppelpunkt: `9` ist 09:00, `930` ist 09:30, `1430` ist 14:30.
+* Einfach auf einem Auswahlfeld lostippen: Es öffnet sich mit der Suche nach dem Getippten.
+* Einträge eines Mehrfachauswahlfelds (z. B. Gruppenmitglieder) lassen sich per Klick oder durch Überstreichen
+auswählen und dann in ein anderes Feld derselben Art ziehen oder mit kbd:[Strg+C] kopieren und mit kbd:[Strg+V]
+einfügen (macOS: kbd:[Cmd]), auch in einem anderen Tab. kbd:[Strg+Z] (kbd:[Cmd+Z]) macht eine Änderung des Felds
+rückgängig.
+* Der Smiley neben einem Benutzerfeld wählt mit einem Klick sich selbst aus.
+* Dateien lassen sich an beliebiger Stelle in die Anhänge ziehen. Mehrere ausgewählte Dateien werden als ein ZIP
+heruntergeladen, eine Datei kann mit einem Passwort verschlüsselt werden, und die Vorschau blättert mit den Pfeiltasten
+durch die Dateien.
+
+[[tips_calendar_and_time_sheets]]
+=== Kalender und Zeitberichte
+
+* Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.
+* *Wer ist verfügbar?* (Symbol mit der Person) zeigt Urlaub und Verfügbarkeit gewählter Kolleg:innen für die nächsten
+Wochen.
+* Auf Telefon oder Tablet zeigt das ⓘ in der Ecke eines Termins seine Details, ohne ihn zu öffnen.
+* Ein Kalender-Favorit lässt sich mit der aktuellen Auswahl der Kalender überschreiben oder direkt umbenennen.
+* Wird im Zeitbericht der Beginn verschoben, wandert das Ende mit, die Dauer bleibt. Ein Ende vor oder gleich dem Beginn
+zählt als nächster Tag: 22:00–01:30 geht über Mitternacht.
+* *Zuletzt verwendet* öffnet die letzten eigenen Zeitberichte als Tabelle zum Suchen und Sortieren, mit dem Verbrauch
+jedes Strukturelements, siehe <<templates_and_recent_entries>>.
+* Ein Klick auf ein übergeordnetes Element im Pfad des Strukturelements ersetzt das ausgewählte durch dieses.
+* Der Strukturbaum funktioniert wie ein Datei-Explorer: kbd:[↑] und kbd:[↓] bewegen, kbd:[→] und kbd:[←] öffnen und
+schließen, kbd:[Return] wählt aus. Ein Klick auf das Symbol oder den Titel öffnet oder schließt ein Element, ein Klick
+an anderer Stelle der Zeile wählt es aus.
+
+[[tips_leave]]
+=== Urlaub
+
+* Das Diagramm im Urlaubsformular zeigt den Urlaub der Vertretungen im selben Zeitraum, so fallen Tage ohne Vertretung
+schon beim Eintippen auf.
+* Der *Team-Urlaubskalender* (Schaltfläche über der Urlaubsliste) zeigt den Urlaub gewählter Kolleg:innen und Gruppen
+je Quartal, Jahr oder beliebigem Zeitraum, mit Verfügbarkeit und als Excel-Arbeitsmappe. Der Zeitraum ist Teil der
+Adresse der Seite, ein Lesezeichen öffnet also dieselbe Ansicht.
+
+[[tips_address_book_and_chat]]
+=== Adressbuch, Chat und Datentransfer
+
+* *Daten einlesen (Text/VCard)* im Adressformular: eine E-Mail-Signatur einfügen oder eine vCard ablegen. Die erkannten
+Felder werden einzeln angeboten und lassen sich einem anderen Telefon-, E-Mail- oder Adressblock zuordnen.
+* Während eine neue Adresse erfasst wird, erscheinen über dem Formular Adressen mit gleichem Namen und Vornamen.
+* Über der Adressliste lässt sich eine VCF-Datei importieren; jeder Eintrag wird Feld für Feld mit einer schon
+gespeicherten Adresse verglichen. *Meine Visitenkarten* zeigt die Adressen der eigenen Visitenkarten.
+* Im Chat beginnt kbd:[Umschalt+Return] eine neue Zeile. Drei Backticks (```) beginnen einen Code-Block, und
+eingefügtes Markdown wird zu Formatierung. Eine noch nicht gesendete Nachricht bleibt je Unterhaltung und Thread erhalten
+(auf diesem Gerät). In der Bildansicht blättern kbd:[←] und kbd:[→] durch die Bilder.
+* Jeder Datentransferbereich ist zugleich ein Chatraum; in einer persönlichen Box beginnt die Chat-Schaltfläche eine
+direkte Unterhaltung mit der Besitzerin oder dem Besitzer.
+
+[[tips_finance]]
+=== Aufträge und Rechnungen
+
+* Der Rechner neben der Nettosumme einer Auftragsposition summiert Tagessatz × Personentage je Rolle und übernimmt die
+Summe.
+* Die Kopier-Schaltfläche neben einem Kostenträger kopiert ihn nur als Ziffern, ohne Punkte, wie andere
+Buchhaltungssysteme ihn erwarten.
+* Ein Klick irgendwo auf die Statistikzeile über der Rechnungsliste vergleicht die Zahlen mit dem Vorjahr.
+
+[[tips_my_account]]
+=== Mein Zugang
+
+* Die Info-Schaltfläche eines Zugangstokens zeigt, welche Clients ihn benutzt haben (IP, letzter Zugriff), um einen
+Missbrauch zu erkennen, und für den REST-Client einen QR-Code zum Einrichten einer App.
+* Jede verbundene ProjectForge-App ist aufgeführt und lässt sich einzeln abmelden, z. B. bei einem verlorenen Telefon.
 
 [[common_concepts]]
 == Grundlegende Konzepte
