@@ -5,6 +5,8 @@
     "version" : "9.2.20",
     "date" : "2026-12-07",
     "title" : "Noch nicht veröffentlicht",
+    "summary" : [ "**Erste Schritte** auf einer frischen Installation", "**Tipps** auf jeder Seite", "**Kalender** in neuem Aussehen", "Konfigurationswerte werden nicht mehr geloggt" ],
+    "overview" : [ "**Erste Schritte:** Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite (Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart); ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch.", "**Tipps:** Eine Glühbirne neben dem Titel einer Seite öffnet ihre Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind, als Karten zum Durchblättern, mit Links zu den allgemeinen Funktionen von Listen und Formularen; im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“.", "**Kalender:** auf FullCalendar 7, im Stil der App, mit Ansichtsumschaltung und Navigation als Schaltflächen der App.", "**Fehlerbehebungen:** Konfigurationsparameter werden ohne ihren Wert geloggt; die Zeitzonenauswahl bietet die mehrdeutigen Kürzel aus drei Buchstaben nicht mehr an; die Datentransferliste zeigt nach einem Serverstart alle Areas; korrigierte Texte der Zugriffsverwaltung." ],
     "sections" : [ {
       "type" : "added",
       "items" : [ {

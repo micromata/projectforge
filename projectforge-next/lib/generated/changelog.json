@@ -5,6 +5,8 @@
     "version" : "9.2.20",
     "date" : "2026-12-07",
     "title" : "Not yet released",
+    "summary" : [ "**First steps** on a fresh installation", "**Tips** on every page", "**Calendar** in a new look", "Configuration values no longer logged" ],
+    "overview" : [ "**First steps:** on a fresh installation, administrators find the first steps on the start page (accounts of the team, a project by the access wizard, the quick start); a help icon beside the title of a page opens its chapter of the user guide.", "**Tips:** a bulb beside the title of a page opens its tips on features that can't be seen at first glance, as cards to page through, with links to the general functions of lists and forms; the user guide has them all in the chapter \"Tips and tricks\".", "**Calendar:** on FullCalendar 7, in the app's style, with the view switch and the navigation as buttons of the app.", "**Fixes:** configuration parameters are logged without their value; the time zone selection no longer offers the ambiguous three-letter aliases; the data transfer list shows all areas after a server start; corrected texts of the access management." ],
     "sections" : [ {
       "type" : "added",
       "items" : [ {
