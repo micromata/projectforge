@@ -229,6 +229,8 @@ class FeaturePathIndex {
             ATTACHMENTS,
             // Login of the mobile app.
             "appAuth",
+            // The "First steps" card of the start page (administrators only, checked by the endpoint).
+            "gettingStarted",
             "historyEntries",
             "logout",
             "menu",
