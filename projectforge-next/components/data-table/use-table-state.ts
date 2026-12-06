@@ -4,11 +4,11 @@ import { useState } from "react";
 import type {
   ColumnFiltersState,
   ColumnOrderState,
-  ColumnPinningState,
   ColumnSizingState,
   SortingState,
-  VisibilityState,
+  ColumnVisibilityState as VisibilityState,
 } from "@tanstack/react-table";
+import type { ColumnPinningState } from "@/components/data-table/table-types";
 
 /**
  * The column state the backend persists per entity category (user prefs, via

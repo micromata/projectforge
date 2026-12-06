@@ -1,6 +1,7 @@
 "use client";
 
-import { flexRender, type Column, type Row } from "@tanstack/react-table";
+import { type RowData, flexRender } from "@tanstack/react-table";
+import type { Column, Row } from "@/components/data-table/table-types";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
@@ -19,16 +20,16 @@ import { cn } from "@/lib/utils";
 export type PinningSuspension = "none" | "left" | "all";
 
 /** Whether the column is pinned and keeps its stick under [suspension]. */
-export function isStuck<TData>(
+export function isStuck<TData extends RowData>(
   column: Column<TData, unknown>,
   suspension: PinningSuspension = "none"
 ): boolean {
   const pinned = column.getIsPinned();
   if (!pinned || suspension === "all") return false;
-  return !(suspension === "left" && pinned === "left");
+  return !(suspension === "left" && pinned === "start");
 }
 
-export function pinnedStyle<TData>(
+export function pinnedStyle<TData extends RowData>(
   column: Column<TData, unknown>,
   isHeader = false,
   suspension: PinningSuspension = "none"
@@ -39,8 +40,8 @@ export function pinnedStyle<TData>(
   if (!isStuck(column, suspension)) return {};
   return {
     position: "sticky",
-    left: pinned === "left" ? column.getStart("left") : undefined,
-    right: pinned === "right" ? column.getAfter("right") : undefined,
+    left: pinned === "start" ? column.getStart("start") : undefined,
+    right: pinned === "end" ? column.getAfter("end") : undefined,
     top: isHeader ? 0 : undefined,
     // Header above everything, pinned body cells above the scrolling ones.
     zIndex: isHeader ? 30 : 1,
@@ -48,19 +49,19 @@ export function pinnedStyle<TData>(
 }
 
 /** Marks the boundary between pinned and scrolling columns. */
-export function pinnedClass<TData>(
+export function pinnedClass<TData extends RowData>(
   column: Column<TData, unknown>,
   suspension: PinningSuspension = "none"
 ): string | undefined {
   const pinned = column.getIsPinned();
   if (!isStuck(column, suspension)) return undefined;
   return cn(
-    pinned === "left" && column.getIsLastColumn("left") && "border-r",
-    pinned === "right" && column.getIsFirstColumn("right") && "border-l"
+    pinned === "start" && column.getIsLastColumn("start") && "border-r",
+    pinned === "end" && column.getIsFirstColumn("end") && "border-l"
   );
 }
 
-interface DataTableRowProps<TData> {
+interface DataTableRowProps<TData extends RowData> {
   row: Row<TData>;
   onRowClick?: (row: TData) => void;
   /** Which column was clicked, when that is what decides the action (see DataTableProps). */
@@ -86,7 +87,7 @@ interface DataTableRowProps<TData> {
   virtualIndex?: number;
 }
 
-export function DataTableRow<TData>({
+export function DataTableRow<TData extends RowData>({
   row,
   onRowClick,
   onCellClick,

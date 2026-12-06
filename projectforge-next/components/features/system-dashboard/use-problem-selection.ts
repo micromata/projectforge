@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { Table } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 import { SELECTION_COLUMN_ID, useRowSelection } from "@/components/data-table";
 import type { LogGroupEntry } from "@/lib/rs/admin-errors";
 

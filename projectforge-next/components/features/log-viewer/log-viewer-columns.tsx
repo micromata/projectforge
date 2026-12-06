@@ -1,6 +1,7 @@
 "use client";
 
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { SortingState } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import type { useTranslations } from "next-intl";
 import { StatusPill } from "@/components/shared/status-pill";
 import type { LogViewerEvent } from "@/lib/rs/log-viewer";

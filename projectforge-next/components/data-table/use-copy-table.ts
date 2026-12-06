@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { Row, Table } from "@tanstack/react-table";
+import type { Row, Table } from "@/components/data-table/table-types";
 import { useFormatContext } from "@/hooks/use-format";
 import { formatValue } from "@/lib/format";
 import { toast } from "@/lib/toast";
@@ -25,7 +26,7 @@ function plainText(value: unknown): string {
  *
  * A list that pages on the server holds one page only, so there the whole result set is fetched first.
  */
-export function useCopyTable<Row_>({
+export function useCopyTable<Row_ extends RowData>({
   table,
   entity,
   filter,
@@ -53,7 +54,7 @@ export function useCopyTable<Row_>({
       } else {
         // Filtered and sorted, but not cut to the page on screen.
         data = table
-          .getPrePaginationRowModel()
+          .getPrePaginatedRowModel()
           .rows.map((r: Row<Row_>) => r.original);
       }
       const rows = data.map((original, index) =>

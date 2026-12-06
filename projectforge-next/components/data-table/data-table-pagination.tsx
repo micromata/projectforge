@@ -1,6 +1,7 @@
 "use client";
 
-import type { Table } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
@@ -11,18 +12,18 @@ import { useFormatContext } from "@/hooks/use-format";
 import { PAGE_SIZE_OPTIONS, TRANSIENT_PAGE_SIZE } from "./page-size-options";
 import { PAGE_GAP, pageSlots } from "./page-slots";
 
-interface DataTablePaginationProps<TData> {
+interface DataTablePaginationProps<TData extends RowData> {
   table: Table<TData>;
   pageSizeOptions?: number[];
 }
 
-export function DataTablePagination<TData>({
+export function DataTablePagination<TData extends RowData>({
   table,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
 }: DataTablePaginationProps<TData>) {
   const t = useTranslations("table");
   const formatCtx = useFormatContext();
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const { pageIndex, pageSize } = table.store.state.pagination;
   const total = table.getRowCount();
   const from = total === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(total, (pageIndex + 1) * pageSize);

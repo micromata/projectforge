@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useState } from "react";
-import type { Column } from "@tanstack/react-table";
+import type { Column } from "@/components/data-table/table-types";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,11 +97,11 @@ function ValueInput({
 }
 
 /** Operator + value input(s) for text, number and date columns. */
-export function ComparisonFilter<TData>({
+export function ComparisonFilter<TData extends RowData, TValue = unknown>({
   column,
   mode,
 }: {
-  column: Column<TData, unknown>;
+  column: Column<TData, TValue>;
   mode: FilterKind;
 }) {
   const t = useTranslations("filter");

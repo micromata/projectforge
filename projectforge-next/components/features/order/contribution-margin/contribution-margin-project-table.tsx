@@ -3,7 +3,7 @@
 import { previousPeriodLabels } from "@/lib/period-label";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import type { ColumnDef, Table } from "@tanstack/react-table";
+import type { ColumnDef, Table } from "@/components/data-table/table-types";
 import { useFormatContext } from "@/hooks/use-format";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -36,7 +36,7 @@ function totalOf(
   table: Table<Row>,
   total: ContributionMarginSums
 ): ContributionMarginSums {
-  if (table.getState().columnFilters.length === 0) return total;
+  if (table.store.state.columnFilters.length === 0) return total;
   const sum = (key: keyof ContributionMarginSums) =>
     table
       .getFilteredRowModel()

@@ -1,6 +1,7 @@
 "use client";
 
-import type { ColumnDef, Table } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { ColumnDef, Table } from "@/components/data-table/table-types";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -21,7 +22,7 @@ export const SELECTION_COLUMN_ID = "__select";
  * A click on a cell must not travel up to the row, or the row's own click handler would replace the
  * selection the checkbox just extended.
  */
-export function selectionColumn<Row>(): ColumnDef<Row> {
+export function selectionColumn<Row extends RowData>(): ColumnDef<Row> {
   return {
     id: SELECTION_COLUMN_ID,
     size: 36,
@@ -40,7 +41,11 @@ export function selectionColumn<Row>(): ColumnDef<Row> {
   };
 }
 
-function SelectAllCheckbox<Row>({ table }: { table: Table<Row> }) {
+function SelectAllCheckbox<Row extends RowData>({
+  table,
+}: {
+  table: Table<Row>;
+}) {
   // Root namespace: both labels are bundle keys of their own (`selectAll`, `select`), not table chrome.
   const t = useTranslations();
   return (

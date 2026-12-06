@@ -1,3 +1,4 @@
+import type { RowData } from "@tanstack/react-table";
 /**
  * The two rules that turn a field of the generated metadata into a column or a form field, plus the
  * identity function that binds a page declaration to its entity's field names.
@@ -52,7 +53,7 @@ export function defineListPage<Row extends ListRow, M extends EntityMetadata>(
  * The table's column id of a declaration — which is also what the backend sorts by: a field's name, a
  * computed column's explicit id, and a period's begin (the property of the pair the query orders on).
  */
-export function columnIdOf<Row, M extends EntityMetadata>(
+export function columnIdOf<Row extends RowData, M extends EntityMetadata>(
   declaration: ColumnDeclaration<Row, M>
 ): string {
   if ("periodLabelKey" in declaration) return declaration.begin;
@@ -67,10 +68,10 @@ export function columnIdOf<Row, M extends EntityMetadata>(
  * Not the same as [labelKeyFor], which resolves the `<key>._` of a key that is both leaf and
  * namespace: that needs a translator, and this is the part that doesn't.
  */
-export function columnHeaderKeyOf<Row, M extends EntityMetadata>(
-  declaration: ColumnDeclaration<Row, M>,
-  metadata: EntityMetadata
-): string {
+export function columnHeaderKeyOf<
+  Row extends RowData,
+  M extends EntityMetadata,
+>(declaration: ColumnDeclaration<Row, M>, metadata: EntityMetadata): string {
   const id = columnIdOf(declaration);
   const own =
     "periodLabelKey" in declaration
@@ -89,7 +90,7 @@ export function columnHeaderKeyOf<Row, M extends EntityMetadata>(
  * declared. An empty edge is left out: TanStack takes `{}` as "nothing pinned", and an empty array
  * would be stored as a change the user never made.
  */
-export function defaultPinningOf<Row, M extends EntityMetadata>(
+export function defaultPinningOf<Row extends RowData, M extends EntityMetadata>(
   columns: ColumnDeclaration<Row, M>[]
 ): { left?: string[]; right?: string[] } {
   const pinning: { left?: string[]; right?: string[] } = {};
@@ -109,7 +110,7 @@ export function defaultPinningOf<Row, M extends EntityMetadata>(
  * column is gone from every derivation alike. A declaration without the predicate is kept, which is
  * every column of every page but the task list's three conditional ones.
  */
-export function visibleColumnsOf<Row, M extends EntityMetadata>(
+export function visibleColumnsOf<Row extends RowData, M extends EntityMetadata>(
   columns: ColumnDeclaration<Row, M>[],
   variables: Record<string, unknown> | undefined
 ): ColumnDeclaration<Row, M>[] {
@@ -154,7 +155,10 @@ export function activeFilterFields(
  * the reactive counterpart of [visibleColumnsOf], run on the same set right after it. A column without
  * the marker is always kept; identity is preserved when nothing is dropped, for the same memo reason.
  */
-export function revealedColumnsOf<Row, M extends EntityMetadata>(
+export function revealedColumnsOf<
+  Row extends RowData,
+  M extends EntityMetadata,
+>(
   columns: ColumnDeclaration<Row, M>[],
   activeFields: Set<string>
 ): ColumnDeclaration<Row, M>[] {

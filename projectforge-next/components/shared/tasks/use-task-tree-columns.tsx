@@ -5,7 +5,7 @@ import type {
   CellContext,
   ColumnDef,
   HeaderContext,
-} from "@tanstack/react-table";
+} from "@/components/data-table/table-types";
 import { useTranslations } from "next-intl";
 import { DataTableColumnHeader, renderCell } from "@/components/data-table";
 import { TreeCell } from "@/components/data-table/cells/tree-cell";

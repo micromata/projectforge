@@ -1,6 +1,6 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import type { useTranslations } from "next-intl";
 import { formatElapsed, type FormatContext } from "@/lib/format";
 import type { LogViewerEvent } from "@/lib/rs/log-viewer";

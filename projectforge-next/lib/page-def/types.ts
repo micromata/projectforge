@@ -1,3 +1,4 @@
+import type { RowData } from "@tanstack/react-table";
 /**
  * One entry in the colour legend below a list table.
  *
@@ -25,7 +26,7 @@ export interface LegendEntry {
  */
 
 import type { ComponentType, ReactNode } from "react";
-import type { CellContext } from "@tanstack/react-table";
+import type { CellContext } from "@/components/data-table/table-types";
 import type { ZodType } from "zod";
 import type { FilterKind } from "@/components/data-table";
 import type { PeriodKindId } from "@/lib/date-period";
@@ -39,7 +40,7 @@ import type { MagicFilter, MagicFilterEntryValue } from "@/lib/rs/types";
 /** The field names of an entity, so a typo in a declaration fails the typecheck. */
 export type FieldNameOf<M extends EntityMetadata> = keyof M["fields"] & string;
 
-interface ColumnBase<Row> {
+interface ColumnBase<Row extends RowData> {
   /** Width in pixels. The fixed table layout ignores `minSize`, so this is what counts. */
   size?: number;
   minSize?: number;
@@ -164,14 +165,14 @@ interface ColumnBase<Row> {
 
 /** A column showing one property of the entity, labelled from its metadata. */
 export interface FieldColumn<
-  Row,
+  Row extends RowData,
   M extends EntityMetadata,
 > extends ColumnBase<Row> {
   name: FieldNameOf<M>;
 }
 
 /** A column the entity has no field for — a value composed from the row, or a nested property. */
-export interface ComputedColumn<Row> extends ColumnBase<Row> {
+export interface ComputedColumn<Row extends RowData> extends ColumnBase<Row> {
   /** Must be the property the backend sorts by; there is no field to take it from. */
   id: string;
   labelKey: string;
@@ -216,7 +217,7 @@ export interface PeriodColumn<M extends EntityMetadata> extends Omit<
   end: FieldNameOf<M>;
 }
 
-export type ColumnDeclaration<Row, M extends EntityMetadata> =
+export type ColumnDeclaration<Row extends RowData, M extends EntityMetadata> =
   FieldColumn<Row, M> | ComputedColumn<Row> | PeriodColumn<M>;
 
 interface FieldBase {

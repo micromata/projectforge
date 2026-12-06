@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData, SortingState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import {
   useColumnStatePersistence,
   useDataTable,
@@ -34,7 +35,7 @@ export type LogColumnLayout = Pick<
  * A log table whose columns can be resized, pinned, hidden and reordered (DataTableColumnPanel), stored in the
  * user's prefs as those of every other list (see CachesTable).
  */
-export function useLogTable<E>({
+export function useLogTable<E extends RowData>({
   grid,
   restoredState,
   columns,
@@ -97,7 +98,7 @@ export function useLogTable<E>({
  * The table of a context: the columns of the table it belongs to in that table's layout ([LogColumnLayout],
  * not stored on its own), in the order of the file resp. memory.
  */
-export function useContextTable<E>({
+export function useContextTable<E extends RowData>({
   layout,
   columns,
   data,

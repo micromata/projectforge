@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { GuardedLink } from "@/components/shared/guarded-link";
 import type { ReactNode } from "react";
-import type { ColumnDef, Row } from "@tanstack/react-table";
+import type { ColumnDef, Row } from "@/components/data-table/table-types";
 import {
   formatCurrency,
   formatDate,
@@ -24,7 +25,7 @@ import {
  * the filters see it as blank and sorting puts it last.
  */
 
-type Col<T> = ColumnDef<T, unknown>;
+type Col<T extends RowData> = ColumnDef<T, unknown>;
 
 /** An amount, red if negative; `className` e.g. marks a preliminary value. */
 export function Money({
@@ -45,14 +46,14 @@ export function Money({
 }
 
 /** The sum of `value` over the given rows, e.g. those left by the column filters. */
-export function sumOfFiltered<T>(
+export function sumOfFiltered<T extends RowData>(
   rows: Row<T>[],
   value: (row: T) => number | null | undefined
 ): number {
   return rows.reduce((acc, row) => acc + (value(row.original) ?? 0), 0);
 }
 
-export function textColumn<T>(
+export function textColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | null | undefined,
@@ -71,7 +72,7 @@ export function textColumn<T>(
 }
 
 /** A cost unit number column (`5.100.01.02`), left-aligned and monospaced like every cost number. */
-export function costColumn<T>(
+export function costColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | null | undefined,
@@ -113,7 +114,7 @@ export function projectGroupColumns<T extends { projectGroup?: string | null }>(
  * An amount column, summed up in the footer over the rows left by the column filters (all pages, not only
  * the current one). `className` styles single cells, e.g. preliminary values.
  */
-export function moneyColumn<T>(
+export function moneyColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => number | null | undefined,
@@ -152,7 +153,7 @@ export function moneyColumn<T>(
 }
 
 /** A plain number (person days, hours, probability), right-aligned and not summed. */
-export function numberColumn<T>(
+export function numberColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => number | null | undefined,
@@ -176,7 +177,7 @@ export function numberColumn<T>(
   };
 }
 
-export function dateColumn<T>(
+export function dateColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | null | undefined,
@@ -198,7 +199,7 @@ export function dateColumn<T>(
  * A text linking to `href` of the row (e.g. the order or invoice); plain text without one. An `action`
  * (e.g. an icon button opening details) stands at the right edge of the cell.
  */
-export function linkColumn<T>(
+export function linkColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | number | null | undefined,

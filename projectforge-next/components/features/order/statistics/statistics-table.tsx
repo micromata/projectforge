@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useMemo } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { DataTable, DataTableColumnHeader } from "@/components/data-table";
 
 /** Above this many rows the table pages, so a long list of positions or invoices stays responsive. */
@@ -23,7 +24,7 @@ const PINNED_COLUMNS = 4;
  * container, see OrderStatisticsPage), not a share of the viewport: the title, filter bar and tabs above
  * leave the panel less than that, so the header and the sums would never be in sight together.
  */
-export function StatisticsTable<T>({
+export function StatisticsTable<T extends RowData>({
   columns,
   data,
   getRowId,

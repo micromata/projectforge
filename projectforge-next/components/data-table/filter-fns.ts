@@ -1,4 +1,5 @@
-import type { FilterFn, Row } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { FilterFn, Row } from "@/components/data-table/table-types";
 import type {
   ColumnFilterValue,
   DateFilterValue,
@@ -134,7 +135,7 @@ function matchesDate(value: unknown, filter: DateFilterValue): boolean {
  * Single filterFn for every column; dispatches on the filter value's shape.
  * Generic in TData because it only ever reads the cell value.
  */
-export function universalFilterFn<TData>(
+export function universalFilterFn<TData extends RowData>(
   row: Row<TData>,
   columnId: string,
   filterValue: ColumnFilterValue
@@ -157,6 +158,6 @@ export function universalFilterFn<TData>(
 }
 
 /** Cast helper for the places TanStack wants a concretely typed FilterFn. */
-export function universalFilterFnFor<TData>(): FilterFn<TData> {
+export function universalFilterFnFor<TData extends RowData>(): FilterFn<TData> {
   return universalFilterFn as FilterFn<TData>;
 }

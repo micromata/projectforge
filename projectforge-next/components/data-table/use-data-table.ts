@@ -2,26 +2,26 @@
 
 import { useMemo, useState } from "react";
 import {
-  getCoreRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnDef,
+  useTable,
   type ColumnFiltersState,
   type ColumnOrderState,
-  type ColumnPinningState,
   type ColumnSizingState,
+  type ColumnVisibilityState as VisibilityState,
   type OnChangeFn,
   type PaginationState,
-  type Row,
+  type RowData,
   type RowSelectionState,
   type SortingState,
-  type Table,
-  type VisibilityState,
 } from "@tanstack/react-table";
+import {
+  appTableFeatures,
+  tanStackPinningChange,
+  toTanStackPinning,
+  type ColumnDef,
+  type ColumnPinningState,
+  type Row,
+  type Table,
+} from "./table-types";
 import {
   columnIdOfDef,
   withDeclaredColumns,
@@ -31,7 +31,7 @@ import {
 import { universalFilterFnFor } from "./filter-fns";
 import { DEFAULT_PAGE_SIZE } from "./page-size-options";
 
-export interface UseDataTableOptions<TData> {
+export interface UseDataTableOptions<TData extends RowData> {
   columns: ColumnDef<TData, unknown>[];
   data: TData[];
   /** Total row count (server-side). Required when manualPagination is true. */
@@ -95,7 +95,7 @@ export interface UseDataTableOptions<TData> {
  * always hand out the previous render's instance, leaving the toolbar one step
  * behind the table.
  */
-export function useDataTable<TData>({
+export function useDataTable<TData extends RowData>({
   columns,
   data,
   rowCount,
@@ -186,6 +186,11 @@ export function useDataTable<TData>({
     [columnOrder, internalOrder, lockedIds, effectivePinning, allIds]
   );
 
+  const tanStackEffectivePinning = useMemo(
+    () => toTanStackPinning(effectivePinning),
+    [effectivePinning]
+  );
+
   const changePagination = onPaginationChange ?? setInternalPagination;
   /**
    * A column filter changes which rows exist, so the page the user was on may be gone — page 1 is the
@@ -197,23 +202,13 @@ export function useDataTable<TData>({
     changePagination((previous) => ({ ...previous, pageIndex: 0 }));
   };
 
-  return useReactTable({
+  // The row models are registered once for all tables (appTableFeatures); a manual sorting, pagination or filtering
+  // skips its model. Column filters always work on the client: the backend returns the whole result set, so there is
+  // nothing to round-trip for them.
+  return useTable({
+    features: appTableFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: manualSorting ? undefined : getSortedRowModel(),
-    getPaginationRowModel: manualPagination
-      ? undefined
-      : getPaginationRowModel(),
-    // Column filters always work on the client: the backend returns the whole
-    // result set, so there is nothing to round-trip for them.
-    getFilteredRowModel: enableColumnFilters
-      ? getFilteredRowModel()
-      : undefined,
-    getFacetedRowModel: enableColumnFilters ? getFacetedRowModel() : undefined,
-    getFacetedUniqueValues: enableColumnFilters
-      ? getFacetedUniqueValues()
-      : undefined,
     defaultColumn: {
       minSize: 50,
       size: 150,
@@ -236,14 +231,15 @@ export function useDataTable<TData>({
     sortDescFirst: false,
     manualSorting,
     manualPagination,
-    manualFiltering,
+    // A table without column filters has no filtered row model to run (v8 left it out; v9 registers it for all).
+    manualFiltering: manualFiltering || !enableColumnFilters,
     rowCount: manualPagination ? rowCount : undefined,
     state: {
       sorting: sorting ?? internalSorting,
       pagination: pagination ?? internalPagination,
       columnFilters: columnFilters ?? internalFilters,
       columnVisibility: columnVisibility ?? internalVisibility,
-      columnPinning: effectivePinning,
+      columnPinning: tanStackEffectivePinning,
       columnSizing: columnSizing ?? internalSizing,
       columnOrder: effectiveOrder,
       rowSelection: rowSelection ?? {},
@@ -253,7 +249,9 @@ export function useDataTable<TData>({
     onPaginationChange: changePagination,
     onColumnFiltersChange: changeColumnFilters,
     onColumnVisibilityChange: onColumnVisibilityChange ?? setInternalVisibility,
-    onColumnPinningChange: onColumnPinningChange ?? setInternalPinning,
+    onColumnPinningChange: tanStackPinningChange(
+      onColumnPinningChange ?? setInternalPinning
+    ),
     onColumnSizingChange: onColumnSizingChange ?? setInternalSizing,
     onColumnOrderChange: onColumnOrderChange ?? setInternalOrder,
     onRowSelectionChange,

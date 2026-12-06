@@ -1,3 +1,4 @@
+import type { RowData } from "@tanstack/react-table";
 /**
  * The two timestamps every entity carries, offered as columns by every list.
  *
@@ -31,7 +32,7 @@ const AUDIT_COLUMN_SIZE = 130;
  * Skips what the entity has no field for: the metadata is the generator's, and a DTO the backend fills
  * without a timestamp would otherwise get a column that is empty for every row.
  */
-export function auditColumnsFor<Row, M extends EntityMetadata>(
+export function auditColumnsFor<Row extends RowData, M extends EntityMetadata>(
   columns: ColumnDeclaration<Row, M>[],
   metadata: EntityMetadata
 ): FieldColumn<Row, M>[] {
@@ -57,9 +58,10 @@ export function auditColumnsFor<Row, M extends EntityMetadata>(
  * nothing is shown because it was declared, so it is not in here at all: the user's own visibility is
  * merged over this (see useTableState), and a reset returns to it rather than to "everything visible".
  */
-export function defaultVisibilityOf<Row, M extends EntityMetadata>(
-  columns: ColumnDeclaration<Row, M>[]
-): Record<string, boolean> {
+export function defaultVisibilityOf<
+  Row extends RowData,
+  M extends EntityMetadata,
+>(columns: ColumnDeclaration<Row, M>[]): Record<string, boolean> {
   return Object.fromEntries(
     columns
       .filter((column) => column.hiddenByDefault)

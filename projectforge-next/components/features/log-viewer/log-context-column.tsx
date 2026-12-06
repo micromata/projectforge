@@ -1,6 +1,7 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import type { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +14,7 @@ export interface ContextToggle {
 }
 
 /** The column with the button opening the context of an entry below it. */
-export function contextColumn<E>(
+export function contextColumn<E extends RowData>(
   t: T,
   context: ContextToggle
 ): ColumnDef<E, unknown> {
@@ -41,7 +42,7 @@ export function contextColumn<E>(
 }
 
 /** The columns with [column] before the stack trace, whose opened text would push it out of sight. */
-export function beforeStackTrace<E>(
+export function beforeStackTrace<E extends RowData>(
   columns: ColumnDef<E, unknown>[],
   column: ColumnDef<E, unknown>
 ): ColumnDef<E, unknown>[] {

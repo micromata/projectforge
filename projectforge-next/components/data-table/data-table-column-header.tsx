@@ -1,6 +1,7 @@
 "use client";
 
-import type { Column, Table } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { Column, Table } from "@/components/data-table/table-types";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { ColumnFilter } from "./column-filter";
 import type { FilterKind } from "./column-filter-types";
 
-interface DataTableColumnHeaderProps<TData, TValue> {
+interface DataTableColumnHeaderProps<TData extends RowData, TValue> {
   column: Column<TData, TValue>;
   /** From the header context; needed to tell whether several columns are sorted. */
   table: Table<TData>;
@@ -33,7 +34,7 @@ interface DataTableColumnHeaderProps<TData, TValue> {
  * (see DataTable), not by a button in here — a button would compete with the
  * filter icon for space and push it out of a narrow column.
  */
-export function DataTableColumnHeader<TData, TValue>({
+export function DataTableColumnHeader<TData extends RowData, TValue>({
   column,
   table,
   children,
@@ -46,7 +47,7 @@ export function DataTableColumnHeader<TData, TValue>({
   const sorted = column.getIsSorted();
   // A "1" is just noise while a single column is sorted.
   const sortIndex =
-    sorted && table.getState().sorting.length > 1
+    sorted && table.store.state.sorting.length > 1
       ? column.getSortIndex() + 1
       : null;
 

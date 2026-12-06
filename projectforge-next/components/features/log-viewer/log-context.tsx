@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { LogContextScope, LogLevel } from "@/lib/rs/log-viewer";
 import { TOGGLE_ON_CLASS } from "./log-source-switch";

@@ -41,6 +41,10 @@ links of notifications and the redirects of `OrphanedLinkFilter` then work as fo
 See `packages/plugin-vite/README.md` (build, `checkBundle`) and `packages/plugin-sdk` (types). The plugin repository takes both
 from its ProjectForge checkout (git submodule, or `PF_CORE_DIR` for development); there is no npm registry. Plugin css must be
 its own (Tailwind does not see plugin sources, use the components of the app where you can).
+Table types (`ColumnDef`, `Row`, `Table`, `ColumnPinningState`, …) come from `@/components/data-table`, not from
+`@tanstack/react-table`: TanStack Table 9 binds the registered features into every type, and the app's aliases carry its feature
+set (`components/data-table/table-types.ts`). The pinning state keeps the sides `left`/`right` (stored column state), TanStack's
+`start`/`end` stay inside `useDataTable`.
 
 ## Rules
 

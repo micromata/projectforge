@@ -1,5 +1,6 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import {
   createContext,
   useCallback,
@@ -9,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Table } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 import type { MagicFilter } from "@/lib/rs/types";
 import { useCopyTable } from "./use-copy-table";
 
@@ -27,7 +28,7 @@ const CopyTableContext = createContext<CopyTableContextValue | null>(null);
  * Offers "copy the table" to the export menus of a list's toolbar (see ExportMenu), which carry it as an
  * entry. Outside a list there is no provider and an export menu stays what it was.
  */
-export function CopyTableProvider<Row>({
+export function CopyTableProvider<Row extends RowData>({
   table,
   entity,
   filter,

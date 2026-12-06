@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { useFormatContext } from "@/hooks/use-format";
 import { formatYearMonth } from "@/lib/format";
 import type { ContributionMarginTimesheetRow } from "@/lib/rs/order";
