@@ -249,6 +249,14 @@ class E2ETestAccountsServiceTest : AbstractTestBase() {
         Assertions.assertTrue(File(homeDir, E2ETestAccountsService.FILENAME).exists(), "The file is back.")
     }
 
+    @Test
+    fun `knows the names of the test accounts`() {
+        Assertions.assertTrue(E2ETestAccountsService.isTestAccount("e2e-full-access"))
+        Assertions.assertTrue(E2ETestAccountsService.isTestAccount("e2e-normalo"))
+        Assertions.assertFalse(E2ETestAccountsService.isTestAccount("admin"))
+        Assertions.assertFalse(E2ETestAccountsService.isTestAccount(null))
+    }
+
     companion object {
         private const val PROPERTY_SOURCE = "e2eTestAccountsServiceTest"
     }
