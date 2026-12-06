@@ -80,7 +80,6 @@ export function CalendarNavToolbar({
           size="sm"
           data-calendar-today=""
           disabled={buttons.today.isDisabled}
-          aria-label={buttons.today.hint}
           onClick={() => controller.today()}
         >
           {t("today")}

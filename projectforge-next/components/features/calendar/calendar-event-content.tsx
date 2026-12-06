@@ -24,8 +24,9 @@ import type { CalendarEventExtendedProps } from "@/lib/rs/calendar-types";
 const OPEN_DELAY = 200;
 
 /**
- * FullCalendar's per-event body. Month cells show the time and title in a line (FullCalendar draws the coloured
- * dot before), time-grid and list rows show the time and title (with the optional description below). When the event carries a tooltip,
+ * FullCalendar's per-event body. Month cells and short time-grid events show the time and title in a line
+ * (FullCalendar draws the coloured dot of a month entry before), time-grid and list rows show the time and title with
+ * the optional description and AI time savings below. When the event carries a tooltip,
  * pointing at the body opens a card next to the cursor (see CalendarEventTooltip for why it is pinned
  * to the cursor rather than anchored to the event).
  *
@@ -77,14 +78,42 @@ export function CalendarEventContent({ arg }: { arg: EventDisplayInfo }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The optional description and the AI time savings, below the title. The AI line is compact: the icon carries the
+  // label (see the popover for the full one), only present on time-sheet events with a non-zero saving (see
+  // TimesheetEventsProvider).
+  const details = (
+    <>
+      {props.description && (
+        <div className="whitespace-pre-wrap font-normal">
+          {props.description}
+        </div>
+      )}
+      {props.timeSavedByAI && (
+        <div className="flex items-center gap-1 font-normal opacity-80">
+          <HugeiconsIcon
+            icon={AiMagicIcon}
+            size={12}
+            aria-label={t("timesheet.ai.timeSavedByAI._")}
+          />
+          <span>{props.timeSavedByAI}</span>
+        </div>
+      )}
+    </>
+  );
+
   // FullCalendar 7 lays out the event itself (the dot of a month-cell entry, the colours, the paddings) and puts this
-  // content inside; the time and title classes are the theme's, handed over in [arg].
+  // content inside; the time and title classes are the theme's, handed over in [arg]. A short time-grid event (a few
+  // minutes) has room for one line only, so time and title share it, cut off at the event's edge.
+  const inline = isMonth || (!isList && arg.isShort);
   const body = isList ? (
     <>
       <span className={arg.timeClass}>{arg.timeText}</span>
-      <span className={arg.titleClass}>{arg.event.title}</span>
+      <span className={arg.titleClass}>
+        {arg.event.title}
+        {details}
+      </span>
     </>
-  ) : isMonth ? (
+  ) : inline ? (
     <div
       className="flex min-w-0 items-center gap-1 overflow-hidden"
       data-calendar-event=""
@@ -93,27 +122,14 @@ export function CalendarEventContent({ arg }: { arg: EventDisplayInfo }) {
       <span className={cn(arg.titleClass, "truncate")}>{arg.event.title}</span>
     </div>
   ) : (
-    <div className="flex min-w-0 flex-col" data-calendar-event="">
+    <div
+      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+      data-calendar-event=""
+    >
       {arg.timeText && <div className={arg.timeClass}>{arg.timeText}</div>}
       <div className={cn(arg.titleClass, "sticky top-0")}>
         {arg.event.title}
-        {props.description && (
-          <div className="whitespace-pre-wrap font-normal">
-            {props.description}
-          </div>
-        )}
-        {/* AI time savings, compact: the icon carries the label (see the popover for the full one),
-            only present on time-sheet events with a non-zero saving (see TimesheetEventsProvider). */}
-        {props.timeSavedByAI && (
-          <div className="flex items-center gap-1 font-normal opacity-80">
-            <HugeiconsIcon
-              icon={AiMagicIcon}
-              size={12}
-              aria-label={t("timesheet.ai.timeSavedByAI._")}
-            />
-            <span>{props.timeSavedByAI}</span>
-          </div>
-        )}
+        {details}
       </div>
     </div>
   );
@@ -144,7 +160,13 @@ export function CalendarEventContent({ arg }: { arg: EventDisplayInfo }) {
               data-cal-info=""
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-0 flex items-center justify-center rounded-bl bg-black/10 p-0.5 text-current opacity-80 hover:opacity-100"
+              // In a list row next to the title (the row is no box to place it in, see isList), elsewhere in the corner.
+              className={cn(
+                "flex items-center justify-center bg-black/10 p-0.5 text-current opacity-80 hover:opacity-100",
+                isList
+                  ? "ms-2 shrink-0 self-center rounded"
+                  : "absolute right-0 top-0 rounded-bl"
+              )}
             >
               <HugeiconsIcon icon={InformationCircleIcon} size={12} />
             </button>

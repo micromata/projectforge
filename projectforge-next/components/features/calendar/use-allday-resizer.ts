@@ -50,7 +50,8 @@ export function useAllDayResizer(containerRef: RefObject<HTMLElement | null>) {
       const divider = target?.closest(".pf-allday-divider");
       // The all-day row is the element the CSS caps, so its current height is the natural start of the drag.
       const row = divider?.previousElementSibling;
-      if (!row) return;
+      // The same element the CSS caps (`[role="row"]` right before the divider), or the drag would measure another.
+      if (!row?.matches('[role="row"]')) return;
       e.preventDefault();
       startY = e.clientY;
       startHeight = row.getBoundingClientRect().height;

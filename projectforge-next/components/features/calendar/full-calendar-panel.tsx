@@ -48,7 +48,11 @@ interface FullCalendarPanelProps {
 
 /**
  * An event of the backend (FullCalendar 6's field names) as FullCalendar 7 takes it: `classNames` (availability,
- * holiday shading) is `className`, the colours are `color` (background and border) and `contrastColor` (text).
+ * holiday shading) is `className`; `color` (border and the dot of a month entry) is the solid style colour, the
+ * backend's `borderColor`, and `contrastColor` the text colour. The backend's `backgroundColor` is that colour at 20 %
+ * (CalendarStyle.getBackgroundColor), except for the classic colour scheme: then it is the same colour and the event
+ * stays solid, otherwise the event is marked `tinted` and its block gets the tinted fill (calendarClasses), as
+ * FullCalendar 6 did.
  */
 function toEventInput({
   classNames,
@@ -57,10 +61,15 @@ function toEventInput({
   borderColor,
   ...event
 }: FullCalendarEventDto): EventInput {
+  const color = borderColor ?? backgroundColor ?? undefined;
+  const tinted =
+    !!borderColor && !!backgroundColor && backgroundColor !== borderColor;
   return {
     ...event,
-    className: classNames ?? undefined,
-    color: backgroundColor ?? borderColor ?? undefined,
+    className:
+      [classNames, tinted && "pf-event-tinted"].filter(Boolean).join(" ") ||
+      undefined,
+    color,
     contrastColor: textColor ?? undefined,
   } as EventInput;
 }
