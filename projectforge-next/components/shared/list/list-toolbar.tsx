@@ -166,8 +166,6 @@ export function ListToolbar({
                   </h1>
                 </div>
                 {experimental && <ExperimentalBadge />}
-                <PageHelpLink />
-                <PageTips context="list" />
               </div>
             )}
           </div>
@@ -179,6 +177,13 @@ export function ListToolbar({
             focusIfIdle
           />
         </div>
+        {/* Help and tips behind the search, beside the heading they belong to (not with the host's tabs). */}
+        {!lead && !compact && (
+          <div className="flex items-center gap-2">
+            <PageHelpLink />
+            <PageTips context="list" />
+          </div>
+        )}
         {filterPills && (
           <CrampedToggleButton
             icon={FilterIcon}
