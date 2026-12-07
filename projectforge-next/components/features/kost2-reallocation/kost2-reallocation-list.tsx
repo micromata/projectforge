@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@/components/data-table/table-types";
 import { DataTable } from "@/components/data-table";
 import { PageShell } from "@/components/shared/page-shell";
+import { FormAlert } from "@/components/shared/form-alert";
 import { PageTitleRow } from "@/components/shared/page-title-row";
 import { Button } from "@/components/ui/button";
 import { useFormatContext } from "@/hooks/use-format";
@@ -73,13 +74,16 @@ export function Kost2ReallocationList() {
 
   return (
     <PageShell>
-      <PageTitleRow title={t("fibu.kost2Reallocation.title")}>
+      <PageTitleRow title={t("fibu.kost2Reallocation.title")} experimental>
         <Button asChild size="sm">
           <Link href="/kost2-reallocation/new">
             {t("fibu.kost2Reallocation.new")}
           </Link>
         </Button>
       </PageTitleRow>
+      <FormAlert tone="warning" className="mb-2">
+        {t("fibu.kost2Reallocation.experimentalHint")}
+      </FormAlert>
       <div className="flex min-h-0 flex-1 flex-col">
         <DataTable<Kost2ReallocationRunRow>
           columns={columns}

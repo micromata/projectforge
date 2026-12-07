@@ -81,9 +81,15 @@ function WizardBody({
       <PageTitleRow
         category={t("fibu.kost2Reallocation.title")}
         title={title}
+        experimental
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
+          {!readOnly && (
+            <FormAlert tone="warning">
+              {t("fibu.kost2Reallocation.experimentalHint")}
+            </FormAlert>
+          )}
           {run && (
             <FormAlert tone={readOnly ? "info" : "success"}>
               {statusLabel(t, run.status ?? "DRAFT")}

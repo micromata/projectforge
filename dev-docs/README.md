@@ -14,7 +14,7 @@ The documentation for users and administrators is on the website (`site/`, https
 | [external-plugins.md](external-plugins.md)            | Reference | Plugins built in a repository of their own and shipped as binary (CVE-Pilot)          |
 | [file-store.md](file-store.md)                        | Reference | File store (`projectforge-files`), start-up guard for the former JCR; few open points |
 | [major-upgrades.md](major-upgrades.md)                | Plan      | Spring Boot 4 / Hibernate 7 done; Jackson 3 and the remaining majors open             |
-| [kost2-reallocation.md](kost2-reallocation.md)        | Plan      | Retroactive Kost2 reallocation of accounting records; phases 1–3 done, 4–5 open |
+| [kost2-reallocation.md](kost2-reallocation.md)        | Plan      | Retroactive Kost2 reallocation of accounting records; phases 1–3 done (experimental), 4–5 open |
 | [invoice-from-order.md](invoice-from-order.md)        | Plan      | "Create invoice" from an order (positions, order number prefilled); finance answered, ready to implement |
 | [finance-requests.md](finance-requests.md)            | Plan      | Finance wishes: account filters/form, BT fields in the order book, invoice at the push of a button |
 | [backup-encryption.md](backup-encryption.md)          | Proposal  | Encrypting backups with `age`; not implemented                                        |

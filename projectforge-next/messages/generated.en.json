@@ -2490,6 +2490,7 @@
       "detect": "Detect time sheets",
       "detected": "Detected time sheets",
       "discarded": "Reallocation discarded (runs)",
+      "experimentalHint": "Experimental: applying a run changes cost unit shares and time sheets of months already closed. Back up the database before applying, check the preview carefully and compare the contribution margin afterwards. Revenues and incoming invoices are reallocated only by rules for now.",
       "fromMonth": "From month",
       "fromYear": "From year",
       "needsReapply": "shares were discarded by a DATEV reimport, to be re-applied",

@@ -7,7 +7,7 @@
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "Cost 2 reallocation: accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along. The original booking stays; the contribution margin, the reporting and the scripts use the reallocated shares, which are kept when the DATEV import is repeated and can be reverted.", {
+      "items" : [ "Cost 2 reallocation (experimental): accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along. The original booking stays; the contribution margin, the reporting and the scripts use the reallocated shares, which are kept when the DATEV import is repeated and can be reverted.", {
         "title" : "CVE-Pilot: the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own",
         "items" : [ "Marks the vulnerabilities listed, also without the NVD import, and takes the marking away from those removed from the catalogue.", "Listed vulnerabilities not stored yet are imported whatever their CVSS score; with the NVD import on, they are fetched from the NVD.", "Shows the use in ransomware campaigns, the due date and the action required by the CISA; the use in ransomware campaigns raises the suggested priority one more step.", "Settings projectforge.plugin.cveradar.kev.* (off by default)." ]
       }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -38,10 +38,13 @@ export function useRunActions(
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  // The id of a new run saved by an action that was refused afterwards (still on /new): the next save updates it
+  // instead of inserting another draft.
+  const savedId = useRef<number | null>(null);
 
   const body = (): Kost2ReallocationRun => ({
     ...draft,
-    id: runId,
+    id: runId ?? savedId.current,
     needsReapply: false,
     log: [],
   });
@@ -75,6 +78,7 @@ export function useRunActions(
   ) => {
     const saved = await saveKost2ReallocationRun(body());
     if (refused(saved)) return null;
+    savedId.current = saved.value.id ?? null;
     const res = await action(saved.value.id!);
     if (refused(res)) return null;
     return { run: saved.value, value: res.value };

@@ -2,6 +2,8 @@
 
 Status: Phasen 1–3 sind umgesetzt und geprüft (Migration `V9.2.22.1__RELEASE-Kost2Reallocation.sql`, Release 9.2.22),
 Phase 4 (Erlöse über Debitorenrechnungen) und 5 (Eingangsrechnungen, wartet auf die `beleg`-Frage) sind offen.
+Das Feature ist als **experimentell** markiert (Badge und Hinweis in Liste und Wizard, Website, Changelog), bis es auf
+echten Daten erprobt ist und die Phasen 4/5 fertig sind.
 
 Dieses Dokument ist auf Deutsch geschrieben, weil es ein Buchhaltungsthema ist. Bezeichner im Code bleiben englisch.
 
@@ -81,6 +83,9 @@ Ein späterer Lauf kann einen Satz erneut aufteilen, und ein Revert muss die fr�
   **Erneut anwenden** (`POST reapply`) rechnet sie aus dem Zeitberichtsprotokoll und den Regeln neu: Basis auf A sind die
   aktuellen Millis auf A plus die Millis, die dieser und spätere Läufe von A weggezogen haben. Die Zeitberichte bleiben
   unverändert. Frühere Läufe mit verworfenen Anteilen derselben Sätze sind zuerst erneut anzuwenden.
+  Ein Entwurf wird nicht angewendet, solange ein angewendeter Lauf verworfene Anteile an Sätzen hat, die der Entwurf
+  ändert (Fehler in der Vorschau): Er würde ohne dessen Anteile aufteilen, und dessen erneutes Anwenden würde die
+  Anteile des neueren Laufs überholen.
 - Anwenden ist nur aus dem Entwurf möglich und läuft in einer Transaktion. Anwenden, erneut Anwenden und Revert sperren
   zuerst die Zeile des Laufs (bedingtes Update auf den erwarteten Status) und rechnen erst danach; ein gleichzeitiger
   zweiter Aufruf wartet und findet dann den neuen Status vor. Ein zweiter Aufruf mit denselben Parametern ändert nichts (die Zeitberichte zeigen das Merkmal nicht mehr, die Quellen der Regeln passen nicht mehr).

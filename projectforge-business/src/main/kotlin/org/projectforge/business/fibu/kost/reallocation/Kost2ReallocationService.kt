@@ -303,7 +303,7 @@ open class Kost2ReallocationService {
      */
     private fun checkNoErrors(plan: Kost2ReallocationPlan) {
         if (plan.errors.isNotEmpty()) {
-            throw UserException("fibu.kost2Reallocation.error.salarySplitMissing", plan.errors.joinToString("; "))
+            throw UserException("fibu.kost2Reallocation.error.planErrors", plan.errors.joinToString("; "))
         }
     }
 
@@ -513,8 +513,24 @@ open class Kost2ReallocationService {
         }
         if (!reapply) {
             warnings.addAll(plausibilityWarnings(context, moves, records, salaryRecordIds, initial))
+            errors.addAll(pendingReapplyErrors(run, changes.mapNotNull { it.record.id }.toSet()))
         }
         return Kost2ReallocationPlan(run, changes, if (reapply) emptyList() else moves, warnings, errors)
+    }
+
+    /**
+     * A draft isn't applied while an applied run has discarded shares (DATEV reimport) on records it changes: it would
+     * split the amounts without the shares of that run (e. g. the salary of time sheets the run moved away from A
+     * would be split by the millis left on A), and the later re-apply of that run would supersede the shares of the
+     * newer run.
+     */
+    private fun pendingReapplyErrors(run: Kost2ReallocationDO, recordIds: Set<Long>): List<String> {
+        if (recordIds.isEmpty()) {
+            return emptyList()
+        }
+        return appliedRuns().filter { other ->
+            other.id != run.id && recordIdsToReapply(other).any { it in recordIds }
+        }.map { other -> translateMsg("fibu.kost2Reallocation.error.reapplyPending", other.description) }
     }
 
     /**

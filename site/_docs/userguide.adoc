@@ -1547,7 +1547,12 @@ configure the fraction as 0.5. The monthly employee report takes this fraction i
 
 Time sheets are sometimes moved retroactively from a collective task (e.g. "other projects" of a business unit, booked
 on a collective cost 2) to a project of its own. The accounting records imported from DATEV still carry the old cost 2.
-*Reporting* -> *Cost 2 reallocation* (financial staff only) reallocates them to the cost units of the target project:
+*Reporting* -> *Cost 2 reallocation* (financial staff only) reallocates them to the cost units of the target project.
+
+WARNING: The cost 2 reallocation is *experimental*. Applying a run changes cost unit shares and time sheets of months
+already closed. Back up the database before applying a run, check the preview carefully and compare the contribution
+margin afterwards. Revenues and incoming invoices are reallocated only by rules for now.
+
 
 * *Run:* the target project, the period (months) and the sources: a project whose cost units were used as collective
   cost units, or single collective cost units. *Default rules* derives one rule per source cost unit: it goes to the

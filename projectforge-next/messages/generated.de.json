@@ -2490,6 +2490,7 @@
       "detect": "Zeitberichte erkennen",
       "detected": "Erkannte Zeitberichte",
       "discarded": "Reallokation verworfen (Läufe)",
+      "experimentalHint": "Experimentell: Ein Lauf ändert beim Anwenden Kost2-Anteile und Zeitberichte bereits abgeschlossener Monate. Vor dem Anwenden die Datenbank sichern, die Vorschau sorgfältig prüfen und den Deckungsbeitrag danach vergleichen. Erlöse und Eingangsrechnungen werden vorerst nur über Regeln umgebucht.",
       "fromMonth": "Von Monat",
       "fromYear": "Von Jahr",
       "needsReapply": "Anteile wurden durch einen Datev-Reimport verworfen, erneut anzuwenden",

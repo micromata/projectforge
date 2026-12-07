@@ -505,14 +505,45 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
             listOf(translateMsg("fibu.kost2Reallocation.error.salaryRecordUnmatched", f.salary2.satznr.toString(), "$YEAR-$MONTH")),
             preview.errors,
         )
-        assertErrorKey("fibu.kost2Reallocation.error.salarySplitMissing") { service.reapply(run.id!!) }
+        assertErrorKey("fibu.kost2Reallocation.error.planErrors") { service.reapply(run.id!!) }
         assertTrue(shareService.activeShares(f.salary2).isEmpty(), "Nothing was re-applied.")
         assertTrue(service.needsReapply(runDao.find(run.id, checkAccess = false)!!))
     }
 
+    @Test
+    fun `a draft isn't applied while an earlier run waits for its re-apply`() {
+        val f = Fixture(97)
+        val run1 = f.createRun()
+        service.apply(run1.id!!)
+        // A DATEV reimport discarded the shares of the first salary record.
+        shareDao.discardForRecords(listOf(f.salary1.id!!))
+        // Second run on the same salary record (as in the second run above).
+        f.collectiveTimesheets.forEach { timesheetDao.reallocate(timesheetDao.find(it.id, checkAccess = false)!!, f.targetTask, f.s0) }
+        val run2 = f.createRun(withRule = false)
+        // It would split the whole salary on S0 by the millis left on S0 (without the ones run 1 moved away).
+        assertEquals(
+            listOf(translateMsg("fibu.kost2Reallocation.error.reapplyPending", run1.description)),
+            service.preview(run2.id!!).errors,
+        )
+        assertErrorKey("fibu.kost2Reallocation.error.planErrors") { service.apply(run2.id!!) }
+        assertEquals(Kost2ReallocationStatus.DRAFT, runDao.find(run2.id, checkAccess = false)!!.status)
+        assertTrue(shareService.activeShares(f.salary1).isEmpty(), "Nothing was applied.")
+
+        // Re-applied first, the second run splits the shares of the first one.
+        service.reapply(run1.id!!)
+        assertShares(f.salary1, f.t0 to "-600.00", f.s0 to "-400.00")
+        assertEquals(emptyList<String>(), service.preview(run2.id!!).errors)
+        service.apply(run2.id!!)
+        assertShares(f.salary1, f.t0 to "-1000.00")
+        // Reverted in reverse order, as usual.
+        service.revert(run2.id!!)
+        service.revert(run1.id!!)
+        f.records.forEach { assertTrue(shareService.activeShares(it).isEmpty(), "Original state.") }
+    }
+
     /** Apply refuses the plan with errors and changes nothing. */
     private fun assertApplyRefused(f: Fixture, run: Kost2ReallocationDO) {
-        assertErrorKey("fibu.kost2Reallocation.error.salarySplitMissing") { service.apply(run.id!!) }
+        assertErrorKey("fibu.kost2Reallocation.error.planErrors") { service.apply(run.id!!) }
         assertEquals(Kost2ReallocationStatus.DRAFT, runDao.find(run.id, checkAccess = false)!!.status)
         f.records.forEach { assertTrue(shareService.activeShares(it).isEmpty(), "No shares.") }
         f.subTimesheets.forEach { assertEquals(f.s0.id, timesheetDao.find(it.id, checkAccess = false)!!.kost2Id, "Not moved.") }

@@ -1590,7 +1590,11 @@ berücksichtigt diesen Anteil.
 Zeitberichte werden manchmal rückwirkend von einem Sammeltask (z. B. „sonstige Projekte“ eines Geschäftsbereichs,
 gebucht auf eine Sammel-Kost2) in ein eigenes Projekt umgezogen. Die aus DATEV importierten Buchungssätze tragen dann
 noch die alte Kost2. *Reporting* -> *Kost2-Reallokation* (nur Finanzbuchhaltung) bucht sie auf die Kost2 des
-Zielprojekts um:
+Zielprojekts um.
+
+WARNING: Die Kost2-Reallokation ist *experimentell*. Ein Lauf ändert beim Anwenden Kost2-Anteile und Zeitberichte
+bereits abgeschlossener Monate. Vor dem Anwenden eines Laufs die Datenbank sichern, die Vorschau sorgfältig prüfen und
+den Deckungsbeitrag danach vergleichen. Erlöse und Eingangsrechnungen werden vorerst nur über Regeln umgebucht.
 
 * *Lauf:* Zielprojekt, Zeitraum (Monate) und die Quellen: ein Projekt, dessen Kost2 als Sammel-Kost2 dienten, oder
   einzelne Sammel-Kost2. *Standardregeln* erzeugt je Quell-Kost2 eine Regel auf die Kost2 des Zielprojekts mit
