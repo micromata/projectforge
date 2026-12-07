@@ -22,6 +22,7 @@ import { useFormatContext } from "@/hooks/use-format";
 import { TERM_KIND_IDS } from "@/lib/date-period";
 import { fromMetadata } from "@/lib/validation/from-metadata";
 import { NetSumCalculator } from "./net-sum-calculator";
+import { CreateInvoiceLink } from "./create-invoice-link";
 import { PositionInvoices } from "./position-invoices";
 import { PositionRowHeader } from "./position-row-header";
 import type { OrderPositionValues } from "../order-schema";
@@ -58,6 +59,8 @@ export interface PositionRowProps {
    * for a position that was never invoiced (and for one that was never saved).
    */
   invoiceInfo?: PositionInvoiceInfo;
+  /** The order of a position "create invoice" is offered for (see PositionsSection), else absent. */
+  createInvoiceOrderId?: number;
 }
 
 /**
@@ -80,6 +83,7 @@ export function PositionRow({
   invoiceFlagWriteAccess,
   invoicesSelectAccess,
   invoiceInfo,
+  createInvoiceOrderId,
 }: PositionRowProps) {
   const t = useTranslations();
   const label = useFieldLabels(AUFTRAGS_POSITION_METADATA);
@@ -264,13 +268,22 @@ export function PositionRow({
               : t("fibu.auftrag.error.vollstaendigFakturiertProtection")
           }
         />
-        {invoiceInfo?.invoicedElsewhere && (
-          <PositionInvoices
-            invoiceInfo={invoiceInfo}
-            canOpenInvoice={invoicesSelectAccess}
-            overInvoiced={overInvoiced}
-            className="md:col-span-2"
-          />
+        {(invoiceInfo?.invoicedElsewhere || createInvoiceOrderId != null) && (
+          <div className="grid content-start gap-1 md:col-span-2">
+            {invoiceInfo?.invoicedElsewhere && (
+              <PositionInvoices
+                invoiceInfo={invoiceInfo}
+                canOpenInvoice={invoicesSelectAccess}
+                overInvoiced={overInvoiced}
+              />
+            )}
+            {createInvoiceOrderId != null && position.id != null && (
+              <CreateInvoiceLink
+                orderId={createInvoiceOrderId}
+                positionId={position.id}
+              />
+            )}
+          </div>
         )}
       </RepeatableRow>
     </NestedFieldMetadata>

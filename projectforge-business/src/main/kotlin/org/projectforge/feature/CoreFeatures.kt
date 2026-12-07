@@ -71,6 +71,7 @@ object CoreFeatures {
         ),
         // The job monitor's jobs are polled by every page (toasts of the running jobs).
         MenuItemDefId.JOB_MONITOR to Extras(shared = listOf("jobsMonitor/jobs", "jobsMonitor/cancel")),
+        MenuItemDefId.KOST2_REALLOCATION to Extras(rest = listOf("kost2Reallocation")),
         MenuItemDefId.MY_SCRIPT_LIST to Extras(rest = listOf("myScriptExecute")),
         MenuItemDefId.ORDER_STATISTICS to Extras(rest = listOf("orderStatistics")),
         MenuItemDefId.OUTGOING_INVOICE_LIST to Extras(rest = listOf("invoice")),

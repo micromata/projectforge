@@ -2034,6 +2034,7 @@
       "vollstaendigFakturiert": "completely invoiced",
       "zahlung": "Payment"
     },
+    "buchungssaetze": "Accounting records",
     "buchungssatz": {
       "_": "Accounting record",
       "beleg": "Receipt",
@@ -2473,6 +2474,81 @@
         "list": "List of cost 2 ids"
       },
       "workFraction": "Work time fraction"
+    },
+    "kost2Reallocation": {
+      "after": "After",
+      "appliedAt": "Applied at",
+      "apply": "Apply",
+      "before": "Before",
+      "confirm": {
+        "apply": "Store the cost 2 shares and move the time sheets to the target project? This changes the evaluations of the projects; the run can be reverted.",
+        "delete": "Delete the run?",
+        "revert": "Delete the shares of the run, restore the previous ones and move the time sheets back?"
+      },
+      "copy": "Copy as new draft",
+      "defaultRules": "Default rules",
+      "detect": "Detect time sheets",
+      "detected": "Detected time sheets",
+      "discarded": "Reallocation discarded (runs)",
+      "experimentalHint": "Experimental: applying a run changes cost unit shares and time sheets of months already closed. Back up the database before applying, check the preview carefully and compare the contribution margin afterwards. Revenues and incoming invoices are reallocated only by rules for now.",
+      "fromMonth": "From month",
+      "fromYear": "From year",
+      "needsReapply": "shares were discarded by a DATEV reimport, to be re-applied",
+      "new": "New run",
+      "period": "Period",
+      "preview": "Preview",
+      "reallocated": "reallocated",
+      "reapply": "Re-apply",
+      "revert": "Revert",
+      "rule": {
+        "kontoFrom": "Account from",
+        "kontoTo": "Account to",
+        "source": "Source cost 2",
+        "target": "Target cost 2"
+      },
+      "shares": "Cost 2 shares",
+      "sourceKost2": "Source cost 2 (collective)",
+      "sourceProject": "Source project",
+      "status": {
+        "APPLIED": "Applied",
+        "DRAFT": "Draft",
+        "REVERTED": "Reverted"
+      },
+      "step": {
+        "definition": "Run",
+        "preview": "Preview",
+        "timesheets": "Time sheets"
+      },
+      "sums": "Sums per cost 2",
+      "targetProject": "Target project",
+      "timesheets": "Time sheets to move",
+      "title": "Cost 2 reallocation",
+      "toMonth": "To month",
+      "toYear": "To year",
+      "tooltip": {
+        "apply": "Stores the cost unit shares and moves the time sheets. Refused as long as the preview shows errors. The run can be reverted afterwards.",
+        "comment": "Internal note on the run, e.g. who asked for it and why.",
+        "copy": "Creates a new draft with the description, target project, period and rules of this run, e.g. to reallocate again after a revert. This run stays as it is.",
+        "defaultRules": "Creates one rule per source cost unit: it goes to the cost unit of the target project with the same cost 2 type. Replaces the rules below.",
+        "description": "Free text to recognise the run in the list, e.g. the reason for the reallocation.",
+        "detect": "Searches the time sheets of the period whose task is in the task tree of the target project, but whose cost unit belongs to another project. They move with the run.",
+        "detected": "Move with the run: their task is in the task tree of the target project, their cost unit isn''t one of the target project.",
+        "periodFrom": "First month of the run: the accounting records and salaries of the months from here to the last month are reallocated.",
+        "periodTo": "Last month of the run (inclusive). The same month as the first one reallocates a single month.",
+        "preview": "Calculates what the run would change, without reallocating anything. The draft is saved first.",
+        "reapply": "Stores the shares again which a DATEV reimport discarded. The time sheets stay as they are.",
+        "records": "Per accounting record: the amounts per cost unit before and after the run. The original booking stays; the shares are stored beside it.",
+        "revert": "Deletes the shares of the run, restores the previous ones and moves the time sheets back. Only possible if no later run changed the same records and the time sheets are unchanged.",
+        "ruleKonto": "Optional account range (inclusive) the rule is limited to, e.g. 8000 to 8999 for revenue only. Without a range, all accounts count. A rule moves salary records (account 6000) only if its range names 6000 explicitly; otherwise they are split by the hours of the moved time sheets.",
+        "ruleSource": "The cost unit whose accounting records are reallocated.",
+        "ruleTarget": "The cost unit of the target project the accounting records of the source go to.",
+        "save": "Stores the draft. Nothing is reallocated yet.",
+        "sourceKost2": "Single collective cost units the hours and costs were booked on so far: those outside of projects, or more besides the projects above. Their records and time sheets move to the target project. \"Default rules\" derives the rules below from them.",
+        "sourceProject": "A project whose cost units were used as collective cost units so far, e.g. 5.999.11. All its cost units are sources. \"Default rules\" derives the rules below from them.",
+        "sums": "The accounting records changed by the run, summed per cost unit, before and after.",
+        "targetProject": "The project the costs and hours move to. Its cost units (cost 2) receive the reallocated accounting records and time sheets.",
+        "timesheets": "The time sheets the run moves: other cost unit and, for those selected by hand, other task, with the hours as counted by the salary export."
+      }
     },
     "kost2art": {
       "kost2arten": "Cost 2 types",
@@ -3716,6 +3792,7 @@
       "kost": "Cost",
       "kost1": "Cost 1 ids",
       "kost2": "Cost 2 ids",
+      "kost2Reallocation": "Cost 2 reallocation",
       "kost2arten": "Cost 2 types",
       "kostSearch": "Cost search",
       "kunden": "Customers",

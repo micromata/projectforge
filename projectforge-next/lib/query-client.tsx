@@ -32,6 +32,8 @@ function makeQueryClient() {
           if (!(error instanceof RsError)) return failureCount < 3;
           if (error.csrfTokenRequired) return failureCount < 1;
           if (error.status === 401 || error.status === 403) return false;
+          // A refusal of the backend with its reason (406, e.g. a preset of newEntry it can't build): no retry.
+          if (error.status === 406) return false;
           return failureCount < 3;
         },
       },

@@ -2034,6 +2034,7 @@
       "vollstaendigFakturiert": "vollständig fakturiert",
       "zahlung": "Zahlung"
     },
+    "buchungssaetze": "Buchungssätze",
     "buchungssatz": {
       "_": "Buchungssatz",
       "beleg": "Beleg",
@@ -2473,6 +2474,81 @@
         "list": "Liste der Kost2s"
       },
       "workFraction": "Arbeitszeitanteil"
+    },
+    "kost2Reallocation": {
+      "after": "Danach",
+      "appliedAt": "Angewendet am",
+      "apply": "Anwenden",
+      "before": "Vorher",
+      "confirm": {
+        "apply": "Kost2-Anteile speichern und die Zeitberichte auf das Zielprojekt umziehen? Das ändert die Auswertungen der Projekte; der Lauf lässt sich zurücknehmen.",
+        "delete": "Lauf löschen?",
+        "revert": "Anteile des Laufs löschen, die vorherigen wiederherstellen und die Zeitberichte zurückziehen?"
+      },
+      "copy": "Als neuen Entwurf übernehmen",
+      "defaultRules": "Standardregeln",
+      "detect": "Zeitberichte erkennen",
+      "detected": "Erkannte Zeitberichte",
+      "discarded": "Reallokation verworfen (Läufe)",
+      "experimentalHint": "Experimentell: Ein Lauf ändert beim Anwenden Kost2-Anteile und Zeitberichte bereits abgeschlossener Monate. Vor dem Anwenden die Datenbank sichern, die Vorschau sorgfältig prüfen und den Deckungsbeitrag danach vergleichen. Erlöse und Eingangsrechnungen werden vorerst nur über Regeln umgebucht.",
+      "fromMonth": "Von Monat",
+      "fromYear": "Von Jahr",
+      "needsReapply": "Anteile wurden durch einen Datev-Reimport verworfen, erneut anzuwenden",
+      "new": "Neuer Lauf",
+      "period": "Zeitraum",
+      "preview": "Vorschau",
+      "reallocated": "reallokiert",
+      "reapply": "Erneut anwenden",
+      "revert": "Zurücknehmen",
+      "rule": {
+        "kontoFrom": "Konto von",
+        "kontoTo": "Konto bis",
+        "source": "Quell-Kost2",
+        "target": "Ziel-Kost2"
+      },
+      "shares": "Kost2-Anteile",
+      "sourceKost2": "Quell-Kost2 (Sammel-Kost2)",
+      "sourceProject": "Quell-Projekt",
+      "status": {
+        "APPLIED": "Angewendet",
+        "DRAFT": "Entwurf",
+        "REVERTED": "Zurückgenommen"
+      },
+      "step": {
+        "definition": "Lauf",
+        "preview": "Vorschau",
+        "timesheets": "Zeitberichte"
+      },
+      "sums": "Summen je Kost2",
+      "targetProject": "Zielprojekt",
+      "timesheets": "Umzuziehende Zeitberichte",
+      "title": "Kost2-Reallokation",
+      "toMonth": "Bis Monat",
+      "toYear": "Bis Jahr",
+      "tooltip": {
+        "apply": "Speichert die Kost2-Anteile und verschiebt die Zeitberichte. Wird abgelehnt, solange die Vorschau Fehler zeigt. Der Lauf kann danach zurückgenommen werden.",
+        "comment": "Interne Notiz zum Lauf, z. B. wer ihn warum angefordert hat.",
+        "copy": "Legt einen neuen Entwurf mit Beschreibung, Zielprojekt, Zeitraum und Regeln dieses Laufs an, z. B. um nach dem Zurücknehmen erneut zu reallokieren. Dieser Lauf bleibt, wie er ist.",
+        "defaultRules": "Erzeugt je Quell-Kost2 eine Regel: Sie geht auf die Kost2 des Zielprojekts mit derselben Kost2-Art. Ersetzt die Regeln darunter.",
+        "description": "Freier Text, an dem der Lauf in der Liste erkannt wird, z. B. der Anlass der Umbuchung.",
+        "detect": "Sucht die Zeitberichte des Zeitraums, deren Strukturelement im Strukturbaum des Zielprojekts liegt, deren Kost2 aber zu einem anderen Projekt gehört. Sie ziehen mit dem Lauf um.",
+        "detected": "Ziehen mit dem Lauf um: Ihr Strukturelement liegt im Strukturbaum des Zielprojekts, ihre Kost2 gehört nicht zum Zielprojekt.",
+        "periodFrom": "Erster Monat des Laufs: Die Buchungssätze und Gehälter der Monate von hier bis zum letzten Monat werden umgebucht.",
+        "periodTo": "Letzter Monat des Laufs (einschließlich). Derselbe Monat wie der erste ergibt einen einzelnen Monat.",
+        "preview": "Berechnet, was der Lauf ändern würde, ohne etwas umzubuchen. Der Entwurf wird vorher gespeichert.",
+        "reapply": "Speichert die Anteile erneut, die ein DATEV-Reimport verworfen hat. Die Zeitberichte bleiben, wie sie sind.",
+        "records": "Je Buchungssatz: die Beträge je Kost2 vor und nach dem Lauf. Die ursprüngliche Buchung bleibt bestehen, die Anteile werden daneben gespeichert.",
+        "revert": "Löscht die Anteile des Laufs, stellt die vorherigen wieder her und verschiebt die Zeitberichte zurück. Nur möglich, wenn kein späterer Lauf dieselben Buchungssätze geändert hat und die Zeitberichte unverändert sind.",
+        "ruleKonto": "Optionaler Kontenbereich (einschließlich), auf den die Regel beschränkt ist, z. B. 8000 bis 8999 nur für Erlöse. Ohne Bereich zählen alle Konten. Eine Regel verschiebt Gehaltsbuchungssätze (Konto 6000) nur, wenn ihr Bereich 6000 ausdrücklich nennt; sonst werden sie nach den Stunden der verschobenen Zeitberichte aufgeteilt.",
+        "ruleSource": "Die Kost2, deren Buchungssätze umgebucht werden.",
+        "ruleTarget": "Die Kost2 des Zielprojekts, auf die die Buchungssätze der Quelle gehen.",
+        "save": "Speichert den Entwurf. Es wird noch nichts umgebucht.",
+        "sourceKost2": "Einzelne Sammel-Kost2, auf die Stunden und Kosten bisher gebucht wurden: solche außerhalb von Projekten oder weitere zusätzlich zu den Projekten oben. Ihre Buchungssätze und Zeitberichte ziehen auf das Zielprojekt um. „Standardregeln“ leitet die Regeln darunter daraus ab.",
+        "sourceProject": "Ein Projekt, dessen Kost2 bisher als Sammel-Kost2 genutzt wurden, z. B. 5.999.11. Alle seine Kost2 sind Quellen. „Standardregeln“ leitet die Regeln darunter daraus ab.",
+        "sums": "Die vom Lauf geänderten Buchungssätze, je Kost2 summiert, vorher und nachher.",
+        "targetProject": "Das Projekt, auf das Kosten und Stunden umziehen. Seine Kost2 erhalten die umgebuchten Buchungssätze und Zeitberichte.",
+        "timesheets": "Die Zeitberichte, die der Lauf verschiebt: andere Kost2 und, bei den von Hand ausgewählten, anderes Strukturelement, mit den Stunden, wie sie der Gehaltsexport zählt."
+      }
     },
     "kost2art": {
       "kost2arten": "Kost2-Arten",
@@ -3716,6 +3792,7 @@
       "kost": "Kost",
       "kost1": "Kost1",
       "kost2": "Kost2",
+      "kost2Reallocation": "Kost2-Reallokation",
       "kost2arten": "Kost2-Arten",
       "kostSearch": "Kost-Suche",
       "kunden": "Kunden",
