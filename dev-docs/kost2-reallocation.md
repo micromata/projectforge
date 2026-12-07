@@ -1,7 +1,7 @@
 # Kost2-Reallokation von Buchungssätzen (rückwirkender Projektumzug)
 
-Status: Phasen 1–3 sind umgesetzt (Migration `V9.2.22.1__RELEASE-Kost2Reallocation.sql`), Phase 4 und 5 sind offen.
-Ziel-Release: das nächste (`version` in `gradle.properties`).
+Status: Phasen 1–3 sind umgesetzt und geprüft (Migration `V9.2.22.1__RELEASE-Kost2Reallocation.sql`, Release 9.2.22),
+Phase 4 (Erlöse über Debitorenrechnungen) und 5 (Eingangsrechnungen, wartet auf die `beleg`-Frage) sind offen.
 
 Dieses Dokument ist auf Deutsch geschrieben, weil es ein Buchhaltungsthema ist. Bezeichner im Code bleiben englisch.
 
@@ -248,21 +248,26 @@ Zu jeder Phase gehören auch:
 - `projectforge-rest/.../orga/AccountingRecordEntityRest.kt`, `projectforge-next/components/features/accounting-record/`
 
 ## Prüfung
+Stand Phasen 1–3 (Tests in `projectforge-business/.../fibu/kost/reallocation/` und `projectforge-rest/.../fibu/`):
 - Unit-Tests:
-  - `expand`: Summen, Rundung, Vorzeichen bei Soll/Haben.
-  - Gehaltsanteile gegen ein von Hand gerechnetes `EmployeeSalaryExportDao`-Beispiel: zwei Mitarbeiter in einem Monat,
-    einer ganz im Teilbaum des Zielprojekts, einer nur teilweise, eine Kost2-Art.
-  - Erkennung: Task im Teilbaum mit fremder Kost2 wird gefunden, Task im Teilbaum mit Kost2 des Zielprojekts nicht.
-  - Zwei Läufe nacheinander auf denselben Monat und dieselbe Sammel-Kost2.
-  - Plausibilitätsprüfung: ein nach dem Export geänderter Zeitbericht führt zur Warnung.
-  - Zuordnung der Rechnungen über `beleg`.
-  - Regeln.
-  - Reimport: Anteile bleiben oder werden verworfen.
+  - [x] `expand`: Summen, Rundung, Vorzeichen bei Soll/Haben (`BuchungssatzKost2ShareSplitTest`,
+    `Kost2ReallocationServiceTest`: die effektive Sicht behält die Summe).
+  - [x] Gehaltsanteile gegen ein von Hand gerechnetes Beispiel: zwei Mitarbeiter in einem Monat, einer ganz im
+    Teilbaum des Zielprojekts, einer nur teilweise, eine Kost2-Art (`detection, salary shares, rules and apply`).
+  - [x] Erkennung: Task im Teilbaum mit fremder Kost2 wird gefunden, Task im Teilbaum mit Kost2 des Zielprojekts nicht.
+  - [x] Zwei Läufe nacheinander auf denselben Monat und dieselbe Sammel-Kost2.
+  - [x] Plausibilitätsprüfung: ein nach dem Export geänderter Zeitbericht führt zur Warnung.
+  - [ ] Zuordnung der Rechnungen über `beleg`: gehört zu Phase 4/5, offen.
+  - [x] Regeln (Standardregeln, keine Verkettung, Kontenbereich).
+  - [x] Reimport: Anteile bleiben oder werden verworfen (`DatevImportRestTest`), verworfene werden erneut angewendet.
 - Zugriffstests:
-  - TEST_USER wird abgewiesen, FINANCE darf.
-  - Nur FINANCE kann den Zeitberichtsschutz umgehen.
-- Deckungsbeitrag eines Testprojekts vor und nach einem Lauf:
-  - Die Summe über alle Projekte bleibt gleich.
-  - Kosten (Gehälter und Zeitberichtskosten) und Erlöse sind vom Sammelprojekt zum Zielprojekt gewandert.
-  - Nach dem Revert ist alles wie vorher.
-- e2e auf einem Slot-Server (`bin/pfDev.sh e2e <n>`): ein Wizard-Lauf einschließlich Vorschau.
+  - [x] TEST_USER wird abgewiesen, FINANCE darf (`Kost2ReallocationRestAccessTest` für jeden Endpunkt, auch
+    CONTROLLING abgewiesen; `Kost2ReallocationServiceTest`; `Kost2ShareScriptingServiceTest`).
+  - [x] Nur FINANCE kann den Zeitberichtsschutz umgehen (`finance only, also for the time sheet protection`).
+- Deckungsbeitrag eines Testprojekts vor und nach einem Lauf (`the contribution margin of the projects follows the run`):
+  - [x] Die Summe über alle Projekte bleibt gleich.
+  - [x] Kosten (Gehälter) und Erlöse sind vom Sammelprojekt zum Zielprojekt gewandert. Zeitberichtskosten zählen im
+    Deckungsbeitrag nur in Monaten ohne importierte Buchungssätze, also nicht in den Monaten eines Laufs.
+  - [x] Nach dem Revert ist alles wie vorher.
+- [x] e2e auf einem Slot-Server (`bin/pfDev.sh e2e <n>`, `kost2-reallocation.spec.ts`): Vorschau, Anwenden,
+  Zurücknehmen und Löschen eines Laufs auf einem Monat ohne Buchungssätze, die Abweisung ohne FINANCE.
