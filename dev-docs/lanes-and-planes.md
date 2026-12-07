@@ -11,10 +11,11 @@ users), cost center names or numbers of a real installation. Describe findings g
 - Implemented: package `org.projectforge.business.lanesandplanes` (projectforge-business), disabled by default.
 - Tested: unit tests (bookable Kost2 per user, patterns, general Kost1/Kost2, settings validation, JSON format, gzip) and
   a dry run against an anonymized database (see [Dry run findings](#dry-run-findings)).
+- In use: the real push (`dryRun=false`) runs in production since December 2026.
 - The questions to the L&P support are answered (see [Answers of the L&P support](#answers-of-the-lp-support)),
-  two follow-up questions are open (see [Open questions](#open-questions)). Don't switch off the dry run before
-  the comparison with the user export (see [Before the first real push](#before-the-first-real-push)) looks as
-  expected.
+  follow-up questions are open (see [Open questions](#open-questions)).
+- A new installation follows [Before the first real push](#before-the-first-real-push): keep the dry run until the
+  comparison with the user export looks as expected.
 
 ## The L&P ExtAPI (user import)
 

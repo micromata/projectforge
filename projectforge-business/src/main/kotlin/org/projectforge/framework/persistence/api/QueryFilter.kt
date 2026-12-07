@@ -106,10 +106,6 @@ class QueryFilter @JvmOverloads constructor(filter: BaseSearchFilter? = null) {
     // Not yet implemented:
     // var paginationPageSize: Int = 50
 
-    // Workaround for old pagesrest, using UITable (instead of AgGrid).
-    // No longer set by any page since AddressPagesRest was removed; a candidate for removal.
-    var limitResultSize: Int = Int.MAX_VALUE
-
     var sortAndLimitMaxRowsWhileSelect: Boolean = true
 
     var entityGraphName: String? = null
@@ -244,7 +240,7 @@ class QueryFilter @JvmOverloads constructor(filter: BaseSearchFilter? = null) {
     fun createDBFilter(): DBFilter {
         logDebugFunCall(log) { it.mtd("createDBFilter()") }
         val dbFilter =
-            DBFilter(/*paginationPageSize = paginationPageSize,*/ maxRows = maxRows, limitResultSize = limitResultSize)
+            DBFilter(/*paginationPageSize = paginationPageSize,*/ maxRows = maxRows)
         if (predicates.none { it.field == "deleted" } && deleted != null) {
             // Adds deleted flag, if not already exist in predicates:
             dbFilter.allPredicates.add(DBPredicate.Equal("deleted", deleted == true))

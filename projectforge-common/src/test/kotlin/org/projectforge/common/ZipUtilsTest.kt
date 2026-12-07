@@ -21,21 +21,17 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-package org.projectforge.files
+package org.projectforge.common
 
 import net.lingala.zip4j.io.inputstream.ZipInputStream
 import net.lingala.zip4j.model.LocalFileHeader
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import org.projectforge.common.ZipMode
-import org.projectforge.common.ZipUtils
 import org.projectforge.commons.test.TestUtils
 import java.io.*
 
-const val MODULE_NAME = "projectforge-files"
-
 class ZipUtilsTest {
-  private var testUtils = TestUtils(MODULE_NAME)
+  private var testUtils = TestUtils("projectforge-common")
   val testDir = testUtils.deleteAndCreateTestFile("zipTests")
 
   init {
@@ -47,6 +43,28 @@ class ZipUtilsTest {
     checkMethod(ZipMode.ENCRYPTED_STANDARD, "gradle.zip")
     checkMethod(ZipMode.ENCRYPTED_AES128, "gradle-AES128.zip")
     checkMethod(ZipMode.ENCRYPTED_AES256, "gradle-AES256.zip")
+  }
+
+  @Test
+  fun detectZipModeTest() {
+    Assertions.assertNull(ZipUtils.detectZipMode(ByteArray(0).inputStream()), "Empty content.")
+    Assertions.assertNull(ZipUtils.detectZipMode("%PDF-1.7 no zip".toByteArray().inputStream()), "No zip archive.")
+    val plain = ByteArrayOutputStream().also { baos ->
+      java.util.zip.ZipOutputStream(baos).use { zip ->
+        zip.putNextEntry(java.util.zip.ZipEntry("dir/"))
+        zip.closeEntry()
+        zip.putNextEntry(java.util.zip.ZipEntry("dir/hello.txt"))
+        zip.write("Hello".toByteArray())
+        zip.closeEntry()
+      }
+    }.toByteArray()
+    Assertions.assertEquals(ZipMode.STANDARD, ZipUtils.detectZipMode(plain.inputStream()))
+    ZipMode.entries.filter { it.isEncrpyted && it != ZipMode.ENCRYPTED }.forEach { mode ->
+      val encrypted = ByteArrayOutputStream().also {
+        ZipUtils.encryptZipFile("hello.txt", "test123", "Hello".toByteArray().inputStream(), it, mode)
+      }.toByteArray()
+      Assertions.assertEquals(ZipMode.ENCRYPTED, ZipUtils.detectZipMode(encrypted.inputStream()), "$mode")
+    }
   }
 
   private fun checkMethod(mode: ZipMode, zipFilename: String) {

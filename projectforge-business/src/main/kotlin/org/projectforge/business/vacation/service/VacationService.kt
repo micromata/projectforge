@@ -867,6 +867,23 @@ open class VacationService {
             periodBegin: LocalDate? = null,
             periodEnd: LocalDate? = null
         ): BigDecimal {
+            return countVacationDays(startDate, endDate, halfDayBegin, halfDayEnd, periodBegin, periodEnd).days
+        }
+
+        /**
+         * As [getVacationDays], and which half-day flags are ignored: set for a day that isn't a full working day
+         * (see [isFullWorkingDay]), so the form can tell the user.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun countVacationDays(
+            startDate: LocalDate,
+            endDate: LocalDate,
+            halfDayBegin: Boolean? = false,
+            halfDayEnd: Boolean? = false,
+            periodBegin: LocalDate? = null,
+            periodEnd: LocalDate? = null
+        ): VacationDays {
             var useHalfDayBegin = halfDayBegin == true
             var useHalfDayEnd = halfDayEnd == true
             val from = if (periodBegin != null && startDate.isBefore(periodBegin)) {
@@ -882,38 +899,43 @@ open class VacationService {
                 endDate
             }
             var numberOfWorkingDays = PFDayUtils.getNumberOfWorkingDays(from, until)
+            var halfDayBeginIgnored = false
+            var halfDayEndIgnored = false
+            // Both flags on the same date count as one half day.
+            val checkHalfDayEnd = useHalfDayEnd && (!useHalfDayBegin || from != until)
             if (numberOfWorkingDays > BigDecimal.ZERO) {
                 if (useHalfDayBegin) {
-                    val workingHours = PFDayUtils.getNumberOfWorkingDays(from, from)
-                    if (workingHours == BigDecimal.ONE) {
+                    if (isFullWorkingDay(from)) {
                         numberOfWorkingDays -= HALF_DAY
                     } else {
-                        log.warn(
-                            "User tried to get an half day-off at $from, but this date is not a full working day (${
-                                VacationStats.format(
-                                    numberOfWorkingDays
-                                )
-                            }). Ignoring half-day switch."
-                        )
+                        halfDayBeginIgnored = true
                     }
                 }
-                if (useHalfDayEnd && (!useHalfDayBegin || from != until)) {
-                    // Don't reduce working days if halfDayBegin and halfDayEnd is given for same date.
-                    val workingHours = PFDayUtils.getNumberOfWorkingDays(until, until)
-                    if (workingHours == BigDecimal.ONE) {
+                if (checkHalfDayEnd) {
+                    if (isFullWorkingDay(until)) {
                         numberOfWorkingDays -= HALF_DAY
                     } else {
-                        log.warn(
-                            "User tried to get an half day-off at $until, but this date is not a full working day (${
-                                VacationStats.format(
-                                    numberOfWorkingDays
-                                )
-                            }. Ignoring half-day switch"
-                        )
+                        halfDayEndIgnored = true
                     }
                 }
+            } else if (!from.isAfter(until)) {
+                // A period without any working day: no half day to take (a reversed period isn't a period at all).
+                halfDayBeginIgnored = useHalfDayBegin
+                halfDayEndIgnored = checkHalfDayEnd
             }
-            return numberOfWorkingDays
+            return VacationDays(numberOfWorkingDays, halfDayBeginIgnored, halfDayEndIgnored)
+        }
+
+        /** The vacation days of a period and the half-day flags ignored by [countVacationDays]. */
+        class VacationDays(val days: BigDecimal, val halfDayBeginIgnored: Boolean, val halfDayEndIgnored: Boolean)
+
+        /**
+         * A half day is only taken on a full working day: [getVacationDays] ignores the half-day flag of a day
+         * that is a weekend, a holiday or a half working day (e. g. Christmas Eve).
+         */
+        @JvmStatic
+        fun isFullWorkingDay(date: LocalDate): Boolean {
+            return PFDayUtils.getNumberOfWorkingDays(date, date) == BigDecimal.ONE
         }
     }
 }

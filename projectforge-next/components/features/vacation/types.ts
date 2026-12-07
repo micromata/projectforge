@@ -46,6 +46,10 @@ export interface VacationFormStats {
   replacementAvailabilities?: VacationReplacementAvailability[] | null;
   /** At least one day of the period without any replacement on duty. */
   conflict?: boolean | null;
+  /** The first day is marked as half day, but isn't a full working day: the flag is ignored. */
+  halfDayBeginIgnored?: boolean | null;
+  /** The last day is marked as half day, but isn't a full working day: the flag is ignored. */
+  halfDayEndIgnored?: boolean | null;
   /** The statuses the logged-in user may set (`VacationDao.getAllowedStatus`). */
   allowedStatus?: VacationStatus[] | null;
   /** The axis of the chart: the period with a margin of three days on either side. */

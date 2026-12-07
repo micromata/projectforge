@@ -374,6 +374,49 @@ class VacationServiceTest : AbstractTestBase() {
     }
 
     @Test
+    fun `half day only on a full working day`() {
+        Assertions.assertTrue(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 23)), "Monday")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 24)), "Christmas Eve")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 25)), "Christmas")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 21)), "Saturday")
+        // Saturday to Monday, half day at the begin: ignored, as on the Saturday.
+        assertBigDecimal(
+            1.0,
+            VacationService.getVacationDays(
+                LocalDate.of(2019, Month.DECEMBER, 21),
+                LocalDate.of(2019, Month.DECEMBER, 23),
+                halfDayBegin = true,
+            ),
+            "days off expected."
+        )
+        val saturday = LocalDate.of(2019, Month.DECEMBER, 21)
+        val monday = LocalDate.of(2019, Month.DECEMBER, 23)
+        VacationService.countVacationDays(saturday, monday, halfDayBegin = true, halfDayEnd = true).let {
+            assertBigDecimal(0.5, it.days, "Half day on Monday only.")
+            Assertions.assertTrue(it.halfDayBeginIgnored, "Saturday")
+            Assertions.assertFalse(it.halfDayEndIgnored, "Monday")
+        }
+        VacationService.countVacationDays(saturday, saturday.plusDays(1), halfDayBegin = true, halfDayEnd = true).let {
+            assertBigDecimal(0.0, it.days, "Weekend only.")
+            Assertions.assertTrue(it.halfDayBeginIgnored)
+            Assertions.assertTrue(it.halfDayEndIgnored)
+        }
+        val christmasEve = LocalDate.of(2019, Month.DECEMBER, 24)
+        VacationService.countVacationDays(christmasEve, christmasEve, halfDayBegin = true, halfDayEnd = true).let {
+            assertBigDecimal(0.5, it.days, "A half working day.")
+            Assertions.assertTrue(it.halfDayBeginIgnored)
+            Assertions.assertFalse(it.halfDayEndIgnored, "Both flags on one day are one half day: told once.")
+        }
+        VacationService.countVacationDays(monday, saturday, halfDayBegin = true, halfDayEnd = true).let {
+            Assertions.assertFalse(it.halfDayBeginIgnored || it.halfDayEndIgnored, "A reversed period isn't a period.")
+        }
+        VacationService.countVacationDays(monday.minusDays(7), monday.minusDays(6), halfDayBegin = true, halfDayEnd = true).let {
+            assertBigDecimal(1.0, it.days, "Both half days taken.")
+            Assertions.assertFalse(it.halfDayBeginIgnored || it.halfDayEndIgnored)
+        }
+    }
+
+    @Test
     fun checkHalfDays() {
         val employee = createEmployee("half-day", LocalDate.of(2010, Month.MAY, 1))
         val manager = createEmployee("half-day-manager", LocalDate.of(2018, Month.MAY, 1))

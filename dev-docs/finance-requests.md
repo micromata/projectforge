@@ -1,7 +1,7 @@
 # Wünsche des Finance-Teams: Buchungskonten, Auftragsbuch, Rechnung auf Knopfdruck
 
-**Status:** Teils umgesetzt (Schritte 1, 3, 4 ohne Button je Zahlplanposition, 6). Die Rechnung aus dem Auftrag
-(Schritt 4) beschreibt [invoice-from-order.md](invoice-from-order.md).
+**Status:** Schritte 1, 3, 4 (ohne Button je Zahlplanposition) und 6 umgesetzt, Schritt 2 teils. Die Rechnung aus
+dem Auftrag (Schritt 4) beschreibt [invoice-from-order.md](invoice-from-order.md).
 
 ## Empfehlung: Konten sind Sache von Finance
 
@@ -24,7 +24,7 @@ braucht einen Weg, den Debitor am Auftrag festzulegen, ohne dass Nutzer ohne Kon
 
 | Schritt | Inhalt                                                                                              | Stand       |
 |---------|-----------------------------------------------------------------------------------------------------|-------------|
-| 0       | Diese Doku, offene Fragen an Finance (siehe invoice-from-order.md)                                  | beantwortet  |
+| 0       | Diese Doku, offene Fragen an Finance (siehe invoice-from-order.md)                                  | beantwortet |
 | 1       | Kontoliste: Filter Debitoren / Kreditoren / Sachkonten (konfigurierte Nummernkreise, `AccountingConfig`) | umgesetzt   |
 | 2       | Kontomaske: BT-58 unter BT-56, BT-Nummern an den Feldern, fehlende gängige BT-Felder (siehe unten)  | teils       |
 | 3       | Auftrag: BT-12, BT-13 (`customerOrderNumber`, auch Position), BT-19, BT-56/58 mit Vorrang vor dem Konto, Leistungszeitraum (BT-73/74) im Zahlplan | umgesetzt (ohne Snapshots/Excel) |
@@ -36,7 +36,7 @@ braucht einen Weg, den Debitor am Auftrag festzulegen, ohne dass Nutzer ohne Kon
 
 - `KontoDO`: Leitweg-ID, Adresse, USt-Id, E-Mail für E-Rechnung, Kontakt (BT-56), Abteilung, E-Mail (BT-58), Kostenstelle (BT-19).
 - `RechnungDO`: Bestellnummer (BT-13), Kontakt, Kostenstelle, Leistungszeitraum (BT-73/74, auch je Position).
-- Auftrag und Auftragsposition: Leistungszeitraum. Fehlt noch im Zahlplan (`PaymentScheduleDO`).
+- Auftrag, Auftragsposition und Zahlplan (`PaymentScheduleDO`, seit Schritt 3): Leistungszeitraum.
 
 ## Festlegungen
 
@@ -70,11 +70,11 @@ Zahlungsbedingungen, Käufer-Referenz), ist offen und kommt mit den Fragen an Fi
 - **Auswahlfenster bei mehreren Positionen:** im Plan durch Buttons je Position ersetzt; Finance bestätigen lassen.
 - **Wizard (Variante 2):** Fragen „Zahlplan oder Positionsbereich?“ und „Welche Positionen?“ plus Validierung der
   Bestellnummern. Zukunftsidee: weitere Freitext-Positionen (z. B. weiterberechnete Tokenkosten).
-- **Weitere gängige BT-Felder am Konto** und das **Datenabgleichsblatt** (Schritt 6) sind offen.
+- **Weitere gängige BT-Felder am Konto** sind offen.
 
 ## Debitor am Auftrag
 
-Entschieden: Nur Finance füllt das Feld (Debitor, `KontoDO` des Zahlers). Für Nutzer ohne Kontorecht ist es schreibgeschützt
+Entschieden, aber noch nicht umgesetzt (kein Feld an `AuftragDO`): Nur Finance füllt das Feld (Debitor, `KontoDO` des Zahlers). Für Nutzer ohne Kontorecht ist es schreibgeschützt
 (Nummer und Name, ohne Lesezugriff auf das Konto). Ohne Eintrag gilt `kunde.konto`. Der Server nimmt das Feld nur von
 Nutzern mit Kontorecht an, ein gesendeter Wert von anderen wird ignoriert. Eine Pflicht bei „beauftragt“ und die Option
 „anlegen“ mit Mail gibt es nicht.

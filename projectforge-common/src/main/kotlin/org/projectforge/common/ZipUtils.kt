@@ -45,10 +45,33 @@ object ZipUtils {
         return zipEntry?.isEncrypted == true
       }
     } catch (ex: ZipException) {
-      return ex.type == ZipException.Type.WRONG_PASSWORD || // Standard encryption
-          // empty or null password provided for AES decryption:
-          ex.type == ZipException.Type.UNKNOWN && ex.message?.contains("password") == true
+      return isPasswordException(ex)
     }
+  }
+
+  /**
+   * As [determineZipMode], but stricter: null, if the content isn't a zip archive (no entry readable, e. g. an empty
+   * or a non-zip file named `.zip`), [ZipMode.ENCRYPTED] or [ZipMode.STANDARD] otherwise.
+   */
+  @JvmStatic
+  fun detectZipMode(inputStream: InputStream): ZipMode? {
+    try {
+      ZipInputStream(inputStream).use { zipIn ->
+        var zipEntry = zipIn.nextEntry ?: return null // No zip archive.
+        while (zipEntry.isDirectory) {
+          zipEntry = zipIn.nextEntry ?: return ZipMode.STANDARD // Directories only.
+        }
+        return if (zipEntry.isEncrypted) ZipMode.ENCRYPTED else ZipMode.STANDARD
+      }
+    } catch (ex: ZipException) {
+      return if (isPasswordException(ex)) ZipMode.ENCRYPTED else null
+    }
+  }
+
+  private fun isPasswordException(ex: ZipException): Boolean {
+    return ex.type == ZipException.Type.WRONG_PASSWORD || // Standard encryption
+        // empty or null password provided for AES decryption:
+        ex.type == ZipException.Type.UNKNOWN && ex.message?.contains("password") == true
   }
 
   @JvmStatic
