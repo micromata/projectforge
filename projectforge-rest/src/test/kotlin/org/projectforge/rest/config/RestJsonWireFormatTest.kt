@@ -39,6 +39,8 @@ import org.projectforge.rest.dto.Kost2
 import org.projectforge.rest.dto.Task
 import org.projectforge.rest.dto.Timesheet
 import org.projectforge.rest.dto.User
+import org.projectforge.security.dto.WebAuthnAuthenticatorSelection
+import org.projectforge.security.dto.WebAuthnCredentialParameters
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -110,6 +112,21 @@ class RestJsonWireFormatTest : AbstractTestBase() {
         assertEquals(TimesheetDO.TimeSavedByAIUnit.HOURS, ts.timeSavedByAIUnit)
         assertEquals("Manager", ts.acceptance?.proposedByName)
         assertFixture("rest-timesheet-posted-reread.json", mapper.writeValueAsString(ts))
+    }
+
+    @Test
+    fun `passkey options as with webauthn4j 0_30`() {
+        // Written by Jackson 2 and webauthn4j's own types (GET /rs/webauthn/register of ProjectForge 9.2.21):
+        assertEquals(
+            """[{"type":"public-key","alg":-7},{"type":"public-key","alg":-257}]""",
+            mapper.writeValueAsString(
+                arrayOf(WebAuthnCredentialParameters("public-key", -7), WebAuthnCredentialParameters("public-key", -257))
+            ),
+        )
+        assertEquals(
+            """{"requireResidentKey":false,"userVerification":"preferred"}""",
+            mapper.writeValueAsString(WebAuthnAuthenticatorSelection(requireResidentKey = false, userVerification = "preferred")),
+        )
     }
 
     private fun fixture(name: String): String =

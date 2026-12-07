@@ -1,14 +1,14 @@
 # Major library upgrades (Spring Boot 4, Hibernate 7, Jackson 3, …)
 
-> Plan for the major upgrades. Phase 0 and Phase 1 (Spring Boot 4, Spring 7, Hibernate 7, Tomcat 11) are
-> done and merged to `develop`; Phase 2 (Jackson 3) and Phase 3 (remaining majors) are open.
-> Versions researched on Maven Central, as of 2026-10-05.
+> Plan for the major upgrades. Phase 0, Phase 1 (Spring Boot 4, Spring 7, Hibernate 7, Tomcat 11) and Phase 2
+> (Jackson 3) are done; Phase 3 (remaining majors) is open.
+> Versions researched on Maven Central, as of 2026-10-05; "Current" as of 2026-12-08.
 
 ## Why
 
 - Phase 1 moved off Spring Boot 3.5, whose OSS support ends in 2026.
-- What is left: Boot 4 keeps Jackson 2 only as a deprecated fallback (`spring-boot-jackson2`), and webauthn4j 0.31+
-  needs Jackson 3.
+- Phase 2 moved off Jackson 2, which Boot 4 kept only as a deprecated fallback (`spring-boot-jackson2`); webauthn4j
+  0.31+ needs Jackson 3.
 
 ## Target versions
 
@@ -17,18 +17,18 @@ version exists, it is in parentheses.
 
 | Area | Current (`develop`) | Target | Notes |
 |---|---|---|---|
-| Spring Boot | 4.1.1 | 4.1.1 | modularised auto-configuration, new packages |
-| Spring Framework | 7.0.9 | 7.0.9 | JSpecify null-safety, requires Kotlin 2.2+ |
-| Spring Security | 7.1.1 | 7.1.1 | lambda DSL only, `PathPatternRequestMatcher` |
-| Spring Data JPA | 4.1.1 | 4.1.x (train 2026.0.1) | |
-| Tomcat | 11.0.26 | 11.0.24 (11.0.26) | Jakarta EE 11, Servlet 6.1 |
+| Spring Boot | 4.1.3 | 4.1.1 | modularised auto-configuration, new packages |
+| Spring Framework | 7.0.11 | 7.0.9 | JSpecify null-safety, requires Kotlin 2.2+ |
+| Spring Security | 7.1.3 | 7.1.1 | lambda DSL only, `PathPatternRequestMatcher` |
+| Spring Data JPA | 4.1.3 | 4.1.x (train 2026.0.1) | |
+| Tomcat | 11.0.29 | 11.0.24 (11.0.26) | Jakarta EE 11, Servlet 6.1 |
 | Hibernate ORM | 7.4.17 | 7.4.5 (7.4.17) | Jakarta Persistence 3.2 |
 | Hibernate Search | 8.4.1 | 8.x (8.4.1) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
 | Hibernate Validator | 9.1.4 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
 | jakarta.persistence-api | 3.2.0 | 3.2.0 | |
-| Jackson | 2.21.9 | 3.1.5 (3.2.3), `tools.jackson.*` | Boot 4 still manages Jackson 2 (2.21.5) as deprecated fallback |
-| jackson-datatype-hibernate | hibernate7 2.21.9 | hibernate7 (2.22.x or 3.x) | |
-| webauthn4j | 0.30.3 | 0.31.x | only possible together with Jackson 3 |
+| Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for flyway, mpxj, mustang and ez-vcard |
+| jackson-datatype-hibernate | hibernate7 3.2.4 | hibernate7 (2.22.x or 3.x) | |
+| webauthn4j | 0.31.11 | 0.31.x | only possible together with Jackson 3 (0.32.x exists) |
 | Flyway | 11.20.3 | 12.4.0 (13.9.0) | 11 works with the Flyway auto-configuration of Boot 4.1 (Phase 3) |
 | HikariCP | 6.3.3 | 7.0.2 (7.1.0) | |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
@@ -47,7 +47,7 @@ Counted in `plugins/` and `projectforge-*` (main and test, Kotlin and Java), exc
 
 | Topic | Files | Hotspots |
 |---|---|---|
-| Jackson (`com.fasterxml.jackson.*`) | 177 | 98 databind, 103 annotations, 24 custom `Std(De)Serializer`, 34 `ObjectMapper()` instances, `JsonUtils.kt` (Hibernate6Module), `UserPrefDao`, 18 × `JsonProcessingException`, 17 × `SerializerProvider` |
+| Jackson (`com.fasterxml.jackson.*`), before Phase 2 | 214 (2026-12-07) | 117 databind, 89 annotations only, 24 custom (de)serializers, 67 `ObjectMapper()` (half of them in tests and dev tools), 29 × `JsonProcessingException`, 27 × `SerializerProvider` – done |
 | Hibernate ORM API (`org.hibernate.*`, without Search) | ~40 | `MyJpaWithExtLibrariesScanner.kt` (internal `boot.archive.scan`), `SqmNode`, `HibernateCriteriaBuilder`, `AbstractLazyInitializer`, `SingleTableEntityPersister`, `StatisticsImplementor` |
 | JPA Criteria / `createQuery` | 37 | mostly JPA API, stable |
 | Hibernate Search | 97 | mainly mapping annotations; bridges (`TypeBinder`, `ValueBridge`), `MassIndexer`, `LuceneAnalysisConfigurer`, `SearchPredicateFactory` |
@@ -63,7 +63,7 @@ Counted in `plugins/` and `projectforge-*` (main and test, Kotlin and Java), exc
 ```
 Phase 0 (on Boot 3.5) – done
    └─> Phase 1: Boot 4 + Spring 7 + Hibernate 7 + Tomcat 11  (still Jackson 2) – done
-          └─> Phase 2: Jackson 3 (+ webauthn4j 0.31)
+          └─> Phase 2: Jackson 3 (+ webauthn4j 0.31) – done
                  └─> Phase 3: remaining majors (Flyway, HikariCP, Groovy 5, …)
 ```
 
@@ -84,9 +84,6 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
 - The hand-pinned Boot module list in `projectforge-application/build.gradle.kts` needs `spring-boot-flyway`
   (without it the migrations silently do **not** run), `spring-boot-security` and
   `spring-boot-security-oauth2-client`, `spring-boot-restclient`, `spring-boot-jdbc`, `spring-boot-web-server`.
-- Jackson 2 stays until Phase 2: `spring-boot-jackson2` instead of `spring-boot-starter-json`;
-  `spring-boot-starter-jackson` (Jackson 3) is excluded in `buildSrc` and the application, so the fat jar has
-  no `tools.jackson`.
 - `lucene-backward-codecs` (same version as Hibernate Search's Lucene) is required: existing indexes are read
   without a reindex, but an index written by Phase 1 cannot be opened by a Boot 3 release. A rollback needs
   an index backup or a reindex. Take a database and index backup before the first start.
@@ -99,26 +96,42 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
   real IdP and is checked live after a release.
 - A full reindex takes about a minute on a database with tens of thousands of invoices.
 
-## Phase 2 – Jackson 3
+## Phase 2 – Jackson 3 – done
 
-- [ ] Catalog: `tools.jackson` 3.x (core, databind, module-kotlin, dataformat-cbor/-yaml/-toml,
-      datatype-hibernate7). `jackson-annotations` stays `com.fasterxml.jackson.annotation` (2.x
-      artifact, compatible) – the 103 annotation-only files don't change.
-- [ ] Remove `spring-boot-jackson2`; Spring's `JacksonJsonHttpMessageConverter` (Jackson 3) takes over.
-- [ ] Mechanical renames: packages `com.fasterxml.jackson.{core,databind}` → `tools.jackson.{core,databind}`,
-      `SerializerProvider` → `SerializationContext`, `JsonSerializer`/`JsonDeserializer` →
-      `ValueSerializer`/`ValueDeserializer`, `JsonProcessingException` → `JacksonException` (unchecked),
-      `BeanSerializerModifier` → `ValueSerializerModifier`, JSR-310 support is built in.
-- [ ] `ObjectMapper` is immutable: 34 instantiations (incl. `JsonUtils.kt`, `UserPrefDao`) become
-      `JsonMapper.builder()...build()`. Pool them in a few central mappers where possible.
-- [ ] **Changed defaults** of Jackson 3 (e.g. alphabetical property order, dates as ISO strings instead of
-      timestamps, stricter handling of nulls for primitives). Decide per default whether to restore the
-      Jackson 2 behaviour. Affected:
-  - [ ] REST contract to next and React (dates, number formats, property order in snapshots/e2e fixtures)
-  - [ ] JSON stored in the database: user prefs (`UserPrefDao`), history, JSON columns – existing rows must
-        still deserialise
-  - [ ] XStream/JSON exports and imports
-- [ ] webauthn4j 0.31.x (passkeys): API changes in the 5 files, then test registration and login.
+Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.11. What is worth knowing:
+
+- **Every mapper starts from `PfJsonMapper.builder()`** (`projectforge-common`): `JsonMapper.builderWithJackson2Defaults()`
+  plus `DEFAULT_VIEW_INCLUSION` on and `ALLOW_VOID_VALUED_PROPERTIES` off, and `PfJsonMapper.kotlinModule()`
+  without `SingletonSupport`/`StrictNullChecks` (both on in the Kotlin module 3). So nothing of the wire format to
+  next/React/the app or of the stored JSON changes: property order, enums by name (not `toString()`, e.g.
+  `OperationType`, `ProjectForgeGroup`), dates as timestamps where no serializer of ours applies, `null` for
+  primitives, final fields and collection getters as mutators, `FAIL_ON_UNKNOWN_PROPERTIES`, trailing tokens, number
+  parsers. `JsonMapper.builder()`, `ObjectMapper()` and `jacksonObjectMapper()` come with the Jackson 3 defaults:
+  don't use them. A mapper without configuration of its own: `PfJsonMapper.plain` / `PfJsonMapper.kotlin`.
+- Pinned by `Jackson2WireFormatTest` (JsonUtils, user prefs, order book snapshots, polls, chat, list filters) and
+  `RestJsonWireFormatTest` (REST mapper, passkey options): fixtures written by Jackson 2.21, never regenerate them.
+- Only difference in the REST api: the order of getter-only properties (`@get:JsonProperty` without a field, e.g.
+  `Book.statusAsString`); Jackson 2 took the JVM's reflection order, Jackson 3 the source order.
+- **HTTP clients built without `RestTemplateBuilder`** (Keycloak, Authentik, Sipgate, gateway push, Lanes & Planes) use
+  `HttpClientJson` (`restTemplate()`, `restClientBuilder()`): Spring 7's default converter for Jackson 3 has the
+  Jackson 3 defaults, these keep the former Spring default for Jackson 2.
+- `JacksonException` is unchecked (Jackson 2's `JsonProcessingException` was an `IOException`): a `catch (IOException)`
+  around Jackson no longer catches its errors (was the case in `UserPrefDao.fromJson`).
+- `JsonNode.asString()` (was `asText()`) and `asInt()`, … throw for values that can't be coerced (Jackson 2: `""`/`0`),
+  `NullNode.asString()` is `""` (Jackson 2: `"null"`). `JsonNode.map {}` is a member since 3.1 (applies the function to
+  the node itself) and wins over Kotlin's `Iterable.map`: iterate with `node.values().map {}`.
+- webauthn4j 0.31 serializes its own types (`COSEAlgorithmIdentifier`, …) only with its `WebAuthnJSONModule`, which
+  also changes the format of every `byte[]`: the REST DTOs use own types (`WebAuthnCredentialParameters`,
+  `WebAuthnAuthenticatorSelection`) instead. Passkeys registered with 0.30 still authenticate (tested live).
+- Chrome refuses the AppID extensions (`appid`, `appidExclude`) of the passkey options for an http origin ("invalid
+  domain"): on a local slot (http://localhost) a passkey can only be registered without them.
+- Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for flyway-core 11, mpxj, mustang and ez-vcard
+  (aligned in `buildlogic.pf-module-conventions`); the annotations (2.22) serve both.
+- **The CVE-Pilot plugin** (pinned binary in `plugins-bin/`) is built against Jackson 2: the release jar doesn't start
+  with it until it is adapted (`@Autowired ObjectMapper` of Jackson 2, `@JsonSerialize(using = IdOnlySerializer::class)`
+  of Jackson 2's annotation). Without the plugin, `bin/pfDev.sh gen` drops its entries of `i18nKeys.json`.
+- Kotlin and Groovy scripts stored in a database that use Jackson themselves must switch to `tools.jackson` (Jackson 2
+  is still on the class path, but not ProjectForge's types).
 
 ## Phase 3 – Remaining majors (each on its own)
 
@@ -130,6 +143,10 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 ## Kotlin scripting engine (in every phase)
+
+Phase 2 (fat jar on a slot): `helloWorld`, `simpleExcelExport`, `advancedExcelExport` and a compile error as
+expected; no change of `JarExtractor.copyJars` (no Jackson in the example scripts, as before).
+
 
 The embedded Kotlin compiler (`kotlin-compiler-embeddable`, `KotlinScriptExecutor`, `JarExtractor`) is the
 most fragile part of each Kotlin or Spring change, and the class path mode differs from the fat jar mode.
@@ -156,5 +173,5 @@ path (see `JarExtractor.createFixedTempDirectory`). Check for each phase:
 
 ## Open questions
 
-- Jackson 3 defaults: restore Jackson 2 behaviour globally (less risk) or adopt the new defaults and adapt
-  the frontends?
+- Jackson 3 defaults: decided (Phase 2) – the behaviour of Jackson 2 is kept by `PfJsonMapper`. Adopting the new
+  defaults would need the frontends and a migration of the stored JSON adapted in the same step.
