@@ -23,8 +23,10 @@ nicht jedes einzelne Feld: Die meisten Seiten erklären sich über ihre Beschrif
 Seit Version 9.0 hat ProjectForge® eine vollständig überarbeitete Benutzeroberfläche. Dieses Handbuch
 beschreibt die aktuelle Oberfläche.
 
-* Neu bei ProjectForge? Der link:/de/docs/quickstart/[Schnellstart] zeigt Schritt für Schritt, wie Benutzer,
-Gruppen, Strukturelemente und Kostenträger angelegt werden.
+* Neu im Team? Los geht es mit den <<first_steps>>.
+* Tastenkürzel und Funktionen, die nicht auf den ersten Blick zu sehen sind: <<tips>>.
+* ProjectForge für die eigene Firma einrichten? Der link:/de/docs/quickstart/[Schnellstart] zeigt Schritt für Schritt,
+wie Benutzer, Gruppen, Strukturelemente und Kostenträger angelegt werden.
 * Installation, Konfiguration und Plugins sind im link:/de/docs/adminguide/[Administrationshandbuch]
 beschrieben.
 
@@ -35,6 +37,151 @@ Sichtbar sind nur die Menüeinträge und Seiten, auf die du Zugriff hast. Manche
 erst von der Administration aktiviert oder konfiguriert werden (z. B. Plugins, Telefonie, CardDAV oder
 E-Rechnungen). Fehlt etwas, das hier beschrieben ist, hilft die Administration weiter.
 ____
+
+[[first_steps]]
+== Erste Schritte
+
+Neu im ProjectForge® des Teams? Diese Schritte dauern etwa zehn Minuten, danach ist alles bekannt, was für die tägliche
+Arbeit nötig ist. Das Konto und der Zugriff auf die eigenen Projekte sind von der Administration bereits eingerichtet.
+
+. *Anmelden.* Von der Administration kommen der Benutzername und entweder ein Erstpasswort oder der Hinweis, auf der
+Anmeldeseite _Zugangsdaten vergessen?_ zu wählen; dann kommt ein Link per Mail, mit dem sich ein eigenes Passwort
+setzen lässt. Ein Erstpasswort wird im Benutzermenü (oben rechts, mit dem eigenen Namen) unter _Passwort ändern_
+geändert. Auf eigenen Geräten *An diesem Browser angemeldet bleiben.* ankreuzen, siehe <<stay_logged_in>>.
+. *Zweiter Faktor.* Schützt die Firma Bereiche wie HR oder Finanzen, fragt ProjectForge® beim ersten Öffnen nach einem
+zweiten Faktor. Eine Authenticator-App wird im Benutzermenü unter *2. Faktor einrichten* eingerichtet, siehe
+<<two_factor_authentication>>.
+. *Eigene Einstellungen.* Sprache, Zeitzone und Datumsformat unter *Mein Zugang* im Benutzermenü prüfen, siehe
+<<my_account>>.
+. *Zurechtfinden.* Der Button *Menü* (oder kbd:[Strg+K], unter macOS kbd:[Cmd+K]) öffnet das Menü: einfach lostippen.
+Was täglich gebraucht wird, kommt in die Favoritenleiste (_Mein Menü gestalten_), siehe <<main_menu>>.
+. *Den ersten Zeitbericht buchen.* Den _Kalender_ öffnen, die gearbeitete Zeit markieren, das Strukturelement wählen,
+z. B. das eigene Projekt, und beschreiben, was getan wurde. *Zuletzt verwendet* und *Vorlagen* über dem Formular füllen aus, was
+häufig gebucht wird, siehe <<creating_and_changing_entries>> und <<templates_and_recent_entries>>. Der Strukturbaum
+zeigt, wie viel vom Budget des Projekts verbraucht ist, siehe <<consumption>>.
+. *Urlaub beantragen.* Unter _Allgemein > Urlaubseinträge_ die Tage, die genehmigende Führungskraft und die
+Vertretungen wählen, siehe <<application_for_leave>>. Die verbleibenden Tage zeigt das *Urlaubskonto*.
+. *Mit dem Team reden.* Das Adressbuch hat Telefonnummern und E-Mail-Adressen der Kolleg:innen, der Chat ihre
+Nachrichten und die Räume der Projekte, siehe <<address_book>> und <<chat>>.
+. *Unterwegs.* Die ProjectForge-App für iPhone und iPad bucht Zeitberichte, zeigt den Chat mit Push-Benachrichtigungen
+und die Adressen, siehe link:/de/features/#mobile_app[Funktionen der App].
+
+image::/uploads/screenshots/2026-TimesheetNew-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 1: |Ein neuer Zeitbericht aus dem Kalender, ausgefüllt aus einem der letzten.
+|===
+
+TIP: Etwas, das hier beschrieben ist, fehlt? Sichtbar ist nur, worauf Zugriff besteht. Wird mehr gebraucht, z. B. ein
+Projekt, auf das sich nicht buchen lässt, hilft die Administration weiter.
+
+[[tips]]
+== Tipps und Tricks
+
+Viele Funktionen von ProjectForge® sind nicht auf den ersten Blick zu sehen. Die Glühbirne neben dem Titel einer Seite (bei
+Listen hinter dem Suchfeld) [since]##9.2.21## zeigt die Tipps dieser Seite; ein Punkt markiert noch nicht gesehene. Die Links unter den Karten führen
+zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Sortieren, Spalten, Tabelle kopieren, Datumseingabe, …)
+und zu den globalen (Menü, Kostensuche), die auf jeder Seite gleich sind; eine Seite ohne eigene Tipps beginnt mit
+ihnen. Über der Glühbirne steht, wie viele Tipps es gibt und wie viele davon neu sind. Dieses Kapitel sammelt sie alle.
+
+[[tips_everywhere]]
+=== Überall
+
+* kbd:[Strg+K] (macOS: kbd:[Cmd+K]) öffnet das Menü mit einer Suche über Menü, Daten und Volltext, siehe <<main_menu>>.
+kbd:[Strg+Return] (kbd:[Cmd+Return]) führt dort die Schnellaktion der gewählten Zeile aus, z. B. einen Chat mit einer
+Person beginnen.
+* kbd:[Alt+K] (macOS: kbd:[Option+K]) öffnet die Kostensuche über jeder Seite, auch während in einem Feld getippt wird.
+* Der *Timer* in der oberen Leiste: zu Arbeitsbeginn starten, am Ende stoppen, und der neue Zeitbericht ist mit Beginn
+und Ende ausgefüllt (auf das eigene Zeitraster gerundet). Er läuft auf dem Server, lässt sich also auch in der App
+stoppen.
+
+[[tips_lists]]
+=== Listen
+
+* kbd:[N] oder kbd:[+] legt einen neuen Eintrag an; kbd:[Alt+N] (kbd:[Option+N]) geht auch in einem Feld.
+* kbd:[Umschalt]+Klick auf einen Spaltenkopf sortiert nach mehreren Spalten.
+* *Spalten* über der Tabelle: Spalten in eine andere Reihenfolge ziehen, links anheften oder ausblenden. Die Breite
+einer Spalte ändert sich an ihrem rechten Rand im Kopf. Das Layout wird je Benutzer gespeichert.
+* *Export > Tabelle kopieren* kopiert das ganze Ergebnis mit den angezeigten Spalten, bereit zum Einfügen in Excel oder
+Numbers.
+* Im Auswahlmodus (<<multi_selection_and_mass_update>>) wählt kbd:[Strg+A] (kbd:[Cmd+A]) das ganze Ergebnis aus, nicht
+nur die angezeigte Seite. Die Pfeiltasten mit kbd:[Umschalt] und kbd:[Leertaste] wählen per Tastatur.
+* In einem geöffneten Filter übernimmt kbd:[Strg+Return] (kbd:[Cmd+Return]) ihn, egal welches Feld den Fokus hat.
+* Zurück aus einem Eintrag, kehrt die Liste auf die Seite und Zeile zurück, auf der sie verlassen wurde.
+
+[[tips_forms]]
+=== Formulare
+
+* kbd:[Return] speichert das Formular; in einem mehrzeiligen Feld ist es kbd:[Strg+Return] (kbd:[Cmd+Return]).
+* Datumsangaben dürfen kurz sein: `9.8.26`, `090826` oder `2026-08-09`. kbd:[↑] und kbd:[↓] verschieben das Datum um
+einen Tag.
+* Uhrzeiten gehen ohne Doppelpunkt: `9` ist 09:00, `930` ist 09:30, `1430` ist 14:30.
+* Einfach auf einem Auswahlfeld lostippen: Es öffnet sich mit der Suche nach dem Getippten.
+* Einträge eines Mehrfachauswahlfelds (z. B. Gruppenmitglieder) lassen sich per Klick oder durch Überstreichen
+auswählen und dann in ein anderes Feld derselben Art ziehen oder mit kbd:[Strg+C] kopieren und mit kbd:[Strg+V]
+einfügen (macOS: kbd:[Cmd]), auch in einem anderen Tab. kbd:[Strg+Z] (kbd:[Cmd+Z]) macht eine Änderung des Felds
+rückgängig.
+* Der Smiley neben einem Benutzerfeld wählt mit einem Klick sich selbst aus.
+* Dateien lassen sich an beliebiger Stelle in die Anhänge ziehen. Mehrere ausgewählte Dateien werden als ein ZIP
+heruntergeladen, eine Datei kann mit einem Passwort verschlüsselt werden, und die Vorschau blättert mit den Pfeiltasten
+durch die Dateien.
+
+[[tips_calendar_and_time_sheets]]
+=== Kalender und Zeitberichte
+
+* Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.
+* *Wer ist verfügbar?* (Symbol mit der Person) zeigt Urlaub und Verfügbarkeit gewählter Kolleg:innen für die nächsten
+Wochen.
+* Auf Telefon oder Tablet zeigt das ⓘ in der Ecke eines Termins seine Details, ohne ihn zu öffnen.
+* Ein Kalender-Favorit lässt sich mit der aktuellen Auswahl der Kalender überschreiben oder direkt umbenennen.
+* Wird im Zeitbericht der Beginn verschoben, wandert das Ende mit, die Dauer bleibt. Ein Ende vor oder gleich dem Beginn
+zählt als nächster Tag: 22:00–01:30 geht über Mitternacht.
+* *Zuletzt verwendet* öffnet die letzten eigenen Zeitberichte als Tabelle zum Suchen und Sortieren, mit dem Verbrauch
+jedes Strukturelements, siehe <<templates_and_recent_entries>>.
+* Ein Klick auf ein übergeordnetes Element im Pfad des Strukturelements ersetzt das ausgewählte durch dieses.
+* Der Strukturbaum funktioniert wie ein Datei-Explorer: kbd:[↑] und kbd:[↓] bewegen, kbd:[→] und kbd:[←] öffnen und
+schließen, kbd:[Return] wählt aus. Ein Klick auf das Symbol oder den Titel öffnet oder schließt ein Element, ein Klick
+an anderer Stelle der Zeile wählt es aus.
+
+[[tips_leave]]
+=== Urlaub
+
+* Das Diagramm im Urlaubsformular zeigt den Urlaub der Vertretungen im selben Zeitraum, so fallen Tage ohne Vertretung
+schon beim Eintippen auf.
+* Der *Team-Urlaubskalender* (Schaltfläche über der Urlaubsliste) zeigt den Urlaub gewählter Kolleg:innen und Gruppen
+je Quartal, Jahr oder beliebigem Zeitraum, mit Verfügbarkeit und als Excel-Arbeitsmappe. Der Zeitraum ist Teil der
+Adresse der Seite, ein Lesezeichen öffnet also dieselbe Ansicht.
+
+[[tips_address_book_and_chat]]
+=== Adressbuch, Chat und Datentransfer
+
+* *Daten einlesen (Text/VCard)* im Adressformular: eine E-Mail-Signatur einfügen oder eine vCard ablegen. Die erkannten
+Felder werden einzeln angeboten und lassen sich einem anderen Telefon-, E-Mail- oder Adressblock zuordnen.
+* Während eine neue Adresse erfasst wird, erscheinen über dem Formular Adressen mit gleichem Namen und Vornamen.
+* Über der Adressliste lässt sich eine VCF-Datei importieren; jeder Eintrag wird Feld für Feld mit einer schon
+gespeicherten Adresse verglichen. *Meine Visitenkarten* zeigt die Adressen der eigenen Visitenkarten.
+* Im Chat beginnt kbd:[Umschalt+Return] eine neue Zeile. Drei Backticks (```) beginnen einen Code-Block, und
+eingefügtes Markdown wird zu Formatierung. Eine noch nicht gesendete Nachricht bleibt je Unterhaltung und Thread erhalten
+(auf diesem Gerät). In der Bildansicht blättern kbd:[←] und kbd:[→] durch die Bilder.
+* Jeder Datentransferbereich ist zugleich ein Chatraum; in einer persönlichen Box beginnt die Chat-Schaltfläche eine
+direkte Unterhaltung mit der Besitzerin oder dem Besitzer.
+
+[[tips_finance]]
+=== Aufträge und Rechnungen
+
+* Der Rechner neben der Nettosumme einer Auftragsposition summiert Tagessatz × Personentage je Rolle und übernimmt die
+Summe.
+* Die Kopier-Schaltfläche neben einem Kostenträger kopiert ihn nur als Ziffern, ohne Punkte, wie andere
+Buchhaltungssysteme ihn erwarten.
+* Ein Klick irgendwo auf die Statistikzeile über der Rechnungsliste vergleicht die Zahlen mit dem Vorjahr.
+
+[[tips_my_account]]
+=== Mein Zugang
+
+* Die Info-Schaltfläche eines Zugangstokens zeigt, welche Clients ihn benutzt haben (IP, letzter Zugriff), um einen
+Missbrauch zu erkennen, und für den REST-Client einen QR-Code zum Einrichten einer App.
+* Jede verbundene ProjectForge-App ist aufgeführt und lässt sich einzeln abmelden, z. B. bei einem verlorenen Telefon.
 
 [[common_concepts]]
 == Grundlegende Konzepte
@@ -211,6 +358,19 @@ Listen mit Exportfunktion bieten in der Werkzeugleiste ein Menü *Export*. *Exce
 aktuell gefilterte Liste. Manche Listen bieten weitere Exporte, z. B. die Kostzuweisungen von Rechnungen,
 den Forecast des Auftragsbuchs oder ein PDF der Zeitberichte.
 
+[[chart_dashboards]]
+=== Diagramm-Dashboards
+
+Seiten mit mehreren Diagrammen (Rechnungen, Forecast und Deckungsbeitrag des Auftragsbuchs,
+Liquiditätsvorschau, persönliche Statistik) zeigen sie als Kacheln. Über *Anordnen* lässt sich das Layout
+ändern: Eine Kachel wird an ihrem orangefarbenen Griff an eine beliebige Stelle des Rasters gezogen
+[since]##9.2.19## (Lücken sind erlaubt, Kacheln im Weg weichen aus) und am rechten Rand, am unteren Rand
+oder an der Ecke rechts unten in der Größe geändert. Das Menü einer Kachel bietet feste Breiten und Höhen,
+tauscht die Kachel mit ihrer Nachbarin und blendet sie aus; ausgeblendete Kacheln kommen über die
+Schaltfläche in der Werkzeugleiste zurück. *Anordnung zurücksetzen* stellt die Voreinstellung wieder her.
+Das Layout wird für den Benutzer gespeichert und gilt auf allen Geräten; auf einem schmalen Bildschirm
+stehen die Kacheln untereinander.
+
 [[auto_completion]]
 === Autovervollständigung
 
@@ -283,6 +443,31 @@ Hier befinden sich auch die persönlichen *Schlüssel* (Authentifizierungs-Token
 für CardDAV und für REST-Clients. Jeder Schlüssel lässt sich erneuern: Alle URLs und Clients mit dem alten
 Schlüssel funktionieren dann sofort nicht mehr. Genau das ist gewünscht, wenn eine Abonnement-URL in
 falsche Hände geraten ist.
+
+[[api_keys]]
+==== API-Schlüssel [since]##9.2.19##
+
+Skripte und andere Anwendungen greifen über die API (`/api/v1`) mit einem *API-Schlüssel* auf ProjectForge®
+zu. Angelegt wird er unter *Mein Zugang* -> *API-Schlüssel*:
+
+* *Name*: wofür der Schlüssel verwendet wird, z. B. der Name des Skripts.
+* *Gültig bis*: der letzte Tag, an dem der Schlüssel funktioniert; höchstens ein Jahr im Voraus (von der
+Administration festgelegt).
+* *Berechtigungen*: was der Schlüssel darf. Ein Schlüssel hat nie mehr Rechte als sein Benutzer: Fällt ein Recht
+weg, schrumpfen seine Berechtigungen mit, und wird der Zugang deaktiviert, ist der Schlüssel sofort unwirksam.
+* *Erlaubte IP-Adressen* (optional): kommaseparierte IP-Adressen oder Netze, z. B. `192.168.1.5, 10.0.0.0/8`.
+Anfragen von anderen Adressen werden abgelehnt.
+
+Zum Anlegen ist ein zweiter Faktor nötig. Der Schlüssel wird nur einmal angezeigt: Er muss sofort kopiert werden und
+lässt sich später nicht mehr anzeigen. Wer den Schlüssel hat, hat dessen Zugriff, ohne Passwort und zweiten Faktor.
+Schlüssel daher geheim halten und nicht mehr benötigte widerrufen. Eine Passwortänderung lässt die Schlüssel gültig:
+Ein möglicherweise kompromittierter Schlüssel muss eigens widerrufen werden. Pro Benutzer sind höchstens 20 Schlüssel
+möglich. Ein Client sendet den Schlüssel in einem Header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
 
 [[calendar]]
 == Kalender
@@ -379,7 +564,7 @@ image::/uploads/userguide/PF-TeamCal-Access.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 1: |Der Zugriff auf jeden Kalender lässt sich für Gruppen und/oder Benutzer konfigurieren.
+|Abbildung 2: |Der Zugriff auf jeden Kalender lässt sich für Gruppen und/oder Benutzer konfigurieren.
 |===
 
 Ein Teamkalender kann auch den Urlaub ausgewählter Benutzer und Gruppen anzeigen (Abschnitt *Urlaub*).
@@ -422,7 +607,7 @@ image::/uploads/userguide/PF-TeamCal-ical.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 2: |Beispiel für abonnierte Kalender von ProjectForge im Kalender von Apple.
+|Abbildung 3: |Beispiel für abonnierte Kalender von ProjectForge im Kalender von Apple.
 |===
 
 [[subscribing_external_calendars]]
@@ -545,6 +730,104 @@ Spalten sind erforderlich:
 
 Zeilen mit unbekannter Personalnummer werden als fehlerhaft markiert und übersprungen.
 
+[[lanes_and_planes]]
+=== Lanes & Planes (Reisemanagement) [since]##9.0.6##
+
+ProjectForge® überträgt die Mitarbeitenden stündlich an das Reisemanagement Lanes & Planes (L&P): Name, E-Mail,
+Personalnummer, Kreditorenkonto und die Kostenstellen und Kostenträger, auf die sie Reisekosten buchen dürfen. Die
+Übertragung ersetzt die ganze Userliste von L&P: **Ein User von L&P, der nicht mehr übertragen wird, wird dort
+deaktiviert.** Die Einstellungen stehen unter _Administration > Konfiguration_, Parameter *Lanes & Planes*; die
+technische Einrichtung beschreibt das link:/de/docs/adminguide/#lanes_and_planes[Administrationshandbuch].
+
+[[lanes_and_planes_who_is_sent]]
+==== Wer übertragen wird
+
+Alle aktiven Mitarbeitenden (_HR > Mitarbeitende_: kein Austrittsdatum in der Vergangenheit, User weder deaktiviert
+noch gelöscht) mit Vorname, Nachname und E-Mail, und je nach Einstellung:
+
+* *Nur Mitarbeitende mit Personalnummer* [since]##9.2.20##: Mitarbeitende ohne Personalnummer (z. B. Freelancer
+  oder Aushilfen) werden nicht übertragen.
+* *Nur Mitarbeitende mit Kost1* [since]##9.2.20##: Mitarbeitende ohne aktive Kost1 werden nicht übertragen.
+* *Neue Mitarbeitende nur mit Kreditorenkonto* [since]##9.2.20##: Mitarbeitende, die noch nicht in L&P sind, werden
+  nur mit Kreditorenkonto übertragen. Mitarbeitende, die schon in L&P sind (unter *E-Mails in Lanes & Planes*
+  aufgeführt), werden ohne übertragen; ihr Kreditorenkonto in L&P bleibt erhalten.
+
+Ebenfalls nicht übertragen: Mitarbeitende, deren E-Mail schon die anderer Mitarbeitender oder eines weiteren Users
+ist. Alle nicht übertragenen Mitarbeitenden stehen mit dem Grund im Log (Warnung).
+
+[[lanes_and_planes_new_employee]]
+==== Neue Mitarbeitende bekommen Zugang zu Lanes & Planes
+
+. Die Mitarbeitenden unter _HR > Mitarbeitende_ mit Eintrittsdatum, *Personalnummer*, *Kost1* und
+  *Kreditorenkonto* (DATEV-Konto für die Reisekosten) anlegen. Jedes davon ist Pflicht, wenn die Regel in den
+  Einstellungen gesetzt ist: Ohne Kreditorenkonto bekommen neue Mitarbeitende keinen Zugang zu L&P.
+. Der User braucht Vorname, Nachname und E-Mail. Die E-Mail ist der einzige Schlüssel eines Users in L&P und
+  sollte daher die endgültige sein. Tickets brauchen den Namen wie im Pass: als *Vorname* alle Vornamen wie im
+  Pass eintragen (z. B. „Anna Maria“), den Namen, mit dem die Person angesprochen wird, als *Rufname* (z. B. „Maria“). Einen Mittelnamen gibt es in
+  ProjectForge® nicht, er gehört zum Vornamen.
+. Die Kostenträger ergeben sich aus den Zeitberichtsrechten (siehe unten): den User in die Gruppen seiner Projekte
+  aufnehmen.
+. Die nächste Übertragung (spätestens eine Stunde später) legt den User in L&P mit der Standardrolle (Reisender)
+  und ohne Reisemanager an. Rollen, Reisemanager und Reiserichtliniengruppen werden in L&P vergeben.
+
+[[lanes_and_planes_leaving_employee]]
+==== Ausscheidende Mitarbeitende
+
+Mitarbeitende werden bis einschließlich zum Austrittsdatum übertragen. Danach, oder sobald der User deaktiviert ist,
+deaktiviert die nächste Übertragung den User in L&P. Wer in L&P für andere zuständig ist (Admin, Buchhaltung,
+Reisemanager anderer User), muss diese Zuständigkeiten vorher in L&P abgeben: Sonst lehnt L&P die ganze
+Übertragung ab, und kein User wird mehr aktualisiert.
+
+[[lanes_and_planes_changed_email]]
+==== Geänderte E-Mail-Adresse
+
+L&P erkennt einen User nur an der E-Mail. ProjectForge® speichert deshalb die E-Mail, die L&P kennt, je
+Mitarbeitender (Einstellung *E-Mails in Lanes & Planes*, von jeder Übertragung ergänzt) und überträgt weiter
+diese, auch wenn sich die E-Mail in ProjectForge® ändert (z. B. nach einer Heirat). Soll sich die E-Mail in L&P
+ändern:
+
+. Die E-Mail in L&P von Hand ändern.
+. Danach den Eintrag der Mitarbeitenden in *E-Mails in Lanes & Planes* ändern.
+
+In umgekehrter Reihenfolge würde L&P den User deaktivieren und neu anlegen.
+
+[[lanes_and_planes_cost_centers_and_units]]
+==== Kostenstellen und Kostenträger
+
+* *Kostenstellen* (Kost1): die *Allgemeinen Kost1* der Einstellungen, für alle User gleich.
+* *Kostenträger* (Kost2): die *Allgemeinen Kost2* der Einstellungen für alle User, dazu die Kost2, auf die der User
+  Zeitberichte buchen darf (die Gruppen des Users haben das Recht, eigene Zeitberichte auf das Strukturelement zu
+  buchen, das bebuchbar ist und die Kost2 hat), eingeschränkt auf die *Muster der bebuchbaren Kost2* (z. B. nur
+  die Kost2-Arten für Reisekosten). Ein neues Projekt eines Users kommt so ohne weiteres Zutun in L&P an.
+* Nummern werden ohne Punkte übertragen (für den DATEV-Export von L&P). Der Name einer Kost2 besteht aus Nummer,
+  Projekt und Kost2-Art.
+* L&P erlaubt einen Namen nur einmal (auch gelöschte Einträge zählen). Eine Kostenstelle oder ein Kostenträger, der
+  in L&P von Hand angelegt wird, muss deshalb mit seinem genauen Namen (vorne die Nummer ohne Punkte) unter
+  *Bestehende Namen in Lanes & Planes* eingetragen werden: ProjectForge® überträgt ihn dann mit diesem Namen. Die
+  Namen aus dem User-Export (CSV) von L&P übernehmen, nicht von der Webseite kopieren, die doppelte Leerzeichen
+  verschluckt.
+* In L&P nicht „Allen Nutzern zuordnen“ verwenden: Die nächste Übertragung macht es rückgängig.
+
+[[lanes_and_planes_kept]]
+==== In Lanes & Planes gepflegt
+
+ProjectForge® überträgt nicht und ändert daher nicht: Rollen, Reisemanager, Reiserichtliniengruppen,
+Vertretungen, das Firmen-Kreditorenkonto, Mittelnamen und Kürzel. Ein Mittelname in L&P steht hinter dem Vornamen
+aus ProjectForge®: Enthält der Vorname in ProjectForge® ihn schon (z. B. „Max Peter“), den Mittelnamen in L&P
+entfernen und dort den ganzen Vornamen eintragen.
+
+Das Kreditorenkonto wird in ProjectForge® gepflegt (_HR > Mitarbeitende_, Feld *Kreditorenkonto*) und überschreibt
+das in L&P: für alle Mitarbeitenden eintragen und dort ändern, nicht in L&P. Eine in ProjectForge® entfernte
+Personalnummer oder ein entferntes Kreditorenkonto bleibt in L&P stehen und muss dort von Hand entfernt werden.
+
+[[lanes_and_planes_additional_users]]
+==== User, die keine Mitarbeitenden sind
+
+User von L&P, die keine Mitarbeitenden sind (z. B. eine externe Buchhaltung), werden unter *Weitere User (keine
+Mitarbeitenden)* eingetragen, sonst würde die Übertragung sie deaktivieren. Sie werden nur mit Name und E-Mail
+übertragen. Der Service-Admin von L&P und die Gastprofile werden von der Übertragung nicht berührt und nicht
+eingetragen.
+
 [[address_book]]
 == Adressbuch
 
@@ -555,6 +838,15 @@ Adressen sind in Adressbüchern organisiert (_Allgemein > Adressbücher_). Jedes
 Eigentümer und kann mit Benutzern und Gruppen geteilt werden, mit *Vollzugriff* (Lese- und Schreibzugriff
 auf alle Adressen dieses Adressbuchs) oder *Nur lesend*. Eine Adresse kann zu mehreren Adressbüchern
 gehören. Adressen ohne Adressbuch gehören zum globalen Adressbuch.
+
+[[social_media_profiles]]
+=== Social-Media-Profile
+
+Eine Adresse kann beliebig viele Social-Media-Profile haben (Abschnitt *Social Media* der Bearbeitungsseite): Netzwerk wählen (LinkedIn, XING, Instagram, Facebook, X, Mastodon, Bluesky, GitHub, YouTube, TikTok
+oder Sonstiges) und die URL des Profils oder nur den Benutzernamen eingeben, z. B. `jane-doe` für LinkedIn oder
+`@jane@mastodon.social` für Mastodon. Die Ansicht der Adresse zeigt jedes Profil als Link, und die Suche findet eine
+Adresse über ihre Profile. Die Profile sind Teil des vCard-Exports und von CardDAV (Apple Kontakte zeigt sie an)
+sowie des Excel-Exports.
 
 [[reverse_search_of_phone_numbers]]
 === Rückwärtssuche von Telefonnummern
@@ -644,17 +936,18 @@ image::/uploads/screenshots/2026-ChatList-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 3: |Die Chat-Seite mit den Direktnachrichten, den Chaträumen und ihren ungelesenen Nachrichten.
+|Abbildung 4: |Die Chat-Seite mit den Direktnachrichten, den Chaträumen und ihren ungelesenen Nachrichten.
 |===
 
 [[chat_rooms]]
 === Chaträume
 
 Chaträume kann jede und jeder anlegen (*Neuer Chatraum*) und die Teilnehmenden wählen: Benutzer und Gruppen.
-Die Gruppenmitgliedschaft wird beim Zugriff geprüft – wer später in eine Gruppe kommt, ist sofort dabei, wer
-sie verlässt, ist draußen. Besitzer und Moderatoren eines Raums bearbeiten oder löschen ihn, blenden
-Nachrichten anderer mit einer Begründung aus (z. B. themenfremd oder vertraulich) und sehen die Historie
-bearbeiteter Nachrichten.
+
+* *Gruppen:* die Mitgliedschaft wird beim Zugriff geprüft – wer später in eine Gruppe kommt, ist sofort dabei, wer sie
+  verlässt, ist draußen.
+* *Besitzer und Moderatoren:* bearbeiten oder löschen den Raum, blenden Nachrichten anderer mit einer Begründung aus
+  (z. B. themenfremd oder vertraulich) und sehen die Historie bearbeiteter Nachrichten.
 
 Dateien eines Raums liegen in seinem Datentransfer-Bereich „Chat: …“ und bleiben so lange, wie der Raum es
 festlegt (*Dateien verfügbar*, standardmäßig 30 Tage); danach werden sie gelöscht.
@@ -665,7 +958,7 @@ image::/uploads/screenshots/2026-ChatRoom-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 4: |Ein Projektraum mit Code-Block, Bild, Reaktionen und einem Thread.
+|Abbildung 5: |Ein Projektraum mit Code-Block, Bild, Reaktionen und einem Thread.
 |===
 
 [[chat_direct_messages]]
@@ -673,7 +966,7 @@ image::/uploads/screenshots/2026-ChatRoom-de.png[Bild]
 
 Eine Direktnachricht (*Direktnachricht*) geht an eine Person: Angeschrieben werden kann jede, die in der
 Benutzerauswahl erscheint. Pro Paar gibt es ein Gespräch. Unter der eigenen letzten Nachricht zeigt ein kleiner
-Avatar, dass die Gegenseite sie gelesen hat (siehe Abbildung 6). Dateien einer Direktnachricht landen in der
+Avatar, dass die Gegenseite sie gelesen hat (siehe Abbildung 7). Dateien einer Direktnachricht landen in der
 persönlichen Box der Empfängerin oder des Empfängers im Datentransfer.
 
 [[chat_writing_messages]]
@@ -704,7 +997,7 @@ image::/uploads/screenshots/2026-ChatThread-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 5: |Ein geöffneter Thread neben dem Gespräch des Raums.
+|Abbildung 6: |Ein geöffneter Thread neben dem Gespräch des Raums.
 |===
 
 [[chat_unread_messages_and_notifications]]
@@ -720,16 +1013,21 @@ image::/uploads/screenshots/2026-ChatThread-de.png[Bild]
 [[chat_report_block]]
 === Melden und Blockieren
 
-Im Menü einer Nachricht von anderen (Nachricht anklicken, dann erscheinen die Aktionen) schickt *Melden* die Nachricht
-mit einem optionalen Grund an die Administratoren. Sie erhalten den Text der Nachricht (die ersten 500 Zeichen), wer
-gemeldet hat und von wem die Nachricht ist, und können das Konto des Autors deaktivieren; das Gespräch können sie nicht
-öffnen. Beim Melden lässt sich der Autor gleich blockieren.
+*Melden:* im Menü einer Nachricht von anderen (Nachricht anklicken, dann erscheinen die Aktionen) schickt *Melden* die
+Nachricht mit einem optionalen Grund an die Administratoren.
 
-*Nutzer blockieren* (Menü des Autors oder die Schaltfläche im Kopf einer Direktnachricht) beendet die
-Direktnachrichten mit diesem Nutzer: Keiner von beiden kann im Gespräch schreiben, es bleibt lesbar. In Räumen werden die
-Nachrichten eines blockierten Nutzers eingeklappt angezeigt (*Anzeigen* öffnet eine), und von ihm kommen keine
-Benachrichtigungen, Erwähnungen oder Suchtreffer mehr. Der blockierte Nutzer erfährt davon nichts. *Blockierung
-aufheben* entfernt die Sperre, auch in der Liste *Blockierte Nutzer* neben den Toneinstellungen des Chats.
+* Sie erhalten den Text der Nachricht (die ersten 500 Zeichen), wer gemeldet hat und von wem die Nachricht ist.
+* Sie können das Konto des Autors deaktivieren; das Gespräch können sie nicht öffnen.
+* Beim Melden lässt sich der Autor gleich blockieren.
+
+*Nutzer blockieren* (Menü des Autors oder die Schaltfläche im Kopf einer Direktnachricht):
+
+* *Direktnachrichten:* sie enden; keiner von beiden kann im Gespräch schreiben, es bleibt lesbar.
+* *Räume:* die Nachrichten eines blockierten Nutzers werden eingeklappt angezeigt (*Anzeigen* öffnet eine), und von ihm
+  kommen keine Benachrichtigungen, Erwähnungen oder Suchtreffer mehr.
+* Der blockierte Nutzer erfährt davon nichts.
+* *Blockierung aufheben* entfernt die Sperre, auch in der Liste *Blockierte Nutzer* neben den Toneinstellungen des
+  Chats.
 
 [[chat_search]]
 === Suche
@@ -763,14 +1061,14 @@ image::/uploads/screenshots/2026-ChatSecretOffer-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 6: |Der Empfänger bekommt in der Direktnachricht ein vertrauliches Gespräch angeboten.
+|Abbildung 7: |Der Empfänger bekommt in der Direktnachricht ein vertrauliches Gespräch angeboten.
 |===
 
 image::/uploads/screenshots/2026-ChatSecretDialog-de.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 7: |Ein vertrauliches Gespräch mit seinem Fingerabdruck; die erste Nachricht ist gelesen.
+|Abbildung 8: |Ein vertrauliches Gespräch mit seinem Fingerabdruck; die erste Nachricht ist gelesen.
 |===
 
 Beide Seiten müssen online sein. Das Gespräch endet außerdem nach 10 Minuten ohne Nachricht, spätestens nach
@@ -782,13 +1080,18 @@ Wovor es schützt: vor Datenbank-Backups, Logdateien, dem Chatverlauf und Admini
 keines davon enthält je den Text. Bildschirm und Zwischenablage der Beteiligten sind nicht geschützt. Der
 Browser braucht eine sichere Verbindung (https).
 
-Technisch erzeugt jeder Browser für das Gespräch ein Schlüsselpaar (WebCrypto, ECDH P-256); der private
-Schlüssel lässt sich nicht exportieren und liegt nur im Speicher der Seite. Der gemeinsame Schlüssel wird aus
-beiden abgeleitet (HKDF-SHA-256) und verschlüsselt jede Nachricht mit AES-GCM (256 Bit) und einem frischen
-Initialisierungsvektor; Gespräch, Absender und ein Zähler sind in jede Nachricht eingebunden, sodass sich eine
-Nachricht weder unbemerkt wiederholen noch umsortieren lässt. Der Server sieht nur die öffentlichen Schlüssel
-und den Chiffretext, hält sie im Speicher und löscht sie beim Abholen. Der Fingerabdruck umfasst beide
-öffentlichen Schlüssel – sein Vergleich deckt einen Server auf, der eigene Schlüssel dazwischengeschoben hat.
+Technisch:
+
+* *Schlüssel:* jeder Browser erzeugt für das Gespräch ein Schlüsselpaar (WebCrypto, ECDH P-256); der private Schlüssel
+  lässt sich nicht exportieren und liegt nur im Speicher der Seite.
+* *Verschlüsselung:* der gemeinsame Schlüssel wird aus beiden abgeleitet (HKDF-SHA-256) und verschlüsselt jede
+  Nachricht mit AES-GCM (256 Bit) und einem frischen Initialisierungsvektor.
+* *Wiederholung:* Gespräch, Absender und ein Zähler sind in jede Nachricht eingebunden, sodass sich eine Nachricht
+  weder unbemerkt wiederholen noch umsortieren lässt.
+* *Server:* er sieht nur die öffentlichen Schlüssel und den Chiffretext, hält sie im Speicher und löscht sie beim
+  Abholen.
+* *Fingerabdruck:* er umfasst beide öffentlichen Schlüssel – sein Vergleich deckt einen Server auf, der eigene
+  Schlüssel dazwischengeschoben hat.
 
 [[chat_privacy]]
 === Wer mitliest
@@ -805,12 +1108,15 @@ Der Begriff 'Strukturelement' wird allgemein verwendet und steht für Kunden, Pr
 Arbeitspakete usw. Strukturelemente sind hierarchisch im *Strukturbaum* organisiert (_Projektmanagement >
 Strukturbaum_). Zugriffsrechte können von Strukturelementen abhängen (und werden, falls so konfiguriert,
 von übergeordneten Strukturelementen abgeleitet). Zeitberichte werden immer auf Strukturelemente gebucht.
+Neue Strukturelemente mit Gruppen und Zugriffsrechten sowie Kunden und Projekte werden am besten mit den
+Assistenten angelegt, siehe <<structure_element_wizards>>; zu Gruppen und Zugriffsrechten siehe
+<<users_groups_and_access_rights>>.
 
 image::/uploads/userguide/TaskTree.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 8: |Hierarchie der Strukturelemente in ProjectForge®
+|Abbildung 9: |Hierarchie der Strukturelemente in ProjectForge®
 |===
 
 Die folgende Tabelle beschreibt die Felder von Strukturelementen:
@@ -938,13 +1244,14 @@ Kosten (siehe unten).
 [[shared_cost_element]]
 ==== Strukturelement mit geteilten Kosten
 
-Zeitberichte desselben Benutzers dürfen sich zeitlich überschneiden, wenn mindestens einer der beiden auf
-ein Strukturelement mit geteilten Kosten gebucht ist und beide nicht zum selben Projekt gehören. Ein
-Zeitbericht gilt als auf geteilte Kosten gebucht, wenn bei seinem Kost2 *Geteilte Kosten* auf Ja steht.
-Lässt der Kost2 das Feld leer (*Wie Strukturelement*) oder gibt es keinen Kost2, entscheidet die Checkbox
-*Strukturelement mit geteilten Kosten* des Strukturelements (oder eines übergeordneten Elements). Ein auf
-Nein gesetzter Kost2 hat Vorrang: Seine Zeitberichte zählen nicht als geteilt, auch nicht auf einem
-Strukturelement mit geteilten Kosten.
+Zeitberichte desselben Benutzers dürfen sich zeitlich überschneiden, wenn mindestens einer der beiden auf ein
+Strukturelement mit geteilten Kosten gebucht ist und beide nicht zum selben Projekt gehören. Ob ein Zeitbericht auf
+geteilte Kosten gebucht ist:
+
+* *Kost2 mit _Geteilte Kosten_ auf Ja:* geteilt.
+* *Kost2 auf Nein:* nicht geteilt, auch nicht auf einem Strukturelement mit geteilten Kosten. Er hat Vorrang.
+* *Kost2 leer (_Wie Strukturelement_) oder kein Kost2:* es entscheidet die Checkbox *Strukturelement mit geteilten
+  Kosten* des Strukturelements (oder eines übergeordneten Elements).
 
 Niemals erlaubt, ob geteilt oder nicht, sind Überschneidungen:
 
@@ -962,6 +1269,225 @@ Projekts (z. B. Abrechnung und Projektexporte) zählt jeder Zeitbericht mit sein
 Ist ein Strukturelement geschützt, lassen sich weiterhin Felder ändern, die keine finanziellen Parameter
 betreffen (etwa Beschreibung und Ort, nicht aber Zeiten oder Kostenträger). Tippfehler usw. in
 Zeitberichten lassen sich also korrigieren.
+
+[[users_groups_and_access_rights]]
+== Benutzer:innen, Gruppen und Zugriffsrechte
+
+Wer in ProjectForge® was darf, wird auf drei Ebenen festgelegt, alle von Administrator:innen gepflegt (Menü
+_Administration_):
+
+. *Gruppen*: Benutzer:innen sind Mitglieder von Gruppen. Einige _Systemgruppen_ (PF_…) schalten ganze Bereiche
+frei, etwa Finanzen oder Personal, siehe <<system_groups>>. Alle anderen Gruppen sind eigene, z. B. das Team
+eines Projekts.
+. *Benutzerrechte*: Innerhalb der Bereiche ihrer Systemgruppen erhalten Benutzer:innen einzelne Rechte wie
+_Debitorenrechnungen: Nur lesend_ oder _Auftragsbuch: Lesend und schreibend_, siehe <<user_rights>>.
+. *Zugriff auf Strukturelemente*: Gruppen erhalten Zugriff auf Strukturelemente und die darauf gebuchten
+Zeitberichte, siehe <<structure_element_access>>. Davon hängt ab, wer ein Projekt sieht und darauf buchen darf.
+
+TIP: Für einen neuen Kunden, ein neues Projekt oder Team sind die Assistenten der schnellste Weg
+(<<access_wizard>>, <<customer_wizard>>): Sie legen Strukturelement, Gruppen und Zugriffsrechte in einem Zug an
+und zeigen vorher, was sie tun werden. Spätere Änderungen erfolgen in der _Zugriffsverwaltung_.
+
+[[system_groups]]
+=== Systemgruppen
+
+Die Systemgruppen legt ProjectForge® selbst an; ihre Namen lassen sich nicht ändern. Benutzer:innen werden ihnen
+unter _Administration > Benutzer:innen_ (Reiter _Rechte_, Feld _Assoziierte Gruppen_) oder _Administration > Gruppen_ zugeordnet.
+
+[cols="1,4",options="header"]
+|===
+|Gruppe |Gedacht für
+
+|PF_Admin |Systemadministration: Benutzer:innen, Gruppen, Zugriffsverwaltung, Konfiguration und Systemaufgaben.
+Administrator:innen haben vollen Zugriff auf alle Strukturelemente, aber nicht auf Finanzen, Auftragsbuch oder
+Gehälter (dafür brauchen sie die anderen Gruppen und Rechte).
+
+|PF_Finance |Buchhaltung: Kunden, Projekte, Kostenträger, Rechnungen, Konten, Auftragsbuch, DATEV-Import. Nur
+sie dürfen einen Auftrag als vollständig fakturiert markieren.
+
+|PF_Controlling |Controlling: Lesezugriff auf die meisten Bereiche von Finanzen und Organisation, auch auf
+Projekte und Auftragsbuch. Wie PF_Finance dürfen sie Scripte schreiben und ausführen.
+
+|PF_HR |Personal: Mitarbeiter:innen, Gehälter und Urlaub.
+
+|PF_Organization |Organisation: Posteingang und Postausgang, Verträge, Besucherbuch, Adressbuch sowie
+(standardmäßig nur lesend) Teile der Finanzen.
+
+|PF_ProjectManager |Projektmanagement: Auftragsbuch, Gantt-Diagramme und Ressourcenplanung der Projekte, in deren
+Projektmanagergruppe sie sind (<<project_manager_group>>), Lesezugriff auf Kunden und Projekte.
+
+|PF_ProjectAssistant |Projektassistenz: wie das Projektmanagement, aber mit weniger Rechten im Auftragsbuch.
+
+|PF_Marketing |Marketing: darf alle Adressen nach Excel exportieren.
+|===
+
+Benutzer:innen können in mehreren Systemgruppen sein. Normale Teammitglieder sind in keiner: Sie buchen
+Zeitberichte und planen ihren Urlaub mit dem Zugriff ihrer Projektgruppen.
+
+[[user_rights]]
+=== Benutzerrechte
+
+Die Benutzerrechte werden auf der Bearbeitungsseite der Benutzer:in (_Administration > Benutzer:innen_) im Reiter
+_Rechte_ unter den assoziierten Gruppen gesetzt. Angezeigt werden nur die Rechte, die die Gruppen der
+Benutzer:in freischalten: z. B. _Debitorenrechnungen_ nur für Mitglieder von PF_Finance, PF_Organization oder PF_Controlling, _Mitarbeiter:in_ nur für
+PF_HR. Nach einer Änderung der Gruppen passt sich die Liste sofort an; ohne passende Gruppe steht dort „Mit den
+zugeordneten Gruppen ist kein Recht konfigurierbar."
+
+Die meisten Rechte haben die Werte _Nein_, _Nur lesend_ oder _Lesend und schreibend_, einige nur _Ja_/_Nein_
+(z. B. _Datev-Import_). _Teilweise lesend und schreibend_ (Auftragsbuch) erlaubt das Schreiben nur der Aufträge
+der eigenen Projekte. Nicht jeder Wert steht jeder Gruppe zur Verfügung: Das Controlling erhält z. B. höchstens
+Lesezugriff, das Projektmanagement sieht Kunden und Projekte nur lesend.
+
+image::/uploads/screenshots/2026-UserRights-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 10: |Gruppen und Rechte einer Benutzer:in; die Liste der Rechte folgt den zugeordneten Gruppen.
+|===
+
+[[structure_element_access]]
+=== Zugriff auf Strukturelemente
+
+Unter _Administration > Zugriffsverwaltung_ erhält eine Gruppe Zugriff auf ein Strukturelement (siehe
+<<structure_elements_in_projectforge_former_tasks>>). Jeder Eintrag hat vier Zugriffsarten, jede mit den
+Operationen _Lesen_, _Anlegen_, _Ändern_ und _Löschen_:
+
+[cols="1,4",options="header"]
+|===
+|Zugriffsart |Gilt für
+
+|Zugriffsverwaltung |Die Zugriffseinträge des Strukturelements selbst: wer sie lesen und ändern darf.
+
+|Strukturelemente |Das Strukturelement und seine Unterelemente (Lesen heißt: im Strukturbaum sichtbar).
+
+|Zeitberichte |Die Zeitberichte anderer Benutzer:innen auf dem Strukturelement.
+
+|Eigene Zeitberichte |Die eigenen Zeitberichte der Mitglieder der Gruppe.
+|===
+
+Die _Zugriffsschablonen_ setzen alle vier Arten auf einmal:
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Schablone |Zugriffsverwaltung |Strukturelemente |Zeitberichte |Eigene Zeitberichte
+|Gast |– |lesen |– |–
+|Mitarbeiter:in |lesen |alle |lesen |alle
+|Projektmanagement |lesen |alle |alle |alle
+|Administrator:in |alle |alle |alle |alle
+|Leeren |– |– |– |–
+|===
+
+*Rekursiv* (Standard) bedeutet, dass der Eintrag auch für alle Unterelemente gilt. Ohne eigenen Eintrag gilt
+für ein Strukturelement der nächste rekursive Eintrag seiner übergeordneten Elemente. Beispiel: Die Gruppe „ACME
+web portal team" mit der Schablone _Mitarbeiter:in_, rekursiv auf „ACME web portal", darf auf jedes Arbeitspaket
+darunter buchen, sieht aber nichts von anderen Projekten.
+
+Die Liste der _Zugriffsverwaltung_ zeigt die Rechte jedes Eintrags als kompakte Zeile von Symbolen; _Aufklappen_
+zeigt die vollständige Matrix. Gefiltert auf ein Strukturelement (das macht der Link _Zugriffsrechte_ auf seiner
+Bearbeitungsseite), ergänzen die Optionen _vererbt_, _Strukturoberelemente_ und _Strukturunterelemente_ die
+Einträge, die von oben gelten oder darunter definiert sind; _Benutzer:in_ zeigt die Einträge aller Gruppen
+einer Benutzer:in. Der Filter _Analyse / Auffälligkeiten_ beschränkt die Liste auf vermutlich fehlerhafte
+Einträge, jeder mit Begründung: zu weitreichende Rechte auf einem Oberelement (seine anderen Unterelemente
+werden sichtbar), eine Gruppe über nicht zusammenhängende Zweige oder eine fremde Gruppe im Baum eines
+Projekts. Administrator:innen sehen alle Einträge, andere Benutzer:innen die Einträge ihrer Gruppen; ändern
+lassen sie sich nur mit Schreibzugriff der Art _Zugriffsverwaltung_ auf dem Strukturelement.
+
+image::/uploads/screenshots/2026-AccessEdit-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 11: |Ein Zugriffseintrag mit den Zugriffsschablonen und der Matrix aus Zugriffsarten und Operationen.
+|===
+
+[[project_manager_group]]
+=== Projektmanagergruppe und Ansprechpartner:innen
+
+Auf der Bearbeitungsseite eines Projekts nennt das Feld _Projektmanagergruppe_ die Gruppe, deren Mitglieder das
+Projekt leiten. Sind sie auch in PF_ProjectManager oder PF_ProjectAssistant, sehen sie seine Aufträge im
+Auftragsbuch (mit dem Recht _Auftragsbuch_ mindestens auf _Teilweise lesend und schreibend_), sein
+Gantt-Diagramm und seine Ressourcenplanung. Auch die Ansprechpartner:innen des Projekts sehen seine Aufträge.
+Der <<customer_wizard>> macht die Gruppe der Teammanager:innen zur Projektmanagergruppe.
+
+[[structure_element_wizards]]
+=== Assistenten für Strukturelemente, Kunden und Projekte
+
+Statt Strukturelemente, Gruppen und Zugriffsrechte einzeln anzulegen, erledigen zwei Assistenten das in einem
+Zug. Beide zeigen vor dem Speichern eine Vorschau jedes Zugriffsrechts, und beide schlagen die Namen neuer
+Gruppen nach der Namenskonvention der Konfiguration vor (_Administration > Konfiguration_, siehe
+link:/de/docs/adminguide/#group_nomenclature[Administrationshandbuch]).
+
+[cols="1,2,2",options="header"]
+|===
+| |Zugriffsassistent |Kundenassistent
+|Für |Administrator:innen (PF_Admin) |alle, die Kunden oder Projekte und Strukturelemente anlegen dürfen
+|Legt an |Strukturelement (oder verwendet eines), Gruppen, Zugriffsrechte |Kunde und/oder Projekt, ihre
+Strukturelemente, Gruppen, Zugriffsrechte, Projektmanagergruppe
+|Gedacht für |Teams, interne Projekte, jedes Element ohne Kunden |Kunden und ihre Projekte
+|===
+
+[[access_wizard]]
+==== Zugriffsassistent
+
+Geöffnet wird er mit dem Button _Zugriffsassistent_ im *Strukturbaum*, in der Liste der Strukturelemente und in
+der Liste der _Zugriffsverwaltung_ oder im Menü _Mehr_ der Bearbeitungsseite eines Strukturelements (mit diesem
+Element vorbelegt). Die Seite besteht aus Karten:
+
+. *Strukturelement*: ein vorhandenes Element wählen oder mit _Strukturelement anlegen_ ein neues anlegen.
+. *Team (optional)*: die Gruppe der Teammitglieder. Sie erhält die Schablone _Mitarbeiter:in_: Die Mitglieder
+dürfen Unterelemente anlegen und ändern und ihre Zeitberichte buchen.
+. *Teammanager:in (optional)*: erhält die Schablone _Projektmanagement_ und darf auch die Zeitberichte der
+anderen ändern (vorgeschlagener Name mit der Endung `pm`).
+. *Externe (optional)*: Externe sehen die Strukturelemente und buchen und sehen nur ihre eigenen Zeitberichte
+(Endung `extern`).
+
+Für jede Gruppe eine vorhandene wählen oder mit _Gruppe anlegen_ eine neue anlegen (Name und Mitglieder). Die
+Tabelle *Was der Assistent einrichten würde* zeigt jedes Element des Pfads mit dem Recht, das jede Gruppe darauf
+erhielte: Das gewählte Element erhält die Schablone der Rolle, rekursiv; jedes übergeordnete Element bis zur
+Wurzel nur Lesezugriff auf die Strukturelemente (_Gast_, nicht rekursiv), damit der Pfad im Strukturbaum
+sichtbar ist, nicht aber die anderen Projekte daneben. Ein vorhandener Eintrag einer Gruppe wird auf diese Rechte
+gesetzt (in der Vorschau als geändert markiert).
+
+_Fertig stellen_ speichert alles auf einmal. Das Ergebnis (*Was der Assistent eingerichtet hat*) zählt die
+Zugriffsrechte nach neuen, geänderten und schon richtigen auf; von dort beginnt _Weiteres Element einrichten_ von
+vorn, _Zum Strukturbaum_ führt zum Baum.
+
+image::/uploads/screenshots/2026-AccessWizard-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 12: |Der Zugriffsassistent mit Strukturelement, den Gruppen von Team und Teammanager:innen und der
+Vorschau der Zugriffsrechte.
+|===
+
+[[customer_wizard]]
+==== Kundenassistent
+
+Geöffnet wird er mit dem Button _Kundenassistent_ im *Strukturbaum*, in der Liste der Strukturelemente, der
+Kunden- und der Projektliste. Die Schritte sind Reiter einer Seite; gespeichert wird erst mit dem Button unten:
+
+. *Kunde*: ein vorhandener Kunde oder ein neuer (mit den Feldern des Kundenformulars).
+. *Projekt*: ein neues Projekt (seine Nummer folgt dem Nummernkreis des Kunden, siehe
+link:/de/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Administrationshandbuch]) oder _Kein
+Projekt_ für einen neuen Kunden allein. Hier werden auch die Kost2-Arten des Projekts gewählt.
+. *Strukturelemente*: das Element des Kunden unterhalb eines gewählten übergeordneten Elements (z. B. eines
+Geschäftsbereichs oder der obersten Ebene) und das Element des Projekts unterhalb dem des Kunden. Jedes kann neu
+oder vorhanden sein; der Pfad wird als Vorschau angezeigt. Der Kasten _Wie der Aufbau gedacht ist_ erklärt die
+Idee: Das Element des Kunden ist das übergeordnete Element der Elemente all seiner Projekte.
+. *Gruppen*: Team, Teammanager:innen und Externe wie beim <<access_wizard>> (jeweils eine vorhandene Gruppe, eine
+neue mit ihren Mitgliedern oder keine Gruppe). Die Gruppe der Teammanager:innen wird zugleich die
+Projektmanagergruppe des Projekts (<<project_manager_group>>). Anders als der Zugriffsassistent ergänzt er
+vorhandene Einträge nur und nimmt keine Rechte weg.
+. *Aktion*: eine Zusammenfassung dessen, was angelegt wird, und die Vorschau der Zugriffsrechte.
+
+_Projekt einrichten_ (bzw. _Kunde anlegen_ ohne Projekt) speichert alles auf einmal und zeigt, was eingerichtet
+wurde.
+
+image::/uploads/screenshots/2026-CustomerWizard-de.png[Bild]
+
+[cols="1,4",]
+|===
+|Abbildung 13: |Der Kundenassistent: ein vorhandener Kunde, ein neues Projekt, seine Strukturelemente und Gruppen.
+|===
 
 [[time_sheets]]
 == Zeitberichte
@@ -1008,6 +1534,25 @@ Sollen Kostenträger deaktiviert werden, lässt sich ihr Status auf 'nicht aktiv
 sie werden über die Negativ- oder Positivliste des Strukturelements entfernt.
 ____
 
+[[time_sheet_statistics]]
+=== Statistik
+
+Die Liste der Zeitberichte hat eine zweite Ansicht, *Statistik* (Schaltfläche im Kopf der Liste) [since]##9.2.19##. Sie zeigt die
+Zeitberichte, die die Liste zeigt, mit demselben Filter: Wird der Filter über der Statistik geändert, folgt sie ihm.
+
+* Kennzahlen: gebuchte Stunden und Personentage, Anzahl der Zeitberichte und Personen, der Zeitraum mit dem
+Durchschnitt je Person und Tag. Mit einem Strukturelement im Filter auch sein Budget (Planstunden oder beauftragte
+Personentage) und, beim Buchungstempo der letzten vier Wochen, der Tag, an dem das Budget aufgebraucht ist.
+* Stunden je Person und je Unterelement des gefilterten Strukturelements (ohne eines: je Projekt), im Zeitverlauf
+(gestapelt nach Person), als Burn-up gegen das Budget und als Matrizen Person × Monat und Person × Unterelement.
+* Kostenarten, Tags und Orte, sofern sich die Zeitberichte darin unterscheiden.
+
+Das Symbol neben dem Verbrauchsbalken eines Strukturelements im Strukturbaum öffnet direkt seine Statistik.
+
+Ein Klick auf eine Person oder ein Unterelement nimmt sie in den Filter auf, so geht die Statistik in die Tiefe;
+wird sie aus dem Filter entfernt, geht es zurück. Wie die Liste enthält die Statistik nur Zeitberichte, die man
+sehen darf. Burn-up und Prognose erscheinen nur, wenn die Liste alle Zeitberichte des Strukturelements enthält.
+
 [[monthly_employee_report]]
 === Monatsbericht
 
@@ -1053,6 +1598,59 @@ Strukturelement usw.) und optional einen Zahlungsplan.
 Forecast und Deckungsbeitrag stehen unter _Fibu > Statistiken_ zur Verfügung (bzw. unter
 _Projektmanagement > Statistiken_ für Benutzer ohne Fibu-Menü).
 
+[[order_book_forecast_filter]]
+=== Forecast-Fakturierung in einem Zeitraum
+
+Der Filter *Forecast-Fakturierung* mit Zeitraum (z. B. dem aktuellen Monat) listet die Aufträge, die laut Forecast in
+diesem Zeitraum fakturiert werden sollen. Die Spalte *Forecast im Zeitraum* zeigt den Betrag je Auftrag und erscheint,
+solange der Filter gesetzt ist; die Statistikzeile zeigt ihre Summe. Die Beträge sind die des Forecast-Exports je
+Monat: Forecast-Typ des Auftrags (aktueller oder Folgemonat), Zahlungsplan und Eintrittswahrscheinlichkeit gelten, und
+Monate vor dem aktuellen zeigen nur, was Zahlungsplan oder eine überfällige Position beitragen. Wie bei jedem anderen
+Filter umfassen die Forecast-Statistiken dann nur die gefilterten Aufträge.
+
+[[order_book_reference_date]]
+=== Stichtag: das Auftragsbuch eines vergangenen Tages
+
+Der Filter *Stichtag (historischer Stand)* zeigt das Auftragsbuch, wie es zu Beginn dieses Tages war, aus den
+täglichen Snapshots des Auftragsbuchs. Er ist ein einzelner Tag; gibt es für genau diesen Tag keinen Snapshot, wird
+der letzte davor verwendet. Der Stichtag 1. Dezember zeigt also, was Ende November noch offen war,
+samt dem Forecast dieses Tages, den der aktuelle Forecast für vergangene Monate nicht mehr zeigt.
+
+Die Liste ist durch ein farbiges Band über der Statistikzeile als historischer Stand gekennzeichnet; es nennt den Tag
+des Snapshots und führt zurück zum aktuellen Auftragsbuch. Ein Auftrag einer solchen Liste öffnet sich nur lesbar mit
+dem Stand dieses Tages: Kopf, Positionen, Summen, Zahlungsplan und Forecast dieses Tages, ebenso gekennzeichnet, mit
+einem Link auf den aktuellen Auftrag. Beschreibungen, Ansprechpartner, Anhänge und Kommentare kennt der Snapshot
+nicht, Filter darauf werden ignoriert (die Liste nennt sie). Excel- und Forecast-Export verwenden den Stand dieses
+Tages; die Mehrfachauswahl steht nicht zur Verfügung. Wer einen Auftrag sehen darf, entscheidet das aktuelle
+Auftragsbuch.
+
+[[order_book_statistics]]
+=== Statistik eines Auftrags
+
+Die Bearbeitungsseite eines Auftrags hat einen Reiter *Statistik* [since]##9.2.19##, berechnet über den gespeicherten
+Auftrag:
+
+* Kennzahlen: der Auftragswert (beauftragt), fakturiert und noch nicht fakturiert, der Leistungsstand gegenüber den
+Rechnungen, die gebuchten Stunden gegenüber den beauftragten Personentagen, wie viel des Leistungszeitraums verstrichen
+ist und der Tag, an dem das Budget beim Tempo der letzten vier Wochen aufgebraucht ist.
+* Ein Burn-up der auf die Strukturelemente der Positionen gebuchten Stunden gegen die beauftragten Personentage, mit
+dem Plan linear über den Leistungszeitraum.
+* Der Leistungsstand gegenüber dem fakturierten Betrag und dem Zahlungsplan im Zeitverlauf. Der Leistungsstand einer
+Position ist ihr beauftragter Wert × gebuchte / beauftragte Stunden ihres Strukturelements (höchstens 100 %). Eine
+abgeschlossene Position gilt als voll erbracht, eine Position ohne Strukturelement oder Personentage als in Höhe
+ihrer Rechnungen erbracht.
+* Die Positionen mit ihren Stunden und Rechnungen, das Strukturelement öffnet seine Zeitbericht-Statistik; die
+Fakturierung pro Monat (fakturiert und Forecast); die Stunden je Position und je Person, im Zeitverlauf und als
+Matrizen Person × Monat und Person × Position.
+
+Ein Zeitbericht zählt für die Position des nächsten Strukturelements nach oben, er wird also nur einmal gezählt, auch
+wenn das Strukturelement einer Position unter dem einer anderen liegt; Positionen auf demselben Strukturelement teilen
+sich dessen Stunden. Zum Budget der beauftragten Personentage zählen nur beauftragte Positionen; die Stunden
+abgelehnter oder ersetzter Positionen zählen für die Position darüber. Burn-up und Prognose erscheinen nur, wenn du
+alle Zeitberichte der Positionen sehen darfst. Unterelemente mit Positionen anderer Aufträge zählen mit, wie beim Verbrauch im Strukturbaum. Es
+zählen nur die Zeitberichte, die du sehen darfst. Kosten gibt es nicht: Die Buchungssätze lassen sich nicht auf
+Strukturelemente aufteilen.
+
 [[e_mail_notification]]
 === E-Mail-Benachrichtigung
 
@@ -1072,19 +1670,20 @@ ProjectForge® unterstützt die Verwaltung von Ausgangs- und Eingangsrechnungen 
 * Ist das Kostenmodul konfiguriert, lässt sich der Betrag jeder Position einem oder beliebig vielen
 Kostenträgern zuordnen.
 * *Rechnung exportieren* erzeugt aus einer gespeicherten Rechnung ein Word-Dokument auf Basis der
-Rechnungsvorlage des Unternehmens.
+Rechnungsvorlage des Unternehmens (siehe <<invoice_template>>).
 
 [[assignment_of_cost_units]]
 ==== Zuordnung von Kostenträgern
 
-Für ein besseres Verständnis empfiehlt es sich, diese Funktion einfach auszuprobieren. +
-Positionen von Rechnungen lassen sich Kost1 und Kost2 zuordnen (*Kostzuweisungen*). Eine
-Autovervollständigung hilft, die Kostenträger sehr schnell zu finden. Eingegeben werden können sowohl
-Nummern von Kostenträgern als auch Text (z. B. die Beschreibung, der Kunde oder die Art eines
-Kostenträgers). +
-Beliebig viele Zuordnungen werden unterstützt. Der Betrag lässt sich als Betrag oder als Prozentwert
-angeben (z. B. 10%). ProjectForge® hebt Positionen hervor, deren Betrag noch nicht vollständig zugeordnet
-ist (*Kostzuweisungfehlbetrag*).
+Für ein besseres Verständnis empfiehlt es sich, diese Funktion einfach auszuprobieren. Positionen von Rechnungen lassen
+sich Kost1 und Kost2 zuordnen (*Kostzuweisungen*):
+
+* *Eingabe:* eine Autovervollständigung hilft, die Kostenträger sehr schnell zu finden. Eingegeben werden können sowohl
+  Nummern von Kostenträgern als auch Text (z. B. die Beschreibung, der Kunde oder die Art eines Kostenträgers).
+* *Anzahl:* beliebig viele Zuordnungen werden unterstützt.
+* *Betrag:* als Betrag oder als Prozentwert angeben (z. B. 10%).
+* *Kontrolle:* ProjectForge® hebt Positionen hervor, deren Betrag noch nicht vollständig zugeordnet ist
+  (*Kostzuweisungfehlbetrag*).
 
 Bereits gespeicherte Positionen und Zuordnungen werden zunächst als gelöscht markiert und lassen sich bis
 zum Speichern der Rechnung wiederherstellen.
@@ -1100,6 +1699,66 @@ Vorhandene Rechnungen lassen sich klonen, um neue Rechnungen schneller zu erfass
 
 *Storno erzeugen* bereitet für eine Ausgangsrechnung eine Stornorechnung mit negierten Beträgen vor. Beim
 Speichern erhält die ursprüngliche Rechnung den Status storniert.
+
+[[invoice_template]]
+==== Eigene Rechnungsvorlage gestalten
+
+*Rechnung exportieren* füllt eine Word-Vorlage mit den Daten der Rechnung. Aus demselben Dokument entstehen auch
+der PDF- und der ZUGFeRD-Export (sofern kein Rechnungs-PDF hochgeladen ist). Die Beispielvorlage herunterladen, an
+das eigene Unternehmen anpassen (Logo, Anschrift, Bankverbindungen, Texte) und der Administration übergeben, die
+sie einspielt (siehe link:/de/docs/adminguide/#invoice_template[Rechnungsvorlage]):
+
+* link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (Deutsch, die mitgelieferte Vorlage)
+* link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (Englisch)
+
+Die Vorlage ist ein gewöhnliches Word-Dokument mit Platzhaltern `${...}`, die ProjectForge ersetzt. Jeder Platzhalter und
+jede Bedingung (außer der Markierung `${table}`) hat einen deutschen und einen englischen Namen [since]##9.2.19##
+(manche einen zweiten deutschen), beide gehen gleichermaßen; Groß- und Kleinschreibung zählen:
+
+[cols="25%,25%,50%",options="header"]
+|===
+|Platzhalter |Englischer Name [since]##9.2.19## |Inhalt
+|`${Rechnungsadresse}` |`${invoiceAddress}` |Anschrift des Kunden (Name, Abteilung, Straße, PLZ und Ort, Land, falls nicht DE).
+|`${Typ}` |`${type}` |Art der Rechnung, z. B. „Rechnung“ (übersetzt in die Sprache der Vorlagenvariante).
+|`${Rechnungsnummer}`, `${Rechnungsdatum}` |`${invoiceNumber}`, `${invoiceDate}` |Nummer und Datum der Rechnung.
+|`${Faelligkeit}` |`${dueDate}` |Fälligkeit.
+|`${Skonto}`, `${Faelligkeit_Skonto}` |`${discount}`, `${discountDueDate}` |Skonto (z. B. „3%“) und dessen Fälligkeit.
+|`${Kundenreferenz}` |`${customerReference}` |Kundenreferenz, mehrere Zeilen „Bezeichnung: Wert“ (die Bezeichnung behält das Format des
+Platzhalters, der Wert ist nicht fett).
+|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
+`${contactPerson}` |Bestellnummer, Kostenstelle und Ansprechperson des
+Käufers (wie in der E-Rechnung).
+|`${Auftragsnummer}` |`${orderNumber}` |Nummern der Aufträge der Positionen.
+|`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name der Person, die die Rechnung exportiert (in Großbuchstaben).
+|`${Zwischensumme}` (oder `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (oder `${Bruttosumme}`) |`${netSum}`,
+`${vatAmount}`, `${grossSum}` |Netto-, Umsatzsteuer- und Bruttobetrag.
+|`${MwStSatz}` |`${vatRate}` |Umsatzsteuersatz der Positionen (z. B. „19“); „??????????“, wenn die Positionen verschiedene Sätze
+haben.
+|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |`${originalInvoiceNumber}`, `${originalInvoiceDate}`
+|Bei einer Stornorechnung: Nummer und Datum der
+stornierten Rechnung.
+|`${Anlage}` |`${attachment}` |Anlagentext der Rechnung, falls vorhanden.
+|===
+
+Textteile, die nur unter einer Bedingung erscheinen sollen, stehen zwischen `{if ...}` und `{endif}`, z. B.
+`{if isSkonto=true}... abzüglich ${Skonto} Skonto ...{endif}`. Bedingungen: `isSkonto`/`isDiscount` (Skonto
+vereinbart), `isStorno`/`isCancellation` (Stornorechnung), `isBestellnummer`/`isPurchaseOrderNumber`,
+`isKostenstelle`/`isCostCenter`, `isAnsprechpartner`/`isContactPerson` und `isAuftragsnummer`/`isOrderNumber` (der
+Wert ist angegeben). Steht eine ganze Zeile in der Bedingung, entfällt sie vollständig.
+
+*Positionen:* Die Positionstabelle ist durch `${table}` in ihrer ersten Zelle markiert. Ihre erste Zeile ist die
+Kopfzeile, die zweite die Vorlage einer Position, die für jede Position kopiert wird, mit `${Posnummer}`/`${positionNumber}`,
+`${Text}`/`${text}`, `${Leistungszeitraum}`/`${periodOfPerformance}`, `${Menge}`/`${quantity}`,
+`${Einzelpreis}`/`${unitPrice}` und `${Betrag}`/`${amount}`. Die Zeilen darunter (Summen) bleiben, wie sie
+sind. Die Markierung `${table}` selbst wird entfernt.
+
+Tipps:
+
+* Platzhalter am Stück tippen oder aus der Beispielvorlage kopieren. Word zerlegt korrigierten Text manchmal in
+  mehrere Teile, dann wird der Platzhalter nicht mehr erkannt.
+* Mehrere Varianten sind möglich (z. B. Deutsch und Englisch oder eine je Bankverbindung): Jede wird als eigener
+  Export der Rechnung angeboten.
+* Das Ergebnis mit einer Testrechnung prüfen, auch als PDF, das aus dem Word-Dokument umgewandelt wird.
 
 [[e_invoices_xrechnung_and_zugferd]]
 === E-Rechnungen (XRechnung und ZUGFeRD)
@@ -1228,7 +1887,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 9: |Excel-Format für den DATEV-Import von Buchungssätzen
+|Abbildung 14: |Excel-Format für den DATEV-Import von Buchungssätzen
 |===
 
 Der Import läuft in denselben Schritten ab wie alle Importe von ProjectForge®:
@@ -1273,12 +1932,16 @@ erhalten. Beispiel:
 . Bei mehreren Include-Listen muss ein Buchungssatz zu allen Include-Listen passen (logisches 'und').
 . Passt ein Buchungssatz auf mindestens einen Eintrag einer Exclude-Liste, wird er ausgeschlossen.
 
-Zur Auswertung der regulären Ausdrücke wird die Methode `String.matches(regExp)` verwendet. Für ein
-besseres Verständnis hilft die Ausdruckssyntax der Java-Klasse `java.util.regex.Pattern`. Zur
-Vereinfachung verändert ProjectForge® die konfigurierten Ausdrücke vor der Verwendung automatisch: Alle
-Punkte ('.') werden maskiert und der Platzhalter '*' wird durch '.*' ersetzt. Ein vorangestellter Apostroph
-verhindert diese automatische Veränderung, z. B. wird "'^5\.510.*" nicht verändert (nur der Apostroph
-selbst wird vor der Auswertung entfernt). +
+Zur Auswertung der regulären Ausdrücke wird die Methode `String.matches(regExp)` verwendet. Für ein besseres
+Verständnis hilft die Ausdruckssyntax der Java-Klasse `java.util.regex.Pattern`. Zur Vereinfachung verändert
+ProjectForge® die konfigurierten Ausdrücke vor der Verwendung automatisch:
+
+* Alle Punkte ('.') werden maskiert.
+* Der Platzhalter '*' wird durch '.*' ersetzt.
+
+Ein vorangestellter Apostroph verhindert diese automatische Veränderung, z. B. wird "'^5\.510.*" nicht verändert (nur
+der Apostroph selbst wird vor der Auswertung entfernt).
+
 Beispiele:
 
 * +++"3.*"+++ -> +++"3\..*"+++ (passt auf alle Zeichenketten, die mit "3." beginnen).
@@ -1377,7 +2040,7 @@ image::/uploads/userguide/ExportJFreeChart.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 10: |Beispiel für ein Script, das ein Diagramm erzeugt
+|Abbildung 15: |Beispiel für ein Script, das ein Diagramm erzeugt
 |===
 
 [source,kotlin,linenums]
@@ -1458,13 +2121,13 @@ Verschachtelte und indizierte Properties werden ebenfalls unterstützt: `users[3
 [[import_of_excel_files]]
 === Import von Excel-Dateien
 
-Abbildung 11 zeigt eine Beispieldatei.
+Abbildung 16 zeigt eine Beispieldatei.
 
 image::/uploads/userguide/Excel-import-example.png[Bild]
 
 [cols="1,4",]
 |===
-|Abbildung 11: |Beispieldatei für einen Excel-Import
+|Abbildung 16: |Beispieldatei für einen Excel-Import
 |===
 
 Die zum Script hochgeladene Datei steht als Variable `file` (Byte-Array) zur Verfügung, ihr Name als
@@ -1518,6 +2181,9 @@ auszutauschen:
 nach 60 Tagen gelöscht.
 * *Gemeinsame Bereiche* sind für die zugeordneten Admins, Benutzer und Gruppen zugänglich. Beobachter
 werden per E-Mail über Uploads und externe Downloads benachrichtigt.
+* Beobachtete Bereiche mit neuen Uploads anderer werden am Menüeintrag gezählt (die persönliche Box an ihrem
+eigenen Eintrag) und in der Liste markiert, bis sie geöffnet werden; die seit dem letzten Besuch hochgeladenen
+Dateien sind als *Neu* markiert.
 * Ein gemeinsamer Bereich lässt sich für externe Downloads und/oder Uploads freigeben: Externe Partner
 erhalten einen Link und ein Passwort (beide lassen sich jederzeit erneuern).
 * Jeder Bereich hat eine Ablauffrist (z. B. 7 Tage), nach der Dateien automatisch gelöscht werden. Bei
@@ -1525,275 +2191,11 @@ längeren Ablauffristen wird vorab über Dateien informiert, die gelöscht werde
 wird je Bereich konfiguriert.
 * *Alles herunterladen* lädt alle Dateien eines Bereichs als Zip-Archiv herunter.
 
-[[cve_pilot_libraries]]
-=== CVE-Pilot: Bibliotheken einer Komponente
+[[cve_pilot]]
+=== CVE-Pilot
 
-Der CVE-Pilot gleicht Schwachstellen mit den Bibliotheken einer Komponente ab. Sie werden im Inventar hochgeladen
-(_Bibliotheken hochladen_ einer Komponente): eine SBOM, die Lockfiles (npm, yarn, pnpm, Composer, Cargo, Go, Python),
-die Ausgabe von Maven oder Gradle, Jar-Listen und die Paketlisten des Betriebssystems. Der Dialog nennt für jede davon
-die Datei oder den Befehl. Gelesen werden nur Namen und Versionen, nichts wird ausgeführt und die Dateien werden nicht
-gespeichert.
-
-Eine Komponente hat oft mehrere davon: die Lockfile des Frontends, die Bibliotheken des Backends, die Pakete ihrer
-Images. Am besten sammelt sie ein *Script im Projekt* (z. B. `collect-libraries.sh`) und packt sie in ein Zip, das so
-hochgeladen wird. Läuft es in der Build-Pipeline oder vor einem Release, gehören die Listen immer zur ausgelieferten
-Version, und niemand muss sie von Hand zusammensuchen. ProjectForge selbst hat dafür `bin/collect-libraries.sh` in
-seinem Repository: ein Zip je Komponente (Backend, Frontend, App, jedes Docker-Image), wo möglich als CycloneDX. Ein
-Beispiel, an die Pfade des Projekts anzupassen:
-
-[source,bash]
-----
-#!/usr/bin/env bash
-# Sammelt die Listen der Bibliotheken für den CVE-Pilot in libraries.zip.
-set -euo pipefail
-out="$(mktemp -d)"
-trap 'rm -rf "$out"' EXIT
-
-# Frontend: die Lockfile, so wie sie im Repository liegt.
-mkdir -p "$out/frontend"
-cp frontend/pnpm-lock.yaml "$out/frontend/"   # oder package-lock.json, yarn.lock
-
-# Backend: eine SBOM (am besten) oder die Ausgabe des Build-Werkzeugs.
-syft dir:backend -o cyclonedx-json="$out/backend-bom.json"
-# mvn -f backend dependency:list -DincludeScope=runtime -DoutputFile="$out/deps-maven.txt"
-
-# Images: die Pakete des Betriebssystems.
-for image in registry.example.org/app:1.4.2; do
-  name="$(basename "${image%%:*}")"
-  docker run --rm --entrypoint sh "$image" -c \
-    'cat /etc/os-release; dpkg-query -W -f "\${Package} \${Version} \${source:Package} \${source:Version}\n"' > "$out/os-$name.txt"
-  # Alpine: docker run --rm --entrypoint apk "$image" info -v > "$out/os-$name.txt"
-done
-
-rm -f libraries.zip
-(cd "$out" && zip -qr - .) > libraries.zip
-----
-
-* Aus einem Zip werden nur Dateien mit den Endungen `.json`, `.lock`, `.lockfile`, `.yaml`, `.yml`, `.txt` oder
-  `.mod` gelesen, in beliebigen Verzeichnissen; das Format wird am Inhalt erkannt. Dateien und Verzeichnisse mit
-  einem Punkt am Anfang (`.npmrc`, `.env`), `gradle.properties`, `settings.xml` und alle anderen Dateien bleiben
-  ungelesen, ein Zip im Zip wird nicht entpackt.
-* Grenzen: 10 Dateien auf einmal, 10 MB je Zip, 5 MB je Datei, 50 MB und 100 Listen aus den Zips eines Uploads,
-  20.000 Bibliotheken. Die SBOMs vieler Repositories und Images auf einmal gehen stattdessen in einen Bereich, siehe
-  <<cve_pilot_sbom_import>>.
-* Die Vorschau zeigt jede Datei des Zips mit ihrem Format und der Zahl der Bibliotheken; eine nicht erkannte Datei
-  ist markiert, so fällt ein Fehler des Scripts auf, bevor etwas übernommen wird.
-* Mit _Früher hochgeladene Bibliotheken ersetzen_ werden die Bibliotheken entfernt, die im Upload fehlen: immer das vollständige Zip der Komponente
-  hochladen.
-
-*Pakete eines Container-Images.* Java-Images bringen oft native Bibliotheken des Betriebssystems mit, z. B. brotli
-(`libbrotli1`), zlib oder OpenSSL; deren Schwachstellen zeigen sich nur in der Paketliste des Images, nicht in den
-Bibliotheken des Builds. Für `eclipse-temurin` (Ubuntu) und andere Images auf Basis von Debian oder Ubuntu:
-
-[source,bash]
-----
-docker run --rm --entrypoint sh eclipse-temurin:21-jre -c \
-  'cat /etc/os-release; dpkg-query -W -f "\${Package} \${Version} \${source:Package} \${source:Version}\n"' > os-temurin.txt
-grep brotli os-temurin.txt   # z. B. libbrotli1 1.1.0-2build2 brotli 1.1.0-2build2
-----
-
-Die Alpine-Variante (`eclipse-temurin:21-jre-alpine`) listet mit `apk info -v`, Images auf Basis von Red Hat (UBI)
-mit `rpm -qa`. Images ohne Paketmanager (distroless, scratch) brauchen eine SBOM des Images:
-`syft eclipse-temurin:21-jre -o cyclonedx-json > os-temurin.json`. Die Distributionen portieren Fixes zurück, ohne
-die Version des Originals zu ändern; ob die installierte Version betroffen ist, sagt nur die Distribution. Mit den
-Zeilen von `/etc/os-release` (dem Release) und dem Quellpaket jedes Pakets (`openssl` für `libssl3`) fragt CVE-Pilot
-die Advisories von Debian und Ubuntu, wie bei einer SBOM; eine Liste nur aus `${Package} ${Version}` trifft über den
-Namen des Pakets gegen die NVD, ihre Funde sind mögliche.
-
-*Wo eine Bibliothek gefunden wurde.* Jede Bibliothek behält beim Hochladen die Datei, aus der sie stammt (in einem Zip
-mit ihrem Pfad), und bei der SBOM eines Images die Stelle darin, z. B. `image-postgres.cdx.json: /usr/local/bin/gosu`.
-Die Findings, die Liste der Bibliotheken und der Export zeigen sie; früher hochgeladene Bibliotheken bekommen sie mit
-dem nächsten Hochladen.
-
-*Programme in einem Image.* Die SBOM eines Images führt die Standardbibliothek von Go (`stdlib`) jedes Go-Programms
-darin mit der Go-Version, mit der es gebaut wurde. Ein altes Programm (z. B. `gosu` in vielen Datenbank-Images) bringt
-alle seither behobenen Schwachstellen der Standardbibliothek mit; eine Aktualisierung des Images oder des Programms
-behebt sie alle auf einmal. Hinweise, die nur andere Betriebssysteme betreffen (z. B. Windows), treffen keine
-Komponente, die unter Linux läuft, also eine mit Paketen einer Linux-Distribution.
-
-[[cve_pilot_sbom_import]]
-=== CVE-Pilot: Sammelimport von SBOMs in einen Bereich
-
-Ein Projekt mit vielen Repositories und Container-Images scannen manche Werkzeuge als Ganzes: Ihre Ausgabe ist ein Zip
-mit einer SBOM je Repository (oft mit weiteren seiner Module) und je Image, daneben Logs, Rohberichte des Scanners und
-eine SBOM über alles zusammen. Ein solches Zip wird in einen *Bereich* importiert (_SBOMs importieren_ im Dialog des
-Bereichs; wer den Bereich ändern darf):
-
-. Zip wählen und _Einlesen_. Der Server liest es als Ganzes; behalten werden nur die Bibliotheken der SBOMs.
-. Die Vorschau listet eine Zeile je Repository und je Container-Image, mit vorgeschlagenem Code und Namen, der Zahl
-  der Bibliotheken und was geschieht: _Neu_, _Aktualisieren_ (schon im Bereich, seine Bibliotheken werden ersetzt),
-  _Code vergeben_ (durch einen Bereich oder ein System eines anderen Bereichs; mit einem anderen Code lässt es sich
-  importieren), _Sammel-SBOM_ (eine SBOM mit den Bibliotheken der anderen; bleibt außen vor, sonst stünden sie doppelt
-  da), _Keine Bibliotheken_. Code und Name lassen sich ändern, Zeilen abwählen.
-  Status und angezeigte Änderungen gelten für den vorgeschlagenen Code: Ein Code, der auf den eines Systems geändert
-  wird, das schon im Bereich ist, ersetzt die Bibliotheken von dessen Komponente `SBOM`.
-. _Importieren_ speichert die gewählten Zeilen, jede für sich: Eine fehlgeschlagene wird gemeldet, die anderen werden
-  gespeichert. Die Komponenten werden am Ende einmal mit den Schwachstellen abgeglichen.
-
-Wie die SBOMs zugeordnet werden, unabhängig vom Werkzeug, das sie geschrieben hat:
-
-* Eine SBOM eines Container-Images (`metadata.component.type` ist `container`) gehört zu ihrem Image (Name und Tag):
-  eine Komponente des Systems _Container-Images_ des Bereichs (Code `<Bereich>-IMAGES`, oder `<Bereich>-IMAGES-2` usw.,
-  wenn ein anderer Bereich ihn hat).
-* Jede andere SBOM gehört zum obersten Ordner auf ihrem Pfad, der selbst eine SBOM enthält, z. B. `repositories/app/`
-  für `repositories/app/bom.cdx.json` und `repositories/app/native/x/bom.cdx.json`: ein System des Bereichs mit dem
-  Namen des Ordners und der Komponente `SBOM`. Eine SBOM im obersten Ordner des Zips ist eine eigene. Eine SBOM aller
-  Repositories gehört deshalb dorthin, nicht neben sie: `repositories/all.cdx.json` ergäbe ein System für alle.
-* Gelesen werden nur CycloneDX und SPDX als JSON; Komponenten ohne purl mit Version (Dateien, Deklarationen mit nicht
-  aufgelöster Version) bleiben außen vor und werden gezählt.
-* Ein erneuter Import des Zips aktualisiert dieselben Systeme und Komponenten: Die aus Listen gelesenen Bibliotheken
-  werden ersetzt, von Hand eingetragene Technologien bleiben. Systeme des Bereichs, für die das Zip nichts hat, bleiben,
-  wie sie sind.
-* Grenzen: die Größe des Zips je Bereich, 20 MB, sofern der Security Officer für den Bereich keine andere festlegt
-  (Feld im Dialog des Bereichs, bis zur Obergrenze, die der Administrator konfiguriert); 20.000 Einträge; jede Datei
-  entpackt höchstens 1 GB, alle zusammen höchstens das 20-Fache des Zips; 20.000 Bibliotheken je Repository oder
-  Image. Ein Reverse-Proxy vor ProjectForge hat eine eigene Grenze für die Größe einer Anfrage (nginx:
-  `client_max_body_size`).
-* Das gelesene Zip wird nicht gespeichert; sein Plan bleibt eine Stunde erhalten, bis zum Import oder bis ein anderes
-  Zip gelesen wird. Je Benutzer wird ein Zip nach dem anderen hochgeladen und gelesen.
-
-[[cve_pilot_inventory_delete]]
-=== CVE-Pilot: einen Teil des Inventars löschen
-
-_Löschen_ im Dialog eines Bereichs, Systems, einer Instanz oder Komponente entfernt sie mit allem, was darunter
-hängt: die Bereiche, Systeme, Instanzen und Komponenten, ihre Bibliotheken und Technologien und alle ihre Findings,
-gleich in welchem Status, samt ihrer Historie. Das lässt sich nicht rückgängig machen. Vorher zeigt eine Liste, was
-wegfällt, jeder Eintrag mit seiner Zahl an Findings, Bibliotheken und Technologien, die Summen unten; gelöscht wird
-erst nach der Bestätigung.
-
-* Zum Löschen wird Schreibzugriff auf den Eintrag gebraucht (Mitglied seiner Gruppe oder Security Officer); er gilt
-  für alles darunter.
-* Die letzte Instanz eines Systems bleibt: jedes System hat eine. Stattdessen das System löschen.
-* Die Schwachstellen selbst bleiben; nur ihre Findings im gelöschten Teil fallen weg.
-
-[[cve_pilot_case_ai]]
-=== CVE-Pilot: Fall mit KI recherchieren
-
-Einen neuen Fall zu recherchieren, mit oder ohne CVE, dauert: Was ist betroffen, wie ernst ist es, welche Version
-behebt es, was hilft bis dahin? _Mit KI recherchieren_ (Liste der Fälle oder neuer Fall; nur Security-Team) bereitet
-diese Recherche für ein freigegebenes KI-System vor. Eine direkte Anbindung an ein KI-System gibt es nicht: Der Prompt
-wird dorthin kopiert, die Antwort wieder eingefügt.
-
-. Art (CVE oder Vorfall), die CVE-ID, falls es eine gibt, worum es geht, die Quellen (eine URL pro Zeile) und weitere
-  Hinweise eintragen. Ist die CVE schon im NVD-Import, gehen ihre Beschreibung, CVSS, CWE und Referenzen mit in den
-  Prompt; gibt es schon einen Fall zu ihr, verlinkt der Dialog stattdessen diesen.
-. _Prompt erstellen_ zeigt den Prompt in einem eigenen Schritt: kopieren oder als Datei herunterladen und in ein
-  freigegebenes KI-System geben. Jeder Schritt hat den Weg zurück, die Eingaben bleiben erhalten. Der Prompt verlangt einen JSON-Block in festem Format: Titel,
-  Zusammenfassung, Priorität mit Begründung, Fix-Version, Workaround, Maßnahmen für Techies und Non-Techies,
-  Freigabe für Mitarbeitende, Referenzen, betroffene Versionen, offene Fragen und Quellen. Die Bedeutung der
-  Prioritäten P1 bis P4 steht im Prompt.
-. Die Antwort einfügen (oder ihre Datei hineinziehen). Text um den JSON-Block herum stört nicht. Die Antwort wird
-  gegen das Format geprüft; was nicht passt, wird je Feld genannt.
-. Die Vorschau zeigt jeden Wert mit einem Kopier-Knopf und taugt so auch als Vorlage für einen bestehenden Fall.
-  _Fall anlegen_ legt einen neuen Fall an, mit sich selbst in Bearbeitung, und öffnet seine Akte.
-
-* Der Prompt verlässt ProjectForge: keine Namen interner Systeme, Kunden oder Personen, keine internen Hostnamen oder
-  Zugangsdaten. Nur freigegebene KI-Systeme verwenden.
-* Die Antwort ist ein Vorschlag: Betroffene Versionen, offene Fragen und Quellen kommen in die Beschreibung, markiert
-  als mit Unterstützung eines KI-Systems erstellt. Vor der Freigabe für die Mitarbeitenden alles prüfen, vor allem die
-  Priorität und die Maßnahmen.
-* Was das KI-System nicht wissen kann, bleibt weg: Bearbeitung, Team-Prüfungen und die Behebungskriterien des
-  Client-Agents.
-
-[[cve_pilot_case_file]]
-=== CVE-Pilot: Fall herunterladen und importieren
-
-_Als JSON herunterladen_ in der Akte eines Falls speichert den Fall als Datei: Art, Kennung, Titel, Beschreibung,
-Priorität mit Begründung, Fix-Version, Workaround, Maßnahmen, Referenzen, Freigabe für Mitarbeitende und die
-Behebungskriterien des Client-Agents, so wie sie gespeichert sind. Status, Bearbeitung, Bewertungen, Team-Prüfungen und
-die Diskussion gehören nicht dazu.
-
-_Fall importieren_ (Liste der Fälle oder neuer Fall; nur Security-Team) legt aus einer solchen Datei einen neuen Fall
-an, z. B. um einen Fall in eine andere Instanz von ProjectForge zu übernehmen: Datei einfügen oder hineinziehen,
-Vorschau prüfen, _Fall anlegen_. Der neue Fall ist bei einem selbst in Bearbeitung, seine Akte öffnet sich. Eine CVE,
-zu der es schon einen Fall gibt, wird abgewiesen; ein Vorfall bekommt die nächste Kennung des Jahres.
-Auch die Antwort einer KI auf den Prompt von <<cve_pilot_case_ai,Mit KI recherchieren>> wird angenommen, z. B. als
-Datei gespeichert; beim Kopieren typografisch gewordene Anführungszeichen (`“…”`) werden begradigt.
-
-[[cve_pilot_finding_report]]
-=== CVE-Pilot: Findings eines Projekts exportieren
-
-Die offenen Findings eines Knotens im Inventar (Bereich, System, Instanz oder Komponente) und darunter lassen sich als
-eine JSON-Datei exportieren: das Download-Symbol in der Zeile eines Knotens mit Findings (_CVE-Pilot > Systeme_). Sie
-enthält, was man sehen darf: je Schwachstelle die Daten der NVD (Beschreibung, CVSS, CWE, KEV, Referenzen), den Fall
-des Security-Teams (Priorität, Fix-Version, Workaround, Maßnahmen) und die gefundenen Technologien mit Versionen,
-Paket-URLs, ihrem Fundort und den Instanzen, in denen sie gefunden wurden. Das Dringendste steht vorn. Davor fasst
-`libraries` die Schwachstellen je Bibliothek zusammen: ihre Anzahl, den höchsten Schweregrad und die Version, ab der
-keine davon mehr zutrifft (`fixVersion`), sodass eine Aktualisierung als eine Aufgabe erscheint.
-
-Ein Klick auf die Anzahl der Findings in der Zeile öffnet den Reiter _Findings_ im Dialog des Knotens: seine offenen
-Findings einzeln (CVE, Fall, Instanz, Komponente, Technologie, Fundort, Treffer) mit ihren Anzahlen und einem Filter
-nach Sicherheit; ein Klick auf ein Finding öffnet die Akte der CVE. _Bibliotheken_ schaltet auf eine Zeile je
-Bibliothek um: ihre CVEs, wie viele davon betreffen, der höchste Schweregrad, die Aktualisierung, die sie behebt, und
-der Fundort; ein Klick auf eine Bibliothek zeigt ihre Findings. Stammen die Bibliotheken aus mehr als einer Datei,
-beschränkt eine Auswahl darüber beide Ansichten auf die Findings einer Datei (oder die ohne Fundort), die Kennzahlen und Anzahlen eingeschlossen. _Erneut prüfen_ unten gleicht die Komponenten
-unterhalb des Knotens erneut mit allen Schwachstellen ab, was sonst nach jedem Import und jeder Änderung von selbst
-geschieht (von Hand z. B. nach einer Änderung des Katalogs); die Meldung nennt, wie viele Findings neu, geändert oder
-entfernt sind. Darüber zeigen Kacheln die Anzahl der CVEs und ihren
-Schweregrad (kritisch, hoch, mittel/niedrig, aktiv ausgenutzt); dieselben Kacheln erscheinen beim Darüberfahren über die
-Anzahlen in der Zeile. Ein Klick auf eine Kachel filtert die Findings danach, ein Klick auf _CVEs_ zeigt wieder alle. Die Schaltfläche _Findings exportieren_ unten im Dialog exportiert sie.
-
-* _Interne Namen ersetzen_ (vorab eingeschaltet) ersetzt Codes und Namen von Bereichen, Systemen, Instanzen und
-  Komponenten durch neutrale (`S1`, `S1-I1`, `C1`). Die Namen der Bibliotheken und Produkte bleiben stehen.
-* _Report nach Package_ lädt die Schwachstellen je Package (Bibliothek und Version) als PDF, Excel oder JSON herunter,
-  z. B. zur Weitergabe: Kacheln je Schweregrad, eine Übersicht mit dem höchsten Score und der Version, die alle
-  behebt, dann je Package seine Schwachstellen mit Score, Beschreibung, betroffenen Versionen und einem Link zur NVD
-  oder zum Advisory. Die Auswahl der Schwachstellen und das Ersetzen der Namen gelten auch hier.
-* Der Dialog hat dazu einen Prompt für ein freigegebenes KI-System, mit dem Report im Anhang: Er fragt, wie jede
-  Schwachstelle in diesem Projekt am besten behoben wird. Ist das Projekt wirklich betroffen, welche Version behebt
-  es und wie wird sie bei einer transitiven Abhängigkeit erzwungen (overrides, constraints, dependencyManagement),
-  was hilft bis dahin, wie lässt sich die Behebung prüfen. Die Bewertung des Security-Teams hat Vorrang. Den Prompt
-  kopieren oder als Datei herunterladen.
-* Die Antwort des KI-Systems ist ein Vorschlag: Versionen und Ausschnitte für die Build-Dateien vor dem Einsatz prüfen.
-
-[[cve_pilot_adhoc_check]]
-=== CVE-Pilot: Ad-hoc-Prüfung von Dateien
-
-_CVE-Pilot > Ad-hoc-Prüfung_ prüft Dateien gegen alle Schwachstellen, ohne das Inventar anzufassen. Alle mit Leserolle
-können sie nutzen; es wird nichts gespeichert, und das Ergebnis bleibt bei der Person, die die Prüfung gestartet hat
-(es wird etwa eine Stunde nach dem Ende verworfen).
-
-* Bis zu 10 Dateien hineinziehen oder auswählen: die Listen von Bibliotheken, die vom Upload in eine Komponente bekannt
-  sind (Lockfiles wie `package-lock.json`, `yarn.lock` oder `pnpm-lock.yaml`, SBOMs in CycloneDX oder SPDX, Ausgaben
-  von Maven oder Gradle, Paketlisten von Containern), oder ein zip mit solchen Listen. Welche Formate es gibt und wie
-  man sie erzeugt, steht in <<cve_pilot_libraries,CVE-Pilot: Bibliotheken einer Komponente>>; die Seite verlinkt es.
-* Ein Balken je Datei zeigt, wie viele ihrer Pakete geprüft sind. Die Pakete werden mit den aus der NVD importierten
-  Schwachstellen nach den Regeln des Inventars verglichen: Ein Treffer über CPE oder den Katalogeintrag mit
-  Versionsbereich ist _betroffen_, einer über den Namen oder ohne Version nur _möglicherweise betroffen_. Es zählen nur
-  die bisher importierten Schwachstellen, also die oberhalb der eingestellten Mindestbewertung.
-* Das Ergebnis listet die Schwachstellen auf, die dringendsten zuerst, mit Paket, Version und Datei. Der Fall des
-  Security-Teams (Priorität, Fix-Version) steht dabei, wenn es einen gibt.
-* Wie bei den Findings eines Projekts lässt sich das Ergebnis als JSON herunterladen, dazu gibt es einen Prompt für ein
-  freigegebenes KI-System, der fragt, wie jede Schwachstelle behoben wird. _Namen der Dateien ersetzen_ (vorab
-  eingeschaltet) macht daraus `F1`, `F2`, … weil im Pfad oft Projektnamen stehen. Den _Report nach Package_ (PDF,
-  Excel, JSON) gibt es auch hier.
-
-[[cve_pilot_notifications]]
-=== CVE-Pilot: Benachrichtigungen
-
-Benachrichtigungen richtet ein Admin als Regeln ein (Seite _Benachrichtigungsregeln_). Drei Regeltypen
-gehören zum CVE-Pilot. Solange keine solche Regel existiert, wird niemand benachrichtigt; Empfänger (außer bei der Erinnerung
-an Teamabfragen) und Zustellung (in der App, per Mail) wählt der Admin für jede Regel.
-
-* *Neue Befunde des CVE-Pilots*: Das verantwortliche Team eines betroffenen Systems (die Gruppe des Systems oder des
-  nächsten Bereichs darüber) wird direkt benachrichtigt, nachdem der Abgleich etwas Neues gefunden hat; die Empfänger der
-  Regel bekommen es in Kopie. Eine Regel gilt ab einem CVSS-Schweregrad (bekannt ausgenutzte Schwachstellen immer),
-  wahlweise auch für mögliche Befunde und noch nicht bewertete Schwachstellen. Eine neue Regel beginnt mit einem Text
-  ohne Details: _Für ein System in eurer Verantwortung gibt es möglicherweise Updates_, mit einem Link auf die Liste;
-  dort entscheidet sich, wer was sehen darf. Mit den Variablen der Regel kann der Text stattdessen die Schwachstellen und
-  Systeme nennen.
-* *Veraltete Bibliothekslisten des CVE-Pilots*: Die Befunde einer Komponente sind nur so gut wie ihre Bibliotheksliste.
-  Wurde die letzte Liste einer Komponente vor mehr als der angegebenen Anzahl Tage übernommen (vorab 30), werden das
-  verantwortliche Team und die Empfänger in Kopie benachrichtigt, höchstens einmal pro Woche; die Benachrichtigung
-  erledigt sich, sobald die Liste aktualisiert ist. Komponenten, die nie eine Liste aus einer Datei hatten, bleiben außen
-  vor.
-* *Unbeantwortete Teamabfragen eines Falls des CVE-Pilots*: Die Regel nennt einen Fall. Die Mitglieder, die eine seiner
-  Teamabfragen, die jedes Mitglied beantwortet, noch nicht beantwortet haben (wie die Teamabfrage sie unter _Noch nicht
-  geantwortet_ auflistet), werden erinnert, höchstens einmal am Tag; wie oft, ergibt sich aus dem Zeitplan der Regel,
-  oder sie wird von Hand ausgelöst. Nur sie werden benachrichtigt, in der Regel angegebene Empfänger werden nicht
-  verwendet. Die Benachrichtigung erledigt sich, sobald das Mitglied geantwortet hat, und verfällt, wenn der Fall
-  geschlossen wird.
-* Jede Person erfährt nur von den Systemen und Instanzen, die sie sehen darf.
+Das Schwachstellenmanagement (Inventar, Bibliotheken, Findings, Fälle, Benachrichtigungen) hat ein eigenes Dokument:
+link:/de/docs/cve-pilot/[CVE-Pilot].
 
 [[further_features]]
 === Weitere Funktionen

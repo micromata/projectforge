@@ -84,7 +84,8 @@ function BubblesWithSettings({
     placeholderData: keepPreviousData,
   });
   return (
-    <div className="space-y-2">
+    // A flex column down to the chart, so it fills a dashboard tile (see ChartDashboard).
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       <ContributionMarginBubbleToolbar
         value={settings}
         onChange={setSettings}
@@ -98,7 +99,7 @@ function BubblesWithSettings({
       ) : (
         <div
           className={cn(
-            "transition-opacity",
+            "flex min-h-0 flex-1 flex-col transition-opacity",
             query.isPlaceholderData && "opacity-50"
           )}
           aria-busy={query.isFetching}

@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useDeferredValue, useState } from "react";
-import type { Column } from "@tanstack/react-table";
+import type { Column } from "@/components/data-table/table-types";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
@@ -21,8 +22,8 @@ import {
   useDistinctValueCount,
 } from "./use-distinct-filter-values";
 
-interface ColumnFilterProps<TData> {
-  column: Column<TData, unknown>;
+interface ColumnFilterProps<TData extends RowData, TValue = unknown> {
+  column: Column<TData, TValue>;
   kind: FilterKind;
 }
 
@@ -37,10 +38,10 @@ function initialMode(
   return kind === "text" && preferSelection ? "selection" : kind;
 }
 
-export function ColumnFilter<TData>({
+export function ColumnFilter<TData extends RowData, TValue = unknown>({
   column,
   kind,
-}: ColumnFilterProps<TData>) {
+}: ColumnFilterProps<TData, TValue>) {
   const t = useTranslations("filter");
   const tCommon = useTranslations();
   const formatCtx = useFormatContext();

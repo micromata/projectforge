@@ -49,9 +49,12 @@ async function refreshCards() {
 export function BusinessCardsScreen({
   onShowCard,
   onCreate,
+  onBack,
 }: {
   onShowCard: (id: string) => void;
   onCreate: () => void;
+  /** Shown as a screen of its own (from the address book): back to where it was opened. */
+  onBack?: () => void;
 }) {
   const colors = useColors();
   const state = useBusinessCards();
@@ -110,7 +113,7 @@ export function BusinessCardsScreen({
   const walletConfigured = state.status === 'data' && state.cards.data.walletConfigured === true;
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
-      <ScreenHeader title={t('menu.myBusinessCards')}>
+      <ScreenHeader title={t('menu.myBusinessCards')} onBack={onBack}>
         <HeaderAction icon="refresh" label={t('refresh')} onPress={() => void refreshCards()} />
       </ScreenHeader>
       {body}

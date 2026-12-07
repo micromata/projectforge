@@ -33,11 +33,13 @@ import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.persistence.api.MagicFilter
 import org.projectforge.framework.persistence.api.QueryFilter
 import org.projectforge.framework.persistence.api.impl.CustomResultFilter
+import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.utils.NumberHelper
 import org.projectforge.plugins.datatransfer.DataTransferAccessChecker
 import org.projectforge.plugins.datatransfer.DataTransferAreaDO
 import org.projectforge.plugins.datatransfer.DataTransferAreaDao
 import org.projectforge.plugins.datatransfer.DataTransferExternalAccessConfig
+import org.projectforge.plugins.datatransfer.DataTransferReadStateService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AbstractDTOEntityRest
 import org.projectforge.rest.core.AccessChecked
@@ -89,6 +91,9 @@ class DataTransferAreaEntityRest :
     @Autowired
     private lateinit var externalAccessConfig: DataTransferExternalAccessConfig
 
+    @Autowired
+    private lateinit var readStateService: DataTransferReadStateService
+
     @PostConstruct
     private fun postConstruct() {
         enableAttachments(
@@ -108,7 +113,27 @@ class DataTransferAreaEntityRest :
         if (editMode) {
             dto.externalPassword = obj.externalPassword
         }
+        ThreadLocalUserContext.loggedInUserId?.let { userId ->
+            dto.unread = readStateService.getUnread(userId).areaIds.contains(obj.id) // Cached: no query per row.
+            if (dto.unread == true) {
+                // Only the unread areas (a few) list their files.
+                dto.unreadCount = countNewUploads(obj.id!!, userId)
+            }
+        }
         return dto
+    }
+
+    /**
+     * The files uploaded by others (external uploads too) since the user opened the area last. Counted from the stored
+     * files, so deleted or expired ones don't count. 0 if counting fails: a list row must not break because of a badge.
+     */
+    private fun countNewUploads(areaId: Long, userId: Long): Int {
+        return runCatching {
+            val lastSeen = readStateService.getLastSeen(areaId, userId) ?: return 0
+            attachmentsService.internalGetAttachments(attachmentsPath!!, areaId).count { attachment ->
+                attachment.createdByUserId != userId && (attachment.created?.after(lastSeen) == true)
+            }
+        }.getOrDefault(0)
     }
 
     /**

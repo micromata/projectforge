@@ -12,6 +12,7 @@ import {
   fetchMyArchivedNotifications,
   fetchMyNotifications,
   markNotificationDone,
+  recheckNotification,
   type AppNotification,
 } from "@/lib/rs/notification";
 
@@ -72,9 +73,15 @@ export function useNotificationActions() {
     mutationFn: (id: number) => markNotificationDone(id),
     onSettled,
   });
+  const recheck = useMutation({
+    mutationFn: (id: number) => recheckNotification(id),
+    onSettled,
+  });
   return {
     acknowledge: (id: number) => acknowledge.mutate(id),
     done: (id: number) => done.mutate(id),
+    /** Not part of [isPending]: fired when the link is followed, it never blocks the buttons. */
+    recheck: (id: number) => recheck.mutate(id),
     isPending: acknowledge.isPending || done.isPending,
   };
 }

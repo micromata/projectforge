@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { DataTable } from "@/components/data-table";
 import { Spinner } from "@/components/shared/spinner";
 import {
@@ -43,7 +43,7 @@ export function DataTransferAudit({ id }: { id: number }) {
     // The time as "3 hours ago", which is what the activities are read by; sorted by the timestamp.
     const time: Column = {
       ...column("timeAgo", t("timestamp"), 130),
-      sortingFn: (a, b) =>
+      sortFn: (a, b) =>
         (a.original.timestamp ?? "").localeCompare(b.original.timestamp ?? ""),
     };
     const file = column("filenameAsString", t("attachment.fileName"), 220);

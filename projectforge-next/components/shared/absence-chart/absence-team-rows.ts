@@ -69,3 +69,10 @@ export function teamChartRows(
       .filter((bar): bar is AvailabilityBar => bar != null),
   }));
 }
+
+/** The rows with an absence drawn in the period ("only persons with entries" of the team calendar). */
+export function rowsWithEntries(rows: ChartRow[]): ChartRow[] {
+  return rows.filter(
+    (row) => row.bars.length > 0 || (row.availabilities?.length ?? 0) > 0
+  );
+}

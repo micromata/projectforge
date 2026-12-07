@@ -18,6 +18,10 @@ export function LanesAndPlanesConfigSummary({
     rows.filter((row) => row != null && `${row}`.trim() !== "").length;
   return (
     <span className="tabular-nums">
+      {config.requireStaffNumber && `${t("summaryRequireStaffNumber")} · `}
+      {config.requireKost1 && `${t("summaryRequireKost1")} · `}
+      {config.requireCreditorAccount &&
+        `${t("summaryRequireCreditorAccount")} · `}
       {t("summary", {
         arg0: count(config.generalKost1),
         arg1: count(config.generalKost2),

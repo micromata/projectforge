@@ -5,6 +5,7 @@ The documentation for users and administrators is on the website (`site/`, https
 
 | Document                                              | Kind      | Status                                                                                |
 | ----------------------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| [api-keys.md](api-keys.md)                            | Reference | Api keys of users and the api for machine clients (`/api/v1`), adding a scope          |
 | [next/](next/README.md)                               | Reference | Architecture, page concept, list paging and open points of the Next.js frontend       |
 | [deployment.adoc](deployment.adoc)                    | Reference | Release and publish process (`bin/pfDev.sh release`, `publish`)                       |
 | [HOWTO-TEST-GATEWAY.md](HOWTO-TEST-GATEWAY.md)        | Reference | Testing the gateway instance locally and on a server                                  |
@@ -23,6 +24,6 @@ The documentation for users and administrators is on the website (`site/`, https
 | [mobile-app.md](mobile-app.md)                        | Reference | Mobile app (React Native): app login via browser + PKCE, web session, SSO proxy, push, compatibility |
 | [reviews/pr-391-mcp-server.md](reviews/pr-391-mcp-server.md) | Review | PR #391 remote MCP server: findings, open                                       |
 | [requirements/](requirements/)                        | Plans     | Specifications: chat (in implementation); the CVE-Pilot ones are in its backend repository               |
-| [website-screenshots/](website-screenshots/README.md) | Tooling   | Scripts that shoot the website screenshots                                            |
+| [website-screenshots/](website-screenshots/README.md) | Tooling   | Scripts that shoot the website screenshots, sample chat of the app store screenshots  |
 | [logo/](logo/README.md)                               | Assets    | Master SVGs of the ProjectForge logo and the script rendering every logo asset        |
 | [misc/](misc/)                                        | Assets    | nginx example configuration, forecast probabilities fixture                           |

@@ -154,6 +154,7 @@ class DataTransferTestService {
       MyJpaWithExtLibrariesScanner.addPluginEntitiesForTestMode(
         DataTransferAreaDO::class.java.canonicalName,
         DataTransferAuditDO::class.java.canonicalName,
+        DataTransferReadStateDO::class.java.canonicalName,
       )
     }
 

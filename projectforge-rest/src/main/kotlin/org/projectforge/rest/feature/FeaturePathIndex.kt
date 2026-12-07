@@ -229,6 +229,8 @@ class FeaturePathIndex {
             ATTACHMENTS,
             // Login of the mobile app.
             "appAuth",
+            // The "First steps" card of the start page (administrators only, checked by the endpoint).
+            "gettingStarted",
             "historyEntries",
             "logout",
             "menu",
@@ -266,6 +268,8 @@ class FeaturePathIndex {
             "nextPasswordReset",
             // Called by the phone system (sipgate).
             "phoneLookup",
+            // Setup scripts for servers, e.g. the upload of the CVE-Pilot (PublicScriptsRest).
+            "scripts",
             "setup",
             "systemStatus",
         )

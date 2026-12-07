@@ -1,14 +1,16 @@
+import type { RowData, ColumnOrderState } from "@tanstack/react-table";
 import type {
   ColumnDef,
-  ColumnOrderState,
   ColumnPinningState,
-} from "@tanstack/react-table";
+} from "@/components/data-table/table-types";
 
 /**
  * The id TanStack gives a column def — its `id`, or the accessor key it derives one from. The same
  * rule the table itself applies, needed here because the ids are read before the table exists.
  */
-export function columnIdOfDef<TData>(def: ColumnDef<TData, unknown>): string {
+export function columnIdOfDef<TData extends RowData>(
+  def: ColumnDef<TData, unknown>
+): string {
   if (def.id) return def.id;
   return "accessorKey" in def ? String(def.accessorKey) : "";
 }

@@ -1,3 +1,5 @@
+import type { SocialProfile } from "@/components/features/address/social-profiles";
+
 /** A business card as BusinessCard (Kotlin) serializes it; `id` unset for a new one. */
 export interface BusinessCard {
   id?: string | null;
@@ -13,6 +15,8 @@ export interface BusinessCard {
   businessPhone?: string | null;
   mobilePhone?: string | null;
   website?: string | null;
+  /** The social media profiles, taken over from the address and edited as a list (no tick of their own). */
+  socialProfiles?: SocialProfile[] | null;
   street?: string | null;
   zipCode?: string | null;
   city?: string | null;

@@ -345,6 +345,35 @@ class OrderInfo : Serializable {
      */
     fun getFehlbetrag(pos: OrderPositionInfo): BigDecimal? = calculateFehlbetrag(pos, paymentScheduleEntries)
 
+    /**
+     * The period of performance the order actually spans, over all of its positions: the earliest begin and the
+     * latest end each position effectively has.
+     *
+     * A position of type [PeriodOfPerformanceType.OWN] carries its own two dates, every other one refers to the
+     * order's - the same rule [ForecastUtils.getStartLeistungszeitraum] applies, spelled out here because that one
+     * substitutes *today* for a date that is not set. Today is the right answer for a forecast, which has to
+     * distribute the net sum over some months; it is the wrong one for a form or a chart, where it would show a period
+     * the user never entered.
+     *
+     * Deleted positions don't count, and an order without any position is its own period.
+     */
+    fun effectivePeriodOfPerformance(): Pair<LocalDate?, LocalDate?> {
+        val positions = infoPositions?.filter { !it.deleted }
+        if (positions.isNullOrEmpty()) {
+            return periodOfPerformanceBegin to periodOfPerformanceEnd
+        }
+        return positions.mapNotNull { positionPeriodBegin(it) }.minOrNull() to
+                positions.mapNotNull { positionPeriodEnd(it) }.maxOrNull()
+    }
+
+    /** The begin of the position's own period of performance, or the order's for a position without one. */
+    fun positionPeriodBegin(pos: OrderPositionInfo): LocalDate? =
+        if (pos.periodOfPerformanceType == PeriodOfPerformanceType.OWN) pos.periodOfPerformanceBegin else periodOfPerformanceBegin
+
+    /** The end of the position's own period of performance, or the order's for a position without one. */
+    fun positionPeriodEnd(pos: OrderPositionInfo): LocalDate? =
+        if (pos.periodOfPerformanceType == PeriodOfPerformanceType.OWN) pos.periodOfPerformanceEnd else periodOfPerformanceEnd
+
     fun getInfoPosition(id: Long?): OrderPositionInfo? {
         id ?: return null
         return infoPositions?.find { it.id == id }

@@ -25,7 +25,6 @@ package org.projectforge.business.address
 
 import jakarta.annotation.PostConstruct
 import jakarta.persistence.criteria.CriteriaBuilder
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.ArrayUtils
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.business.address.vcard.VCardUtils
@@ -373,6 +372,21 @@ open class AddressDao : BaseDao<AddressDO>(AddressDO::class.java) {
         if (StringUtils.isBlank(obj.uid)) {
             obj.uid = UUID.randomUUID().toString()
         }
+        normalizeBirthday(obj)
+    }
+
+    /**
+     * Without a birthday there is no flag; for a birthday without year the year is the placeholder, whatever was
+     * posted (the year is never shown then, and must not come back, if the flag is cleared later).
+     */
+    private fun normalizeBirthday(obj: AddressDO) {
+        val birthday = obj.birthday
+        if (birthday == null) {
+            obj.birthdayYearUnknown = false
+        } else if (obj.birthdayYearUnknown && birthday.year != AddressDO.BIRTHDAY_PLACEHOLDER_YEAR) {
+            // 2000 is a leap year, so no day gets invalid.
+            obj.birthday = birthday.withYear(AddressDO.BIRTHDAY_PLACEHOLDER_YEAR)
+        }
     }
 
     /**
@@ -400,7 +414,7 @@ open class AddressDao : BaseDao<AddressDO>(AddressDO::class.java) {
         get() {
             val list = personalAddressDao.list
             val result: MutableList<PersonalAddressDO> = ArrayList()
-            if (CollectionUtils.isNotEmpty(list)) {
+            if (!list.isNullOrEmpty()) {
                 for (entry in list) {
                     if (entry.isFavoriteCard) {
                         result.add(entry)
@@ -576,6 +590,7 @@ open class AddressDao : BaseDao<AddressDO>(AddressDO::class.java) {
      */
     override fun onUpdate(obj: AddressDO, dbObj: AddressDO) {
         super.onUpdate(obj, dbObj)
+        normalizeBirthday(obj)
         obj.imagePublicToken = dbObj.imagePublicToken
     }
 

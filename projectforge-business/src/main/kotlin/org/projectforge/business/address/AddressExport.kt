@@ -62,6 +62,7 @@ open class AddressExport {
         registerAdditionalCols(sheet) // Used by AddressCampaignValueExport
         register(sheet, "email", ExcelUtils.Size.EMAIL)
         register(sheet, "website")
+        register(sheet, "socialProfiles", ExcelUtils.Size.EXTRA_LONG)
 
         register(sheet, "address.addressText", "mailingAddressText")
         register(sheet, "address.addressText2", "mailingAddressText2")
@@ -186,10 +187,19 @@ open class AddressExport {
             for (address in list) {
                 address ?: continue
                 val row = sheet.createRow()
-                ExcelUtils.autoFill(row, address, "communicationLanguage")
+                ExcelUtils.autoFill(row, address, "communicationLanguage", "socialProfiles")
+                // One line per profile ("LinkedIn: https://…"), not the stored json.
+                row.getCell("socialProfiles")?.setCellValue(
+                    address.readSocialProfiles().joinToString("\n") { "${translate(it.type.i18nKey)}: ${it.value}" }
+                )
                 val lang =
                     LanguageConverter.getLanguageAsString(address.communicationLanguage, ThreadLocalUserContext.locale)
                 row.getCell("communicationLanguage")!!.setCellValue(lang)
+                val birthday = address.birthday
+                if (birthday != null && address.birthdayYearUnknown) {
+                    // The year is only a placeholder: export day and month only.
+                    row.getCell("birthday")?.setCellValue("%02d.%02d.".format(birthday.dayOfMonth, birthday.monthValue))
+                }
                 row.getCell("mailingAddressText")!!.setCellValue(address.mailingAddressText)
                 row.getCell("mailingAddressText2")!!.setCellValue(address.mailingAddressText2)
                 row.getCell("mailingZipCode")!!.setCellValue(address.mailingZipCode)

@@ -26,6 +26,7 @@ package org.projectforge.rest.core
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.springframework.stereotype.Component
 import java.text.Collator
+import java.time.ZoneId
 import java.util.*
 
 /**
@@ -38,7 +39,7 @@ class TimeZoneService {
     }
 
     fun getAllTimeZones(): List<DisplayTimeZone> {
-        return getTimeZones(TimeZone.getAvailableIDs())
+        return getTimeZones(availableTimeZoneIds())
     }
 
     fun getTimeZones(searchString: String?): List<DisplayTimeZone> {
@@ -51,5 +52,16 @@ class TimeZoneService {
         val comparator = Collator.getInstance(usersLocale)
         val timeZones = timeZoneIds.map { DisplayTimeZone(TimeZone.getTimeZone(it)) }
         return timeZones.sortedWith(compareBy(comparator) { it.label })
+    }
+
+    companion object {
+        /**
+         * The time zone ids to offer: [TimeZone.getAvailableIDs] without the deprecated three-letter aliases
+         * ([ZoneId.SHORT_IDS]: EST, PST, AET, ...), which are ambiguous and make [TimeZone.getTimeZone] log a
+         * deprecation warning for each of them. A stored alias still works, it is just not offered any more.
+         */
+        @JvmStatic
+        fun availableTimeZoneIds(): Array<String> =
+            TimeZone.getAvailableIDs().filter { it !in ZoneId.SHORT_IDS }.toTypedArray()
     }
 }

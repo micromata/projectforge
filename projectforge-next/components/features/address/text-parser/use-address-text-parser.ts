@@ -14,6 +14,7 @@ import {
 import type { AddressImportEntryComparison } from "@/lib/rs/address-import";
 import { toast } from "@/lib/toast";
 import type { AddressValues } from "../address-schema";
+import { toFormValues } from "../address-values";
 import {
   changedFields,
   fieldsFromComparison,
@@ -136,7 +137,13 @@ export function useAddressTextParser(
           const value = data[field];
           form.setFieldValue(
             field,
-            value === "" || value === undefined ? null : value
+            // The social profiles are a list (the given ones merged with the offered ones), never null.
+            field === "socialProfiles"
+              ? toFormValues({ id: null, socialProfiles: value as never })
+                  .socialProfiles
+              : value === "" || value === undefined
+                ? null
+                : value
           );
         }
       }

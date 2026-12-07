@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
-import type { ColumnDef, RowSelectionState } from "@tanstack/react-table";
+import type { RowSelectionState } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { leafKeyOf } from "@/lib/leaf-key";
 import {
   DataTable,

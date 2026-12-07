@@ -12,11 +12,7 @@ export type NotificationSeverity = "INFO" | "IMPORTANT" | "URGENT";
 export type NotificationDisplay = "TOAST" | "TOAST_CONFIRM" | "BANNER";
 
 export type NotificationStatus =
-  | "OPEN"
-  | "ACKNOWLEDGED"
-  | "DONE"
-  | "RESOLVED"
-  | "EXPIRED";
+  "OPEN" | "ACKNOWLEDGED" | "DONE" | "RESOLVED" | "EXPIRED";
 
 export type NotificationChannel = "IN_APP" | "MAIL" | "SMS";
 
@@ -34,15 +30,13 @@ export interface NotificationRuleParam {
   min?: number | null;
   max?: number | null;
   options?: { value: string; label: string }[] | null;
-  /** ENTITY: the rest category of the autocompletion, e.g. `cvrcase`. */
+  /** ENTITY: the rest category of the autocompletion, e.g. `book`. */
   entity?: string | null;
 }
 
 /** Who the recipients of a rule type are (`NotificationRecipientMode`). */
 export type NotificationRecipientMode =
-  | "RECIPIENTS"
-  | "AFFECTED_AND_COPY"
-  | "AFFECTED_ONLY";
+  "RECIPIENTS" | "AFFECTED_AND_COPY" | "AFFECTED_ONLY";
 
 /** `NotificationRuleEntityRest.RuleType`: a rule type as the editor shows it. */
 export interface NotificationRuleTypeInfo {
@@ -114,6 +108,18 @@ export function fetchMyArchivedNotifications(
 export function acknowledgeNotification(id: number): Promise<AppNotification> {
   return request<AppNotification>(`/rs/notification/${id}/acknowledge`, {
     method: "POST",
+  });
+}
+
+/**
+ * Checks the notification for resolution by its rule right now (e.g. the missing time sheets booked
+ * meanwhile), instead of at the next hourly run: resolved, it disappears.
+ */
+export function recheckNotification(id: number): Promise<AppNotification> {
+  return request<AppNotification>(`/rs/notification/${id}/recheck`, {
+    method: "POST",
+    // The link followed may leave the page (Wicket, legacy app): a plain fetch would be cancelled.
+    keepalive: true,
   });
 }
 

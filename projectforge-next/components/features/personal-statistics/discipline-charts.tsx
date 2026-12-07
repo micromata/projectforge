@@ -35,7 +35,7 @@ export function DisciplineCharts({ stats }: { stats: PersonalStatistics }) {
             defaultWidth: "half",
             defaultHeight: "S",
             render: (className) => (
-              <div className="flex flex-col gap-2">
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
                 <DisciplineChart
                   data={stats.workingHours}
                   series={[
@@ -72,7 +72,7 @@ export function DisciplineCharts({ stats }: { stats: PersonalStatistics }) {
             defaultWidth: "half",
             defaultHeight: "S",
             render: (className) => (
-              <div className="flex flex-col gap-2">
+              <div className="flex min-h-0 flex-1 flex-col gap-2">
                 <DisciplineChart
                   data={stats.bookingLatency}
                   series={[

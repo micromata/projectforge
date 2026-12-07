@@ -65,6 +65,33 @@ A phone books in a few taps, so the tab "Time sheets" (`src/features/timesheets/
 - The list of next (`/next/timesheet`) switches to this tab (`core/web/nativePage.ts`, switchable in the settings of the
   app); a single booking opened by a link (`/next/timesheet/5`) stays in the web pages.
 
+## Business cards
+
+No tab of their own (the first one in older versions): the header of the address book has a call to action
+(`HeaderButton` of `core/ui/ScreenHeader.tsx`) to the own cards, which opens the QR code of the only card at once,
+else the list (`/my-cards`, also for none or an error; `cardsTarget` of `businessCardsStore.ts`). The address book
+loads the cards already, so the only one opens at once, also offline from the cache. A link of the pages to
+`/next/myBusinessCards` opens the list too. A stored last tab `cards` of an older version starts in the address book.
+
+## Availability
+
+The tab "Verfügbarkeit" is next's quick view "Verfügbarkeit auf einen Blick" (`AvailabilityQuickViewDialog`) as a
+native screen (`src/features/availability/`), on the same endpoints of `VacationExportRest`: `users?search=` (only the
+users the user may pick: own groups, everybody for HR and finance staff), `groups?search=` (the groups the user may
+pick) and `userView?userIds=&groupIds=&weeks=` (vacations and availability entries as far as visible, the members of
+the groups after the persons, nothing stored on the server). Groups need a server from 9.2.18 on (`groupsSupported`,
+by the version of the system status; an older one ignores `groupIds`): before, the app offers none and leaves them out
+of a favorite. The star of the header opens the favorites of next's team vacation calendar (`initial`,
+`favorites/select|create|delete`, the same user pref): choosing one takes its persons and groups (the weeks stay), the
+choice shown is saved as a new one, a favorite is deleted after a question; renaming and changing stay in the web. The
+star is filled if the choice is a favorite's (the same ids, in any order). The funnel of the header shows only the persons with an entry in the period (`rowsWithEntries`: a bar drawn, a rejected vacation isn't one; filtered in the app, the server answers all, so it works with any server), the number of the others below the chart; kept with the choice. next's team calendar has the same switch, stored in its user pref. A chart as next's team chart
+(`AvailabilityChart`: the names staying put, the days scrolled sideways under month, day and weekday; weekends and
+holidays shaded, today marked; vacations brand yellow bars, in progress lighter and dashed, half days half; not available
+a brand teal bar, reachable a thin teal line), below it per person the absences as text (`AbsenceList`). The chosen persons and groups are one line of their names (with their count) next to the weeks; a tap shows them as chips that wrap (so "+" stays in view, at most 40 % of the height, scrolling), only their × removes one ("Alle entfernen", asked first, all of them). The dates of the chart stay at the top while scrolling down (a sticky header of the screen's scroll view, moved sideways with the days by an `Animated.event` on the UI thread). For a quick look the persons, groups and weeks chosen last are kept per
+login (`JsonCache`, deleted at a logout), the last view and the favorites too (shown offline, the view marked); a chip adds the user, an address of
+a user (found by its mail address and last name, exactly one hit) has an action (person with a magnifier, the icon of next's quick view; also the icon of the tab) opening the tab with that
+person.
+
 ## Login
 
 Native passkeys would need the domain of every installation associated with the app (Associated Domains,
@@ -76,7 +103,8 @@ in the web — an authorization code flow with PKCE (`AppAuthService`):
 2. The page (`components/features/app-login/`) logs in as usual (`AuthGuard` keeps the query), asks the user to
    confirm the app and calls `POST /rs/appAuth/authorize`. Only for a browser session and only after a second factor
    of at most 10 minutes: otherwise the answer is the 403 `twoFactorRequired`, projectforge-next opens its 2FA dialog
-   and repeats the call.
+   and repeats the call. The browser's session outlives a logout in the app, so the page names the user logged in
+   there and offers "Other user" (logout of the browser session, then the login form, which returns to the page).
 3. The browser is redirected to `projectforge://auth?code=…&state=…` (fixed, built by the server). The code is valid
    for 2 minutes and consumed by the first attempt.
 4. The app exchanges code and verifier at `POST /rsPublic/appAuth/token` (throttled per ip address) for its token.
@@ -211,6 +239,10 @@ app has only its token:
   "more" menu (⋮) of the navigation, above the account entries, so the bar keeps its slots on every tab (`browserMenuEntries`, driven by a
   `WebScreenController` per tab): back, forward, reload, find in the page, share the link, open the page in the system browser (no web session there, it may ask for the login) and
   "Restart page" (a new WebView with a new web session).
+  - **Back and forward** also in the bar itself, before the bell, on the web tabs (`TabBar`): back always, forward only
+    if the bar has room for it (else it stays in the menu); dimmed if there is nothing to go to, an empty place on the
+    other tabs, so the bell doesn't move. The fields get narrower down to 44 pt for that. Besides the iOS swipe and
+    Android's back.
   - **Pull to refresh:** next scrolls in columns inside a box of the window's height (`page-shell.tsx`), the document
     never. The WebView's own control would never fire there (iOS) or on every downward swipe (Android), so the app
     switches it off on `/next` pages (`WebNavigation.isNextPage`) and next does it itself in app mode
@@ -222,6 +254,10 @@ app has only its token:
     the rows rendered.
   - **No connection** (a main frame failing with a network error): the app's error with a retry of the failed page,
     not the WebView's own error page.
+  - **Retry on return:** a tab showing such an error or "the page doesn't load" (no page committed within 20 s) tries
+    again by itself when it is shown again (tab chosen, app back in the foreground), at most every 30 s
+    (`webRetry.ts`); not a refusal of the SSO proxy, whose retry is the login in the browser. The 20 s count in the
+    foreground only, so a load still on its way after the return isn't reported as stalled.
 
 **Second factor of a page:** WebAuthn doesn't work in the WebView (no associated domain for self-hosted servers), OTP,
 SMS and mail do. So next's 2FA dialog (`two-factor-form.tsx`, context `session`) shows no WebAuthn in the app, but
@@ -236,6 +272,16 @@ SMS and mail do. So next's 2FA dialog (`two-factor-form.tsx`, context `session`)
    the older one of the browser session.
 3. It answers with the event `pf-app-2fa` `{ok}` (`twoFactorScript.ts`); next repeats the refused request (the CSRF
    token of the new session follows by the retry of `client.ts`). No reload, the page keeps its state.
+
+**Open in the system browser:** every page can be shown in the system browser (More menu "Im Browser öffnen",
+`WebScreen.openInBrowser`): it has a session of its own, the user logs in there (the app token can't create one). Pages of
+next can ask for it too: the page posts `{"pf":"openInBrowser","path":…}` (`openPageInBrowser`, `lib/app-bridge.ts`; same
+origin only, `path` optional, only a path of next, else the page shown now; `browserTarget` in `openInBrowser.ts`), if the
+app has `(openInBrowser)` in its user agent (`appOpensPageInBrowser`). The passkey setup uses it: registering a passkey
+(`/2FASetup`, `WebAuthnSection`, the recommendation beside the code entry) fails in the WebView for the same reason as
+WebAuthn at the login, and needs a browser session (challenge and fresh 2FA live in the HTTP session). next shows "Set up in
+the browser" instead of the add buttons; older apps get the explanatory text only. Nothing comes back, the user returns to
+the app by hand.
 
 ## Client log
 
@@ -325,23 +371,29 @@ when the summary (count, newest id) of the user status changes; the user status 
 60 s in the foreground and refreshed by a push (the bell takes the push's badge at once, the status is loaded now and
 3 s later) and by the status signal of next (see Badge above).
 
-In the background iOS suspends the app and no SSE connection survives, so only APNs can wake the user (Android with
-FCM follows).
+In the background the system suspends the app and no SSE connection survives, so only the push service of the
+platform can wake the user: APNs on iOS, FCM on Android.
 
-- **Registration:** after login the app asks for the permission, registers for remote notifications and hands the token
-  to the server with `POST /rs/appAuth/pushToken` (token, `SANDBOX` for debug and `PRODUCTION` for release builds),
-  stored at its `AppDeviceDO` (`push_token`, `push_environment`). The device is the one of the app token, a token known
+- **Registration:** after login the app asks for the permission (on Android it creates the channels `pf_default` and
+  `pf_important` first: the sound belongs to the channel), registers for remote notifications and hands the token
+  to the server with `POST /rs/appAuth/pushToken` (token, `SANDBOX` for debug and `PRODUCTION` for release builds; iOS
+  only), stored at its `AppDeviceDO` (`push_token`, `push_environment`). The platform is the one the app reported at
+  its login (`AppDeviceDO.platform`): it decides how the token is validated (iOS: hex, lowercased; Android: the case
+  sensitive FCM token, no environment) and which sender is used. The device is the one of the app token, a token known
   on another device is moved. The logout deletes the device and with it the token. Code: `core/push/pushService.ts`, `core/push/expoPush.ts`.
 - **Sending:** the push accompanies the in-app step of the delivery cascade: when a notification becomes visible for
   the recipient (`NotificationService.deliverDueSteps`, "test to me" of a rule), `PushNotifier` sends in the background
-  to every registered app of the recipient (`PushSender`, `ApnsPushSender`: HTTP/2 to APNs, ES256 provider token
-  of the `.p8` key, `projectforge.push.apns.*`). A token refused with 410/`BadDeviceToken` is forgotten. Without
-  `keyFile` nothing is sent. The chat doesn't push for a conversation the recipient watches or has muted, as for the
+  to every registered app of the recipient (`PushSender`; the bean in use is `PushSenders`, which hands a push to the
+  sender of the device's platform: `ApnsPushSender`: HTTP/2 to APNs, ES256 provider token of the `.p8` key,
+  `projectforge.push.apns.*`; `FcmPushSender`: FCM HTTP v1 with the OAuth2 token of a Firebase service account, no
+  Google library, `projectforge.push.fcm.*`). A token refused with 410/`BadDeviceToken` (APNs) or 404/`UNREGISTERED`
+  (FCM) is forgotten. Without `keyFile` resp. `serviceAccountFile` nothing is sent to that platform. The chat doesn't push for a conversation the recipient watches or has muted, as for the
   other channels (`ChatNotifier`).
 - **Payload:** the title and the beginning of the notification (`PushNotifier`: the preview the bell shows,
   `NotificationPreview`, e.g. the chat message; else the SMS text if the rule has one, else the html body as plain
   text, one line per block, at most 240 characters; the chat bodies don't repeat their title, `ChatNotifier.body`), the link, the notification id and the
-  badge (count of the visible notifications), a sound only for IMPORTANT and URGENT. Apple sees it: the user may switch
+  badge (count of the visible notifications), a sound only for IMPORTANT and URGENT (on Android the channel `pf_important` rings; the badge and ids are `data`
+  strings, the app reads them like the APNs ones, `payloadOf` in `expoPush.ts`). Apple and Google see it: the user may switch
   the content off (`PushContentPrefService`, a user pref, `GET/POST /rs/pushSettings`, in "My account" → Apps and in
   the app's settings, `UserStatusStore.choosePushContent`), the server for everybody (`projectforge.push.content=false`,
   the switch is hidden then); a generic text (`notification.push.*`, in the language of the recipient) instead. Chat
@@ -357,10 +409,14 @@ FCM follows).
   opens the link there (`webTabs.afterReset`). The open notifications of the other logins (`core/status/otherServers.ts`,
   loaded on start and resume, set by their pushes) are shown at the "more" menu, in the server list, below the
   notification center and in the icon badge (the sum).
-- Real APNs delivery needs a physical device; sandbox and production differ, test via TestFlight.
-- Open: who sends for a self-hosted installation. The store app has one APNs key: for now the server sends itself with
-  keys from its configuration (installations with the publisher's keys or an own build of the app); a push relay of the
-  app's publisher, to which each server sends only token and ids (as Nextcloud does), would be a second `PushSender`.
+- Real APNs delivery needs a physical device; sandbox and production differ, test via TestFlight. FCM works on an
+  emulator with Google Play services. Setup of the Firebase project and the keys: `projectforge-app/ANDROID-SETUP.md`.
+- The app needs `google-services.json` of the Firebase project at build time (`GOOGLE_SERVICES_JSON`, `app.config.ts`);
+  without it the Android app builds but gets no token and the server doesn't push to it.
+- Open: who sends for a self-hosted installation. The store app has one APNs key and one Firebase project: for now the
+  server sends itself with keys from its configuration (installations with the publisher's keys or an own build of the
+  app); a push relay of the app's publisher, to which each server sends only token and ids (as Nextcloud does), would be
+  one more delegate of `PushSenders`.
 
 ## Open points
 

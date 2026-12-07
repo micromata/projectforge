@@ -23,8 +23,10 @@ every single field: most pages explain themselves through their labels and tool 
 Since version 9.0 ProjectForge® comes with a completely reworked user interface. This guide describes
 the current interface.
 
-* New to ProjectForge? The link:/docs/quickstart/[Quick start] shows how to set up users, groups,
-structure elements and cost units step by step.
+* New in your team? Start with the <<first_steps>>.
+* Shortcuts and features that can't be seen at first glance: <<tips>>.
+* Setting up ProjectForge for your company? The link:/docs/quickstart/[Quick start] shows how to set up users,
+groups, structure elements and cost units step by step.
 * Installation, configuration and plugins are described in the link:/docs/adminguide/[Admin guide].
 
 *Hint*
@@ -34,6 +36,145 @@ You only see the menu entries and pages you have access to. Some features also h
 or configured by your administrator first (e. g. plugins, telephony, CardDAV or e-invoices). If
 something described here is missing, please ask your administrator.
 ____
+
+[[first_steps]]
+== First steps
+
+New in your team's ProjectForge®? These steps take about ten minutes, and afterwards you know everything you need
+for your daily work. Your administrator has already created your account and given you access to your projects.
+
+. *Log in.* Your administrator gives you your user name and either an initial password or the hint to choose
+_Forgotten credentials?_ on the login page, which mails you a link for setting your own password. Change an initial
+password in the user menu (top right, showing your name) with _Change password_. Tick *Remember my login on this computer.* on
+your own devices, see <<stay_logged_in>>.
+. *Second factor.* If your company protects areas such as HR or finance, ProjectForge® asks for a second factor the
+first time you open them. Set up an authenticator app in the user menu under *Two-factor authentication*, see
+<<two_factor_authentication>>.
+. *Your settings.* Check your language, time zone and date format under *My account* in the user menu, see
+<<my_account>>.
+. *Find your way.* The button *Menu* (or kbd:[Ctrl+K], on macOS kbd:[Cmd+K]) opens the menu: just start typing. Put
+what you use daily into your favorites bar (_Customize my menu_), see <<main_menu>>.
+. *Book your first time sheet.* Open the _Calendar_, select the time you worked and choose the structure element,
+e.g. your project, and describe what you did. *Recent* and *Templates* above the form fill in what you book often, see
+<<creating_and_changing_entries>> and <<templates_and_recent_entries>>. The structure tree shows how much of the
+budget of your project is used, see <<consumption>>.
+. *Apply for leave.* Under _Common > Application for leave_ choose the days, your manager and your substitutes, see
+<<application_for_leave>>. Your remaining days are shown in your *Leave account*.
+. *Talk to your team.* The address book has your colleagues' phone numbers and e-mail addresses, the chat their
+messages and the rooms of your projects, see <<address_book>> and <<chat>>.
+. *On the go.* The ProjectForge app for iPhone and iPad books time sheets, shows the chat with push notifications and
+the addresses, see the link:/features/#mobile_app[features of the app].
+
+image::/uploads/screenshots/2026-TimesheetNew.png[image]
+
+[cols="1,4",]
+|===
+|Figure 1: |A new time sheet from the calendar, filled in from a recent one.
+|===
+
+TIP: Something described in this guide is missing? You only see what you have access to. If you need more, e.g. a
+project you can't book on, ask your administrator.
+
+[[tips]]
+== Tips and tricks
+
+Many features of ProjectForge® can't be seen at first glance. The bulb beside the title of a page (on lists behind
+the search field) [since]##9.2.21## shows the tips of that page; a dot marks tips you haven't seen yet. The links below the cards lead to the general
+functions of every list or form (sorting, columns, copying the table, entering dates, …) and to the global ones (menu,
+cost search), the same on every page; a page without tips of its own starts with them. Hovering the bulb shows how
+many tips there are, and how many are new. This chapter collects them all.
+
+[[tips_everywhere]]
+=== Everywhere
+
+* kbd:[Ctrl+K] (macOS: kbd:[Cmd+K]) opens the menu with a search over menu, data and full text, see <<main_menu>>.
+kbd:[Ctrl+Return] (kbd:[Cmd+Return]) there runs the quick action of the selected row, e.g. starts a chat with a person.
+* kbd:[Alt+K] (macOS: kbd:[Option+K]) opens the cost search above any page, even while typing in a field.
+* The *timer* in the top bar: start it when work begins, stop it at the end, and the new time sheet is filled in with
+start and stop (rounded to your time grid). It runs on the server, so it can be stopped in the app as well.
+
+[[tips_lists]]
+=== Lists
+
+* kbd:[N] or kbd:[+] creates a new entry; kbd:[Alt+N] (kbd:[Option+N]) works inside a field too.
+* kbd:[Shift]+click on a column header sorts by several columns.
+* *Columns* above the table: drag columns into another order, pin them left or hide them. A column's width is
+changed at its right edge in the header. The layout is kept per user.
+* *Export > Copy table* copies the whole result with the columns shown, ready to paste into Excel or Numbers.
+* In selection mode (<<multi_selection_and_mass_update>>), kbd:[Ctrl+A] (kbd:[Cmd+A]) selects the whole result, not
+only the page shown. The arrow keys with kbd:[Shift] and kbd:[Space] select by keyboard.
+* In an open filter, kbd:[Ctrl+Return] (kbd:[Cmd+Return]) applies it, whatever field has the focus.
+* Back from an entry, the list returns to the page and row it was left on.
+
+[[tips_forms]]
+=== Forms
+
+* kbd:[Return] saves the form; in a multi-line field it is kbd:[Ctrl+Return] (kbd:[Cmd+Return]).
+* Dates can be typed short: `9.8.26`, `090826` or `2026-08-09` (in the order of your language). kbd:[↑] and kbd:[↓]
+move the date by one day.
+* Times can be typed without a colon: `9` is 09:00, `930` is 09:30, `1430` is 14:30.
+* Just start typing on a selection field: it opens with the search for what was typed.
+* Entries of a multi-select field (e.g. group members) can be selected by click or by sweeping over them, then
+dragged into another field of the same kind, or copied with kbd:[Ctrl+C] and pasted with kbd:[Ctrl+V] (macOS:
+kbd:[Cmd]), even in another tab. kbd:[Ctrl+Z] (kbd:[Cmd+Z]) undoes a change of the field.
+* The smiley beside a user field picks yourself with one click.
+* Files can be dropped anywhere into the attachments. Several selected files are downloaded as one ZIP, a file can be
+encrypted with a password, and the viewer pages through the files with the arrow keys.
+
+[[tips_calendar_and_time_sheets]]
+=== Calendar and time sheets
+
+* The area of all-day events can be made higher or lower by dragging its lower edge.
+* *Who is available?* (icon with the person) shows the leave and availability of chosen colleagues for the coming
+weeks.
+* On a phone or tablet, the ⓘ in the corner of an event shows its details without opening it.
+* A favorite of the calendar can be overwritten with the current choice of calendars, or renamed in place.
+* In the time sheet, moving the start moves the stop as well, the length stays. A stop at or before the start counts as
+the next day: 22:00–01:30 runs past midnight.
+* *Recent* opens your latest time sheets as a table to search and sort, with the consumption of each structure
+element, see <<templates_and_recent_entries>>.
+* A click on a parent in the path of the structure element replaces the selected one with it.
+* The structure tree works like a file explorer: kbd:[↑] and kbd:[↓] move, kbd:[→] and kbd:[←] open and close,
+kbd:[Return] selects. A click on the icon or the title opens or closes an element, a click elsewhere in the row selects
+it.
+
+[[tips_leave]]
+=== Leave
+
+* The chart in the leave form shows the leave of your substitutes in the same period, so days with nobody on duty stand
+out while you type.
+* The *Team vacation calendar* (button above the leave list) shows the leave of chosen colleagues and groups per
+quarter, year or any period, with availability and as Excel workbook. The period is part of the address of the page, so
+a bookmark opens the same view.
+
+[[tips_address_book_and_chat]]
+=== Address book, chat and data transfer
+
+* *Import Data (Text/VCard)* in the address form: paste an e-mail signature or drop a vCard. The fields found are offered
+one by one and can be assigned to another phone, e-mail or address block.
+* While a new address is entered, addresses with the same name and first name are shown above the form.
+* Above the address list, a VCF file can be imported; each entry is compared field by field with an address already
+stored. *My business cards* lists the addresses of your own business cards.
+* In the chat, kbd:[Shift+Return] starts a new line. Three backticks (```) start a code block, and pasted Markdown
+becomes formatting. A message not sent yet is kept per conversation and thread (on this device). In the picture view,
+kbd:[←] and kbd:[→] page through the pictures.
+* Every data transfer area is a chat room too; in a personal box the chat button starts a direct conversation with its
+owner.
+
+[[tips_finance]]
+=== Orders and invoices
+
+* The calculator beside the net sum of an order position adds up daily rate × person days per role and takes the sum
+over.
+* The copy button beside a cost unit copies it as digits only, without dots, as other accounting systems expect.
+* A click anywhere on the statistics line above the invoice list compares the figures with the previous year.
+
+[[tips_my_account]]
+=== My account
+
+* The info button of an access token shows which clients used it (IP, last access), to spot a misuse, and for the REST
+client a QR code for setting up an app.
+* Every connected ProjectForge app is listed and can be logged out on its own, e.g. a lost phone.
 
 [[common_concepts]]
 == Common concepts
@@ -202,6 +343,17 @@ Lists with export support offer an *Export* menu in the toolbar. *Excel export* 
 currently filtered list. Some lists offer further exports, e. g. the cost assignments of invoices,
 the forecast of the order book or a PDF of time sheets.
 
+[[chart_dashboards]]
+=== Chart dashboards
+
+Pages with several charts (invoices, forecast and contribution margin of the order book, liquidity
+forecast, personal statistics) show them as tiles. Click *Arrange* to change their layout: drag a tile by
+its orange handle to any place of the grid [since]##9.2.19## (gaps are allowed, tiles in the way move
+aside), and resize it at its right edge, bottom edge or lower right corner. The menu of a tile offers fixed
+widths and heights, swaps the tile with its neighbour and hides it; hidden tiles come back via the button
+in the toolbar. *Reset layout* restores the defaults. The layout is stored for your user and applied on
+all your devices; on a narrow screen the tiles are stacked.
+
 [[auto_completion]]
 === Auto completion
 
@@ -271,6 +423,29 @@ date formats, your phone ids for direct calls and your public GPG and SSH keys.
 You'll also find your personal *authentication tokens* here: for subscribing calendars, for
 CardDAV and for REST clients. Each token may be renewed: all URLs and clients using the old token stop
 working immediately, which is what you want if a subscription URL fell into the wrong hands.
+
+[[api_keys]]
+==== API keys [since]##9.2.19##
+
+Scripts and other applications access ProjectForge® through its API (`/api/v1`) with an *API key*, created
+under *My account* -> *API keys*:
+
+* *Name*: what the key is used for, e. g. the name of the script.
+* *Valid until*: the last day the key works; at most one year ahead (configured by the administrator).
+* *Permissions*: what the key may do. A key never has more rights than you: if you lose a right, its
+permissions shrink with it, and if your account is deactivated, the key stops working at once.
+* *Allowed IP addresses* (optional): comma separated IP addresses or networks, e. g. `192.168.1.5, 10.0.0.0/8`.
+Requests from other addresses are refused.
+
+Creating a key requires a second factor. The key is shown only once: copy it right away, it can't be displayed
+again. Whoever has the key has its access, without password or second factor, so keep it secret and revoke keys no
+longer needed. A key stays valid when you change your password: revoke it yourself if it may be compromised. At most
+20 keys per user are possible. A client sends the key in a header:
+
+[source,shell]
+----
+curl -H "Authorization: Bearer pf_..." https://projectforge.example.org/api/v1/me
+----
 
 [[calendar]]
 == Calendar
@@ -367,7 +542,7 @@ image::/uploads/userguide/PF-TeamCal-Access.png[image]
 
 [cols="1,4",]
 |===
-|Figure 1: |You may configure the access to any calendar for groups and/or users.
+|Figure 2: |You may configure the access to any calendar for groups and/or users.
 |===
 
 A team calendar may also show the leave of selected users and groups (section *Vacation*).
@@ -410,7 +585,7 @@ image::/uploads/userguide/PF-TeamCal-ical.png[image]
 
 [cols="1,4",]
 |===
-|Figure 2: |An example of subscribed calendars of ProjectForge in Apple's calendar.
+|Figure 3: |An example of subscribed calendars of ProjectForge in Apple's calendar.
 |===
 
 [[subscribing_external_calendars]]
@@ -531,6 +706,100 @@ columns are required:
 
 Rows with an unknown staff number are marked as faulty and are skipped.
 
+[[lanes_and_planes]]
+=== Lanes & Planes (travel management) [since]##9.0.6##
+
+ProjectForge® sends the employees to the travel management Lanes & Planes (L&P) once an hour: name, e-mail,
+staff number, creditor account and the cost centers and cost units they may book travel costs on. The push replaces
+the whole user list of L&P: **a user of L&P who isn't sent anymore is deactivated there.** The settings are in
+_Administration > Configuration_, parameter *Lanes & Planes*; the technical setup is described in the
+link:/docs/adminguide/#lanes_and_planes[Admin guide].
+
+[[lanes_and_planes_who_is_sent]]
+==== Who is sent
+
+Every active employee (_HR > Employees_: no leaving date in the past, user neither deactivated nor deleted) with
+first name, last name and e-mail, and depending on the settings:
+
+* *Only employees with a staff number* [since]##9.2.20##: employees without a staff number (e.g. freelancers or
+  temporary staff) aren't sent.
+* *Only employees with a Kost1* [since]##9.2.20##: employees without an active Kost1 aren't sent.
+* *New employees only with a creditor account* [since]##9.2.20##: an employee who isn't in L&P yet is only sent with
+  a creditor account. Employees already in L&P (listed in *E-mails in Lanes & Planes*) are sent without one; their
+  creditor account in L&P is kept.
+
+Not sent either: an employee whose e-mail is already the one of another employee or of an additional user. Every
+employee who isn't sent is listed with the reason in the log (warning).
+
+[[lanes_and_planes_new_employee]]
+==== A new employee gets access to Lanes & Planes
+
+. Create the employee in _HR > Employees_ with entry date, *Staff number*, *Kost1* and *Creditor account* (the
+  DATEV account for the travel expenses). Each of them is required, if the rule is set in the settings: without a
+  creditor account a new employee doesn't get access to L&P.
+. The user needs first name, last name and e-mail. The e-mail is the only key of a user in L&P, so it must be
+  the final one. Tickets need the name as in the passport: enter all first names as in the passport as *First
+  name* (e.g. "Anna Maria"), the name the person goes by as *Nickname* (e.g. "Maria"). There is no middle name in
+  ProjectForge®, it belongs to the first name.
+. The cost units come from the time sheet rights (see below): put the user into the groups of their projects.
+. The next push (at most an hour later) creates the user in L&P with the default role (traveller) and without travel
+  manager. Roles, travel managers and travel policy groups are assigned in L&P.
+
+[[lanes_and_planes_leaving_employee]]
+==== Leaving employees
+
+An employee is sent up to and including the leaving date. Afterwards, or as soon as the user is deactivated, the next
+push deactivates the user in L&P. An employee who is responsible for others in L&P (admin, accountant, travel manager
+of other users) must hand over these responsibilities in L&P beforehand: otherwise L&P refuses the whole push and
+no user is updated anymore.
+
+[[lanes_and_planes_changed_email]]
+==== Changed e-mail address
+
+L&P identifies a user by the e-mail only. ProjectForge® therefore stores the e-mail known to L&P per employee
+(setting *E-mails in Lanes & Planes*, filled in by every push) and keeps sending it, even if the e-mail changes in
+ProjectForge® (e.g. after a marriage). To change the e-mail in L&P:
+
+. Change the e-mail in L&P by hand.
+. Then change the entry of the employee in *E-mails in Lanes & Planes*.
+
+Changed the other way round, L&P would deactivate the user and create a new one.
+
+[[lanes_and_planes_cost_centers_and_units]]
+==== Cost centers and cost units
+
+* *Cost centers* (Kost1): the *General Kost1* of the settings, the same for all users.
+* *Cost units* (Kost2): the *General Kost2* of the settings for all users, plus the Kost2 the user may book time
+  sheets on (the groups of the user have the right to book own time sheets on the structure element, which is
+  bookable and has the Kost2), restricted to the *Patterns of the bookable Kost2* (e.g. only the Kost2 types for
+  travel costs). A new project of a user therefore reaches L&P without any further action.
+* Numbers are sent without dots (needed by the DATEV export of L&P). The name of a Kost2 is number, project and
+  Kost2 type.
+* L&P allows a name only once (deleted entries included). A cost center or cost unit that is created in L&P by
+  hand must therefore be entered with its exact name (the number without dots first) in *Existing names in
+  Lanes & Planes*: ProjectForge® then sends it with this name. Take the names from the user export (CSV) of L&P,
+  not copied from the web page, which drops double spaces.
+* Don't use "assign to all users" in L&P: the next push undoes it.
+
+[[lanes_and_planes_kept]]
+==== Maintained in Lanes & Planes
+
+ProjectForge® doesn't send and therefore doesn't change: roles, travel managers, travel policy groups, delegations,
+the company creditor account, middle names and abbreviations. A middle name in L&P is shown after the first name
+of ProjectForge®: if the first name in ProjectForge® already contains it (e.g. "Max Peter"), remove the middle
+name in L&P and enter the whole first name there.
+
+The creditor account is maintained in ProjectForge® (_HR > Employees_, field *Creditor account*) and overwrites the
+one in L&P: enter it for every employee and change it there, not in L&P. A staff number or creditor account removed
+in ProjectForge® stays in L&P and has to be removed there by hand.
+
+[[lanes_and_planes_additional_users]]
+==== Users who aren't employees
+
+Users of L&P who aren't employees (e.g. an external accountant) are entered in *Additional users (no employees)*,
+otherwise the push would deactivate them. They are sent with name and e-mail only. The service admin of L&P and the
+guest profiles aren't touched by the push and aren't entered.
+
 [[address_book]]
 == Address book
 
@@ -541,6 +810,15 @@ Addresses are organized in address books (_Common > Addressbooks_). Each address
 and may be shared with users and groups with *Full access* (read and write access to all addresses
 of this address book) or *Read-only access*. An address may belong to several address books. Addresses
 without an address book belong to the global address book.
+
+[[social_media_profiles]]
+=== Social media profiles
+
+An address may have any number of social media profiles (section *Social media* of the edit page): choose the network (LinkedIn, XING, Instagram, Facebook, X, Mastodon, Bluesky, GitHub, YouTube, TikTok or
+other) and enter the url of the profile or just the user name, e.g. `jane-doe` for LinkedIn or
+`@jane@mastodon.social` for Mastodon. The view of the address shows each profile as a link, and the search finds an
+address by its profiles. The profiles are part of the vCard export and of CardDAV (Apple Contacts shows them) and of
+the Excel export.
 
 [[reverse_search_of_phone_numbers]]
 === Reverse search of phone numbers
@@ -631,16 +909,18 @@ image::/uploads/screenshots/2026-ChatList.png[image]
 
 [cols="1,4",]
 |===
-|Figure 3: |The chat page with the direct messages, the chat rooms and their unread messages.
+|Figure 4: |The chat page with the direct messages, the chat rooms and their unread messages.
 |===
 
 [[chat_rooms]]
 === Chat rooms
 
-Anybody may create a chat room (*New chat room*) and choose its participants: users and groups. Group
-membership is checked at the moment of access, so whoever joins a group later is in at once, and whoever
-leaves it is out. The owner of a room and its moderators edit or delete the room, hide messages of others
-with a reason (e.g. off-topic or confidential content) and see the history of edited messages.
+Anybody may create a chat room (*New chat room*) and choose its participants: users and groups.
+
+* *Groups:* the membership is checked at the moment of access, so whoever joins a group later is in at once, and
+  whoever leaves it is out.
+* *Owner and moderators:* edit or delete the room, hide messages of others with a reason (e.g. off-topic or
+  confidential content) and see the history of edited messages.
 
 Files sent in a room are stored in its data transfer area "Chat: …" and kept as long as the room says
 (*Files available*, 30 days by default); then they are deleted.
@@ -651,7 +931,7 @@ image::/uploads/screenshots/2026-ChatRoom.png[image]
 
 [cols="1,4",]
 |===
-|Figure 4: |A project room with a code block, an image, reactions and a thread.
+|Figure 5: |A project room with a code block, an image, reactions and a thread.
 |===
 
 [[chat_direct_messages]]
@@ -659,7 +939,7 @@ image::/uploads/screenshots/2026-ChatRoom.png[image]
 
 A direct message (*Direct message*) goes to one person: anybody shown in the user selection can be written
 to. There is one conversation per pair of users. Below your own last message a small avatar shows that the
-other side has read it (see figure 6). Files of a direct message go into the personal box of the recipient in the data
+other side has read it (see figure 7). Files of a direct message go into the personal box of the recipient in the data
 transfer.
 
 [[chat_writing_messages]]
@@ -689,7 +969,7 @@ image::/uploads/screenshots/2026-ChatThread.png[image]
 
 [cols="1,4",]
 |===
-|Figure 5: |An open thread beside the conversation of the room.
+|Figure 6: |An open thread beside the conversation of the room.
 |===
 
 [[chat_unread_messages_and_notifications]]
@@ -705,15 +985,20 @@ image::/uploads/screenshots/2026-ChatThread.png[image]
 [[chat_report_block]]
 === Reporting and blocking
 
-In the menu of a message of somebody else (click the message to show its actions) *Report* sends the message to the
-administrators, with an optional reason. They get the message text (the first 500 characters), the reporter and the
-author, and can deactivate the account of the author; they can't open the conversation. The report can block the author
-at the same time.
+*Report:* in the menu of a message of somebody else (click the message to show its actions) *Report* sends the message
+to the administrators, with an optional reason.
 
-*Block user* (menu of the author, or the button in the head of a direct message) ends the direct messages with this
-user: neither of you can write in the conversation, it stays readable. In rooms, the messages of a blocked user are shown
-folded (*Show* opens one), and you get no notifications, mentions or search hits from them. The blocked user isn't told.
-*Unblock user* removes the block, also in the list *Blocked users* next to the sound settings of the chat.
+* They get the message text (the first 500 characters), the reporter and the author.
+* They can deactivate the account of the author; they can't open the conversation.
+* The report can block the author at the same time.
+
+*Block user* (menu of the author, or the button in the head of a direct message):
+
+* *Direct messages:* they end; neither of you can write in the conversation, it stays readable.
+* *Rooms:* the messages of a blocked user are shown folded (*Show* opens one), and you get no notifications, mentions
+  or search hits from them.
+* The blocked user isn't told.
+* *Unblock user* removes the block, also in the list *Blocked users* next to the sound settings of the chat.
 
 [[chat_search]]
 === Search
@@ -747,14 +1032,14 @@ image::/uploads/screenshots/2026-ChatSecretOffer.png[image]
 
 [cols="1,4",]
 |===
-|Figure 6: |The recipient is offered a confidential conversation in the direct message.
+|Figure 7: |The recipient is offered a confidential conversation in the direct message.
 |===
 
 image::/uploads/screenshots/2026-ChatSecretDialog.png[image]
 
 [cols="1,4",]
 |===
-|Figure 7: |A confidential conversation with its fingerprint; the first message has been read.
+|Figure 8: |A confidential conversation with its fingerprint; the first message has been read.
 |===
 
 Both sides have to be online. The conversation also ends after 10 minutes without a message, after 2 hours at
@@ -765,12 +1050,17 @@ What it protects against: database backups, log files, the chat history and admi
 data – none of them ever contains the text. It does not protect the screen or the clipboard of either side.
 The browser needs a secure connection (https).
 
-Technically, each browser creates a key pair for the conversation (WebCrypto, ECDH P-256); the private key
-can't be exported and lives only in the memory of the page. The common key is derived from both (HKDF-SHA-256)
-and encrypts each message with AES-GCM (256 bit) and a fresh initialization vector; conversation, sender and a
-counter are bound into each message, so a message can neither be replayed nor reordered unnoticed. The server
-only sees the public keys and the cipher text, keeps them in memory and deletes them when they are picked up.
-The fingerprint covers both public keys, so comparing it reveals a server that put its own keys in between.
+Technically:
+
+* *Keys:* each browser creates a key pair for the conversation (WebCrypto, ECDH P-256); the private key can't be
+  exported and lives only in the memory of the page.
+* *Encryption:* the common key is derived from both (HKDF-SHA-256) and encrypts each message with AES-GCM (256 bit)
+  and a fresh initialization vector.
+* *Replay:* conversation, sender and a counter are bound into each message, so a message can neither be replayed nor
+  reordered unnoticed.
+* *Server:* it only sees the public keys and the cipher text, keeps them in memory and deletes them when they are
+  picked up.
+* *Fingerprint:* it covers both public keys, so comparing it reveals a server that put its own keys in between.
 
 [[chat_privacy]]
 === Who reads along
@@ -786,13 +1076,16 @@ installation, see <<data_sovereignty_and_gdpr>>.
 The term 'structure element' is used in a generic way and represents customers, projects, releases,
 work packages etc. They're organized hierarchically in the *Structure tree* (_Project management >
 Structure tree_). Access rights may depend on structure elements (and are derived from ancestor
-structure elements if configured). Time sheets are always booked on structure elements.
+structure elements if configured). Time sheets are always booked on structure elements. New structure
+elements with groups and access rights, as well as customers and projects, are best created with the
+wizards, see <<structure_element_wizards>>; for groups and access rights see
+<<users_groups_and_access_rights>>.
 
 image::/uploads/userguide/TaskTree.png[image]
 
 [cols="1,4",]
 |===
-|Figure 8: |Hierarchy of structure elements in ProjectForge®
+|Figure 9: |Hierarchy of structure elements in ProjectForge®
 |===
 
 The following table describes the fields of structure elements:
@@ -915,12 +1208,13 @@ another time sheet of the same user, except for a shared cost element (see below
 [[shared_cost_element]]
 ==== Shared cost element
 
-Time sheets of the same user may overlap in time, if at least one of the two is booked on a shared
-cost element and both don't belong to the same project. A time sheet is booked on a shared cost element
-if its cost 2 unit has *Shared costs* set to yes. If the cost 2 unit leaves it empty (*As structure
-element*) or there is no cost 2 unit, the checkbox *Shared cost element* of the structure element (or
-of an ancestor) decides. A cost 2 unit set to no takes precedence: its time sheets don't count as
-shared, even on a shared cost element.
+Time sheets of the same user may overlap in time, if at least one of the two is booked on a shared cost element and
+both don't belong to the same project. Whether a time sheet is booked on a shared cost element:
+
+* *Cost 2 unit with _Shared costs_ set to yes:* shared.
+* *Cost 2 unit set to no:* not shared, even on a shared cost element. It takes precedence.
+* *Cost 2 unit empty (_As structure element_) or no cost 2 unit:* the checkbox *Shared cost element* of the structure
+  element (or of an ancestor) decides.
 
 Never allowed, shared or not, are overlaps:
 
@@ -937,6 +1231,221 @@ project (e. g. invoicing and project exports) every time sheet counts with its f
 If a structure element is protected, the user may still modify fields not affecting financial
 parameters (such as description and location but not times or cost units). The user may therefore
 correct typos etc. in time sheets.
+
+[[users_groups_and_access_rights]]
+== Users, groups and access rights
+
+Who may do what in ProjectForge® is decided on three levels, all maintained by administrators (menu
+_Administration_):
+
+. *Groups*: users are members of groups. A few _system groups_ (PF_…) unlock whole areas such as finances or
+HR, see <<system_groups>>. All other groups are your own, e.g. the team of a project.
+. *User rights*: within the areas of their system groups, users get single rights such as _Outgoing invoices: Read-only_
+or _Order book: Read and write_, see <<user_rights>>.
+. *Access to structure elements*: groups get access to structure elements and to the time sheets booked on
+them, see <<structure_element_access>>. This decides who can see a project and book time on it.
+
+TIP: For a new customer, project or team, use the wizards (<<access_wizard>>, <<customer_wizard>>): they create
+the structure element, the groups and the access rights in one go and show beforehand what they'll do. Use
+_Access management_ for changes later on.
+
+[[system_groups]]
+=== System groups
+
+The system groups are created by ProjectForge®; their names can't be changed. Assign users to them under
+_Administration > Users_ (tab _Rights_, field _Assigned groups_) or _Administration > Groups_.
+
+[cols="1,4",options="header"]
+|===
+|Group |Meant for
+
+|PF_Admin |System administrators: users, groups, access management, configuration and system tasks. Admins
+have full access to all structure elements, but not to finances, the order book or salaries (they need the
+other groups and rights for these).
+
+|PF_Finance |Financial staff: customers, projects, cost units, invoices, accounts, order book, DATEV import.
+Only they may mark an order as fully invoiced.
+
+|PF_Controlling |Controllers: read access to most areas of finance and organization, including projects and
+the order book. Like PF_Finance, they may write and run scripts.
+
+|PF_HR |Human resources: employees, salaries and leave.
+
+|PF_Organization |Organization: incoming and outgoing mail, contracts, visitor book, address book, and
+(read-only by default) parts of the finances.
+
+|PF_ProjectManager |Project managers: the order book, Gantt charts and HR planning of the projects whose
+project manager group they're in (<<project_manager_group>>), read access to customers and projects.
+
+|PF_ProjectAssistant |Project assistants: like project managers, but with less rights in the order book.
+
+|PF_Marketing |Marketing: may export all addresses to Excel.
+|===
+
+A user may be in several system groups. Ordinary team members are in none of them: they book time sheets
+and plan their leave with the access of their project groups.
+
+[[user_rights]]
+=== User rights
+
+The user rights are set in the user's edit page (_Administration > Users_), tab _Rights_, below the assigned
+groups. Only the rights that the user's groups make available are shown: e.g. _Outgoing invoices_ only for
+members of PF_Finance, PF_Organization or PF_Controlling, _Employees_ only for PF_HR. After a change of the groups, the list adapts at
+once; without a matching group the page says "No right is configurable with the assigned groups."
+
+Most rights take one of the values _False_, _Read-only_ or _Read and write_, some just _True_/_False_ (e.g.
+_Datev import_). _Partly read and write_ (order book) allows writing only the orders of the user's own
+projects. Not every value is offered to every group: e.g. controllers get read-only at most, project managers
+see customers and projects read-only.
+
+image::/uploads/screenshots/2026-UserRights.png[image]
+
+[cols="1,4",]
+|===
+|Figure 10: |The groups and rights of a user; the list of rights follows the assigned groups.
+|===
+
+[[structure_element_access]]
+=== Access to structure elements
+
+Under _Administration > Access management_ a group gets access to a structure element (see
+<<structure_elements_in_projectforge_former_tasks>>). Each entry has four access types, each with the
+operations _Select_, _Insert_, _Update_ and _Delete_:
+
+[cols="1,4",options="header"]
+|===
+|Access type |Applies to
+
+|Access management |The access entries of the structure element itself: who may read and change them.
+
+|Structure elements |The structure element and its sub elements (read means: visible in the structure tree).
+
+|Time sheets |The time sheets of other users booked on the structure element.
+
+|Own time sheets |The own time sheets of the members of the group.
+|===
+
+The _Access templates_ set all four types at once:
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Template |Access management |Structure elements |Time sheets |Own time sheets
+|Guest |– |select |– |–
+|Employee |select |all |select |all
+|Leader |select |all |all |all
+|Administrator |all |all |all |all
+|Clear |– |– |– |–
+|===
+
+*Recursive* (default) means the entry applies to all sub elements, too. Without an entry of its own, a
+structure element uses the next recursive entry of its ancestors. Example: the group "ACME web portal team"
+with the template _Employee_, recursive on "ACME web portal", may book time sheets on every work package below
+it, but sees nothing of other projects.
+
+The list of _Access management_ shows the rights of each entry as a compact line of icons; _Expand_ shows the
+full matrix. Filtered by a structure element (the link _Access rights_ in its edit page does this), the options
+_inherit_, _ancestors_ and _descendants_ add the entries that apply from above or are defined below it, and
+_User_ shows the entries of all groups of a user. The filter _Analysis / anomaly check_ narrows the list to
+entries that are likely wrong, each with a reason: over-broad rights on a parent element (its other children
+become visible), a group spanning unrelated branches, or a foreign group in the tree of a project. Admins see
+all entries, other users the entries of their groups; changing them requires write access of the type _Access
+management_ on the structure element.
+
+image::/uploads/screenshots/2026-AccessEdit.png[image]
+
+[cols="1,4",]
+|===
+|Figure 11: |An access entry with the access templates and the matrix of access types and operations.
+|===
+
+[[project_manager_group]]
+=== Project manager group and contact persons
+
+In the edit page of a project, the field _Group of project managers_ names the group whose members manage the
+project. If they're also in PF_ProjectManager or PF_ProjectAssistant, they see its orders in the order book
+(with the right _Order book_ set to at least _Partly read and write_), its Gantt chart and its HR planning.
+The contact persons of the project see its orders, too. The <<customer_wizard>> makes the group of the managers
+the project manager group.
+
+[[structure_element_wizards]]
+=== Wizards for structure elements, customers and projects
+
+Instead of creating structure elements, groups and access rights one by one, two wizards do it in one go.
+Both show a preview of every access right before anything is saved, and both suggest the names of new groups
+following the group nomenclature of the configuration (_Administration > Configuration_, see the
+link:/docs/adminguide/#group_nomenclature[Administration guide]).
+
+[cols="1,2,2",options="header"]
+|===
+| |Access wizard |Customer wizard
+|For |administrators (PF_Admin) |users who may create customers or projects and structure elements
+|Creates |structure element (or uses one), groups, access rights |customer and/or project, their structure
+elements, groups, access rights, project manager group
+|Use it for |teams, internal projects, any element without a customer |customers and their projects
+|===
+
+[[access_wizard]]
+==== Access wizard
+
+Opened with the button _Access wizard_ in the *Structure tree*, the list of structure elements and the list
+of _Access management_, or in the menu _More_ of a structure element's edit page (preset with this element).
+The page consists of cards:
+
+. *Structure element*: pick an existing element or create a new one with _create structure element_.
+. *Team users (optional)*: the group of the team members. They get the template _Employee_: they may create
+and modify sub elements and book their time sheets.
+. *Managing users (optional)*: they get the template _Leader_ and may also change the time sheets of the
+others (suggested name with the suffix `pm`).
+. *External stuff (optional)*: externals see the structure elements and book and see only their own time sheets
+(suffix `external`).
+
+For each group, pick an existing one or create a new one with _create group_ (name and members). The table
+*What the wizard would do* lists every element of the path with the right each group would get: the picked
+element gets the template of the role, recursively; every ancestor up to the root only gets read access on the
+structure elements (_Guest_, not recursive), so that the path is visible in the structure tree, but not the
+other projects next to it. An existing entry of a group is set to these rights (marked as changed in the
+preview).
+
+_Finish_ saves everything at once. The result (*What the wizard did*) lists the access rights by new, changed
+and already correct ones; from there, _Configure another element_ starts over and _To the structure tree_ leads
+to the tree.
+
+image::/uploads/screenshots/2026-AccessWizard.png[image]
+
+[cols="1,4",]
+|===
+|Figure 12: |The access wizard with a structure element, the groups of the team and its managers and the preview
+of the access rights.
+|===
+
+[[customer_wizard]]
+==== Customer wizard
+
+Opened with the button _Customer wizard_ in the *Structure tree*, the list of structure elements, the customer
+list and the project list. The steps are tabs of one page; nothing is saved before the button at the bottom:
+
+. *Customer*: an existing customer or a new one (with the fields of the customer form).
+. *Project*: a new project (its number follows the number range of the customer, see
+link:/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Administration guide]), or _No project_
+for a new customer on its own. The project's cost 2 types are chosen here, too.
+. *Structure elements*: the element of the customer, below a parent you pick (e.g. a business unit or the top
+level), and the element of the project below the customer's. Each one may be new or existing; the path is
+shown as preview. The box _How the structure is meant_ explains the idea: the customer's element is the parent
+of the elements of all its projects.
+. *Groups*: team, managers and externals, as in the <<access_wizard>> (each an existing group, a new one with
+its members, or no group). The group of the managers also becomes the project manager group of the project
+(<<project_manager_group>>). Unlike the access wizard, it only adds rights to existing entries and never
+reduces them.
+. *Action*: a summary of what will be created and the preview of the access rights.
+
+_Set up project_ (or _Create customer_ without a project) saves everything at once and shows what was set up.
+
+image::/uploads/screenshots/2026-CustomerWizard.png[image]
+
+[cols="1,4",]
+|===
+|Figure 13: |The customer wizard: an existing customer, a new project, its structure elements and groups.
+|===
 
 [[time_sheets]]
 == Time sheets
@@ -981,6 +1490,25 @@ If you are missing cost units you may add them via the project edit page (with s
 If you want to disable cost units you may change the status of such units to 'not active' or 'ended'
 or you may remove them by using the black or white list of the structure element.
 ____
+
+[[time_sheet_statistics]]
+=== Statistics
+
+The time sheet list has a second view, *Statistics* (button in the head of the list) [since]##9.2.19##. It shows the time sheets
+the list shows, with the same filter: change the filter above the statistics and they follow it.
+
+* Key figures: booked hours and person days, number of time sheets and persons, the period with the average per
+person and day. With a structure element in the filter also its budget (planned hours or ordered person days) and,
+at the booking rate of the last four weeks, the day the budget is used up.
+* Hours per person and per sub-element of the filtered structure element (without one: per project), over time
+(stacked by person), as a burn-up against the budget, and as matrices person × month and person × sub-element.
+* Cost types, tags and locations, if the time sheets differ in them.
+
+The icon beside the consumption bar of a structure element in the structure tree opens its statistics directly.
+
+A click on a person or a sub-element adds it to the filter, so the statistics drill down; removing it from the
+filter goes back. Like the list, the statistics only include time sheets you may see. The burn-up and the forecast
+are only shown when the list holds all time sheets of the structure element.
 
 [[monthly_employee_report]]
 === Monthly employee report
@@ -1028,6 +1556,57 @@ structure element etc.) and an optional payment schedule.
 as forecast and contribution margin are available under _Finance > Statistics_ (or _Project
 management > Statistics_ for users without the finance menu).
 
+[[order_book_forecast_filter]]
+=== Forecast invoicing in a period
+
+The filter *Forecast invoicing* with a period (e. g. the current month) lists the orders the forecast expects
+to invoice in that period. The column *Forecast in period* shows the amount per order and appears as long as the
+filter is set; the statistics line shows its sum. The amounts are those of the Forecast export, per month: the
+forecast type of an order (current or following month), payment schedules and the probability of occurrence
+apply, and months before the current one only show what the payment schedule or an overdue position adds. As
+with every other filter, the forecast statistics then cover the filtered orders only.
+
+[[order_book_reference_date]]
+=== Reference date: the order book of a past day
+
+The filter *Reference date (historical state)* shows the order book as it was at the beginning of that day, taken
+from the daily snapshots of the order book. It is one single day; without a snapshot of that very day, the newest
+one before it is used. So the reference date 1 December shows what was still open at the end of November,
+including the forecast of that day, which the current forecast no longer shows for past months.
+
+The list is marked as a historical state by a coloured band above the statistics line, which names the day of the
+snapshot and leads back to the current order book. An order of such a list opens read only as of that day: head,
+positions, sums, payment schedules and the forecast of that day, marked the same way, with a link to the current
+order. The snapshot doesn't know descriptions, contact persons, attachments or comments, and filters on them are
+ignored (the list says which). The Excel export and the forecast export use the state of that day; the multi
+selection is not available. Who may see an order is decided by the current order book.
+
+[[order_book_statistics]]
+=== Statistics of an order
+
+The edit page of an order has a tab *Statistics* [since]##9.2.19##, computed over the saved order:
+
+* Key figures: the order value (commissioned), invoiced and not yet invoiced, the performance status against the
+invoices, the booked hours against the ordered person days, how much of the period of performance has passed and
+the day the budget is used up at the booking rate of the last four weeks.
+* A burn-up of the hours booked on the structure elements of the positions against the ordered person days, with
+the plan spread linearly over the period of performance.
+* The performance status against the invoiced amount and the payment schedule over time. The performance status of a
+position is its commissioned value × booked / ordered hours of its structure element (at most 100 %). A closed
+position counts as fully performed; a position without structure element or person days counts as performed what
+was invoiced on it.
+* The positions with their hours and invoices, the structure element opening its time sheet statistics; the
+invoicing per month (invoiced and forecast); the hours per position and per person, over time and as matrices
+person × month and person × position.
+
+A time sheet counts for the position of the nearest structure element upwards, so it is counted once even if the
+structure element of one position lies below that of another; positions on the same structure element share its
+hours. Only commissioned positions count towards the budget of ordered person days; the hours of rejected or
+replaced positions count for the position above them. The burn-up and the forecast are only shown when you may see
+all time sheets of the positions. Sub-elements carrying positions of other orders count too, as in the consumption of the structure tree. Only
+the time sheets you may see are included. There are no costs: the accounting records can't be split per structure
+element.
+
 [[e_mail_notification]]
 === E-mail notification
 
@@ -1047,18 +1626,20 @@ ProjectForge® supports the management of outgoing and incoming invoices (debito
 * If the cost module is configured, you may assign the amount of each position to one or an
 unlimited number of cost units.
 * *Export invoice* generates a Word document of a saved invoice based on your company's invoice
-template.
+template (see <<invoice_template>>).
 
 [[assignment_of_cost_units]]
 ==== Assignment of cost units
 
-It's recommended to try this feature for a better understanding. +
-You may assign positions of invoices to cost 1 and cost 2 units (*Cost id assignments*). An auto
-completion helps you to find the cost units very fast. You may enter numbers of cost units as well as
-text (e. g. the description, customer or type of a cost unit). +
-An unlimited number of assignments is supported. The amount may be given as amount or as percent value
-(e. g. 10%). ProjectForge® highlights positions whose amount isn't completely assigned yet
-(*Cost id assignment difference*).
+It's recommended to try this feature for a better understanding. You may assign positions of invoices to cost 1 and
+cost 2 units (*Cost id assignments*):
+
+* *Entry:* an auto completion helps you to find the cost units very fast. You may enter numbers of cost units as well as
+  text (e. g. the description, customer or type of a cost unit).
+* *Number:* unlimited assignments are supported.
+* *Amount:* given as amount or as percent value (e. g. 10%).
+* *Control:* ProjectForge® highlights positions whose amount isn't completely assigned yet (*Cost id assignment
+  difference*).
 
 Positions and assignments already saved are marked as deleted first and may be restored until you
 save the invoice.
@@ -1074,6 +1655,64 @@ You may clone existing invoices for a faster process of inserting new invoices:
 
 *Create cancellation* prepares a cancellation invoice with negated amounts for an outgoing invoice.
 When saving, the original invoice gets the status canceled.
+
+[[invoice_template]]
+==== Designing your own invoice template
+
+*Export invoice* fills a Word template with the data of the invoice. The PDF and the ZUGFeRD export are
+generated from the same document (unless an invoice PDF was uploaded). Download the sample template, adapt it to
+your company (logo, address, bank accounts, texts) and hand it over to your administrator, who installs it (see
+link:/docs/adminguide/#invoice_template[Invoice template]):
+
+* link:/uploads/invoice-template/InvoiceTemplate.docx[InvoiceTemplate.docx] (German, the built-in template)
+* link:/uploads/invoice-template/InvoiceTemplate_en.docx[InvoiceTemplate_en.docx] (English)
+
+The template is an ordinary Word document with placeholders `${...}`, which ProjectForge replaces. Each placeholder and
+condition (except the marker `${table}`) has a German and an English name [since]##9.2.19## (some a second German
+one), use whichever you like; the names are case-sensitive:
+
+[cols="25%,25%,50%",options="header"]
+|===
+|Placeholder |English name [since]##9.2.19## |Content
+|`${Rechnungsadresse}` |`${invoiceAddress}` |Address of the customer (name, department, street, zip code and city, country if not DE).
+|`${Typ}` |`${type}` |Type of the invoice, e.g. "Rechnung" (translated by the language of the template variant).
+|`${Rechnungsnummer}`, `${Rechnungsdatum}` |`${invoiceNumber}`, `${invoiceDate}` |Number and date of the invoice.
+|`${Faelligkeit}` |`${dueDate}` |Due date.
+|`${Skonto}`, `${Faelligkeit_Skonto}` |`${discount}`, `${discountDueDate}` |Discount (e.g. "3%") and its due date.
+|`${Kundenreferenz}` |`${customerReference}` |Customer reference, multiple lines "label: value" (the label keeps the format of the
+placeholder, the value is not bold).
+|`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
+`${contactPerson}` |Order number, cost center and contact person of the
+buyer (as in the e-invoice).
+|`${Auftragsnummer}` |`${orderNumber}` |Numbers of the orders of the positions.
+|`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name of the user exporting the invoice (in capitals).
+|`${Zwischensumme}` (or `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (or `${Bruttosumme}`) |`${netSum}`,
+`${vatAmount}`, `${grossSum}` |Net amount, VAT amount and gross amount.
+|`${MwStSatz}` |`${vatRate}` |VAT rate of the positions (e.g. "19"); "??????????" if the positions have different rates.
+|`${Originalrechnungsnummer}`, `${Originalrechnungsdatum}` |`${originalInvoiceNumber}`, `${originalInvoiceDate}`
+|For a cancellation invoice: number and date of the
+canceled invoice.
+|`${Anlage}` |`${attachment}` |Attachment text of the invoice, if any.
+|===
+
+Text parts that should appear only under a condition are enclosed by `{if ...}` and `{endif}`, e.g.
+`{if isSkonto=true}... less ${Skonto} discount ...{endif}` or `{if isDiscount=true}... less ${discount} discount
+...{endif}`. Conditions: `isSkonto`/`isDiscount` (discount given), `isStorno`/`isCancellation` (cancellation
+invoice), `isBestellnummer`/`isPurchaseOrderNumber`, `isKostenstelle`/`isCostCenter`,
+`isAnsprechpartner`/`isContactPerson` and `isAuftragsnummer`/`isOrderNumber` (the value is given). If a whole line is enclosed, it vanishes completely.
+
+*Positions:* the table of positions is marked by `${table}` in its first cell. Its first row is the header, its
+second row is the template of a position, copied for each position with `${Posnummer}`/`${positionNumber}`,
+`${Text}`/`${text}`, `${Leistungszeitraum}`/`${periodOfPerformance}`, `${Menge}`/`${quantity}`,
+`${Einzelpreis}`/`${unitPrice}` and `${Betrag}`/`${amount}`. The rows below (sums) stay as they are. The marker `${table}` itself is removed.
+
+Tips:
+
+* Type a placeholder in one go, or copy it from the sample. Word sometimes splits text it corrects into
+  several parts, and then the placeholder isn't recognized anymore.
+* Several variants are possible (e.g. German and English, or one per bank account): each one is offered as a
+  separate export of the invoice.
+* Check the result with a test invoice, also as PDF, which is converted from the Word document.
 
 [[e_invoices_xrechnung_and_zugferd]]
 === E-invoices (XRechnung and ZUGFeRD)
@@ -1197,7 +1836,7 @@ image::/uploads/userguide/Datev-Import-Buchungssaetze.png[image]
 
 [cols="1,4",]
 |===
-|Figure 9: |Excel format for the DATEV import of accounting records
+|Figure 14: |Excel format for the DATEV import of accounting records
 |===
 
 The import works in the same steps as all imports of ProjectForge®:
@@ -1240,12 +1879,16 @@ objectives, choose a period and create the report. The XML is kept until you log
 . For multiple include lists a record must match all include lists (logical 'and').
 . If a record matches at least one entry of any exclude list, this record will be excluded.
 
-The method `String.matches(regExp)` is used for evaluating the regular expressions. You may refer
-to the expression syntax of the Java class `java.util.regex.Pattern` for a better understanding. For
-your convenience ProjectForge® modifies the configured expressions automatically before usage: all
-points ('.') will be escaped and the wildcard character '*' is replaced by '.*'. You may suppress the
-automatic modification by prepending an apostrophe, e. g. "'^5\.510.*" will not be modified (only
-the apostrophe itself is removed before evaluation). +
+The method `String.matches(regExp)` is used for evaluating the regular expressions. You may refer to the expression
+syntax of the Java class `java.util.regex.Pattern` for a better understanding. For your convenience ProjectForge®
+modifies the configured expressions automatically before usage:
+
+* all points ('.') will be escaped,
+* the wildcard character '*' is replaced by '.*'.
+
+You may suppress the automatic modification by prepending an apostrophe, e. g. "'^5\.510.*" will not be modified (only
+the apostrophe itself is removed before evaluation).
+
 Examples:
 
 * +++"3.*"+++ -> +++"3\..*"+++ (matches all strings beginning with "3.").
@@ -1342,7 +1985,7 @@ image::/uploads/userguide/ExportJFreeChart.png[image]
 
 [cols="1,4",]
 |===
-|Figure 10: |Example of a script producing a chart
+|Figure 15: |Example of a script producing a chart
 |===
 
 [source,kotlin,linenums]
@@ -1422,13 +2065,13 @@ Nested and indexed properties are supported as well: `users[3].name` or `result.
 [[import_of_excel_files]]
 === Import of Excel files
 
-Figure 11 shows an example file.
+Figure 16 shows an example file.
 
 image::/uploads/userguide/Excel-import-example.png[image]
 
 [cols="1,4",]
 |===
-|Figure 11: |Example file for an Excel import
+|Figure 16: |Example file for an Excel import
 |===
 
 The file uploaded to the script is available as variable `file` (byte array) and its name as
@@ -1482,6 +2125,9 @@ partners:
 days.
 * *Shared areas* are accessible for the assigned admins, users and groups. Observers are notified by
 e-mail about uploads and external downloads.
+* Areas you observe with new uploads of others are counted at the menu entry (the personal box at its own
+entry) and marked in the list, until you open them; the files uploaded since your last visit are marked as
+*New*.
 * A shared area may be enabled for external downloads and/or uploads: external partners get a link
 and a password (both may be renewed at any time).
 * Each area has an expiry period (e. g. 7 days) after which files are deleted automatically. You'll
@@ -1489,259 +2135,11 @@ be notified in advance of files being deleted (for longer expiry periods). The m
 configured per area.
 * *Download all* downloads all files of an area as zip archive.
 
-[[cve_pilot_libraries]]
-=== CVE-Pilot: libraries of a component
+[[cve_pilot]]
+=== CVE-Pilot
 
-The CVE-Pilot matches vulnerabilities against the libraries of a component. They are uploaded in the inventory
-(_Upload libraries_ of a component): an SBOM, the lockfiles (npm, yarn, pnpm, Composer, Cargo, Go, Python), the output
-of Maven or Gradle, jar listings and the package lists of the operating system. The dialog shows which file or command
-to take for each of them. Only names and versions are read, nothing is executed, and the files are not stored.
-
-A component often has several of them: the lockfile of the frontend, the libraries of the backend, the packages of
-its images. These are best collected by a *script in the project* (e.g. `collect-libraries.sh`), which packs them
-into one zip; the zip is uploaded as it is. Run it in the build pipeline or before a release, so the lists always
-belong to the delivered version and nobody collects them by hand. ProjectForge's own one is `bin/collect-libraries.sh` in its repository: one zip
-per component (backend, frontend, app, each Docker image), CycloneDX wherever possible. An example, to be adapted to
-the paths of the project:
-
-[source,bash]
-----
-#!/usr/bin/env bash
-# Collects the lists of the libraries for the CVE-Pilot into libraries.zip.
-set -euo pipefail
-out="$(mktemp -d)"
-trap 'rm -rf "$out"' EXIT
-
-# Frontend: the lockfile as it is in the repository.
-mkdir -p "$out/frontend"
-cp frontend/pnpm-lock.yaml "$out/frontend/"   # or package-lock.json, yarn.lock
-
-# Backend: an SBOM (best) or the output of the build tool.
-syft dir:backend -o cyclonedx-json="$out/backend-bom.json"
-# mvn -f backend dependency:list -DincludeScope=runtime -DoutputFile="$out/deps-maven.txt"
-
-# Images: the packages of the operating system.
-for image in registry.example.org/app:1.4.2; do
-  name="$(basename "${image%%:*}")"
-  docker run --rm --entrypoint sh "$image" -c \
-    'cat /etc/os-release; dpkg-query -W -f "\${Package} \${Version} \${source:Package} \${source:Version}\n"' > "$out/os-$name.txt"
-  # Alpine: docker run --rm --entrypoint apk "$image" info -v > "$out/os-$name.txt"
-done
-
-rm -f libraries.zip
-(cd "$out" && zip -qr - .) > libraries.zip
-----
-
-* From a zip only files ending in `.json`, `.lock`, `.lockfile`, `.yaml`, `.yml`, `.txt` or `.mod` are read, in
-  any directory; the format is told from the content. Files and directories starting with a dot (`.npmrc`, `.env`),
-  `gradle.properties`, `settings.xml` and all other files are skipped unread, a zip in the zip isn't unpacked.
-* Limits: 10 files at once, 10 MB per zip, 5 MB per file, 50 MB and 100 lists from the zips of an upload, 20,000
-  libraries. The SBOMs of many repositories and images at once go into an area instead, see
-  <<cve_pilot_sbom_import>>.
-* The preview lists every file of the zip with its format and the number of libraries; a file that isn't recognised
-  is marked, so a mistake of the script is seen before anything is applied.
-* With _Replace the libraries uploaded earlier_, the libraries missing in the upload are removed: always upload the complete zip of the component.
-
-*Packages of a container image.* Java images often bring native libraries of the operating system, e.g. brotli
-(`libbrotli1`), zlib or OpenSSL; their vulnerabilities show only in the package list of the image, not in the
-libraries of the build. For `eclipse-temurin` (Ubuntu) and other Debian- or Ubuntu-based images:
-
-[source,bash]
-----
-docker run --rm --entrypoint sh eclipse-temurin:21-jre -c \
-  'cat /etc/os-release; dpkg-query -W -f "\${Package} \${Version} \${source:Package} \${source:Version}\n"' > os-temurin.txt
-grep brotli os-temurin.txt   # e.g. libbrotli1 1.1.0-2build2 brotli 1.1.0-2build2
-----
-
-The Alpine variant (`eclipse-temurin:21-jre-alpine`) lists with `apk info -v`, Red Hat based images (UBI) with
-`rpm -qa`. Images without a package manager (distroless, scratch) need an SBOM of the image:
-`syft eclipse-temurin:21-jre -o cyclonedx-json > os-temurin.json`. The distributions backport fixes without
-changing the upstream version, so only the distribution tells whether the installed version is affected. The lines of
-`/etc/os-release` (the release) and the source package of each package (`openssl` for `libssl3`) let CVE-Pilot ask
-the advisories of Debian and Ubuntu, as an SBOM does; a list of `${Package} ${Version}` only is matched by the name
-of the package against the NVD, its findings are possible ones.
-
-*Where a library was found.* Every library keeps the file it came from with the upload (in a zip with its path), and
-for an SBOM of an image the place inside it, e.g. `image-postgres.cdx.json: /usr/local/bin/gosu`. The findings, the
-list of the libraries and the export show it; libraries uploaded before get it with the next upload.
-
-*Programs in an image.* An SBOM of an image lists the Go standard library (`stdlib`) of every Go program in it with the
-version of Go it was built with. An old program (e.g. `gosu` in many database images) brings all vulnerabilities of
-the standard library fixed since; an update of the image or of the program fixes all of them at once. Advisories for
-other operating systems only (e.g. Windows) don't match a component that runs on Linux, i.e. one with packages of a
-Linux distribution.
-
-[[cve_pilot_sbom_import]]
-=== CVE-Pilot: bulk import of SBOMs into an area
-
-A project with many repositories and container images is scanned as a whole by some tools: their output is a zip with
-an SBOM per repository (often with further ones of its modules) and per image, besides logs, raw reports of the
-scanner and an SBOM of everything together. Such a zip is imported into an *area* (_Import SBOMs_ in the dialog of the
-area; whoever may change the area):
-
-. Choose the zip and _Read_ it. The server reads it as a whole; only the libraries of the SBOMs are kept.
-. The preview lists one row per repository and per container image, with the code and name proposed, the number of
-  libraries and what happens: _New_, _Update_ (already in the area, its libraries are replaced), _Code taken_ (by an
-  area or a system of another area; another code makes it importable), _Aggregate_ (an SBOM listing the libraries of
-  the others; left out, they would be there twice), _No libraries_. Code and name can be changed, rows ticked off.
-  The status and the changes shown are those of the code proposed: a code changed to the one of a system already in
-  the area replaces the libraries of its component `SBOM`.
-. _Import_ stores the ticked rows, each on its own: a failing one is reported, the others are stored. The components
-  are matched against the vulnerabilities once at the end.
-
-How the SBOMs are assigned, independent of the tool that wrote them:
-
-* An SBOM of a container image (`metadata.component.type` is `container`) belongs to its image (name and tag): a
-  component of the system _Container images_ of the area (code `<area>-IMAGES`, or `<area>-IMAGES-2` and so on if another
-  area has it).
-* Every other SBOM belongs to the uppermost folder on its path that holds an SBOM itself, e.g. `repositories/app/`
-  for `repositories/app/bom.cdx.json` and `repositories/app/native/x/bom.cdx.json`: a system of the area named after
-  the folder, with the component `SBOM`. An SBOM in the top folder of the zip is one of its own. An SBOM of all
-  repositories therefore belongs there, not next to them: `repositories/all.cdx.json` would make one system of all.
-* Only CycloneDX and SPDX as JSON are read; components without a purl with a version (files, declarations with an
-  unresolved version) are left out and counted.
-* Importing the zip again updates the same systems and components: the libraries read from lists are replaced,
-  technologies entered by hand stay. Systems of the area the zip has nothing for stay as they are.
-* Limits: the size of the zip per area, 20 MB unless the security officer sets another for the area (field in the
-  dialog of the area, up to the cap configured by the administrator); 20,000 entries; every file unpacked at most 1 GB,
-  all together at most 20 times the zip; 20,000 libraries per repository or image. A reverse proxy in front of
-  ProjectForge has a limit of its own for the size of a request (nginx: `client_max_body_size`).
-* The read zip is not stored; its plan is kept for an hour, until it is imported or another zip is read. One zip per
-  user is uploaded and read at a time.
-
-[[cve_pilot_inventory_delete]]
-=== CVE-Pilot: delete a part of the inventory
-
-_Delete_ in the dialog of an area, a system, an instance or a component removes it with everything below it: the
-areas, systems, instances and components, their libraries and technologies and all their findings, whatever their
-status, with their history. This can't be undone. Before, a list shows what goes, each entry with its numbers of
-findings, libraries and technologies, the totals at the bottom; nothing is deleted until it is confirmed.
-
-* Deleting needs write access to the entry (a member of its group, or the security officer); it covers everything
-  below it.
-* The last instance of a system stays: every system has one. Delete the system instead.
-* The vulnerabilities themselves stay; only their findings in the deleted part go.
-
-[[cve_pilot_case_ai]]
-=== CVE-Pilot: research a case with AI
-
-Researching a new case, with or without CVE, takes time: what is affected, how serious it is, which version fixes it,
-what helps until then. _Research with AI_ (list of the cases, or a new case; security team only) prepares this
-research for an approved AI system. There is no direct connection to an AI system: the prompt is copied there, and
-its answer is pasted back.
-
-. Enter the kind (CVE or incident), the CVE id if there is one, what it is about, the sources (one URL per line) and
-  further notes. If the CVE is in the NVD import already, its description, CVSS, CWE and references go into the prompt
-  as well; if there is a case for it already, the dialog links it instead.
-. _Create prompt_ shows the prompt in a step of its own: copy it, or download it as a file, into an approved AI
-  system. Every step has the way back, the entries are kept. The prompt asks for one JSON block in a fixed format: title, summary, priority
-  with reason, fix version, workaround, measures for techies and non-techies, client advisory, references, affected
-  versions, open questions and sources. The meaning of the priorities P1 to P4 is part of the prompt.
-. Paste the answer (or drop its file). Text around the JSON block doesn't matter. The answer is checked against the
-  format; what is wrong is named per field.
-. The preview shows every value with a copy button, so it also serves as a template for an existing case. _Create
-  case_ creates a new case, assigned to oneself, and opens its file.
-
-* The prompt leaves ProjectForge: no names of internal systems, customers or persons, no internal host names or
-  credentials. Use approved AI systems only.
-* The answer is a proposal: affected versions, open questions and sources are added to the description, marked as
-  created with the help of an AI system. Check everything before the case is released to the employees, especially
-  the priority and the measures.
-* What the AI system can't know is left out: assignee, team checks and the fix criteria of the client agent.
-
-[[cve_pilot_case_file]]
-=== CVE-Pilot: download and import a case
-
-_Download as JSON_ in the file of a case saves the case as a file: kind, code, title, description, priority with
-reason, fix version, workaround, measures, references, client advisory and the fix criteria of the client agent, as
-stored. Status, assignee, ratings, team checks and the discussion are not part of it.
-
-_Import case_ (list of the cases, or a new case; security team only) creates a new case from such a file, e.g. to copy
-a case into another instance of ProjectForge: paste the file or drop it, check the preview, _Create case_. The new
-case is assigned to oneself and its file opens. A CVE that has a case already is refused; an incident gets the next
-code of the year.
-It also takes the answer of an AI system to the prompt of <<cve_pilot_case_ai,research with AI>>, e.g. one saved as a
-file; quotes made typographic by copying (`“…”`) are straightened.
-
-[[cve_pilot_finding_report]]
-=== CVE-Pilot: export the findings of a project
-
-The open findings of a node of the inventory (area, system, instance or component) and below can be exported as one
-JSON file: the download icon in the row of a node with findings (_CVE-Pilot > Systems_). It contains what one may
-see: per vulnerability the data of the NVD (description, CVSS, CWE, KEV, references), the case of the security team
-(priority, fix version, workaround, measures) and the technologies that matched, with their versions, package URLs,
-where they were found and the instances they matched in. The most urgent come first. Before them, `libraries`
-summarizes the vulnerabilities per library: their number, the highest severity and the version from which on none of
-them matches (`fixVersion`), so one update shows as one task.
-
-A click on the counts of findings in the row opens the tab _Findings_ of the node's dialog: its open findings one by
-one (CVE, case, instance, component, technology, where it was found, what matched), with their counts and a filter by
-certainty; a click on a finding opens the file of the CVE. _Libraries_ switches to one row per library: its CVEs, how
-many of them affected, the highest severity, the update that fixes them and where it was found; a click on a library
-shows its findings. With uploads from more than one file, a select above narrows both views to the findings of one
-file (or those without a location), the key figures and counts included. _Check again_ at the bottom matches the components below the node against all vulnerabilities
-again, which otherwise happens by itself after every import and every change (by hand e.g. after the catalogue was
-changed); the message tells how many findings are new, changed or removed. Above them, tiles show the number of CVEs and their severity (critical, high,
-medium/low, actively exploited); hovering over the counts in the row shows the same tiles.
-A click on a tile filters the findings by it, a click on _CVEs_ shows all again. The button _Export findings_ at the bottom of the dialog exports them.
-
-* _Replace internal names_ (on by default) replaces the codes and names of areas, systems, instances and components
-  by neutral ones (`S1`, `S1-I1`, `C1`). The names of libraries and products stay.
-* _Report by package_ downloads the vulnerabilities per package (library and version) as PDF, Excel or JSON, e.g. to
-  pass them on: tiles per severity, an overview with the highest score and the version that fixes all of them, then
-  per package its vulnerabilities with score, description, affected versions and a link to the NVD or the advisory.
-  The selection of vulnerabilities and the replaced names apply to it as well.
-* The dialog also has a prompt for an approved AI system, with the report attached: it asks how to fix every
-  vulnerability in this project. Is the project really affected, which version fixes it and how is it forced for a
-  transitive dependency (overrides, constraints, dependencyManagement), what helps until then, how is the fix
-  verified. The assessment of the security team takes precedence. Copy the prompt or download it as a file.
-* The answer of the AI system is a proposal: check versions and build snippets before using them.
-
-[[cve_pilot_adhoc_check]]
-=== CVE-Pilot: ad-hoc check of files
-
-_CVE-Pilot > Ad-hoc check_ checks files against all vulnerabilities without touching the inventory. Everybody with the
-reader role may use it; nothing is stored, and the result stays with the person who started the check (it is dropped
-about an hour after the end).
-
-* Drop or choose up to 10 files: the lists of libraries known from the upload to a component (lockfiles such as
-  `package-lock.json`, `yarn.lock` or `pnpm-lock.yaml`, SBOMs in CycloneDX or SPDX, output of Maven or Gradle,
-  package lists of containers), or a zip with such lists. Which formats there are and how to produce them is described
-  in <<cve_pilot_libraries,CVE-Pilot: libraries of a component>>; the page links to it.
-* A bar per file shows how many of its packages are checked. The packages are compared with the vulnerabilities
-  imported from the NVD with the rules of the inventory: a match by CPE or the catalogue entry with a version range
-  is _affected_, one by name or without a version only _possibly affected_. Only vulnerabilities imported so far
-  count, i.e. those above the configured minimum score.
-* The result lists the vulnerabilities, the most urgent first, with the package, its version and the file. The case of
-  the security team (priority, fix version) is shown where there is one.
-* As with the findings of a project, the result can be downloaded as JSON and comes with a prompt for an approved AI
-  system that asks how to fix every vulnerability. _Replace the names of the files_ (on by default) turns them into
-  `F1`, `F2`, … because their paths often carry project names. The _Report by package_ (PDF, Excel, JSON) is there
-  as well.
-
-[[cve_pilot_notifications]]
-=== CVE-Pilot: notifications
-
-Notifications are set up by an admin as rules (page _Notification rules_). Three rule types belong to the
-CVE-Pilot. Nobody is notified until such a rule exists; the admin chooses the recipients (except for the reminder of team
-checks) and the delivery (in the app, by mail) for each rule.
-
-* *New findings of the CVE-Pilot*: the responsible team of an affected system (the group of the system or of the nearest
-  area above) is notified right after the matching found something new; the recipients of the rule get it in copy. A rule
-  starts from a CVSS severity (known exploited vulnerabilities always), optionally with possible findings and
-  vulnerabilities not yet rated. A new rule starts with a text that names no details: _For a system in your
-  responsibility there may be updates_, with a link to the list; who may see what is decided there. The text can name
-  the vulnerabilities and systems with the variables of the rule instead.
-* *Outdated lists of libraries of the CVE-Pilot*: the findings of a component are only as good as its list of libraries.
-  If the last list of a component was applied more than the given number of days ago (30 by default), the responsible
-  team and the recipients in copy are told, at most once a week; the notification is resolved as soon as the list is
-  updated. Components that never had a list from a file are left out.
-* *Unanswered team checks of a case of the CVE-Pilot*: the rule names a case. The members asked by one of its team
-  checks that every member answers, who haven't answered yet (as the team check lists them under _Not answered yet_), are
-  reminded, at most once a day; how often follows from the schedule of the rule, or it is triggered by hand. Only they
-  are notified, recipients given in the rule aren't used. The notification is resolved as soon as the member answered,
-  and expires when the case is closed.
-* Everybody is told only of the systems and instances they may see.
+The vulnerability management (inventory, libraries, findings, cases, notifications) has its own document:
+link:/docs/cve-pilot/[CVE-Pilot].
 
 [[further_features]]
 === Further features

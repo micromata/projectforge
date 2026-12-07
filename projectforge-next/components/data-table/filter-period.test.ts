@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FormatContext } from "@/lib/format";
 import { periodKindsOf } from "@/lib/date-period";
 import {
+  defaultFilterPeriodKindIds,
   editedDateValue,
   editedInstantValue,
   pageablePeriodOf,
+  refreshedPeriodValues,
   steppedPeriodValue,
 } from "./filter-period";
 
@@ -299,5 +301,59 @@ describe("a list's default art (calendar year)", () => {
       to: "2025-12-31",
       periodKind: "year",
     });
+  });
+});
+
+describe("defaultFilterPeriodKindIds", () => {
+  it("offers the calendar year only where the fiscal year differs from it", () => {
+    expect(defaultFilterPeriodKindIds(berlin)).not.toContain("year");
+    const november = { ...berlin, fiscalYearStartMonth: 11 };
+    expect(
+      periodKindsOf(defaultFilterPeriodKindIds(november), november).map(
+        (kind) => kind.id
+      )
+    ).toEqual([
+      "month",
+      "year",
+      "fiscalYear",
+      "termThreeMonths",
+      "termYear",
+      "yearToDate",
+      "calendarYearToDate",
+      "fiscalYearToDate",
+    ]);
+  });
+
+  it("leaves the list default unchanged where the fiscal year is the calendar year", () => {
+    expect(
+      periodKindsOf(defaultFilterPeriodKindIds(berlin), berlin).map(
+        (kind) => kind.id
+      )
+    ).toEqual(["month", "termThreeMonths", "termYear", "yearToDate"]);
+  });
+});
+
+describe("refreshedPeriodValues and the fiscal year", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const stored = {
+    datum: {
+      from: "2025-11-01",
+      to: "2026-08-21",
+      periodKind: "fiscalYearToDate",
+    },
+  };
+
+  it("brings a stored fiscal year to date up to today", () => {
+    vi.useFakeTimers().setSystemTime(new Date("2026-08-22T10:00:00.000Z"));
+    const november = { ...berlin, fiscalYearStartMonth: 11 };
+    expect(refreshedPeriodValues(stored, november).datum.to).toBe("2026-08-22");
+  });
+
+  it("leaves it as a plain range once the fiscal year is the calendar year again", () => {
+    vi.useFakeTimers().setSystemTime(new Date("2026-08-22T10:00:00.000Z"));
+    expect(refreshedPeriodValues(stored, berlin).datum.to).toBe("2026-08-21");
   });
 });

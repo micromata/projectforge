@@ -22,7 +22,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import RNWebView, { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 
 import PfNative from '../../../modules/pf-native/src/PfNativeModule';
@@ -34,7 +34,7 @@ import type {
 } from 'react-native-webview/lib/WebViewTypes';
 
 import { ApiException, PROXY_REFUSED_KEY } from '../../core/api/apiException';
-import { authController } from '../../core/auth/authController';
+import { authController, useAuth } from '../../core/auth/authController';
 import { SharedFiles } from '../../core/files/sharedFiles';
 import { errorText, t } from '../../core/i18n/translations';
 import { appLog, LogSanitizer } from '../../core/log/appLog';
@@ -47,9 +47,11 @@ import { showWalletPass, walletAvailable, WalletException } from '../../core/wal
 import { FindBar, FindResult } from './FindBar';
 import { findScript } from './findInPage';
 import { themeScript } from './themeScript';
+import { browserTarget } from './openInBrowser';
 import { twoFactorAnswerScript } from './twoFactorScript';
 import { BLOB_SCRIPT, blobFile, DownloadedFile, isWalletPass, WebDownload } from './webDownload';
 import { NativePage, WebNavigation } from './webNavigation';
+import { autoRetryAction } from './webRetry';
 
 /** The browser functions of a tab (the menu of the home screen). */
 export interface WebScreenHandle {
@@ -160,6 +162,7 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
     if (stallTimer.current) clearTimeout(stallTimer.current);
     setStalled(false);
     stallTimer.current = setTimeout(() => {
+      stallTimer.current = null;
       if (pageShownRef.current) return;
       appLog.warn('web', `No page shown after ${STALL_TIME / 1000} s`);
       setStalled(true);
@@ -319,7 +322,7 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       }
       lastProxyRenewal.current = Date.now();
       appLog.info('web', 'Login of the SSO proxy: renewal of the login in the system browser');
-      if (await authController.reauthenticate()) {
+      if (await authController.reauthenticateAutomatically()) {
         appLog.info('web', `Login renewed: load ${LogSanitizer.url(url)}`);
         load(url);
       } else {
@@ -438,6 +441,7 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       mime?: unknown;
       data?: unknown;
       maxAgeMillis?: unknown;
+      path?: unknown;
     };
     try {
       data = JSON.parse(event.nativeEvent.data);
@@ -455,7 +459,21 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       userStatus.changed();
     } else if (data?.pf === 'twoFactor' && navigation.isSameOrigin(event.nativeEvent.url)) {
       void confirm2FA(data.maxAgeMillis);
+    } else if (data?.pf === 'openInBrowser' && navigation.isSameOrigin(event.nativeEvent.url)) {
+      // next shows pages the WebView can't do (passkey setup): the system browser shows this page or [path] (the user
+      // logs in there).
+      openInBrowser(browserTarget(navigation.server, shownUrl.current, data.path));
     }
+  };
+
+  /** Shows [url] (a page of the server) in the system browser; it has a session of its own, the user logs in there. */
+  const openInBrowser = (url: string | null) => {
+    if (!url) return;
+    appLog.info('web', `Page ${LogSanitizer.url(url)} opened in the browser`);
+    Linking.openURL(url).catch((e) => {
+      appLog.warn('web', `Not opened outside the app: ${String(e)}`);
+      Alert.alert(t('app.web.openInBrowser.failed'));
+    });
   };
 
   /**
@@ -581,8 +599,20 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
       return;
     }
     const path = requestedUrl.current ?? initialPath;
+    if (!(await authController.api?.proxyRefuses())) {
+      appLog.info('web', 'Retry: the SSO proxy lets the app through, no new login');
+      await open(path, true, false);
+      return;
+    }
     appLog.info('web', 'Retry after a refusal of the SSO proxy: new login');
-    if (!(await authController.reauthenticate())) {
+    renewingProxy.current = true;
+    let renewed: boolean;
+    try {
+      renewed = await authController.reauthenticate();
+    } finally {
+      renewingProxy.current = false;
+    }
+    if (!renewed) {
       appLog.info('web', 'Renewal not done: refusal of the SSO proxy shown');
       showError(t('app.proxy.refused'), true);
       return;
@@ -590,6 +620,56 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
     lastProxyRenewal.current = Date.now();
     await open(path, true, false);
   };
+
+  // Another tab or the banner renewed the login (one cookie jar): a refusal shown here is over.
+  const { renewals } = useAuth();
+  const seenRenewals = useRef(renewals);
+  useEffect(() => {
+    if (seenRenewals.current === renewals) return;
+    seenRenewals.current = renewals;
+    if (error?.proxyRefusal && !renewingProxy.current) {
+      appLog.info('web', 'Login renewed elsewhere: refusal of the SSO proxy dropped, page loaded again');
+      void open(requestedUrl.current ?? initialPath, true, false);
+    }
+    // Only a renewal triggers it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renewals]);
+
+  // Shown again (the tab chosen, the app back in the foreground): a page that didn't load or failed is tried again by
+  // itself, at most every 30 s (webRetry.ts). Called from listeners, so it reads the state of the last render.
+  const lastAutoRetry = useRef<number | null>(null);
+  const shownAgain = useRef(() => {});
+  shownAgain.current = () => {
+    const action = autoRetryAction({ stalled, error, lastAutoRetry: lastAutoRetry.current, now: Date.now() });
+    if (action == null) return;
+    lastAutoRetry.current = Date.now();
+    appLog.info('web', `Automatic retry on return: ${action === 'restart' ? 'page not loaded' : 'page failed'}`);
+    if (action === 'restart') restart(true);
+    else void retry();
+  };
+  useEffect(() => {
+    if (active) shownAgain.current();
+  }, [active]);
+
+  // The stall timer counts in the foreground only: suspended JS timers would fire right after the return, while the
+  // load (e.g. of the WebView restarted in the background) is still on its way.
+  useEffect(() => {
+    let suspended = false;
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') {
+        if (stallTimer.current) {
+          clearTimeout(stallTimer.current);
+          stallTimer.current = null;
+          suspended = true;
+        }
+        return;
+      }
+      if (suspended && !pageShownRef.current) watchStall();
+      suspended = false;
+      if (activeRef.current) shownAgain.current();
+    });
+    return () => subscription.remove();
+  }, [watchStall]);
 
   // The hardware back of Android goes back in the pages of the tab shown.
   useEffect(() => {
@@ -647,12 +727,7 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
     share: () => {
       if (shownUrl.current) void Share.share({ url: shownUrl.current, message: shownUrl.current });
     },
-    openInBrowser: () => {
-      const url = shownUrl.current;
-      if (!url) return;
-      appLog.info('web', `Page ${LogSanitizer.url(url)} opened in the browser`);
-      void Linking.openURL(url).catch((e) => appLog.warn('web', `Not opened outside the app: ${String(e)}`));
-    },
+    openInBrowser: () => openInBrowser(shownUrl.current),
     restart: () => restart(true),
   }));
 
@@ -677,8 +752,8 @@ export const WebScreen = forwardRef<WebScreenHandle, Props>(function WebScreen(
         originWhitelist={['*']}
         onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
         // Marks the app for next (lib/app-mode.ts), which then e.g. hides its logout; `(browser2FA)`: it confirms a
-        // second factor in the browser (confirm2FA).
-        applicationNameForUserAgent={`ProjectForgeApp/${appVersion} (browser2FA)`}
+        // second factor in the browser (confirm2FA), `(openInBrowser)`: it shows a page in the browser.
+        applicationNameForUserAgent={`ProjectForgeApp/${appVersion} (browser2FA) (openInBrowser)`}
         injectedJavaScriptBeforeContentLoaded={COMMIT_SCRIPT + BLOB_SCRIPT}
         injectedJavaScriptBeforeContentLoadedForMainFrameOnly
         onMessage={onMessage}

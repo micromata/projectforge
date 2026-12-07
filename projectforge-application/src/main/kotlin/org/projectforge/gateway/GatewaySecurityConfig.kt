@@ -60,7 +60,8 @@ open class GatewaySecurityConfig {
                     // Static resources (incl. the assets of projectforge-next)
                     .requestMatchers("/rsPublic/**", "/static/**", "/${Constants.NEXT_PUBLIC_ASSETS_PATH}**").permitAll()
                     .requestMatchers(
-                        "/favicon.ico", "/favicon.png", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png",
+                        "/favicon.ico", "/favicon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
+                        "/icon-192.png", "/icon-512.png",
                     ).permitAll()
                     // Start, login and error pages (GatewayPageController), they show the login state themselves.
                     // "/next/login/" too: the app's own links carry the trailing slash (trailingSlash = true).

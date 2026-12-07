@@ -48,9 +48,49 @@ export function sortForDisplay(list: AppNotification[]): AppNotification[] {
   return [...list].sort((a, b) => (isBanner(b) ? 1 : 0) - (isBanner(a) ? 1 : 0));
 }
 
+/** The named entities resolved by [htmlToText]: the markup ones, German umlauts and common punctuation. */
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  amp: '&',
+  auml: 'ä',
+  ouml: 'ö',
+  uuml: 'ü',
+  Auml: 'Ä',
+  Ouml: 'Ö',
+  Uuml: 'Ü',
+  szlig: 'ß',
+  euro: '€',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  bdquo: '„',
+  ldquo: '“',
+  rdquo: '”',
+  lsquo: '‘',
+  rsquo: '’',
+  sbquo: '‚',
+  laquo: '«',
+  raquo: '»',
+  middot: '·',
+  bull: '•',
+  copy: '©',
+  reg: '®',
+  deg: '°',
+  sect: '§',
+  eacute: 'é',
+  egrave: 'è',
+  agrave: 'à',
+  aacute: 'á',
+  ccedil: 'ç',
+};
+
 /**
  * The text of a notification (sanitized html) as plain text: paragraphs and lists become lines, tags go, the common
- * entities are resolved.
+ * entities are resolved (older servers wrote umlauts as named entities, e.g. "&auml;").
  */
 export function htmlToText(html?: string | null): string {
   let text = (html ?? '')
@@ -58,15 +98,16 @@ export function htmlToText(html?: string | null): string {
     .replace(/<\s*li[^>]*>/gi, '\n• ')
     .replace(/<\s*\/\s*(p|div|ul|ol|h[1-6]|tr)\s*>/gi, '\n')
     .replace(/<[^>]*>/g, '');
-  const entities: [string, string][] = [
-    ['&nbsp;', ' '],
-    ['&lt;', '<'],
-    ['&gt;', '>'],
-    ['&quot;', '"'],
-    ['&#39;', "'"],
-    ['&amp;', '&'], // Last: "&amp;lt;" is the text "&lt;".
-  ];
-  for (const [entity, value] of entities) text = text.split(entity).join(value);
+  // One pass, so "&amp;lt;" stays the text "&lt;"; unknown entities stay as they are.
+  text = text.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+\d*);/gi, (entity, name: string) => {
+    if (name.startsWith('#')) {
+      const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+      if (code === 0xa0) return ' '; // As "&nbsp;".
+      const valid = code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff); // No lone surrogate.
+      return valid ? String.fromCodePoint(code) : entity;
+    }
+    return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : entity;
+  });
   return text
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

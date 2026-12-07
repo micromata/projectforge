@@ -74,6 +74,7 @@ class PropertiesEditorRestTest : AbstractTestBase() {
             "projectforge.einvoice.seller.name",
             "projectforge.logoFile",
             "projectforge.logoHeight",
+            "projectforge.faviconFile",
             "projectforge.export.logoFile",
         ).forEach { assertTrue(params[it]!!.live, it) }
         assertFalse(params["spring.datasource.url"]!!.live)

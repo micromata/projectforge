@@ -179,7 +179,7 @@ class NotificationService {
                 var lastError: String? = null
                 val run = DeliveryRun()
                 notificationRuleDao.selectActive().forEach { rule ->
-                    if (!rule.readSchedule().isDue(today) || rule.lastRun?.let { toLocalDate(it) } == today) {
+                    if (!rule.readSchedule().runsAt(today, rule.lastRun?.let { toLocalDate(it) })) {
                         return@forEach
                     }
                     if (registry.handler(rule) == null) {
@@ -392,6 +392,50 @@ class NotificationService {
         val pending = notificationDao.findPendingByDedupPrefix(recipientId, prefix)
         pending.forEach { notificationDao.finish(it, NotificationStatus.RESOLVED) }
         return pending.size
+    }
+
+    /**
+     * Checks the given pending notification right now for being finished by its rule (resolved, or expired as the
+     * rule job would do), e.g. when the recipient opens or confirms it: its cause may be gone since the last rule job
+     * (missing time sheets booked meanwhile), which otherwise finishes it at the next full hour only.
+     *
+     * The rule is evaluated outside the lock of the jobs (it may take a moment, and the delivery job skips its run
+     * while the lock is held); only the fresh reload and the update are done under the lock, without waiting for
+     * it: while a job runs, nothing is done (that job finishes the notification then). Never throws: the action of
+     * the recipient goes on.
+     * @return True, if the notification is finished now.
+     */
+    fun recheck(notification: NotificationDO): Boolean {
+        val id = notification.id ?: return false
+        val ruleId = notification.ruleId ?: return false
+        if (!notification.status.isPending) {
+            return false
+        }
+        try {
+            val rule = notificationRuleDao.findInternal(ruleId) ?: return false
+            if (!rule.active || rule.deleted) {
+                return false // Expired by the next rule job.
+            }
+            val handler = registry.handler(rule) ?: return false
+            val status = handler.resolve(rule, listOf(notification), today())[id] ?: return false
+            if (!lock.tryLock()) {
+                return false
+            }
+            try {
+                // Fresh: a job may have finished it or delivered a step since it was loaded.
+                val current = notificationDao.findById(id)?.takeIf { it.status.isPending } ?: return false
+                notificationDao.finish(current, status)
+                notification.status = current.status
+                notification.resolvedAt = current.resolvedAt
+            } finally {
+                lock.unlock()
+            }
+            log.info { "Notification #$id of rule #${rule.id} '${rule.name}' rechecked: $status." }
+            return true
+        } catch (ex: Exception) {
+            log.error(NotificationLogEvents.RULE_FAILED, ex) { "Notification #$id: recheck failed: ${ex.message}" }
+            return false
+        }
     }
 
     /** Evaluates the rule and creates the notifications of the recipients not yet notified for the period. */

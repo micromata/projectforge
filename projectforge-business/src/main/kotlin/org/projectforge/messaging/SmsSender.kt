@@ -24,7 +24,6 @@
 package org.projectforge.messaging
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.MapUtils
 import org.apache.commons.io.IOUtils
 import org.apache.commons.lang3.StringUtils
 import org.apache.hc.client5.http.classic.methods.HttpGet
@@ -159,7 +158,7 @@ class SmsSender(private var config: SmsSenderConfig) {
     if (config.httpMethodType == SmsSenderConfig.HttpMethodType.GET) {
       return try {
         val uriBuilder = URIBuilder(url)
-        if (MapUtils.isNotEmpty(config.httpParams)) {
+        if (!config.httpParams.isNullOrEmpty()) {
           // Now build the query params list from the configured httpParams:
           val params = arrayOfNulls<NameValuePair>(
             config.httpParams!!.size
@@ -177,7 +176,7 @@ class SmsSender(private var config: SmsSenderConfig) {
     }
     // HTTP POST
     val post = HttpPost(url)
-    if (MapUtils.isNotEmpty(config.httpParams)) {
+    if (!config.httpParams.isNullOrEmpty()) {
       // Now add all post params from the configured httpParams:
       val formparams: MutableList<NameValuePair> = ArrayList()
       for ((key, value1) in config.httpParams!!) {

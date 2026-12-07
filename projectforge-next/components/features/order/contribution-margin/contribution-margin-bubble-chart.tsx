@@ -74,7 +74,7 @@ export function ContributionMarginBubbleChart({
   );
   const maxSize = Math.max(1, ...rows.map((row) => row.z));
   return (
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <ChartContainer
         config={config}
         className={className}

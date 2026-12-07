@@ -27,7 +27,6 @@ import jakarta.annotation.PostConstruct
 import jakarta.persistence.Tuple
 import org.projectforge.business.PfCaches
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.Validate
 import org.apache.commons.lang3.builder.ToStringBuilder
 import org.projectforge.business.common.AutoCompletionUtils
@@ -196,6 +195,101 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
                 it.stopTime = tuple.get("stopTime") as Date?
                 it.timeSavedByAI = tuple.get("timeSavedByAI") as BigDecimal?
                 it.timeSavedByAIUnit = tuple.get("timeSavedByAIUnit") as TimesheetDO.TimeSavedByAIUnit?
+            }
+        }
+    }
+
+    /**
+     * The data the statistics view of the time sheet list needs for the given time sheets, as a lean projection like
+     * [selectStatisticsData]: user, task, cost unit and booking grant (as id-only stubs), start and stop, tag and
+     * location. No description, no hydration of the entities; batched for a long id list (PostgreSQL's bind-parameter
+     * limit). Deleted sheets are left out.
+     *
+     * No access check here: the ids come from a cached id list, so the caller checks every row again with
+     * [hasUserSelectAccess], as the list's pages do (which also hides the location where the list hides it). The
+     * stubs carry everything [hasAccess] reads.
+     */
+    open fun selectDashboardData(ids: Collection<Long>): List<TimesheetDO> {
+        return selectDashboardProjection("t.id IN :ids", "ids", ids)
+    }
+
+    /** One time sheet as [forEachSheetOfTasks] reads it: ids and times only. */
+    class SheetTimes(
+        val id: Long,
+        val userId: Long?,
+        val taskId: Long?,
+        val kost2Id: Long?,
+        val startTime: Date?,
+        val stopTime: Date?,
+    ) {
+        val duration: Long
+            get() = if (startTime != null && stopTime != null) stopTime.time - startTime.time else 0L
+    }
+
+    /**
+     * Calls [action] for every (not deleted) time sheet booked on the given tasks (e.g. all structure elements below an
+     * order's positions), read in pages of [pageSize] (by id), so the caller can sum them up without ever holding all
+     * of them. No access check: the caller checks them with [hasUserSelectAccess] (by task and owner).
+     */
+    open fun forEachSheetOfTasks(taskIds: Collection<Long>, pageSize: Int = 10_000, action: (SheetTimes) -> Unit) {
+        require(pageSize > 0) { "The page size must be positive: $pageSize" }
+        taskIds.chunked(TASK_ID_CHUNK_SIZE).forEach { chunk ->
+            var lastId = 0L
+            while (true) {
+                val page = persistenceService.executeQuery(
+                    "SELECT t.id AS id, t.user.id AS userId, t.task.id AS taskId, t.kost2.id AS kost2Id," +
+                            " t.startTime AS startTime, t.stopTime AS stopTime FROM TimesheetDO t" +
+                            " WHERE t.task.id IN :taskIds AND t.deleted = false AND t.id > :lastId ORDER BY t.id",
+                    Tuple::class.java,
+                    "taskIds" to chunk,
+                    "lastId" to lastId,
+                    maxResults = pageSize,
+                )
+                page.forEach { tuple ->
+                    action(
+                        SheetTimes(
+                            id = tuple.get("id") as Long,
+                            userId = tuple.get("userId") as Long?,
+                            taskId = tuple.get("taskId") as Long?,
+                            kost2Id = tuple.get("kost2Id") as Long?,
+                            startTime = tuple.get("startTime") as Date?,
+                            stopTime = tuple.get("stopTime") as Date?,
+                        )
+                    )
+                }
+                if (page.size < pageSize) {
+                    break
+                }
+                lastId = page.last().get("id") as Long
+            }
+        }
+    }
+
+    private fun selectDashboardProjection(where: String, param: String, values: Collection<Long>): List<TimesheetDO> {
+        if (values.isEmpty()) {
+            return emptyList()
+        }
+        return persistenceService.executeQueryBatched(
+            "SELECT t.id AS id, t.user.id AS userId, t.task.id AS taskId, t.kost2.id AS kost2Id," +
+                    " t.bookingGrant.id AS bookingGrantId, t.startTime AS startTime, t.stopTime AS stopTime," +
+                    " t.tag AS tag, t.location AS location" +
+                    " FROM TimesheetDO t WHERE $where AND t.deleted = false",
+            Tuple::class.java,
+            batchParam = param,
+            batchValues = values,
+        ).map { tuple ->
+            TimesheetDO().also {
+                it.id = tuple.get("id") as Long?
+                it.user = (tuple.get("userId") as Long?)?.let { id -> PFUserDO().also { user -> user.id = id } }
+                it.task = (tuple.get("taskId") as Long?)?.let { id -> TaskDO().also { task -> task.id = id } }
+                it.kost2 = (tuple.get("kost2Id") as Long?)?.let { id -> Kost2DO().also { kost2 -> kost2.id = id } }
+                it.bookingGrant = (tuple.get("bookingGrantId") as Long?)?.let { id ->
+                    TaskBookingGrantDO().also { grant -> grant.id = id }
+                }
+                it.startTime = tuple.get("startTime") as Date?
+                it.stopTime = tuple.get("stopTime") as Date?
+                it.tag = tuple.get("tag") as String?
+                it.location = tuple.get("location") as String?
             }
         }
     }
@@ -555,7 +649,7 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
                 if (taskNode != null) {
                     val descendents = taskNode.descendantIds
                     for (taskId in descendents) {
-                        if (CollectionUtils.isNotEmpty(taskTree.getKost2List(taskId))) {
+                        if (!taskTree.getKost2List(taskId).isNullOrEmpty()) {
                             // But Kost2 is available for sub task, so user should book his time sheet
                             // on a sub task with kost2s.
                             throw UserException("timesheet.error.kost2NeededChooseSubTask")
@@ -1013,6 +1107,20 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
         return super.hasUserSelectAccess(user, obj, throwException)
     }
 
+    /**
+     * Whether [user] may see the time sheets of [ownerId] on [taskId], as [hasUserSelectAccess] decides for each of
+     * them: the decision depends on the owner and the task only (own sheets always, foreign ones by the finance group,
+     * the time sheet access to the task or as project manager without privacy protection), not on the times or the
+     * booking grant of a sheet. So an aggregation over many sheets checks each (task, owner) pair once.
+     */
+    open fun hasUserSelectAccess(user: PFUserDO, taskId: Long, ownerId: Long): Boolean {
+        val stub = TimesheetDO().also {
+            it.task = TaskDO().also { task -> task.id = taskId }
+            it.user = PFUserDO().also { owner -> owner.id = ownerId }
+        }
+        return hasUserSelectAccess(user, stub, false)
+    }
+
     override fun hasHistoryAccess(user: PFUserDO, obj: TimesheetDO, throwException: Boolean): Boolean {
         return hasAccess(user, obj, null, OperationType.SELECT, throwException)
     }
@@ -1288,6 +1396,9 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
     }
 
     companion object {
+        /** The task ids per query of [forEachSheetOfTasks], well below PostgreSQL's bind-parameter limit. */
+        private const val TASK_ID_CHUNK_SIZE = 1_000
+
         /**
          * Maximum allowed duration of time sheets is 14 hours.
          */

@@ -23,8 +23,6 @@
 
 package org.projectforge.gateway.push
 
-import io.netty.channel.ChannelOption
-import jakarta.annotation.PreDestroy
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressDao
@@ -43,6 +41,7 @@ import org.projectforge.common.logging.error
 import org.projectforge.common.logging.warn
 import org.projectforge.framework.integration.IntegrationConfig
 import org.projectforge.framework.integration.IntegrationErrors
+import org.projectforge.framework.integration.PooledHttpClients
 import org.projectforge.framework.integration.SyncCounts
 import org.projectforge.framework.integration.SyncStats
 import org.projectforge.framework.integration.SyncStatsRegistry
@@ -66,12 +65,9 @@ import org.projectforge.rest.pub.CalendarSubscriptionServiceRest
 import org.projectforge.rest.pub.HeartbeatRest
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.http.client.reactive.ReactorClientHttpConnector
 import org.springframework.stereotype.Service
-import org.springframework.web.reactive.function.client.WebClient
-import org.springframework.web.reactive.function.client.WebClientResponseException
-import reactor.netty.http.client.HttpClient
-import reactor.netty.resources.ConnectionProvider
+import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientResponseException
 import java.time.Duration
 import java.util.Base64
 import java.util.Date
@@ -91,7 +87,8 @@ class GatewaySyncPushService(
     private val userAuthenticationsService: UserAuthenticationsService,
     private val teamCalCache: TeamCalCache,
     private val dataTransferExternalAccessConfig: DataTransferExternalAccessConfig,
-    integrationConfig: IntegrationConfig,
+    // Only a dependency: PooledHttpClients reads the timeouts of the initialized IntegrationConfig.
+    @Suppress("unused") integrationConfig: IntegrationConfig,
 ) {
     @Autowired(required = false)
     private var calendarSubscriptionServiceRest: CalendarSubscriptionServiceRest? = null
@@ -124,50 +121,46 @@ class GatewaySyncPushService(
 
     private val syncStats = SyncStatsRegistry.get("gateway-push")
 
-    private val timeouts = integrationConfig.timeouts(IntegrationConfig.GATEWAY)
-
     /**
-     * Small own pool: the pushes run sequentially, so a few connections are enough. Without the timeouts, a
-     * hanging gateway would block the push (and the [pushLock]) forever.
+     * Pooled client with the timeouts of [IntegrationConfig.GATEWAY] (the injected [IntegrationConfig] is initialized
+     * before), so a hanging gateway doesn't block the push (and the [pushLock]) forever. The timeouts of the client
+     * only limit a single read, so a request is also aborted after [pushDeadline] (a gateway sending its response
+     * very slowly). No redirects: they would send the secret header elsewhere.
      */
-    private val connectionProvider: ConnectionProvider =
-        ConnectionProvider.builder("gateway-push")
-            .maxConnections(timeouts.maxConnectionsPerRoute)
-            .pendingAcquireTimeout(Duration.ofMillis(timeouts.connectionRequestTimeoutMs.takeIf { it > 0 } ?: Long.MAX_VALUE))
-            .maxIdleTime(Duration.ofMinutes(1))
-            .build()
-
-    private val connector: ReactorClientHttpConnector by lazy {
-        var httpClient = HttpClient.create(connectionProvider)
-            .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, timeouts.connectTimeoutMs.toInt())
-        if (timeouts.responseTimeoutMs > 0) {
-            httpClient = httpClient.responseTimeout(Duration.ofMillis(timeouts.responseTimeoutMs))
-        }
-        ReactorClientHttpConnector(httpClient)
-    }
-
-    private val webClient: WebClient by lazy {
-        WebClient.builder()
-            .clientConnector(connector)
+    private val restClient: RestClient by lazy {
+        val requestFactory = PooledHttpClients.requestFactory(
+            IntegrationConfig.GATEWAY,
+            disableRedirects = true,
+            deadline = pushDeadline,
+        )
+        RestClient.builder()
+            .requestFactory(requestFactory)
             .baseUrl(config.url)
             .defaultHeader("X-Gateway-Secret", config.secret)
             .build()
     }
 
     /**
-     * Without the secret: the heartbeat is public.
+     * Upper bound of a push request: response and connect timeout plus a margin (none, if the response timeout is
+     * unlimited).
      */
-    private val heartbeatClient: WebClient by lazy {
-        WebClient.builder().clientConnector(connector).build()
+    private val pushDeadline: Duration? by lazy {
+        val timeouts = IntegrationConfig.get(IntegrationConfig.GATEWAY)
+        timeouts.responseTimeoutMs.takeIf { it > 0 }
+            ?.let { Duration.ofMillis(it + timeouts.connectTimeoutMs + DEADLINE_MARGIN_MS) }
     }
 
     /**
-     * Upper bound for [reactor.core.publisher.Mono.block], if the response timeout doesn't fire (e.g. a gateway
-     * sending its response very slowly).
+     * Without the secret: the heartbeat is public. Same pool, but a short read timeout and deadline.
      */
-    private val blockTimeout: Duration? by lazy {
-        timeouts.responseTimeoutMs.takeIf { it > 0 }
-            ?.let { Duration.ofMillis(it + timeouts.connectTimeoutMs + BLOCK_TIMEOUT_MARGIN_MS) }
+    private val heartbeatClient: RestClient by lazy {
+        val requestFactory = PooledHttpClients.requestFactory(
+            IntegrationConfig.GATEWAY,
+            disableRedirects = true,
+            deadline = HEARTBEAT_TIMEOUT,
+        )
+        requestFactory.setReadTimeout(HEARTBEAT_TIMEOUT)
+        RestClient.builder().requestFactory(requestFactory).build()
     }
 
     /**
@@ -630,8 +623,7 @@ class GatewaySyncPushService(
             val heartbeat = heartbeatClient.get()
                 .uri(url)
                 .retrieve()
-                .bodyToMono(HeartbeatRest.Heartbeat::class.java)
-                .block(HEARTBEAT_TIMEOUT)
+                .body(HeartbeatRest.Heartbeat::class.java)
             if (heartbeat?.mode != HeartbeatRest.MODE_GATEWAY) {
                 log.error(GatewayLogEvents.NOT_A_GATEWAY) { "$url isn't a gateway (mode=${heartbeat?.mode}), sync skipped. Check projectforge.gateway.push.url." }
                 return GatewayUnavailableException("$url isn't a gateway (mode=${heartbeat?.mode})")
@@ -659,12 +651,11 @@ class GatewaySyncPushService(
      */
     private fun postSync(path: String, body: Any, counts: SyncCounts): SyncResultDto? {
         try {
-            val mono = webClient.post()
+            val result = restClient.post()
                 .uri(path)
-                .bodyValue(body)
+                .body(body)
                 .retrieve()
-                .bodyToMono(SyncResultDto::class.java)
-            val result = (blockTimeout?.let { mono.block(it) } ?: mono.block()) ?: SyncResultDto()
+                .body(SyncResultDto::class.java) ?: SyncResultDto()
             log.info { "Sync push to $path completed: $result" }
             result.addTo(counts)
             return result
@@ -685,12 +676,7 @@ class GatewaySyncPushService(
      * 502, 503 and 504 come from the reverse proxy in front of the gateway: the gateway itself is down.
      */
     private fun isGatewayDown(e: Exception): Boolean {
-        return e is WebClientResponseException && e.statusCode.value() in 502..504
-    }
-
-    @PreDestroy
-    fun shutdown() {
-        connectionProvider.dispose()
+        return e is RestClientResponseException && e.statusCode.value() in 502..504
     }
 
     private class GatewayUnavailableException(message: String, val timeout: Boolean = false) : RuntimeException(message)
@@ -704,7 +690,7 @@ class GatewaySyncPushService(
 
         private val HEARTBEAT_TIMEOUT = Duration.ofSeconds(10)
 
-        private const val BLOCK_TIMEOUT_MARGIN_MS = 10_000L
+        private const val DEADLINE_MARGIN_MS = 10_000L
 
         private const val ADDRESS_BATCH_SIZE = 500
 

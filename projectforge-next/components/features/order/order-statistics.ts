@@ -19,6 +19,12 @@ export interface OrderStatistics {
   counterNotYetInvoiced?: number | null;
   toBeInvoicedSum?: number | null;
   counterToBeInvoiced?: number | null;
+  /** Only while the forecast period filter is active. */
+  forecastSumInPeriod?: number | null;
+  /** The day of the snapshot the list shows (Stichtag filter), absent for the current order book. */
+  snapshotDate?: string | null;
+  /** The Stichtag asked for; differs from [snapshotDate] if that day has no snapshot of its own. */
+  requestedSnapshotDate?: string | null;
 }
 
 /**
@@ -57,6 +63,16 @@ export function orderStatisticsEntries(
       count: statistics.counter ?? 0,
       tone: "plain",
     },
+    ...(statistics.forecastSumInPeriod != null
+      ? [
+          {
+            labelKey: "fibu.auftrag.forecastInPeriod",
+            amount: statistics.forecastSumInPeriod,
+            count: statistics.counter ?? 0,
+            tone: "plain" as const,
+          },
+        ]
+      : []),
     {
       labelKey: "akquise",
       amount: statistics.akquiseSum,

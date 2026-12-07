@@ -20,10 +20,15 @@ export const SECRET_MAX_LENGTH = 4000;
 /** While a side waits for the other one, its dialog asks this often (the event of the chat may not come). */
 const POLL_MS = 2000;
 
-/** The conversation is over (404, 403): ended by the other side, expired, or the other side is gone. */
+/**
+ * The conversation is over (404, 403): ended by the other side, expired, or the other side is gone. Not a 403
+ * for a stale CSRF token, which only says the session was just renewed (e.g. after a server restart).
+ */
 export function isSecretEnded(error: unknown) {
   return (
-    error instanceof RsError && (error.status === 404 || error.status === 403)
+    error instanceof RsError &&
+    (error.status === 404 || error.status === 403) &&
+    !error.csrfTokenRequired
   );
 }
 

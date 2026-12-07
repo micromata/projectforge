@@ -24,6 +24,8 @@
 package org.projectforge.framework.configuration.entities
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.projectforge.framework.configuration.ConfigurationType
 
@@ -36,5 +38,17 @@ class ConfigurationDOKnownTypesTest {
             listed,
             "ConfigurationDO.KNOWN_TYPES_RESTRICTION must list every ConfigurationType, otherwise its rows are hidden.",
         )
+    }
+
+    @Test
+    fun `toString doesn't contain the value`() {
+        val config = ConfigurationDO().also {
+            it.parameter = "lanesAndPlanes"
+            it.configurationType = ConfigurationType.JSON
+            it.stringValue = """{"userEmails":[{"userId":1,"email":"secret@example.org"}]}"""
+        }
+        val text = config.toString()
+        assertFalse(text.contains("secret@example.org"), text)
+        assertTrue(text.contains("lanesAndPlanes") && text.contains("<58 characters>"), text)
     }
 }

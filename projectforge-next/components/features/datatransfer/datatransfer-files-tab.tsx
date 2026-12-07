@@ -8,6 +8,7 @@ import {
   dataTransferViewQueryKey,
   type DataTransferView,
 } from "@/lib/rs/datatransfer";
+import { useMarkDataTransferRead } from "./use-mark-datatransfer-read";
 
 /**
  * The files of an area: upload, download, delete — the tab every user with access works in.
@@ -21,6 +22,11 @@ export function DataTransferFilesTab({ view }: { view: DataTransferView }) {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const id = view.area.id!;
+  const newSince = useMarkDataTransferRead(
+    id,
+    view.area.userWantsToObserve === true,
+    view.lastSeen
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
@@ -55,6 +61,8 @@ export function DataTransferFilesTab({ view }: { view: DataTransferView }) {
         layout="table"
         // One column layout for all areas (DataTransferFilesRest.columnStates).
         columnStates="datatransferfiles"
+        // The files uploaded by others since the last visit (observers only).
+        newSince={newSince}
         uploadHint={`${t("plugins.datatransfer.maxUploadSize._")}: ${
           view.area.capacity?.maxUploadSizeFormatted ?? ""
         }`}

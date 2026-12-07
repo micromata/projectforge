@@ -16,9 +16,12 @@ import { useAttachmentService } from "./attachment-service";
 export function AttachmentViewButton({
   attachment,
   onView,
+  label,
 }: {
   attachment: Attachment;
   onView?: (attachment: Attachment) => void;
+  /** What the button is named after, if not the file (a field that holds a file also listed by name elsewhere). */
+  label?: string;
 }) {
   const t = useTranslations();
   const service = useAttachmentService();
@@ -32,7 +35,7 @@ export function AttachmentViewButton({
         size="icon-sm"
         // Above the row's own click overlay (see AttachmentRow).
         className="relative z-10 shrink-0 text-primary hover:text-primary"
-        aria-label={`${t("preview")}: ${attachment.name}`}
+        aria-label={`${t("preview")}: ${label ?? attachment.name}`}
         onClick={(event) => {
           // The table row's click would open the details as well.
           event.stopPropagation();

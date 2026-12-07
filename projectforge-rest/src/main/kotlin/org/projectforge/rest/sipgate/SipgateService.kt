@@ -31,8 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.stereotype.Service
-import org.springframework.web.reactive.function.BodyInserters
-import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriBuilder
 import jakarta.annotation.PostConstruct
 
@@ -66,11 +65,11 @@ open class SipgateService {
   @Autowired
   internal lateinit var sipgateClient: SipgateClient
 
-  protected lateinit var webClient: WebClient
+  protected lateinit var restClient: RestClient
 
   @PostConstruct
   internal fun postConstruct() {
-    webClient = sipgateClient.webClient
+    restClient = sipgateClient.restClient
   }
 
   /**
@@ -118,7 +117,7 @@ open class SipgateService {
     debugConsoleOutForTesting: Boolean = false,
   ): List<T> {
     return getList(
-      webClient,
+      restClient,
       sipgateClient,
       path = path,
       entityName = entityName,
@@ -141,12 +140,10 @@ open class SipgateService {
     val newCallRequest = NewCallRequest(deviceId = deviceId, caller = caller, callee = callee, callerId = callerId)
     val json = JsonUtils.toJson(newCallRequest, ignoreNullableProps = true)
     try {
-      val uriSpec = webClient.post()
+      val uriSpec = restClient.post()
       log.info { "Trying to initiate call for $newCallRequest." }
       val bodySpec = uriSpec.uri("/sessions/calls")
-        .body(
-          BodyInserters.fromValue(json)
-        )
+        .body(json)
       sipgateClient.execute(bodySpec, String::class.java, HttpStatus.OK)
       // response: {"sessionId":"52576B150..."}
       return true
@@ -163,12 +160,10 @@ open class SipgateService {
     val smsRequest = SendWebSmsRequest(smsId = smsId, recipient = recipient, message = message)
     val json = JsonUtils.toJson(smsRequest)
     try {
-      val uriSpec = webClient.post()
+      val uriSpec = restClient.post()
       log.info { "Trying to send sms $smsRequest" }
       val bodySpec = uriSpec.uri("/sessions/sms")
-        .body(
-          BodyInserters.fromValue(json)
-        )
+        .body(json)
       sipgateClient.execute(bodySpec, String::class.java, HttpStatus.NO_CONTENT)
       return true
     } catch (ex: Exception) {
@@ -179,7 +174,7 @@ open class SipgateService {
 
   companion object {
     internal fun <T> getList(
-      webClient: WebClient,
+      restClient: RestClient,
       sipgateClient: SipgateClient,
       path: String,
       entityName: String,
@@ -188,6 +183,7 @@ open class SipgateService {
       limit: Int = 5000,
       maxNumberOfPages: Int = 100,
       debugConsoleOutForTesting: Boolean = false,
+      throwOnError: Boolean = false,
     ): List<T> {
       try {
         // Parameters: limit=<pagesize>, offset=<page>
@@ -195,7 +191,7 @@ open class SipgateService {
         var pageCounter = 0
         var currentOffset = offset
         while (pageCounter++ < maxNumberOfPages) {
-          val uriSpec = webClient.get()
+          val uriSpec = restClient.get()
           val headersSpec = uriSpec.uri { uriBuilder: UriBuilder ->
             uriBuilder
               .path(path)
@@ -225,9 +221,11 @@ open class SipgateService {
         } else {
           log.error(ex) { "Can't read entries of type $entityName: ${ex.message}" }
         }
+        if (throwOnError) throw ex
         return mutableListOf()
       } catch (ex: Exception) {
         log.error(ex) { "Can't read entries of type $entityName (may-be no access): ${ex.message}" }
+        if (throwOnError) throw ex
         return mutableListOf()
       }
     }

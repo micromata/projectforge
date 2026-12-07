@@ -33,7 +33,7 @@ extra["junit-jupiter.version"] = libs.versions.org.junit.get()
 // Same for Groovy: Boot 4 manages Groovy 5, which would mix the Groovy 5 modules (json, xml, templates, ...) with
 // the Groovy 4 core of our catalog. Groovy 5 is a separate step (major-upgrades.md, Phase 3).
 extra["groovy.version"] = libs.versions.org.apache.groovy.get()
-// Boot 4.1.1 manages freemarker 2.3.34 (CVE-2026-84939), the catalog has the fixed version.
+// Boot 4.1.1 managed freemarker 2.3.34 (CVE-2026-84939); keep the version of the catalog, which may be newer than the BOM.
 extra["freemarker.version"] = libs.versions.org.freemarker.get()
 
 configurations.all {
@@ -61,7 +61,7 @@ val apacheTomcatVersion = libs.versions.org.apache.tomcat.embed.get()
 val kotlinCompilerDependency = configurations.create("kotlinCompilerDependency")
 val kotlinCompilerDependencies = mutableListOf<String>()
 
-// Plugins developed outside of this repository (see org.projectforge.plugins.core.ExternalPlugins), joining the
+// Plugins developed outside of this repository (dev-docs/external-plugins.md), joining the
 // boot jar, bootRun and the generators as binaries: -Ppf.extraPlugins=<jar or directory of jars>[,...] (relative to
 // the root project) or the environment variable PF_EXTRA_PLUGINS. A plugin brings its own libraries, which aren't in
 // ProjectForge, as further jars.
@@ -146,6 +146,7 @@ dependencies {
     testImplementation(libs.org.mockito.core)
     testImplementation(libs.org.mockito.junit.jupiter)
     testImplementation(libs.org.mockito.kotlin)
+    testImplementation(libs.org.springframework.spring.test) // MockRestServiceServer
     // This module doesn't apply buildlogic.pf-module-conventions (that plugin's java-library,
     // group/version and resolutionStrategy would clash with the Spring Boot setup below), so the
     // JUnit engine and launcher have to be declared here. Without them no test of this module
@@ -186,7 +187,6 @@ dependencies {
     implementation(libs.org.springframework.boot.restclient)
     implementation("org.springframework.boot:spring-boot-security:$springBootVersion")
     implementation("org.springframework.boot:spring-boot-security-oauth2-client:$springBootVersion")
-    implementation("org.springframework.boot:spring-boot-starter-reactor-netty:$springBootVersion")
     implementation("org.springframework.boot:spring-boot-starter-tomcat:$springBootVersion")
     implementation("org.springframework.data:spring-data-jpa:$springDataVersion")
     implementation("org.springframework.data:spring-data-commons:$springDataVersion")
@@ -205,7 +205,6 @@ dependencies {
     implementation("org.springframework:spring-expression:$springVersion")
     implementation("org.springframework:spring-jdbc:$springVersion")
     implementation("org.springframework:spring-web:$springVersion")
-    implementation("org.springframework:spring-webflux:$springVersion")
 
     // Logging:
     implementation(libs.ch.qos.logback.classic)
@@ -228,8 +227,6 @@ dependencies {
     implementation(libs.com.google.zxing.javase)
     implementation(libs.com.googlecode.ez.vcard)
     implementation(libs.org.freemarker)
-    implementation(libs.com.googlecode.gson)
-    implementation(libs.com.googlecode.lanterna)
     implementation(libs.com.thoughtworks.xstream)
     implementation(libs.com.webauthn4j.core)
     /*implementation(libs.com.webauthn4j.spring.security.core) {
@@ -248,7 +245,6 @@ dependencies {
     implementation(libs.jakarta.servlet.api)
     implementation(libs.jakarta.validation.api)
     implementation(libs.jboss.logging)
-    implementation(libs.joda.time.joda.time)
     implementation(libs.org.eclipse.angus.jakarta.mail)
     implementation(libs.org.jetbrains.kotlinx.coroutines.core)
     implementation(libs.net.lingala.zip4j.zip4j)
@@ -267,6 +263,7 @@ dependencies {
     implementation(libs.org.apache.tomcat.embed.el)
     implementation(libs.org.apache.poi)
     implementation(libs.org.apache.poi.ooxml)
+    implementation(libs.org.apache.poi.ooxml.full)
     implementation(libs.org.apache.xmlgraphics.batik.codec)
     implementation(libs.org.apache.xmlgraphics.batik.constants)
     implementation(libs.org.apache.xmlgraphics.batik.dom)
@@ -296,12 +293,10 @@ dependencies {
     implementation(libs.org.springframework.boot.jackson2)
     implementation(libs.org.springframework.boot.starter.logging)
     implementation(libs.org.springframework.boot.starter.webmvc)
-    implementation(libs.org.springframework.boot.starter.webflux)
     implementation(libs.org.springframework.spring.context)
     implementation(libs.org.springframework.spring.orm)
     implementation(libs.org.springframework.spring.tx)
     implementation(libs.org.springframework.spring.webmvc)
-    implementation(libs.se.sawano.java.alphanumeric.comparator)
 }
 
 sourceSets {
@@ -316,6 +311,8 @@ val kotlinCompilerDependencyFiles = kotlinCompilerDependency.map { it.name }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // The generators tell the entities of the plugins developed outside of this repository by their jars.
+    systemProperty("pf.extraPluginJars", extraPluginJars.joinToString(",") { it.absolutePath })
 }
 
 tasks.named<Test>("test") {
@@ -348,6 +345,9 @@ tasks.named("processResources") {
 // HotswapAgent (bin/pfDev.sh run): a toolchain of that version and vendor, found by Gradle's toolchain detection
 // (org.gradle.java.installations.paths). The JVM args are separated by newlines, so paths may contain spaces.
 tasks.named<BootRun>("bootRun") {
+    // The setup wizard of a new home directory asks on the console; without this the forked JVM has no input at all
+    // (the wizard then runs through with its defaults).
+    standardInput = System.`in`
     providers.gradleProperty("pfBootRunJavaVersion").orNull?.let { version ->
         val vendorName = providers.gradleProperty("pfBootRunJavaVendor").orNull
         javaLauncher.set(javaToolchains.launcherFor {
@@ -450,6 +450,22 @@ tasks.register<JavaExec>("developmentMainForRelease") {
     mainClass.set("org.projectforge.development.DevelopmentMainForReleaseKt")
     classpath = sourceSets["test"].runtimeClasspath
     workingDir = rootDir
+    systemProperty("pf.extraPluginJars", extraPluginJars.joinToString(",") { it.absolutePath })
+}
+
+/**
+ * Generates the field metadata of the entities of the plugins given as pf.extraPlugins (not those of this repository)
+ * into the directory -Ppf.metadata.out=<dir>, for the frontend of such a plugin (bin/pf.sh metadata there).
+ * With -Ppf.metadata.check=true nothing is written: the task fails if a file differs.
+ */
+tasks.register<JavaExec>("generatePluginMetadata") {
+    group = "development"
+    mainClass.set("org.projectforge.development.GenerateExternalPluginMetadataMain")
+    classpath = sourceSets["test"].runtimeClasspath
+    workingDir = rootDir
+    systemProperty("pf.extraPluginJars", extraPluginJars.joinToString(",") { it.absolutePath })
+    providers.gradleProperty("pf.metadata.out").orNull?.let { systemProperty("pf.metadata.out", rootProject.file(it).absolutePath) }
+    providers.gradleProperty("pf.metadata.check").orNull?.let { systemProperty("pf.metadata.check", it) }
 }
 
 /**

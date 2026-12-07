@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import type { EventClickArg } from "@fullcalendar/core";
+import type { EventClickInfo } from "@fullcalendar/react";
 import { toast } from "@/lib/toast";
 import { resolveMenuUrl, sanitizeRedirectUrl } from "@/lib/menu-url";
 import { fetchCalendarAction } from "@/lib/rs/calendar";
@@ -22,7 +22,7 @@ function epochSeconds(date: Date | null): number | undefined {
  * vacation and birthday open their own views; everything else opens `/<category>/edit/<id>`. The urls
  * are unprefixed frontend paths, so `resolveMenuUrl` maps them onto this app under its base path.
  */
-function eventClickUrl(event: EventClickArg["event"]): string | null {
+function eventClickUrl(event: EventClickInfo["event"]): string | null {
   const category = event.extendedProps.category as string | undefined;
   const id = event.extendedProps.uid ?? event.extendedProps.dbId;
   const start = epochSeconds(event.start);
@@ -108,7 +108,7 @@ export function useCalendarAction() {
   );
 
   const handleEventClick = useCallback(
-    (arg: EventClickArg) => {
+    (arg: EventClickInfo) => {
       // A tap on the touch-only info button rides FullCalendar's own (native) click delegation, which
       // the button's React `stopPropagation` cannot reach; skip navigation so the info popover — not
       // the edit page — is what that tap opens (see CalendarEventContent's `data-cal-info` button).

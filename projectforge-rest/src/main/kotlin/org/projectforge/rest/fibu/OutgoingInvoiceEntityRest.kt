@@ -1031,6 +1031,7 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
         val paid: BigDecimal = statistics.gezahlt
         val open: BigDecimal = statistics.offen
         val overdue: BigDecimal = statistics.ueberfaellig
+        val planned: BigDecimal = statistics.geplant
         val discount: BigDecimal = statistics.skonto
 
         /** Agreed payment target in days, averaged over the invoices - what was asked for. */
@@ -1100,6 +1101,12 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             cursor = cursor.plusMonths(1)
         }
         val index = months.withIndex().associate { (i, ym) -> ym to i }
+        // A period that is exactly one fiscal year is named as one ("FY 2025/26"), but only where the fiscal year
+        // differs from the calendar year: otherwise nothing is labelled differently than before.
+        val fiscalYearStartMonth = PFDayUtils.fiscalYearStartMonth
+        val isFiscalYear = fiscalYearStartMonth != 1 &&
+                from == PFDayUtils.getBeginOfFiscalYear(from, fiscalYearStartMonth) &&
+                to == PFDayUtils.getEndOfFiscalYear(from, fiscalYearStartMonth)
         val series = (0 until NET_SUM_CHART_YEARS).map { offset ->
             val shifted = comparisonFilter(filter, offset)!! // Not null: the bounded range was asserted above.
             val monthly = Array(months.size) { BigDecimal.ZERO }
@@ -1111,7 +1118,13 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             }
             NetSumYearSeries(
                 offset = offset,
-                label = if (from.year == to.year) {
+                label = if (isFiscalYear) {
+                    translateMsg(
+                        "calendar.fiscalYearLabel",
+                        (from.year - offset).toString(),
+                        "%02d".format((to.year - offset) % 100),
+                    )
+                } else if (from.year == to.year) {
                     (from.year - offset).toString()
                 } else {
                     "${from.year - offset}–${to.year - offset}"
@@ -1142,7 +1155,10 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
     class NetSumYearSeries(
         /** Years back from the reference period: 0 is the filtered period itself, 1 the previous year, and so on. */
         val offset: Int,
-        /** The year of this series (or "2024–2025" when the reference period spans a year boundary). */
+        /**
+         * The year of this series ("2024–2025" when the reference period spans a year boundary, "FY 2024/25" when
+         * it is exactly one fiscal year beginning in another month than January).
+         */
         val label: String,
         /** The net sum per month, aligned to [NetSumChartData.months]. */
         val monthly: List<BigDecimal>,

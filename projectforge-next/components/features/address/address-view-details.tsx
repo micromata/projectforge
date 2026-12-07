@@ -4,12 +4,17 @@ import { leafKeyOf } from "@/lib/leaf-key";
 import { useTranslations } from "next-intl";
 import { SectionCard } from "@/components/shared/section-card";
 import { useFormatContext } from "@/hooks/use-format";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDayMonth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { addressImageUrl, type AddressViewData } from "@/lib/rs/address";
 import { AddressFavoriteToggle } from "./address-favorite-toggle";
 import { AddressPhoneLinks } from "./address-phone-links";
 import { websiteHref } from "./address-links";
+import {
+  filledSocialProfiles,
+  socialProfileHref,
+  socialProfileTypeKey,
+} from "./social-profiles";
 import { AddressPostalBlock } from "./address-postal-block";
 import type { AddressDetail } from "./types";
 
@@ -37,9 +42,19 @@ export function AddressViewDetails({
     { label: t("address.positionText"), value: address.positionText },
     {
       label: t("address.birthday"),
-      value: address.birthday ? formatDate(address.birthday, ctx) : null,
+      value: address.birthday
+        ? address.birthdayYearUnknown
+          ? formatDayMonth(address.birthday, ctx)
+          : formatDate(address.birthday, ctx)
+        : null,
     },
     { label: t("address.website"), value: address.website, kind: "web" },
+    // One row per profile, named by its network; a value that is no link (a handle of "other") stays text.
+    ...filledSocialProfiles(address.socialProfiles).map((profile): Row => ({
+      label: t(socialProfileTypeKey(profile.type)),
+      value: profile.value,
+      href: socialProfileHref(profile.type, profile.value),
+    })),
     {
       label: `${t("email")} (${t("address.business")})`,
       value: address.email,
@@ -95,8 +110,9 @@ export function AddressViewDetails({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             {rows
               .filter((row) => row.value?.trim())
-              .map((row) => (
-                <div key={row.label} className="contents">
+              .map((row, index) => (
+                // Two profiles of one network share the label.
+                <div key={`${row.label}-${index}`} className="contents">
                   <dt className="text-muted-foreground">{row.label}</dt>
                   <dd className="break-words">
                     <RowValue row={row} />
@@ -126,10 +142,19 @@ interface Row {
   value: string | null | undefined;
   /** A website or an e-mail address is a link. */
   kind?: "web" | "mail";
+  /** The link of a social media profile, already checked (socialProfileHref). */
+  href?: string | null;
 }
 
 function RowValue({ row }: { row: Row }) {
   const value = row.value!;
+  if (row.href) {
+    return (
+      <a href={row.href} target="_blank" rel="noreferrer" className="underline">
+        {value}
+      </a>
+    );
+  }
   if (row.kind === "web") {
     return (
       <a

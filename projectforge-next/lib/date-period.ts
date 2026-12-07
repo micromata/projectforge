@@ -1,5 +1,10 @@
 import type { FormatContext } from "./format";
-import { PERIOD_KINDS, TERM_KINDS } from "./date-period-kinds";
+import {
+  FISCAL_YEAR_ONLY_KIND_IDS,
+  isFiscalYearDifferent,
+  PERIOD_KINDS,
+  TERM_KINDS,
+} from "./date-period-kinds";
 
 /**
  * What a date period is: a begin plus *either* an end date *or* an art — one of [PERIOD_KINDS].
@@ -25,7 +30,10 @@ export type PeriodKindId =
   | "month"
   | "quarter"
   | "year"
+  | "fiscalYear"
   | "yearToDate"
+  | "calendarYearToDate"
+  | "fiscalYearToDate"
   | "termWeek"
   | "termMonth"
   | "termThreeMonths"
@@ -109,14 +117,25 @@ export const TERM_KIND_IDS: readonly PeriodKindId[] = TERM_KINDS.map(
 /**
  * The kinds named, in the order [PERIOD_KINDS] has them; an unknown id is dropped.
  *
+ * So are `fiscalYear`, `calendarYearToDate` and `fiscalYearToDate` ([FISCAL_YEAR_ONLY_KIND_IDS]) unless `ctx`
+ * says the fiscal year differs from the calendar year: a fiscal year beginning in January is the calendar year,
+ * and then nothing on screen tells them apart. A stored filter of such an art is then read back by its two dates
+ * like any other range.
+ *
  * The order of the *offered* list is what decides an ambiguous read-back (see `periodOfBounds`), so a
  * caller lists what makes sense on its surface and gets them in one canonical order.
  */
 export function periodKindsOf(
-  ids: readonly PeriodKindId[] | undefined
+  ids: readonly PeriodKindId[] | undefined,
+  ctx?: FormatContext
 ): PeriodKind[] {
   if (!ids?.length) return [];
-  return PERIOD_KINDS.filter((kind) => ids.includes(kind.id));
+  const fiscalYear = ctx != null && isFiscalYearDifferent(ctx);
+  return PERIOD_KINDS.filter(
+    (kind) =>
+      ids.includes(kind.id) &&
+      (fiscalYear || !FISCAL_YEAR_ONLY_KIND_IDS.includes(kind.id))
+  );
 }
 
 /** The one kind with that id, or null — for a selection held as an id, as a stored filter holds it. */

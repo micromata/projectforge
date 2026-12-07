@@ -29,11 +29,14 @@ import ezvcard.parameter.AddressType
 import ezvcard.parameter.EmailType
 import ezvcard.parameter.TelephoneType
 import ezvcard.property.*
+import ezvcard.util.PartialDate
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressImageDO
 import org.projectforge.business.address.FormOfAddress
 import org.projectforge.business.address.ImageType
+import org.projectforge.business.address.SocialProfile
+import org.projectforge.business.address.SocialProfileType
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.utils.PhoneNumberUtils
 import java.io.ByteArrayInputStream
@@ -44,6 +47,9 @@ import java.util.*
 private val log = KotlinLogging.logger {}
 
 object VCardUtils {
+    /** Year used by Apple Contacts for a birthday without year (also in vCard 3.0, which has no partial dates). */
+    const val APPLE_NO_YEAR = 1604
+
     @JvmStatic
     fun buildVCard(
         addressDO: AddressDO,
@@ -116,10 +122,15 @@ object VCardUtils {
         postalAddress.country = addressDO.postalCountry
         vcard.addAddress(postalAddress)
         addressDO.birthday?.let { birthday ->
-            // PartialDate is not supported in V3.0, using java.util.Date:
-            vcard.birthday = Birthday(birthday)
+            if (addressDO.birthdayYearUnknown) {
+                vcard.birthday = Birthday(PartialDate.builder().month(birthday.monthValue).date(birthday.dayOfMonth).build())
+            } else {
+                // PartialDate is not supported in V3.0, using java.util.Date:
+                vcard.birthday = Birthday(birthday)
+            }
         }
         vcard.addUrl(addressDO.website)
+        addSocialProfiles(vcard, addressDO.readSocialProfiles())
         vcard.addNote(addressDO.comment?.trim())
         // Add birthName as custom property
         addressDO.birthName?.let { vcard.addExtendedProperty("X-BIRTHNAME", it) }
@@ -181,6 +192,16 @@ object VCardUtils {
     ): String { //See: https://github.com/mangstadt/ez-vcard
         val vcard = buildVCard(addressDO, imageUrl, imageType)
         var vcardString = Ezvcard.write(vcard).version(vCardVersion.ezVCardType).go()
+        val noYearBirthday = addressDO.birthday?.takeIf { addressDO.birthdayYearUnknown }
+        if (noYearBirthday != null && vCardVersion == VCardVersion.V_3_0) {
+            // vCard 3.0 has no partial dates: use the convention of Apple (year 1604 and X-APPLE-OMIT-YEAR).
+            vcardString = vcardString.replace(
+                Regex("(?m)^BDAY:.*$"),
+                "BDAY;X-APPLE-OMIT-YEAR=$APPLE_NO_YEAR:%d-%02d-%02d".format(
+                    APPLE_NO_YEAR, noYearBirthday.monthValue, noYearBirthday.dayOfMonth
+                )
+            )
+        }
         // Fix TYPE parameter for iOS compatibility: Apple expects uppercase (TYPE=JPEG, TYPE=PNG)
         // but ez-vcard generates lowercase (TYPE=jpeg, TYPE=png)
         vcardString = vcardString.replace("TYPE=jpeg", "TYPE=JPEG", ignoreCase = false)
@@ -280,9 +301,19 @@ object VCardUtils {
             val year = partialDate.year
             val month = partialDate.month
             val date = partialDate.date
-            address.birthday = LocalDate.of(year ?: 2000, month ?: 1, date ?: 1)
+            if (month != null && date != null) {
+                address.birthdayYearUnknown = year == null
+                address.birthday = LocalDate.of(year ?: AddressDO.BIRTHDAY_PLACEHOLDER_YEAR, month, date)
+            } else {
+                address.birthday = null // Can't be stored without month and day.
+            }
         } else {
-            address.birthday = PFDateTime.fromTemporalOrNull(birthday?.date)?.localDate
+            val day = PFDateTime.fromTemporalOrNull(birthday?.date)?.localDate
+            // Apple Contacts exports a birthday without year as 1604 (BDAY;X-APPLE-OMIT-YEAR=1604:1604-05-12).
+            val yearUnknown = day != null && (day.year == APPLE_NO_YEAR ||
+                    birthday?.getParameter("X-APPLE-OMIT-YEAR") != null)
+            address.birthdayYearUnknown = yearUnknown
+            address.birthday = if (yearUnknown) day?.withYear(AddressDO.BIRTHDAY_PLACEHOLDER_YEAR) else day
         }
         for (note in vcard.notes) {
             var noteValue = note.value ?: ""
@@ -327,6 +358,7 @@ object VCardUtils {
         vcard.titles.firstOrNull()?.let { title ->
             address.positionText = title.value
         }
+        address.writeSocialProfiles(readSocialProfiles(vcard))
         // Parse birthName from custom property
         vcard.getExtendedProperty("X-BIRTHNAME")?.let { extProp ->
             address.birthName = extProp.value
@@ -353,6 +385,42 @@ object VCardUtils {
         }
         return address
     }
+
+    /**
+     * Adds the profiles as `X-SOCIALPROFILE;TYPE=<network>:<url>`, as Apple Contacts writes and reads them. The link
+     * of the profile is written (a handle expanded), the value as typed if it has none (e.g. a handle of another network).
+     */
+    @JvmStatic
+    fun addSocialProfiles(vcard: VCard, profiles: Collection<SocialProfile>) {
+        SocialProfile.clean(profiles).forEach { profile ->
+            val property = vcard.addExtendedProperty(X_SOCIALPROFILE, profile.href ?: profile.value)
+            property.parameters.type = profile.type.vCardType
+        }
+    }
+
+    /**
+     * The profiles of `X-SOCIALPROFILE` (Apple Contacts) and `SOCIALPROFILE` (RFC 9554): the network by the type
+     * parameter, else by the host of the url; unknown networks are [SocialProfileType.OTHER].
+     */
+    @JvmStatic
+    fun readSocialProfiles(vcard: VCard): List<SocialProfile> {
+        val properties = vcard.getExtendedProperties(X_SOCIALPROFILE) + vcard.getExtendedProperties(SOCIALPROFILE)
+        return SocialProfile.clean(properties.mapNotNull { property ->
+            // Apple writes the user name as parameter (x-user) and an url like "x-apple:jane" if it has no profile url.
+            val value = property.value?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("x-apple:") }
+                ?: property.parameters.get("X-USER")?.firstOrNull()?.trim()
+                ?: return@mapNotNull null
+            // RFC 9554 names the network by SERVICE-TYPE, Apple by TYPE.
+            val typeParam = property.parameters.get("SERVICE-TYPE")?.firstOrNull() ?: property.parameters.type
+            val type = SocialProfileType.of(typeParam).takeIf { it != SocialProfileType.OTHER }
+                ?: SocialProfileType.ofUrl(value)
+                ?: SocialProfileType.OTHER
+            SocialProfile(type, value)
+        }).take(SocialProfile.MAX_ENTRIES)
+    }
+
+    private const val X_SOCIALPROFILE = "X-SOCIALPROFILE"
+    private const val SOCIALPROFILE = "SOCIALPROFILE"
 
     /**
      * Parse a localized form of address string back to FormOfAddress enum.

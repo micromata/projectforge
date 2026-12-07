@@ -7,6 +7,10 @@ import { useFormatContext } from "@/hooks/use-format";
 import { formatDate } from "@/lib/format";
 import { leafKeyOf } from "@/lib/leaf-key";
 import { businessCardPhotoUrl } from "@/lib/rs/my-business-cards";
+import {
+  filledSocialProfiles,
+  socialProfileTypeKey,
+} from "@/components/features/address/social-profiles";
 import { BUSINESS_CARD_FIELDS, type BusinessCard } from "./types";
 
 /** Small control list below the QR code: every field (and the photo) that the card really contains. */
@@ -32,6 +36,14 @@ export function BusinessCardContents({
         },
       ];
     });
+  // The profiles are in the vCard as well, one row each.
+  filledSocialProfiles(card.socialProfiles).forEach((profile, index) =>
+    rows.push({
+      key: `socialProfile-${index}`,
+      label: t(socialProfileTypeKey(profile.type)),
+      value: profile.value,
+    })
+  );
   if (withPhoto) {
     const label = t(leafKeyOf("businessCard.includePhoto", t.has));
     rows.push({

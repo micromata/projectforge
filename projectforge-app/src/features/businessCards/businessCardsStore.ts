@@ -175,6 +175,17 @@ export function useCardPhoto(addressId: number): string | null | undefined {
   return useSyncExternalStore(businessCards.subscribe, () => businessCards.photoOf(addressId));
 }
 
+/**
+ * Where the button to the own cards leads: the QR code of the only card, else (none, several, not loaded yet, failed)
+ * the list, which also offers creating one and shows the error.
+ */
+export function cardsTarget(state: BusinessCardsState): { card: string } | 'list' {
+  if (state.status !== 'data') return 'list';
+  const cards = state.cards.data.cards;
+  const id = cards.length === 1 ? cards[0].card.id : null;
+  return id ? { card: id } : 'list';
+}
+
 /** The cards of the active login, loaded on first use. */
 export function useBusinessCards(): BusinessCardsState {
   useEffect(() => businessCards.ensureLoaded());

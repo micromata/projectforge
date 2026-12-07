@@ -70,6 +70,34 @@ class UISettingsRestTest : AbstractTestBase() {
     }
 
     @Test
+    fun `dashboard grid positions are kept inside the grid only`() {
+        logon(TEST_USER)
+        fun tile(id: String, x: Int?, y: Int?, w: Int?, h: Int?) =
+            DashboardTileLayout(id, null, null, false, x, y, w, h)
+        val stored = uiSettingsRest.setDashboard(
+            "test.grid",
+            DashboardLayout(
+                mutableListOf(
+                    tile("ok", 6, 3, 6, 11),
+                    tile("beyondRight", 8, 0, 6, 11), // x + w > 12
+                    tile("negative", -1, 0, 4, 8),
+                    tile("tooHigh", 0, 0, 4, UISettingsRest.MAX_ROWS_HEIGHT + 1),
+                    tile("partial", 0, 0, 4, null), // all four or nothing
+                    tile("overflow", 1, 0, Int.MAX_VALUE, 5), // x + w would overflow Int
+                )
+            )
+        ).body!!
+        val ok = stored.tiles[0]
+        assertEquals(listOf(6, 3, 6, 11), listOf(ok.x, ok.y, ok.w, ok.h))
+        stored.tiles.drop(1).forEach {
+            assertEquals(listOf(null, null, null, null), listOf(it.x, it.y, it.w, it.h), it.id)
+        }
+        val read = uiSettingsRest.getDashboard("test.grid").body!!.tiles[0]
+        assertEquals(listOf(6, 3, 6, 11), listOf(read.x, read.y, read.w, read.h))
+        uiSettingsRest.setDashboard("test.grid", DashboardLayout())
+    }
+
+    @Test
     fun `invalid dashboard id is rejected`() {
         logon(TEST_USER)
         assertEquals(HttpStatus.BAD_REQUEST, uiSettingsRest.getDashboard("../x").statusCode)

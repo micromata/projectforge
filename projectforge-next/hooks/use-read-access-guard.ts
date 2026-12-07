@@ -10,9 +10,16 @@ import { useListMeta } from "@/hooks/use-list-meta";
 /** Spring's answer to a request the DAO refused (see GlobalDefaultExceptionHandler). */
 const FORBIDDEN = 403;
 
-/** Whether a thrown error is the backend refusing the read. */
+/**
+ * Whether a thrown error is the backend refusing the read. A 403 for a stale CSRF token is not: it means the
+ * session was just renewed (e.g. after a server restart), and the read succeeds once it settled.
+ */
 export function isAccessDenied(error: unknown): boolean {
-  return error instanceof RsError && error.status === FORBIDDEN;
+  return (
+    error instanceof RsError &&
+    error.status === FORBIDDEN &&
+    !error.csrfTokenRequired
+  );
 }
 
 export interface ReadAccessGuard {
@@ -39,8 +46,9 @@ export interface ReadAccessGuard {
  *   the meta data anyway, and the query is cached per entity.
  * - a 403 from any read the page has already made, for the case that the right was withdrawn while
  *   the user sat on the page, or that a rest class overrides `getListMeta` without filling the flag.
- *   The two 403s that mean something else (a second factor, a stale CSRF token) never arrive here:
- *   `rawRequest` recovers them itself and only rethrows what it could not.
+ *   The two 403s that mean something else don't count: a second factor is asked for by `rawRequest`
+ *   itself, and a stale CSRF token is recovered there too, or, if the session is still in flux (several
+ *   cookie logins at once after a server restart), rethrown marked `csrfTokenRequired` and ignored here.
  *
  * Neither is the authorization — the DAO refuses the call either way. This only decides what the user
  * sees instead of a page they may not have.

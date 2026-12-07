@@ -50,6 +50,8 @@ class VacationExportRef(
  *
  * @param periodKind The kind of period the page pages through (e.g. `quarter`), only stored for next time.
  * @param dayWidth The width of the chart's day columns (`auto`, `fit`, `narrow`, …), only stored for next time.
+ * @param onlyWithEntries The chart shows only the users with an absence in the period (filtered by the page, the
+ * view and the export have all), only stored for next time.
  * @param absenceKinds What is shown and exported of the users' absences: their vacations and their availability
  * entries by their state. Null: the vacations only.
  */
@@ -58,6 +60,7 @@ class VacationExportRequest(
     var groupIds: List<Long>? = null,
     var periodKind: String? = null,
     var dayWidth: String? = null,
+    var onlyWithEntries: Boolean? = null,
     var from: LocalDate? = null,
     var until: LocalDate? = null,
     var absenceKinds: List<AbsenceKind>? = null,
@@ -70,6 +73,7 @@ class VacationExportRequest(
  * @param earliestDate The first day shown and exported: 1 January of the current year for anybody but HR and
  * finance staff (null: no limit), who don't see the vacations of previous years.
  * @param absenceKinds The kinds of absences chosen last time ([VacationExportRequest.absenceKinds]), never empty.
+ * @param onlyWithEntries As chosen last time ([VacationExportRequest.onlyWithEntries]).
  */
 class VacationExportInitial(
     val users: List<VacationExportRef>,
@@ -77,6 +81,7 @@ class VacationExportInitial(
     val periodKind: String?,
     val dayWidth: String?,
     val absenceKinds: List<AbsenceKind>,
+    val onlyWithEntries: Boolean = false,
     val unrestricted: Boolean,
     val earliestDate: LocalDate?,
     val favorites: List<VacationExportFavoriteInfo>,

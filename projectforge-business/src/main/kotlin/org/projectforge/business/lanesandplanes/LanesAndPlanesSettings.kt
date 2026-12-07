@@ -80,6 +80,22 @@ class LanesAndPlanesSettings(
      * email, change it in L&P by hand first, then here.
      */
     var userEmails: List<UserEmail> = emptyList(),
+    /**
+     * Only employees with a staff number are sent (e.g. no freelancers or temporary staff without one). Users of
+     * L&P who aren't sent anymore are deactivated there.
+     */
+    var requireStaffNumber: Boolean = false,
+    /**
+     * Only employees with an active Kost1 are sent (the Kost1 itself isn't sent). Users of L&P who aren't sent
+     * anymore are deactivated there.
+     */
+    var requireKost1: Boolean = false,
+    /**
+     * New employees are only sent with a creditor account (DATEV account of the employee edit page). An employee
+     * already known to L&P (with an entry in [userEmails], i.e. sent before) is still sent without one: otherwise
+     * L&P would deactivate the user; the creditor account maintained in L&P is kept then.
+     */
+    var requireCreditorAccount: Boolean = false,
 ) {
     /** A user sent as is: only the name, the email and the invoice profiles, everything else is kept in L&P. */
     class AdditionalUser(
@@ -200,9 +216,6 @@ class LanesAndPlanesSettings(
             } else if (!numbers.add(number)) {
                 errors += Error(EXISTING_COST_OBJECTS, "$ERROR_PREFIX.existingCostObjectDuplicate", index, number)
             }
-            if (name.length > LanesAndPlanesPayloadBuilder.MAX_NAME_LENGTH) {
-                errors += Error(EXISTING_COST_OBJECTS, "$ERROR_PREFIX.existingCostObjectLength", index, name)
-            }
         }
         val userIds = mutableSetOf<Long>()
         val userEmailSet = mutableSetOf<String>()
@@ -266,6 +279,9 @@ class LanesAndPlanesSettings(
         const val ADDITIONAL_USERS = "additionalUsers"
         const val EXISTING_COST_OBJECTS = "existingCostObjects"
         const val USER_EMAILS = "userEmails"
+        const val REQUIRE_STAFF_NUMBER = "requireStaffNumber"
+        const val REQUIRE_KOST1 = "requireKost1"
+        const val REQUIRE_CREDITOR_ACCOUNT = "requireCreditorAccount"
 
         /** The i18n prefix of the labels of the fields, see [Error.field]. */
         const val I18N_PREFIX = "lanesAndPlanes.config"

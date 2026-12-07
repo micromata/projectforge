@@ -72,6 +72,19 @@ class PFDay(val date: LocalDate) : IPFDate<PFDay> {
     override val endOfYear: PFDay
         get() = PFDay(PFDayUtils.getEndOfYear(date))
 
+    /**
+     * The first day of the configured fiscal year this day falls in (equals [beginOfYear] if the fiscal year is the
+     * calendar year), see [PFDayUtils.getBeginOfFiscalYear].
+     */
+    val beginOfFiscalYear: PFDay
+        get() = PFDay(PFDayUtils.getBeginOfFiscalYear(date))
+
+    /**
+     * The last day of the configured fiscal year this day falls in, see [beginOfFiscalYear].
+     */
+    val endOfFiscalYear: PFDay
+        get() = PFDay(PFDayUtils.getEndOfFiscalYear(date))
+
     override val beginOfMonth: PFDay
         get() = PFDay(PFDayUtils.getBeginOfMonth(date))
 
@@ -399,6 +412,7 @@ class PFDay(val date: LocalDate) : IPFDate<PFDay> {
 
         internal val isoDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
+        @Volatile
         private var _weekFields: WeekFields? = null
 
         internal val weekFields: WeekFields
@@ -408,8 +422,16 @@ class PFDay(val date: LocalDate) : IPFDate<PFDay> {
                 newValue
             }
 
-        fun resetWeekFieldsForTest() {
+        /**
+         * Forces the recalculation of the week fields, e. g. after the default locale or the default first day of week
+         * were changed ([org.projectforge.business.configuration.ConfigurationService.reload]).
+         */
+        fun resetWeekFields() {
             _weekFields = null
+        }
+
+        fun resetWeekFieldsForTest() {
+            resetWeekFields()
         }
 
         private fun calculateWeekFields(): WeekFields {

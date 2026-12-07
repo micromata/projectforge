@@ -48,6 +48,8 @@ enum class MenuItemDefId constructor(val i18nKey: String, val url: String? = nul
     ADDRESS_LIST("menu.addressList", getListUrl("address")), //
     AVAILABILITY("menu.availability", getListUrl("availability")), //
     ADMIN_ERRORS("system.dashboard.title", "next/systemDashboard"), //
+    // The api keys of all users (admins only, ApiKeyAdminRest).
+    API_KEYS_ADMIN("menu.apiKeys", "next/apiKeys"), //
     BANK_ACCOUNT_LIST("menu.finance.bankAccounts"), //
     // Migrated to projectforge-next (BirthdayButlerRest); the React page was removed.
     BIRTHDAY_BUTLER("menu.birthdayButler", "next/birthdayButler"), //

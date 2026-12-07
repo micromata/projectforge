@@ -5,6 +5,7 @@ import { BooleanField, TextField } from "./filter-field-inputs";
 import { FilterChecklistField } from "./filter-checklist-field";
 import { ListField } from "./filter-list-field";
 import { RangeField } from "./filter-range-field";
+import { DayField } from "./filter-day-field";
 import { FilterKost2Field } from "./filter-kost2-field";
 import { FilterObjectField } from "./filter-object-field";
 import { MonthRangeField } from "./filter-month-field";
@@ -74,6 +75,8 @@ export function FilterField({
       return <TimestampRangeField element={element} {...props} />;
     case "DATE":
       return <RangeField {...props} />;
+    case "DAY":
+      return <DayField {...props} />;
     case "MONTH":
       return <MonthRangeField {...props} />;
     default:

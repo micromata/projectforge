@@ -23,6 +23,8 @@
 
 package org.projectforge.business.address.businesscard
 
+import org.projectforge.business.address.SocialProfile
+
 /**
  * A digital business card of a user: a snapshot of the contact data the user wants to publish (taken over from an
  * address of the address book and editable by hand), so a later change of the address doesn't change the published
@@ -58,6 +60,9 @@ class BusinessCard {
     var mobilePhone: String? = null
     var fax: String? = null
     var website: String? = null
+
+    /** The social media profiles (LinkedIn …), in the vCard as X-SOCIALPROFILE. */
+    var socialProfiles: MutableList<SocialProfile> = mutableListOf()
     var street: String? = null
     var zipCode: String? = null
     var city: String? = null
@@ -72,7 +77,7 @@ class BusinessCard {
     var privateCity: String? = null
     var privateCountry: String? = null
 
-    /** ISO date (yyyy-MM-dd), as text: the card is only a copy for the vCard. */
+    /** ISO date (yyyy-MM-dd) or a date without year (--MM-DD), as text: the card is only a copy for the vCard. */
     var birthday: String? = null
     var comment: String? = null
 
@@ -99,6 +104,7 @@ class BusinessCard {
         mobilePhone = src.mobilePhone
         fax = src.fax
         website = src.website
+        socialProfiles = SocialProfile.clean(src.socialProfiles).toMutableList()
         street = src.street
         zipCode = src.zipCode
         city = src.city

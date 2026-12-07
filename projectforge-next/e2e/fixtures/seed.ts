@@ -332,6 +332,33 @@ export async function createOrder(
   return { id, title };
 }
 
+/**
+ * A commissioned order of the tests' own with one position per given structure element (person days and net sum
+ * each), for the order's statistics tab. Its period of performance is the year 2099, far from any real data.
+ */
+export async function createOrderWithPositions(
+  request: APIRequestContext,
+  positions: { taskId: number; personDays: number; netSum: number }[],
+  suffix = uniqueSuffix()
+): Promise<SeededOrder> {
+  const title = `${MARKER} order ${suffix}`;
+  const id = await insert(request, "order", {
+    titel: title,
+    status: "BEAUFTRAGT",
+    periodOfPerformanceBegin: "2099-01-01",
+    periodOfPerformanceEnd: "2099-12-31",
+    positionen: positions.map((position, index) => ({
+      number: index + 1,
+      status: "BEAUFTRAGT",
+      titel: `${title} #${index + 1}`,
+      task: { id: position.taskId },
+      personDays: position.personDays,
+      nettoSumme: position.netSum,
+    })),
+  });
+  return { id, title };
+}
+
 /** Read once per worker: the tree does not gain a new root while a run is going on. */
 let rootTaskId: number | undefined;
 
@@ -629,7 +656,9 @@ export async function createProject(
 export async function findProjectWithCustomer(
   request: APIRequestContext
 ): Promise<{ name: string; searchTerm: string } | null> {
-  const res = await request.post("/rs/project/list", {
+  // doNotStore: a list call of a helper must not become the user's stored project filter, which the
+  // project spec (another lane, same user) expects to be the default "not ended".
+  const res = await request.post("/rs/project/list?doNotStore=true", {
     headers: await writeHeaders(request),
     data: {},
   });

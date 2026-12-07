@@ -18,15 +18,53 @@ tags: [setup]
 
 ProjectForge® is designed to improve the efficiency of projects and project teams, from single-person projects up to
 large ones. This quick start walks you through the set-up of your company, your team and your first project, and
-shares some best practices along the way.
+shares some best practices along the way. With the wizards, your team books its first time sheets in about 15 minutes.
 
 Haven't installed ProjectForge yet? Start with the link:/docs/installation/[Installation] (Docker or JAR, takes a few
 minutes). For configuration topics such as mail, LDAP, 2FA or backups, see the link:/docs/adminguide/[Administration guide].
+Your team members don't need this page: send them the link:/docs/userguide/#first_steps[First steps] of the User guide.
 
 The names below (users, groups, structure elements) are just examples, use your own.
 
-TIP: After creating the users, you can use the _Access wizard_ of a structure element to create a project with its
-groups and access rights in one go. This tutorial shows the steps behind the wizard, so you know what it does.
+[[which_chapters_do_you_need]]
+=== Which chapters do you need?
+
+Start small: everything can be switched on and extended later, nothing has to be decided up front.
+
+[cols="2,3",options="header"]
+|===
+| You want to ...                               | Read
+| book working time on projects                 | <<your_first_project_in_15_minutes>>, <<time_sheet_booking>>
+| plus leave applications and leave accounts    | <<leave_and_employees>>
+| plus plan projects                            | <<structure_of_your_projects>>, <<gantt_charts>>
+| plus orders, invoices and reports per project | <<cost_unit_accounting>>, link:/docs/userguide/#order_book[Order book], link:/docs/userguide/#invoices[Invoices]
+|===
+
+[[explore_with_the_test_system]]
+=== Explore with the test system
+
+Not sure yet? Choose the target _Test system_ on the link:/docs/installation/[setup page]: ProjectForge then comes
+with example data (customers, projects, orders, invoices, time sheets, leave) and with sample users, who log in
+with the administrator's password of the setup. Log in as each of them to see how ProjectForge looks for the people
+in your company:
+
+[cols="1,2,3",options="header"]
+|===
+| User    | Role                          | Shows
+| laura   | Head of delivery              | everything: all system groups and rights
+| joe     | Project manager               | order book, projects and HR planning of a project manager (PF_ProjectManager)
+| michael | Finance                       | invoices, accounts, cost units, DATEV import and controlling (PF_Finance, PF_Controlling)
+| julia   | Consultant                    | the order book of a project assistant (PF_ProjectAssistant)
+| max     | Developer                     | what an ordinary team member sees: calendar, time sheets, leave, chat, addresses
+|===
+
+Alex, Ann, Chris and Mona are further developers without system groups, like max.
+
+NOTE: A test system is for trying things out. For productive use, set up a new instance with the target
+_Productive system_ (empty database).
+
+[[your_first_project_in_15_minutes]]
+== Your first project in 15 minutes
 
 [[set_up_of_your_team_members]]
 === Set-up of your team members
@@ -41,6 +79,57 @@ start with three team members, one project manager and two developers:
 | dave     | Developer               | dave@acme.com         | -
 | betty    | Developer               | betty@acme.com        | -
 |===
+
+ProjectForge doesn't send invitation mails. When creating a user, you may set an initial password and hand it over;
+the user changes it in the user menu (_Change password_). Once mail is set up (see
+link:/docs/adminguide/#sending_e_mails[Admin guide – Sending e-mails]), users without a password simply choose
+_Forgotten credentials?_ on the login page and set their own. With LDAP or an identity provider, users log in with
+their existing accounts, see the link:/docs/adminguide/#ldap[Admin guide].
+
+[[quick_way_wizards]]
+=== The quick way: the wizards
+
+Two wizards create structure elements, groups and access rights in one go, and show a preview of every access right
+before anything is saved:
+
+* *Access wizard* (for administrators; button _Access wizard_ in the _Structure tree_): for a team or an internal
+project without a customer, e.g. "ACME web portal".
+* *Customer wizard* (button _Customer wizard_ in the _Structure tree_, the customer or the project list): for a
+customer and its projects, including the project's number and cost 2 types, see <<define_customers_and_projects>>.
+
+With the access wizard, the set-up takes four steps:
+
+. Pick the parent and create the structure element "ACME web portal" with _create structure element_.
+. _Team users_: create the group "ACME web portal team" with Linda, Dave and Betty (_create group_). It gets the
+template _Employee_: book time sheets, create sub elements.
+. _Managing users_ (optional): e.g. a group with Linda, who may also change the time sheets of the others.
+. Check the table _What the wizard would do_ and click _Finish_.
+
+image::/uploads/screenshots/2026-AccessWizard.png[image]
+
+More details: link:/docs/userguide/#access_wizard[Access wizard] and
+link:/docs/userguide/#customer_wizard[Customer wizard] in the User guide.
+
+[[check_the_first_time_sheet]]
+=== Check: the first time sheet
+
+Log in as a team member, e.g. dave (or open a private browser window for it), and open the _Calendar_. Select a time
+range, choose the structure element "ACME web portal", enter a description and save. The time sheet appears in the
+calendar and is counted in the consumption of the structure element in the _Structure tree_.
+
+image::/uploads/screenshots/2026-TimesheetNew.png[image]
+
+That's it: your team is ready to work. Send your team members the link:/docs/userguide/#first_steps[First steps] of
+the User guide and continue with the chapters you need (<<which_chapters_do_you_need>>), or with <<next_steps>>.
+
+If dave can't choose the structure element, the access is missing: _Access management_ lists the groups with access
+to it, see link:/docs/userguide/#structure_element_access[User guide – Access to structure elements].
+
+[[what_the_wizard_does_step_by_step]]
+== What the wizard does, step by step
+
+The following sections show the same set-up by hand. You don't need them if you used the wizard, but they explain
+what it did, and you'll need them for changes later on.
 
 [[set_up_your_company_acme_inc]]
 === Set-up your company: ACME Inc.
@@ -108,6 +197,11 @@ _Access management_ (menu _Administration_):
 | ACME web portal   | ACME web portal team | yes       | The top-level structure element of the ACME web portal project. | Choose template 'Employee'.
 |===
 
+The template _Employee_ allows reading the access rights, everything on the structure elements and the own time
+sheets, and reading the time sheets of the others; _Leader_ also allows changing the others' time sheets, _Guest_ only
+seeing the structure elements. All templates and access types are listed in the
+link:/docs/userguide/#structure_element_access[User guide].
+
 Many fields show a help icon or tool-tip explaining them, e.g. _Recursive_ (includes all structure sub elements).
 
 Now your team members are able to book time sheets on your ACME web portal project. They're also able to give their
@@ -168,6 +262,15 @@ structure element has no budget of its own but its sub elements have one, its bu
 of the budgets of all sub elements). The other way is to define your budgets by assigning orders (not described
 here). You can mix both approaches.
 
+[[leave_and_employees]]
+== Leave and employees (optional)
+
+For leave applications, every team member needs an employee record: _HR_ -> _Employees_, with the user, the entry
+date and the *Annual leave days* (members of PF_HR with the right _Employees_). Then the team members apply for leave
+under _Common_ -> _Application for leave_, choose the manager who approves it and their substitutes, and see the
+remaining days in their _Leave account_. The team's leave is shown in the calendar and in the team vacation calendar.
+See link:/docs/userguide/#leave[User guide – Leave].
+
 [[gantt_charts]]
 == Gantt charts
 
@@ -178,11 +281,15 @@ convenient to edit them in the Gantt chart directly.
 Choose the menu entry _Gantt_, add a new chart and choose the structure element (project, release or project phase)
 you'd like to plan. In this example we choose the project's main structure element 'ACME web portal'.
 
+The chart lists the structure elements below it in a table beside the bars: enter start, duration and progress, mark
+a predecessor in the menu of a row and add new sub elements right there. The bars are calculated from these values.
+
 [[cost_unit_accounting]]
-== Cost-unit accounting
+== Cost-unit accounting (optional)
 
 Project managers and especially controllers like reports, reports and reports. If you'd like to answer questions such
-as the following, use the cost features of ProjectForge® as introduced below.
+as the following, use the cost features of ProjectForge® as introduced below. If you only book working time, skip
+this chapter: it can be switched on any time later.
 
 * What is the profit of our project ACME web portal and of the customer ACME overall?
 * How much did we spend on travelling for the project ACME web portal and for the customer ACME at all?
@@ -247,6 +354,14 @@ Customer and project numbers are free unless you configure number ranges. If the
 be derived from the customer and project numbers, configure the number ranges before creating customers and projects,
 see link:/docs/adminguide/#number_ranges_of_customers_projects_and_cost_units[Admin guide – Number ranges].
 
+Create customers and projects with the _Customer wizard_ (button in the _Structure tree_, the customer or the project
+list): it creates a new customer, a project of a new or an existing customer, or both, together with the project's
+structure element below the customer's one. It links the structure element to the project and, if wanted, creates the
+groups of the team, managers and externals with their access rights. Nothing is saved before the wizard is finished.
+See the link:/docs/userguide/#customer_wizard[User guide] for its steps.
+
+image::/uploads/screenshots/2026-CustomerWizard.png[image]
+
 [[define_cost2]]
 ==== Define cost2
 
@@ -264,7 +379,10 @@ understanding.
 [[calendars]]
 == Calendars
 
-Please refer to the link:/docs/userguide/[User guide] for further information.
+Every user's calendar shows the own time sheets, and books new ones. For appointments, create team calendars under
+_Common_ -> _List of calendars_ and share them with groups, e.g. the "ACME web portal team": full access, read-only or
+only the times (busy/free). Calendars can be subscribed in Outlook, Apple or Google calendars, and external calendars
+can be shown in ProjectForge. See link:/docs/userguide/#calendar[User guide – Calendar].
 
 [[best_practices]]
 == Best practices
@@ -272,26 +390,31 @@ Please refer to the link:/docs/userguide/[User guide] for further information.
 [[roles_administrators_financial_staff_project_managers_and_controllers]]
 === Roles: administrators, financial staff, project managers and controllers
 
-In larger companies it's useful to split up these roles.
+In larger companies it's useful to split up these roles. Each role is a system group; within it, the single rights
+are set in the user's edit page (tab _Rights_). All system groups and rights are described in the
+link:/docs/userguide/#system_groups[User guide].
 
 [[system_administrators]]
 ==== System administrators
 
 You should have system administrators who are responsible for managing users, groups and access rights to structure
-elements and functionalities (group PF_Admin).
+elements and functionalities (group PF_Admin). Admins have full access to all structure elements, but they don't see
+finances, the order book or salaries unless they're also members of these groups.
 
 [[financial_administrative_users]]
 ==== Financial administrative users
 
 Your financial administrative staff is responsible for employees (and salaries), customers, order book, cost
 objectives, projects as well as invoices (outgoing and incoming), see the group PF_Finance. You can specify which
-rights each user should have. The users of the group PF_Organization have reduced rights by default.
+rights each user should have. The users of the group PF_Organization have reduced rights by default. Employees, salaries
+and leave are the area of PF_HR.
 
 [[project_managers]]
 ==== Project managers
 
 Project managers (group PF_ProjectManager) are able to plan human resources and to organize the order book for the
-projects whose project manager group they're members of (set in the project details).
+projects whose project manager group they're members of (set in the project details). Project assistants
+(PF_ProjectAssistant) support them with fewer rights in the order book.
 
 [[controllers]]
 ==== Controllers
@@ -299,3 +422,29 @@ projects whose project manager group they're members of (set in the project deta
 Members of the group PF_Controlling have read access to most areas of ProjectForge by default. Members of PF_Controlling
 and PF_Finance may also create, modify and run scripts (e.g. for reports). Please give this access only to users you
 trust: a script is able to do more than the user interface allows.
+
+[[marketing]]
+==== Marketing
+
+Members of PF_Marketing may export all addresses to Excel.
+
+[[next_steps]]
+== Next steps
+
+Your team is working. A few things are worth doing in the first days:
+
+* *Hand out the first steps:* send your team the link:/docs/userguide/#first_steps[First steps] of the User guide. The
+link:/docs/userguide/#tips[Tips and tricks] show the shortcuts; the bulb beside a page title (on lists behind the search
+field) shows those of the page.
+* *Mail:* set up the mail server, so ProjectForge can send password reset mails, leave notifications and 2FA codes,
+see link:/docs/adminguide/#sending_e_mails[Admin guide – Sending e-mails].
+* *Security:* protect administration, finance and HR by a second factor, see
+link:/docs/adminguide/#2fa_two_factor_authentication[Admin guide – 2FA].
+* *Backups:* set up regular backups of the database and the home directory, see
+link:/docs/adminguide/#backup[Admin guide – Backup].
+* *App:* the app for iPhone and iPad books time sheets and shows the chat on the go, see
+link:/docs/adminguide/#mobile_app[Admin guide – Mobile app].
+* *Plugins:* activate the plugins you need, e.g. _Data transfer_, under _Administration_ -> _Plugins_.
+* *Roles:* split up administration, finance and project management, see <<best_practices>>.
+
+Questions? The link:/misc/faqs.html[FAQ] answers the frequent ones.

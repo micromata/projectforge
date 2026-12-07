@@ -20,12 +20,14 @@ import {
 import { useFormatContext } from "@/hooks/use-format";
 import { useCallback, useEffect, useRef } from "react";
 import type {
+  SortingState,
+  ColumnVisibilityState as VisibilityState,
+} from "@tanstack/react-table";
+import type {
   ColumnDef,
   ColumnPinningState,
-  SortingState,
   Table as TanstackTable,
-  VisibilityState,
-} from "@tanstack/react-table";
+} from "@/components/data-table/table-types";
 import type { MagicFilter } from "@/lib/rs/types";
 import { useListMeta } from "@/hooks/use-list-meta";
 import { useListSelection } from "@/hooks/use-list-selection";

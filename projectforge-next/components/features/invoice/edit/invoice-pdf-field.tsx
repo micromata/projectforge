@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/shared/spinner";
 import { AttachmentDropZone } from "@/components/shared/attachments/attachment-drop-zone";
 import { attachmentsQueryKey } from "@/hooks/use-attachments";
+import { InvoicePdfFile } from "./invoice-pdf-file";
 import { leafKeyOf } from "@/lib/leaf-key";
-import { attachmentDownloadUrl } from "@/lib/rs/attachments";
 import {
   deleteInvoicePdf,
   fetchInvoicePdfInfo,
@@ -112,21 +112,15 @@ export function InvoicePdfField({ invoiceId }: { invoiceId: number | null }) {
           {info.isLoading ? (
             <Spinner className="h-4 w-4 border-2" />
           ) : pdf?.fileId ? (
-            // The name is the download, as it is on an attachment row: a plain link, because the answer is
-            // the file itself and the browser has to handle it (see attachmentDownloadUrl).
-            <a
-              href={attachmentDownloadUrl({
-                entity: "outgoingInvoice",
-                id: invoiceId!,
+            <InvoicePdfFile
+              invoiceId={invoiceId!}
+              file={{
                 fileId: pdf.fileId,
-              })}
-              // Named after the field, not after the file: the attachment list below shows this very file
-              // as well, and two links of the same name would answer to one another (see AttachmentRow).
-              aria-label={`${t("download._")}: ${title}`}
-              className="text-sm hover:underline"
-            >
-              {`${pdf.name} (${pdf.sizeHumanReadable})`}
-            </a>
+                name: pdf.name ?? "",
+                sizeHumanReadable: pdf.sizeHumanReadable,
+              }}
+              title={title}
+            />
           ) : (
             // No `fileId`: nothing stored — or a node this instance cannot serve, and then a link would
             // only lead to a 404.

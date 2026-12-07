@@ -67,6 +67,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Protected guard={loggedIn}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="my-cards" />
             <Stack.Screen name="card/[id]" />
             <Stack.Screen name="address/[id]" />
             <Stack.Screen name="booking" options={{ presentation: 'modal' }} />

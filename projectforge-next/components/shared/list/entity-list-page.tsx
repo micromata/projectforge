@@ -3,8 +3,10 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { LeftToRightListBulletIcon } from "@hugeicons/core-free-icons";
 import {
   DataTable,
+  CopyTableProvider,
   DataTableColumnPanel,
   FilterFavoritesMenu,
   FilterPills,
@@ -15,6 +17,7 @@ import {
   useStoredColumnState,
   type ColumnState,
 } from "@/components/data-table";
+import { CopyOnlyExportMenu } from "@/components/shared/list/copy-only-export-menu";
 import { ScriptPageButtons } from "@/components/features/script/script-page-buttons";
 import { ListPageShell } from "@/components/shared/list-page-shell";
 import { PageShell } from "@/components/shared/page-shell";
@@ -30,6 +33,7 @@ import {
 } from "@/hooks/use-read-access-guard";
 import { useSelectAllShortcut } from "@/hooks/use-select-all-shortcut";
 import { useUpdateAccess } from "@/hooks/use-update-access";
+import { useUrlDialog } from "@/hooks/use-url-dialog";
 import { useEntitySelection } from "@/store/selection-store";
 import {
   deletedRowClass,
@@ -48,11 +52,13 @@ import {
 } from "@/lib/page-def/define-page";
 import type { EntityMetadata } from "@/lib/metadata/types";
 import type { LegendEntry, PageDef } from "@/lib/page-def/types";
-import type { MagicFilter } from "@/lib/rs/types";
+import type { MagicFilter, MagicFilterEntryValue } from "@/lib/rs/types";
+import { useTabParam } from "@/hooks/use-tab-param";
 import { TableLegend } from "@/components/data-table/table-legend";
 import { ListSelectionSection } from "./list-selection-section";
 import { useSelectFirst } from "./use-select-first";
 import { ListToolbar } from "./list-toolbar";
+import { ViewToggleButton } from "./view-toggle-button";
 import { ListResultInfo } from "./list-result-info";
 import { ListTruncationNotice } from "./list-truncation-notice";
 import { ListNotice } from "./list-notice";
@@ -170,6 +176,10 @@ export function EntityListPage<
 
 /** The url search param that seeds a list's search box, set by the global search's "more in …" jump. */
 const LIST_SEARCH_PARAM = "q";
+
+/** The url search param of the entry open in the page's own dialog (see PageDef.rowDialog). */
+const ROW_DIALOG_PARAM = "view";
+const ROW_DIALOG_KEYS = [ROW_DIALOG_PARAM];
 
 /**
  * The checkbox column leads every row, whatever the user's stored layout says — constant, so the
@@ -310,8 +320,13 @@ function DeclaredList<
   // declarative and cannot hold state; it survives period stepping (only the filter values change) and
   // resets when the page is left, which is what "on demand" asks for.
   const [previousYearComparison, setPreviousYearComparison] = useState(false);
-  // The entry a row click opened in the page's own dialog (see PageDef.rowDialog), null while none is.
-  const [dialogId, setDialogId] = useState<number | null>(null);
+  // The entry a row click opened in the page's own dialog (see PageDef.rowDialog), null while none is. It is
+  // the url's `view` param: a copied link or a reload shows the dialog again, Back closes it.
+  const rowDialogUrl = useUrlDialog(ROW_DIALOG_KEYS);
+  const rowDialogParam = rowDialogUrl.params.get(ROW_DIALOG_PARAM) ?? "";
+  const dialogId = /^[1-9]\d*$/.test(rowDialogParam)
+    ? Number(rowDialogParam)
+    : null;
   const RowDialog = page.rowDialog;
   const buildFilter = useCallback(
     (base: MagicFilter): MagicFilter =>
@@ -355,8 +370,34 @@ function DeclaredList<
     () => table.toggleAllRowsSelected(true),
     [table]
   );
-  useSelectAllShortcut(mode.active, selectAll);
+  // The page's second view in place of the table (see PageDef.alternativeView), open while `?tab=` names it.
+  // Only on a list of its own: a host with its own view switch or tab bar (`embedded`) owns `?tab=`.
+  const alternative = embedded || viewSwitch ? undefined : page.alternativeView;
+  const [tab, setTab] = useTabParam(
+    "list",
+    alternative ? [alternative.id] : []
+  );
+  const alternativeOpen = !!alternative && tab === alternative.id;
+  // The selection acts on the table, so it is off while the second view replaces it.
+  useSelectAllShortcut(mode.active && !alternativeOpen, selectAll);
   const selectFirst = useSelectFirst(page.entity, table, list.filter);
+  const { values: filterValues } = list.filters;
+  const { applyValues } = list;
+  const applyFilter = useCallback(
+    (
+      field: string,
+      value: MagicFilterEntryValue | undefined,
+      options?: { showList?: boolean }
+    ) => {
+      const next = { ...filterValues };
+      if (value === undefined) delete next[field];
+      else next[field] = value;
+      applyValues(next);
+      if (options?.showList) setTab("list");
+    },
+    [filterValues, applyValues, setTab]
+  );
+  const AlternativeView = alternative?.component;
 
   // After every hook, so the early return doesn't change their order.
   if (denied) {
@@ -366,87 +407,113 @@ function DeclaredList<
   const content = (
     <ListPageShell
       toolbar={
-        <ListToolbar
-          compact={embedded && compact}
-          lead={toolbarLead}
-          viewSwitch={viewSwitch}
-          // Through leafKeyOf: a title key may be a namespace as well (`task.title.list` is both the
-          // heading and the parent of `task.title.list.select`), and the bare key would throw.
-          title={t(leafKeyOf(page.titleKey, t.has))}
-          // Through leafKeyOf too: `menu.fibu` is a label and the parent of the finance menu entries.
-          category={t(leafKeyOf(page.categoryKey, t.has))}
-          searchValue={list.globalFilter}
-          onSearchChange={list.setGlobalFilter}
-          // Only where this user may add one: without the right the button is left out, as the
-          // legacy page leaves the create entry out of its menu (see useEditTargets.canAdd).
-          addHref={targets.canAdd ? targets.addHref : undefined}
-          experimental={page.experimental}
-          selectionActive={mode.active}
-          selectionToggle={
-            page.massUpdate &&
-            updateAccess !== false && (
-              <SelectionModeToggle
-                active={mode.active}
-                onToggle={() => (mode.active ? mode.leave() : mode.enter())}
-              />
-            )
-          }
-          actions={
-            <>
-              {ListActions && <ListActions filter={list.filter} />}
-              {/* Not on a transient jump: the scripts get the stored filter, which isn't this one. */}
-              {!transient && (
-                <ScriptPageButtons target={`list:${page.entity}`} />
-              )}
-            </>
-          }
-          menu={ListMenu && <ListMenu />}
-          gearMenu={
-            <ListGearMenu entity={page.entity}>
-              {GearMenuActions && <GearMenuActions />}
-            </ListGearMenu>
-          }
-          // The result hit the backend's row cap, so it is incomplete — a prominent red warning
-          // above the pills, where the user narrows the filter that overflowed. `rowCount` is the cap
-          // that was reached (see useMagicFilterQuery.truncated). Beside it the backend's warning about
-          // the result (a time sheet filter too vague to list anything), in the same place.
-          notice={
-            (list.truncated || list.resultWarning) && (
-              <>
-                {list.truncated && (
-                  <ListTruncationNotice count={list.rowCount} />
-                )}
-                {list.resultWarning && (
-                  <ListNotice tone="warning">{list.resultWarning}</ListNotice>
-                )}
-              </>
-            )
-          }
-          columnPanel={
-            <DataTableColumnPanel
-              table={list.table}
-              onReset={list.resetColumns}
-              className="h-6 rounded-full px-2.5 text-xs"
-            />
-          }
-          filterCount={Object.keys(list.filters.values).length}
-          filterPills={
-            <FilterPills
-              elements={list.filters.elements}
-              values={list.filters.values}
-              onChange={list.applyValues}
-              searchString={list.filter.searchString}
-              periodKinds={page.filterPeriodKinds}
-              defaultPeriodKind={page.filterDefaultPeriodKind}
-              trailing={
-                <FilterFavoritesMenu
-                  favorites={list.favorites}
-                  className="h-6 gap-1 rounded-full px-2.5 text-xs"
+        <CopyTableProvider
+          table={table}
+          entity={page.entity}
+          filter={list.filter}
+        >
+          <ListToolbar
+            compact={embedded && compact}
+            lead={toolbarLead}
+            viewSwitch={
+              viewSwitch ??
+              (alternative && (
+                <ViewToggleButton
+                  icon={alternative.icon}
+                  label={t(alternative.labelKey)}
+                  // A call-to-action both ways: the second view is worth a look, and from there the list is
+                  // named rather than "back".
+                  cta
+                  backLabel={t("list")}
+                  backIcon={LeftToRightListBulletIcon}
+                  pressed={alternativeOpen}
+                  onToggle={() => {
+                    if (!alternativeOpen && mode.active) mode.leave();
+                    setTab(alternativeOpen ? "list" : alternative.id);
+                  }}
                 />
-              }
-            />
-          }
-        />
+              ))
+            }
+            // Through leafKeyOf: a title key may be a namespace as well (`task.title.list` is both the
+            // heading and the parent of `task.title.list.select`), and the bare key would throw.
+            title={t(leafKeyOf(page.titleKey, t.has))}
+            // Through leafKeyOf too: `menu.fibu` is a label and the parent of the finance menu entries.
+            category={t(leafKeyOf(page.categoryKey, t.has))}
+            searchValue={list.globalFilter}
+            onSearchChange={list.setGlobalFilter}
+            // Only where this user may add one: without the right the button is left out, as the
+            // legacy page leaves the create entry out of its menu (see useEditTargets.canAdd).
+            addHref={targets.canAdd ? targets.addHref : undefined}
+            experimental={page.experimental}
+            selectionActive={mode.active}
+            selectionToggle={
+              page.massUpdate &&
+              !alternativeOpen &&
+              updateAccess !== false && (
+                <SelectionModeToggle
+                  active={mode.active}
+                  onToggle={() => (mode.active ? mode.leave() : mode.enter())}
+                />
+              )
+            }
+            actions={
+              <>
+                {ListActions && <ListActions filter={list.filter} />}
+                {/* Not on a transient jump: the scripts get the stored filter, which isn't this one. */}
+                {!transient && (
+                  <ScriptPageButtons target={`list:${page.entity}`} />
+                )}
+                <CopyOnlyExportMenu />
+              </>
+            }
+            menu={ListMenu && <ListMenu />}
+            gearMenu={
+              <ListGearMenu entity={page.entity}>
+                {GearMenuActions && <GearMenuActions />}
+              </ListGearMenu>
+            }
+            // The result hit the backend's row cap, so it is incomplete — a prominent red warning
+            // above the pills, where the user narrows the filter that overflowed. `rowCount` is the cap
+            // that was reached (see useMagicFilterQuery.truncated). Beside it the backend's warning about
+            // the result (a time sheet filter too vague to list anything), in the same place.
+            notice={
+              (list.truncated || list.resultWarning) && (
+                <>
+                  {list.truncated && (
+                    <ListTruncationNotice count={list.rowCount} />
+                  )}
+                  {list.resultWarning && (
+                    <ListNotice tone="warning">{list.resultWarning}</ListNotice>
+                  )}
+                </>
+              )
+            }
+            columnPanel={
+              <DataTableColumnPanel
+                table={list.table}
+                onReset={list.resetColumns}
+                className="h-6 rounded-full px-2.5 text-xs"
+              />
+            }
+            filterCount={Object.keys(list.filters.values).length}
+            filterPills={
+              <FilterPills
+                elements={list.filters.elements}
+                values={list.filters.values}
+                onChange={list.applyValues}
+                searchString={list.filter.searchString}
+                periodKinds={page.filterPeriodKinds}
+                defaultPeriodKind={page.filterDefaultPeriodKind}
+                trailing={
+                  <FilterFavoritesMenu
+                    favorites={list.favorites}
+                    className="h-6 gap-1 rounded-full px-2.5 text-xs"
+                  />
+                }
+              />
+            }
+          />
+        </CopyTableProvider>
       }
       banner={page.statistics?.({
         statistics: list.statistics,
@@ -456,9 +523,15 @@ function DeclaredList<
         filter: list.filter,
         previousYearComparison,
         setPreviousYearComparison,
+        clearFilterField: (field) => {
+          const rest = { ...list.filters.values };
+          delete rest[field];
+          list.applyValues(rest);
+        },
       })}
       selectionBar={
         page.massUpdate &&
+        !alternativeOpen &&
         mode.active && (
           <ListSelectionSection<Row, M>
             massUpdate={page.massUpdate}
@@ -471,58 +544,67 @@ function DeclaredList<
         )
       }
     >
-      <DataTable<Row>
-        table={list.table}
-        columns={columns}
-        data={list.data}
-        // The list's table is the page's scroll column, so it is what makes the logo row give way.
-        collapseLogoOnScroll
-        isLoading={list.isLoading}
-        isFetching={list.isFetching}
-        rowClassName={(row) => deletedRowClass(row) ?? page.rowClassName?.(row)}
-        // Coming back from the edit page: the backend remembers which entry that was, so the list
-        // marks it and brings it into view (see useHighlightedRow).
-        highlightRowId={list.highlightRowId}
-        highlightScope={page.entity}
-        // Leaving the list to look at an entry and coming back returns to the page and the offset it
-        // was left with (see useRememberScroll).
-        viewScope={page.entity}
-        // Only where an entry may be opened at all: without the right there is no handler and no
-        // pointer cursor, the way Wicket's list shows a plain label instead of a link (see
-        // useEditTargets.canOpen — it is the entity's answer, not the single entry's).
-        onRowClick={
-          targets.canOpen
-            ? (row) => {
-                // A page may divert a row that is not an ordinary editable entry (a liquidity list's
-                // virtual series occurrence) to a route of its own; anything else opens the entry.
-                const to = page.onRowClick?.(row);
-                if (to) navigateInGesture(router, to);
-                else if (RowDialog) setDialogId(row.id);
-                else targets.openEntry(row.id);
-              }
-            : undefined
-        }
-        // The mode decides what a click means: outside it every click opens the entry, inside it
-        // every click selects (`selection` is undefined outside, so nothing of it is wired up).
-        selection={mode.selection}
-        // Under the table, above the pagination: the colour legend, and the backend's result note
-        // where it sent one — for a hand built list that is the red truncation span (see
-        // ListResultInfo), the same note the legacy React list shows beneath its table.
-        footer={
-          <>
-            {list.resultInfo && (
-              <ListResultInfo
-                info={list.resultInfo}
-                className="border-t px-4 py-2"
-              />
-            )}
-            <TableLegend entries={legendEntries(page)} />
-          </>
-        }
-        className="flex-1"
-      />
+      {AlternativeView && alternativeOpen ? (
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <AlternativeView filter={list.filter} applyFilter={applyFilter} />
+        </div>
+      ) : (
+        <DataTable<Row>
+          table={list.table}
+          columns={columns}
+          data={list.data}
+          // The list's table is the page's scroll column, so it is what makes the logo row give way.
+          collapseLogoOnScroll
+          isLoading={list.isLoading}
+          isFetching={list.isFetching}
+          rowClassName={(row) =>
+            deletedRowClass(row) ?? page.rowClassName?.(row)
+          }
+          // Coming back from the edit page: the backend remembers which entry that was, so the list
+          // marks it and brings it into view (see useHighlightedRow).
+          highlightRowId={list.highlightRowId}
+          highlightScope={page.entity}
+          // Leaving the list to look at an entry and coming back returns to the page and the offset it
+          // was left with (see useRememberScroll).
+          viewScope={page.entity}
+          // Only where an entry may be opened at all: without the right there is no handler and no
+          // pointer cursor, the way Wicket's list shows a plain label instead of a link (see
+          // useEditTargets.canOpen — it is the entity's answer, not the single entry's).
+          onRowClick={
+            targets.canOpen
+              ? (row) => {
+                  // A page may divert a row that is not an ordinary editable entry (a liquidity list's
+                  // virtual series occurrence) to a route of its own; anything else opens the entry.
+                  const to = page.onRowClick?.(row);
+                  if (to) navigateInGesture(router, to);
+                  else if (RowDialog)
+                    rowDialogUrl.open({ [ROW_DIALOG_PARAM]: String(row.id) });
+                  else targets.openEntry(row.id);
+                }
+              : undefined
+          }
+          // The mode decides what a click means: outside it every click opens the entry, inside it
+          // every click selects (`selection` is undefined outside, so nothing of it is wired up).
+          selection={mode.selection}
+          // Under the table, above the pagination: the colour legend, and the backend's result note
+          // where it sent one — for a hand built list that is the red truncation span (see
+          // ListResultInfo), the same note the legacy React list shows beneath its table.
+          footer={
+            <>
+              {list.resultInfo && (
+                <ListResultInfo
+                  info={list.resultInfo}
+                  className="border-t px-4 py-2"
+                />
+              )}
+              <TableLegend entries={legendEntries(page)} />
+            </>
+          }
+          className="flex-1"
+        />
+      )}
       {RowDialog && dialogId !== null && (
-        <RowDialog id={dialogId} onClose={() => setDialogId(null)} />
+        <RowDialog id={dialogId} onClose={rowDialogUrl.close} />
       )}
     </ListPageShell>
   );

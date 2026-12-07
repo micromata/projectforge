@@ -48,12 +48,18 @@ private val log = KotlinLogging.logger {}
 /**
  * Builds the user list for Lanes & Planes: every active employee with an email, with the general Kost1 as cost
  * centers, the general Kost2 and the Kost2 the user may book time sheets on (restricted by the patterns of
- * [LanesAndPlanesSettings]) as cost units, the Kost1 of the employee as reference cost center and the account of
- * the employee as creditor account. Plus the additional users of the settings (no employees).
+ * [LanesAndPlanesSettings]) as cost units and the account of the employee as creditor account. With the rules of
+ * the settings only employees with a staff number, an active Kost1 (the Kost1 itself isn't sent) and/or a creditor
+ * account (new ones only). Plus the
+ * additional users of the settings (no employees).
  */
 @Service
 open class LanesAndPlanesPayloadBuilder {
     /**
+     * @param skippedUsers Employees and additional users not sent because of a problem (name or email missing, email
+     * used twice): errors of the push.
+     * @param excludedUsers Employees not sent on purpose, by the rules of the settings (no staff number, no active
+     * Kost1): no errors.
      * @param newUserEmails The emails of the sent employees without an entry in [LanesAndPlanesSettings.userEmails]
      * by user id: stored there after a successful push, so they are kept, if the email changes in ProjectForge.
      * @param differingEmails The number of employees sent with an email of the settings differing from the one
@@ -62,6 +68,7 @@ open class LanesAndPlanesPayloadBuilder {
     class Result(
         val request: LanesAndPlanesUsersRequest,
         val skippedUsers: Int,
+        val excludedUsers: Int = 0,
         val newUserEmails: Map<Long, String> = emptyMap(),
         val differingEmails: Int = 0,
     )
@@ -89,6 +96,9 @@ open class LanesAndPlanesPayloadBuilder {
 
     open fun build(settings: LanesAndPlanesSettings): Result {
         var skipped = 0
+        var excludedByStaffNumber = 0
+        var excludedByKost1 = 0
+        var excludedByCreditorAccount = 0
         val emails = mutableSetOf<String>()
         val emailsByUserId = settings.emailsByUserId
         // The emails of the settings belong to their users (sent or not, e.g. a former employee) and the ones of the
@@ -106,6 +116,26 @@ open class LanesAndPlanesPayloadBuilder {
                     skipped++
                     return@mapNotNull null
                 }
+                if (settings.requireStaffNumber && employee.staffNumber.isNullOrBlank()) {
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no staff number (required by the configuration 'lanesAndPlanes')." }
+                    excludedByStaffNumber++
+                    return@mapNotNull null
+                }
+                if (settings.requireKost1 &&
+                    kostCache.getKost1(employee.kost1?.id)?.let { LanesAndPlanesSettings.isActive(it) } != true
+                ) {
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no active Kost1 (required by the configuration 'lanesAndPlanes')." }
+                    excludedByKost1++
+                    return@mapNotNull null
+                }
+                // An employee known to L&P (sent before) is sent without one, otherwise L&P would deactivate the user.
+                if (settings.requireCreditorAccount && user.id !in emailsByUserId &&
+                    kontoCache.getKontoIfNotInitialized(employee.konto)?.takeIf { !it.deleted } == null
+                ) {
+                    log.debug { "Employee #${employee.id} (user '${user.username}') not sent to Lanes & Planes: no creditor account (required by the configuration 'lanesAndPlanes' for employees new in Lanes & Planes)." }
+                    excludedByCreditorAccount++
+                    return@mapNotNull null
+                }
                 val lowerEmail = email.lowercase()
                 if (lowerEmail in reservedEmails && reservedEmails[lowerEmail] != user.id) {
                     val owner = reservedEmails[lowerEmail]?.let { "user #$it" } ?: "an additional user"
@@ -120,6 +150,14 @@ open class LanesAndPlanesPayloadBuilder {
                 }
                 Triple(employee, user, email)
             }
+        val excluded = excludedByStaffNumber + excludedByKost1 + excludedByCreditorAccount
+        if (excluded > 0) {
+            log.info {
+                "Lanes & Planes: employees not sent by the rules of the configuration 'lanesAndPlanes': " +
+                        "$excludedByStaffNumber without staff number, $excludedByKost1 without active Kost1, " +
+                        "$excludedByCreditorAccount new ones without creditor account."
+            }
+        }
         val generalKost1 = getGeneralKost1(settings.generalKost1Numbers)
         val generalKost2 = getGeneralKost2(settings.generalKost2Numbers)
         val kost2ByUser = getBookableKost2(employees.map { it.second }, settings.kost2PatternGroups)
@@ -149,14 +187,14 @@ open class LanesAndPlanesPayloadBuilder {
         return Result(
             LanesAndPlanesUsersRequest((users + additionalUsers).sortedBy { it.email.lowercase() }),
             skipped,
+            excluded,
             newUserEmails,
             differingEmails,
         )
     }
 
     /**
-     * Only name, email and invoice profiles: ident, middle name, abbreviation, personnel number, cost centers etc.
-     * aren't sent, so they are
+     * Only name, email and invoice profiles: ident, personnel number, cost centers etc. aren't sent, so they are
      * kept as maintained in Lanes & Planes.
      */
     internal fun createAdditionalUser(
@@ -222,14 +260,9 @@ open class LanesAndPlanesPayloadBuilder {
         return LanesAndPlanesUser(
             ident = "${user.id}",
             firstName = user.firstname!!.trim(),
-            middleName = "",
             lastName = user.lastname!!.trim(),
             email = email,
-            abbreviation = user.nickname?.trim() ?: "",
             personnelNumber = employee.staffNumber?.trim()?.takeIf { it.isNotEmpty() },
-            referenceCostCenter = kostCache.getKost1(employee.kost1?.id)?.let {
-                KostFormatter.instance.formatKost1(it, KostFormatter.FormatType.NUMBER)
-            },
             creditorAccount = kontoCache.getKontoIfNotInitialized(employee.konto)?.nummer?.toString(),
             costUnits = kost2List.sortedBy { it.formattedNumber }.map { createCostObject(it, existingNames) },
             costCenters = kost1List.sortedBy { it.formattedNumber }.map { createCostObject(it, existingNames) }.ifEmpty { null },

@@ -1,3 +1,4 @@
+import type { RowData } from "@tanstack/react-table";
 /**
  * One entry in the colour legend below a list table.
  *
@@ -25,7 +26,7 @@ export interface LegendEntry {
  */
 
 import type { ComponentType, ReactNode } from "react";
-import type { CellContext } from "@tanstack/react-table";
+import type { CellContext } from "@/components/data-table/table-types";
 import type { ZodType } from "zod";
 import type { FilterKind } from "@/components/data-table";
 import type { PeriodKindId } from "@/lib/date-period";
@@ -33,17 +34,24 @@ import type { EntityMetadata, UIDataTypeName } from "@/lib/metadata/types";
 import type { EntityWithId } from "@/hooks/use-entity-detail";
 import type { ReturnTarget } from "@/hooks/use-edit-return";
 import type { ListRow } from "@/hooks/use-entity-list-page";
-import type { MagicFilter } from "@/lib/rs/types";
+import type { IconSvgElement } from "@hugeicons/react";
+import type { MagicFilter, MagicFilterEntryValue } from "@/lib/rs/types";
 
 /** The field names of an entity, so a typo in a declaration fails the typecheck. */
 export type FieldNameOf<M extends EntityMetadata> = keyof M["fields"] & string;
 
-interface ColumnBase<Row> {
+interface ColumnBase<Row extends RowData> {
   /** Width in pixels. The fixed table layout ignores `minSize`, so this is what counts. */
   size?: number;
   minSize?: number;
   /** Extra classes of the default cell; ignored when `cell` is given. */
   className?: string;
+  /**
+   * `"cost"` marks a column of cost unit numbers (`5.100.01.02`): they read monospaced like every other
+   * cost number (see `COST_CELL_CLASS`). Numbers (amounts, decimals, ints) need no mark, their data type
+   * says so. Ignored when `cell` is given.
+   */
+  kind?: "cost";
   /**
    * Extra classes of the table cell itself (`<td>`), for every renderer: a tinted background that sets a
    * column apart from the others — the comparison campaign's values beside the campaign's own (see
@@ -157,14 +165,14 @@ interface ColumnBase<Row> {
 
 /** A column showing one property of the entity, labelled from its metadata. */
 export interface FieldColumn<
-  Row,
+  Row extends RowData,
   M extends EntityMetadata,
 > extends ColumnBase<Row> {
   name: FieldNameOf<M>;
 }
 
 /** A column the entity has no field for — a value composed from the row, or a nested property. */
-export interface ComputedColumn<Row> extends ColumnBase<Row> {
+export interface ComputedColumn<Row extends RowData> extends ColumnBase<Row> {
   /** Must be the property the backend sorts by; there is no field to take it from. */
   id: string;
   labelKey: string;
@@ -209,10 +217,8 @@ export interface PeriodColumn<M extends EntityMetadata> extends Omit<
   end: FieldNameOf<M>;
 }
 
-export type ColumnDeclaration<Row, M extends EntityMetadata> =
-  | FieldColumn<Row, M>
-  | ComputedColumn<Row>
-  | PeriodColumn<M>;
+export type ColumnDeclaration<Row extends RowData, M extends EntityMetadata> =
+  FieldColumn<Row, M> | ComputedColumn<Row> | PeriodColumn<M>;
 
 interface FieldBase {
   /**
@@ -246,7 +252,7 @@ export interface DeclaredField<M extends EntityMetadata> extends FieldBase {
   jiraHint?: boolean;
   /**
    * For a choice whose values don't speak for themselves (P1–P4): the key of each value's explanation is this
-   * prefix plus the value (`plugins.cveradar.priority.hint.` + `P1`), shown below the value in the open list. A
+   * prefix plus the value (`plugins.example.priority.hint.` + `P1`), shown below the value in the open list. A
    * value without such a key has none.
    */
   optionHintKeyPrefix?: string;
@@ -844,6 +850,9 @@ export interface PageDef<
    * legacy React list showed as a modal: a quick look (a phone number, an e-mail) that leaves the list, its
    * filter and its scroll position where they were. The page of the entry stays what direct links (a search
    * hit, a link of another page) open. [onRowClick] wins where it names a route.
+   *
+   * The open entry is the url's `view` param (`<route>?view=<id>`): the dialog can be shared, a reload shows it
+   * again and Back closes it (see useUrlDialog).
    */
   rowDialog?: ComponentType<{ id: number; onClose: () => void }>;
   /**
@@ -876,6 +885,11 @@ export interface PageDef<
     filter: MagicFilter;
     previousYearComparison: boolean;
     setPreviousYearComparison: (on: boolean) => void;
+    /**
+     * Removes one filter field's value, as clearing its pill does — for a slot that offers the way back from a
+     * filter that changes what the whole list is (the order book's Stichtag: "show the current order book").
+     */
+    clearFilterField: (field: string) => void;
   }) => ReactNode;
   /**
    * Actions on the whole list, rendered in the toolbar left of the gear menu — the Excel and forecast
@@ -886,6 +900,10 @@ export interface PageDef<
    * asks for there belongs to the entity, not to this shell.
    */
   listActions?: ComponentType<{ filter: MagicFilter }>;
+  /**
+   * A second view of the list's result in place of the table (see [ListAlternativeView]), with a toggle in the head.
+   */
+  alternativeView?: ListAlternativeView;
   /**
    * The menu of the area the list belongs to (a plugin's pages, see `SectionNav`), at the far right of the
    * toolbar — after the gear menu and "add", where the area's other pages carry it too, so it stays put when
@@ -926,6 +944,33 @@ export interface PageDef<
    * and `EntityHistoryPage` take — so a list-only page cannot be handed to them by accident.
    */
   edit?: EditDef<Values, Data, M>;
+}
+
+/**
+ * A second view of a list's result in place of its table — the statistics of the time sheet list. The toolbar with
+ * its filter pills stays, so the view follows the filter the user edits there (also a transient one, which no
+ * remembered filter holds). Opened by a coloured toggle in the head, which reads "List" in the view; the open view
+ * lives in the url (`?tab=<id>`).
+ */
+export interface ListAlternativeView {
+  /** The `?tab=` value of the view, e.g. `statistics`. */
+  id: string;
+  /** Full i18n key of the toggle's label. */
+  labelKey: string;
+  icon: IconSvgElement;
+  component: ComponentType<{
+    /** The filter the list sends, so the view shows exactly the list's result. */
+    filter: MagicFilter;
+    /**
+     * Sets one filter field (undefined clears it), e.g. a click on a person's bar narrowing to that person. With
+     * `showList` the list is shown again.
+     */
+    applyFilter: (
+      field: string,
+      value: MagicFilterEntryValue | undefined,
+      options?: { showList?: boolean }
+    ) => void;
+  }>;
 }
 
 /**

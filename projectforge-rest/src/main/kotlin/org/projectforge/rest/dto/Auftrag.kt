@@ -87,6 +87,16 @@ class Auftrag(
     var fakturiertSum: BigDecimal? = null,
     var zuFakturierenSum: BigDecimal? = null,
     /**
+     * Amount the forecast expects to be invoiced in the period of the list's forecast filter; only set in the list
+     * while that filter is active.
+     */
+    var forecastSumInPeriod: BigDecimal? = null,
+    /**
+     * The day of the order book snapshot this order was read from (the Stichtag filter of the order book), null for
+     * the current state. A list row with it is a historical state, never the order as it is now.
+     */
+    var snapshotDate: LocalDate? = null,
+    /**
      * Amount not invoiced, although positions or payment schedules are marked as fully invoiced (see
      * [OrderInfo.fehlbetrag]); null if none.
      */
@@ -212,6 +222,7 @@ class Auftrag(
         // explicitly: the cache holds the non-deleted positions only, but [calculateOrderInfo] builds an
         // info for every posted position, deleted ones included.
         pos = "#" + (orderInfo.infoPositions?.count { !it.deleted } ?: 0)
+        snapshotDate = orderInfo.snapshotDate
     }
 
     /**
@@ -292,6 +303,7 @@ class Auftrag(
         nextInvoiceDate = orderInfo.nextInvoiceDate
         toBeInvoicedImmediately = if (orderInfo.toBeInvoicedImmediately) true else null
         pos = "#" + (orderInfo.infoPositions?.count { !it.deleted } ?: 0)
+        snapshotDate = orderInfo.snapshotDate
     }
 
     /**
@@ -358,6 +370,10 @@ class Auftrag(
          * an id, which is why the second branch exists at all.
          */
         fun orderInfo(src: AuftragDO): OrderInfo {
+            // An order restored from an order book snapshot carries its own state; the cache knows the current one.
+            if (src.info.snapshotDate != null) {
+                return src.info
+            }
             if (src.id != null) {
                 return AuftragsCache.instance.getOrderInfo(src)
             }

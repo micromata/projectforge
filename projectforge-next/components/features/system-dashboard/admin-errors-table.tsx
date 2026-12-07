@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { SortingState } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { useTranslations } from "next-intl";
 import {
   DataTable,

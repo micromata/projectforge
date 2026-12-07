@@ -8,15 +8,71 @@ import type {
   SystemStatus,
   UserStatus,
 } from "./types";
+import {
+  checkServedFrontendBuild,
+  FRONTEND_BUILD_HEADER,
+  FrontendOutdatedBody,
+  frontendBuildHeaders,
+  markWriteRefused,
+} from "./frontend-build";
 
 export class RsError extends Error {
   constructor(
     public status: number,
-    message: string
+    message: string,
+    /**
+     * A 403 for a stale or missing CSRF token that rawRequest could not recover: the session is in flux (e.g.
+     * after a server restart, see refreshCsrfToken), not an access the user lacks.
+     */
+    public csrfTokenRequired = false,
+    /**
+     * A 409 of the backend refusing a write of this outdated frontend (a tab opened before a deploy, see
+     * lib/rs/frontend-build.ts). FrontendOutdatedGuard asks for a reload; the form keeps its input until then.
+     */
+    public frontendOutdated = false
   ) {
     super(message);
     this.name = "RsError";
   }
+}
+
+let networkErrorText: (() => string) | null = null;
+let frontendOutdatedText: (() => string) | null = null;
+
+/** The localized text for a write the backend refused because this frontend is outdated (registered by the shell). */
+export function setFrontendOutdatedText(text: (() => string) | null): void {
+  frontendOutdatedText = text;
+}
+
+/**
+ * The error for a write the backend refused because this frontend is outdated (409 `frontendOutdated`, see
+ * lib/rs/frontend-build.ts); marks the tab, so that FrontendOutdatedGuard asks for a reload.
+ */
+export function frontendOutdatedError(path: string): RsError {
+  markWriteRefused();
+  return new RsError(
+    409,
+    frontendOutdatedText?.() ?? `409 frontend outdated: ${path}`,
+    false,
+    true
+  );
+}
+
+/** The localized text for a request that never reached the server (registered by the app shell). */
+export function setNetworkErrorText(text: (() => string) | null): void {
+  networkErrorText = text;
+}
+
+/**
+ * A fetch that never reached the server rejects with the browser's own text ("NetworkError when attempting
+ * to fetch resource."), English and technical: replace it by the user's language where the shell has
+ * registered one. An abort stays an AbortError, which callers rely on.
+ */
+function rethrowNetworkError(e: unknown): never {
+  if (e instanceof TypeError && networkErrorText) {
+    throw new RsError(0, networkErrorText());
+  }
+  throw e;
 }
 
 // Body Spring sends (403) when My2FARequestHandler demands a second factor for a
@@ -75,17 +131,62 @@ interface CsrfRequiredBody {
   csrfTokenRequired?: boolean;
 }
 
+/** How often one call may recover from a stale CSRF token, see refreshCsrfToken. */
+const MAX_CSRF_RECOVERIES = 2;
+
+/** The pause before a further recovery, for the parallel cookie logins to settle (see refreshCsrfToken). */
+const CSRF_SETTLE_MS = 250;
+
+/** The refresh under way, shared by all calls refused at the same time, and when it was started. */
+let csrfRefresh: { promise: Promise<boolean>; startedAt: number } | null = null;
+
 /**
- * Re-fetches the session's token. Called once after a 403 with `csrfTokenRequired`: the token rotates
- * when the session changes (login, session timeout), and the caller shouldn't have to care.
+ * Re-fetches the session's token after a 403 with `csrfTokenRequired`: the token rotates when the session
+ * changes (login, session timeout), and the caller shouldn't have to care.
+ *
+ * After a server restart a tab's first requests arrive without a session, at once (refetch on focus). Each of
+ * them logs in on its own through the stay-logged-in cookie, so each gets a session of its own, and the browser
+ * keeps the cookie of whichever answer comes last. A token fetched in that moment may belong to a session the
+ * cookie no longer names, which is why a call may recover more than once, the later time after a pause. A
+ * burst of refused calls shares one refresh.
+ *
+ * @param notBefore A refresh under way is joined only if it was started at or after this time: one started
+ * before the caller's pause would bring the very token the pause was meant to get past.
  */
-async function refreshCsrfToken(): Promise<boolean> {
-  try {
-    // fetchUserStatus stores the token itself.
-    return !!(await fetchUserStatus()).csrfToken;
-  } catch {
-    return false;
+function refreshCsrfToken(notBefore = 0): Promise<boolean> {
+  if (csrfRefresh && csrfRefresh.startedAt >= notBefore) {
+    return csrfRefresh.promise;
   }
+  const refresh = {
+    startedAt: Date.now(),
+    promise: fetchUserStatus()
+      // fetchUserStatus stores the token itself.
+      .then((status) => !!status.csrfToken)
+      .catch(() => false)
+      .finally(() => {
+        if (csrfRefresh === refresh) csrfRefresh = null;
+      }),
+  };
+  csrfRefresh = refresh;
+  return refresh.promise;
+}
+
+function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 /** GET/HEAD are not checked for a token, mirroring RestCsrfProtection.isStateChangingMethod. */
@@ -97,11 +198,16 @@ function isStateChangingMethod(method?: string): boolean {
 /** Internal: which one-shot recoveries a request has already used up. */
 interface RetriesUsed {
   twoFactor?: boolean;
-  csrf?: boolean;
+  /** The number of CSRF recoveries made, at most MAX_CSRF_RECOVERIES. */
+  csrf?: number;
 }
 
 /**
  * Sends a request and hands back the raw Response, 2FA and CSRF retry included.
+ *
+ * A 403 for a stale CSRF token that could not be recovered is not handed back but thrown, as an
+ * [RsError] marked `csrfTokenRequired`: it is never data for the caller, and every caller would otherwise
+ * have to tell it from a denied access itself (see isAccessDenied).
  *
  * Action calls need this instead of request() (see lib/rs/dynamic.ts): their protocol uses the status
  * code (406 carries validation errors) and the content type (octet-stream is a download) as data.
@@ -110,14 +216,16 @@ export async function rawRequest(
   path: string,
   init: RequestInit,
   signal?: AbortSignal,
-  // Internal: each recovery may only be attempted once per call, or a permanently
-  // failing check would loop.
+  // Internal: each recovery may only be attempted a bounded number of times per call,
+  // or a permanently failing check would loop.
   retriesUsed: RetriesUsed = {}
 ): Promise<Response> {
   // Backend paths (/rs, /rsPublic) are root-relative, NOT prefixed with the
   // app's basePath: Spring serves them at the origin root, not under /next.
   // Dev: next.config.ts rewrites proxy them to :8080. Prod: same Spring origin.
   const url = path;
+  // The token this call is sent with: a refusal of it needs no refresh if another call has renewed it meanwhile.
+  const sentCsrfToken = isStateChangingMethod(init.method) ? csrfToken : null;
   const res = await fetch(url, {
     credentials: "include",
     ...init,
@@ -131,14 +239,25 @@ export async function rawRequest(
       // Identifies this app (RestAuthenticationUtils.isNextClient): lists answer with the lean rows of
       // the page instead of the full DTO. Not a security feature, the backend checks every client alike.
       "X-PF-Frontend": "next",
+      // The id of this build: the backend refuses writes of an outdated frontend (lib/rs/frontend-build.ts).
+      ...frontendBuildHeaders(),
       // Central CSRF protection: no call site can forget it. Only sent where the
       // backend checks it, so a stale token can't break a read.
-      ...(csrfToken && isStateChangingMethod(init.method)
-        ? { "X-PF-CSRF-Token": csrfToken }
-        : {}),
+      ...(sentCsrfToken ? { "X-PF-CSRF-Token": sentCsrfToken } : {}),
       ...(init.headers ?? {}),
     },
-  });
+  }).catch(rethrowNetworkError);
+  checkServedFrontendBuild(res.headers.get(FRONTEND_BUILD_HEADER));
+  if (res.status === 409) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as FrontendOutdatedBody | null;
+    if (body?.frontendOutdated) {
+      // Thrown here rather than handed to the caller: a write protocol (entity.ts) would read the 409 as an answer.
+      throw frontendOutdatedError(path);
+    }
+  }
   if (res.status === 403) {
     const body = (await res
       .clone()
@@ -152,14 +271,48 @@ export async function rawRequest(
         });
       }
     }
-    // Stale or missing token (e.g. the session was renewed): fetch a fresh one and repeat once.
-    if (body?.csrfTokenRequired && !retriesUsed.csrf) {
-      if (await refreshCsrfToken()) {
-        return rawRequest(path, init, signal, { ...retriesUsed, csrf: true });
+    if (body?.csrfTokenRequired) {
+      // Stale or missing token (e.g. the session was renewed): fetch a fresh one and repeat.
+      const csrfRecoveries = retriesUsed.csrf ?? 0;
+      if (
+        csrfRecoveries < MAX_CSRF_RECOVERIES &&
+        (await recoverCsrfToken(sentCsrfToken, csrfRecoveries, signal))
+      ) {
+        return rawRequest(path, init, signal, {
+          ...retriesUsed,
+          csrf: csrfRecoveries + 1,
+        });
       }
+      throw new RsError(
+        res.status,
+        `${res.status} ${res.statusText}: ${path}`,
+        true
+      );
     }
   }
   return res;
+}
+
+/**
+ * Gets a token for repeating a call refused for its CSRF token, see refreshCsrfToken.
+ *
+ * @param sentCsrfToken The token the refused call was sent with.
+ * @param recoveries The recoveries the call has made so far; from the second one on it pauses first.
+ * @returns true if there is a token to repeat the call with.
+ */
+async function recoverCsrfToken(
+  sentCsrfToken: string | null,
+  recoveries: number,
+  signal?: AbortSignal
+): Promise<boolean> {
+  // Renewed by another call since this one was sent: repeat with that one, no refresh of its own.
+  if (csrfToken && csrfToken !== sentCsrfToken) return true;
+  let notBefore = 0;
+  if (recoveries > 0) {
+    notBefore = Date.now();
+    await delay(CSRF_SETTLE_MS, signal);
+  }
+  return refreshCsrfToken(notBefore);
 }
 
 export async function request<O>(

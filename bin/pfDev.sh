@@ -190,6 +190,15 @@ projectforge.gateway.push.enabled=false
 # Sipgate off: the copied token would sync every address change with the real Sipgate account, importing its
 # contacts into this test database (blank token = not configured, see SipgateConfiguration.isConfigured).
 projectforge.sipgate.token=
+# The CVE-Pilot (backend in a repository of its own, a binary on the class path via PF_EXTRA_PLUGINS/bin/pf.sh) is
+# active as soon as its jar is there; without the jar the id is simply unknown and ignored.
+projectforge.plugins.ensure-active=cveradar
+# The E2E test account with every right is also a reader, writer and security officer of the CVE-Pilot (groups are
+# created when missing, see E2ETestAccountsService); the other accounts stay without the plugin's roles.
+projectforge.plugin.cveradar.readGroup=cve-radar-read
+projectforge.plugin.cveradar.writeGroup=cve-radar-write
+projectforge.plugin.cveradar.securityOfficerGroup=security-officers
+projectforge.development.e2e-accounts.groups.full-access-user=cve-radar-read,cve-radar-write,security-officers
 # Number ranges of customers and projects (as in application-test.properties): the test data's customers
 # 300-304 belong to range 5, so their projects get Kost2. Without ranges a fresh database has free numbers
 # and no Kost2 (see NumberRangeService).
@@ -373,7 +382,7 @@ check_external_plugins() {
 run_external_plugins() {
   local task="$1" dir
   while read -r dir; do
-    (cd "$dir" && ./gradlew -PpfCoreDir="$ROOT" ":plugin:$task")
+    (cd "$dir" && ./gradlew -PpfCoreDir="$ROOT" ":plugin:$task") || exit 1
   done < <(external_plugins)
 }
 
@@ -381,7 +390,12 @@ run_external_plugins() {
 build_external_plugins() {
   local version="$1" dir jars=() found
   while read -r dir; do
-    (cd "$dir" && ./gradlew -q -PpfCoreDir="$ROOT" :plugin:jar) >&2
+    # Explicit exit: called as "$(…) || exit 1", where set -e is off, so a failed build would go on with an old jar.
+    echo "External plugin $dir: building :plugin:jar against $ROOT ..." >&2
+    if ! (cd "$dir" && ./gradlew -PpfCoreDir="$ROOT" :plugin:jar) >&2; then
+      echo "External plugin $dir: the build failed." >&2
+      exit 1
+    fi
     found=("$dir"/plugin/build/libs/*-"$version".jar)
     if [[ ${#found[@]} -ne 1 || ! -f "${found[0]}" ]]; then
       echo "External plugin $dir: expected one jar plugin/build/libs/*-$version.jar." >&2
@@ -397,13 +411,21 @@ build_external_plugins() {
 # build/external-plugins/, so a later gradle run in the plugin repository (for another checkout) doesn't replace the
 # jar under a running server. PF_NO_EXTERNAL_PLUGINS=1 skips this (the plugin's pages are switched off then).
 use_external_plugins() {
-  [[ -z "${PF_EXTRA_PLUGINS:-}" && -z "${PF_NO_EXTERNAL_PLUGINS:-}" && -n "$(external_plugins)" ]] || return 0
+  if [[ -n "${PF_EXTRA_PLUGINS:-}" ]]; then
+    echo "External plugins: taken from PF_EXTRA_PLUGINS, not built: $PF_EXTRA_PLUGINS" >&2
+    return 0
+  elif [[ -n "${PF_NO_EXTERNAL_PLUGINS:-}" ]]; then
+    echo "External plugins: skipped (PF_NO_EXTERNAL_PLUGINS)" >&2
+    return 0
+  fi
+  [[ -n "$(external_plugins)" ]] || return 0
   local version jars jar copies=() target="$ROOT/build/external-plugins"
   version="$(sed -n 's/^version=//p' "$ROOT/gradle.properties")"
   jars="$(build_external_plugins "$version")" || exit 1
   mkdir -p "$target"
   IFS=',' read -r -a list <<< "$jars"
   for jar in ${list[@]+"${list[@]}"}; do
+    echo "External plugin: copying $jar to $target/" >&2
     cp "$jar" "$target/"
     copies+=("$target/$(basename "$jar")")
   done
@@ -426,7 +448,7 @@ check_release_jar_plugins() {
   done
 }
 
-# Name of the plugin of the jar <jar> built for <version>, e.g. cveradar (projectforge-plugin-cveradar-X.Y.Z.jar).
+# Name of the plugin of the jar <jar> built for <version>, e.g. example (projectforge-plugin-example-X.Y.Z.jar).
 plugin_name_of_jar() {
   local name
   name="$(basename "$1" .jar)"
@@ -579,7 +601,12 @@ release() {
   check_external_plugins "$tag"
   # The generated files must be up to date, otherwise the tests fail on them, late in the release. Changes are
   # committed on their own (before the release commit), e.g. a "Not yet released" entry dated today.
-  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun
+  # With the external plugins on the class path, as "pfDev.sh gen" has them: otherwise the scan of i18nKeys.json
+  # misses their classes, and every release would commit an i18nKeys.json without their usages.
+  local gen_jars
+  gen_jars="$(build_external_plugins "$(sed -n 's/^version=//p' "$ROOT/gradle.properties")")" || exit 1
+  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
+    ${gen_jars:+"-Ppf.extraPlugins=$gen_jars"}
   if [[ -n "$(git status --porcelain)" ]]; then
     git status --short
     if ! confirm "gen changed the files above. Commit them (chore: regenerate generated files) and go on?"; then
@@ -603,7 +630,7 @@ release() {
       published=-PreleasePublished=false
     fi
   fi
-  # A published release ships the jar, which must contain the external plugins (e.g. the CVE-Pilot).
+  # A published release ships the jar, which must contain the external plugins (each is pinned in plugins-bin/).
   local is_published
   if [[ -n "$published" ]]; then
     [[ "$published" == *=true ]] && is_published=true || is_published=false
@@ -626,7 +653,7 @@ release() {
       echo "Warning: $version is lower than $older."
     fi
   done
-  confirm "Release $version from $(git branch --show-current) (then $next)?" || exit 1
+  confirm_yes "Release $version from $(git branch --show-current) (then $next)?" || exit 1
   # The tests run first, on the unchanged tree: a failure stops the release before anything is changed.
   if ! $skip_tests; then
     "$GRADLEW" -p "$ROOT" clean test
@@ -641,11 +668,13 @@ release() {
     "$GRADLEW" -p "$ROOT" :projectforge-application:foldChangelog --rerun
   fi
   set_version "$version"
-  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun
   # The external plugins are built before the release commit (the version is set already; they only need the sources
-  # of this checkout) to pin their jars in plugins-bin/, which belongs to the commit the tag points to.
+  # of this checkout) to pin their jars in plugins-bin/, which belongs to the commit the tag points to. Built before
+  # the generators, which scan them for i18nKeys.json (see above).
   local extra_jars
   extra_jars="$(build_external_plugins "$version")"
+  "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
+    ${extra_jars:+"-Ppf.extraPlugins=$extra_jars"}
   [[ "$is_published" == true ]] && pin_external_plugins "$version" "$extra_jars"
   git add -A
   git commit -q -m "release: $version"

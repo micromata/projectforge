@@ -9,6 +9,7 @@ import {
 import { DataTransferCapacityBar } from "./datatransfer-capacity-bar";
 import { DataTransferExternalAccess } from "./datatransfer-external-access";
 import { DataTransferListActions } from "./datatransfer-list-actions";
+import { DataTransferUnreadBadge } from "./datatransfer-unread-badge";
 import {
   dataTransferSchema,
   DATA_TRANSFER_FIELDS,
@@ -50,6 +51,18 @@ export const DATA_TRANSFER_PAGE = definePage<
   // The latest change first.
   defaultSort: { id: "lastUpdate", desc: true },
   columns: [
+    {
+      // The observed areas with uploads of others not seen yet (the menu badge counts them).
+      id: "unread",
+      labelKey: "plugins.datatransfer.unread._",
+      accessor: (row) => row.unreadCount ?? 0,
+      sortable: false,
+      filterKind: null,
+      size: 110,
+      cell: (ctx) => (
+        <DataTransferUnreadBadge count={ctx.row.original.unreadCount} />
+      ),
+    },
     { name: "created", size: 130 },
     {
       // Sorted by the timestamp it is computed from; "3 hours ago" is the backend's, in the user's locale.

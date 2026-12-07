@@ -32,6 +32,7 @@ import org.projectforge.business.user.service.UserPrefService
 import org.projectforge.favorites.Favorites
 import org.projectforge.framework.DisplayNameCapable
 import org.projectforge.framework.access.AccessChecker
+import org.projectforge.common.i18n.UserException
 import org.projectforge.framework.access.AccessException
 import org.projectforge.framework.access.OperationType
 import org.projectforge.framework.api.TechnicalException
@@ -715,10 +716,58 @@ constructor(
     }
 
     /**
+     * The whole ordered, access-checked id list [listPage] pages through for [filter], shared with it through the
+     * list page cache (prepared the same way, so the same filter hits the same cached list): for a view of the
+     * whole result beside the list, e.g. the time sheet statistics. The filter is not stored as the user's.
+     */
+    protected fun getListPageIdList(request: HttpServletRequest, filter: MagicFilter): CachedIdList {
+        filter.autoWildcardSearch = true
+        fixMagicFilterFromClient(filter)
+        return getListIdList(request, this, baseDao, listPageCache, filter)
+    }
+
+    /**
      * Get the list by ids.
      */
     open fun getListByIds(entityIds: Collection<Serializable>?): List<O> {
         return baseDao.select(entityIds) ?: listOf()
+    }
+
+    /**
+     * Get the list by ids of the list [filter] asked for. The same as [getListByIds] unless the page reads its list
+     * from another source than the database (see [alternativeList]), where the rows of a page come from there too.
+     */
+    open fun getListByIds(entityIds: Collection<Serializable>?, filter: MagicFilter): List<O> {
+        return getListByIds(entityIds)
+    }
+
+    /**
+     * The rows of the list for [filter], sorted and access checked, if this page reads them from another source than
+     * the database (the order book's Stichtag filter reads an order book snapshot); null for the normal list, which
+     * is what every page but that one answers. Consulted by every way of reading the list: the list itself, a page of
+     * it ([getListByIds] with the filter) and what [getObjectList] returns for the exports.
+     */
+    open fun alternativeList(filter: MagicFilter): List<O>? = null
+
+    /**
+     * Whether [alternativeList] answers the list of [filter] (cheap, without reading it). A list from another source
+     * can't be combined with a multi selection: its rows are no current entries to change.
+     */
+    open fun hasAlternativeList(filter: MagicFilter): Boolean = false
+
+    /**
+     * The key of the cached id list of a server-side paged list ([getListPage]): the filter's fingerprint, plus what
+     * else decides the result. A page reading [alternativeList] adds its source (the order book the day of the
+     * snapshot it resolved), so a page is never read from another source than the id list and statistics it belongs
+     * to.
+     */
+    open fun listFingerprint(filter: MagicFilter): String = filter.resultFingerprint
+
+    /** The refusal of a multi selection on a list from another source, see [hasAlternativeList]. */
+    internal fun checkNoAlternativeListForSelection(filter: MagicFilter) {
+        if (hasAlternativeList(filter)) {
+            throw UserException("multiselection.historicalState")
+        }
     }
 
     /**
@@ -841,6 +890,7 @@ constructor(
     fun getResultIds(filter: MagicFilter): LongArray {
         filter.autoWildcardSearch = true
         fixMagicFilterFromClient(filter)
+        alternativeList(filter)?.let { list -> return list.mapNotNull { it.id }.toLongArray() }
         val (queryFilter, customResultFilters) = buildQueryFilter(this, baseDao, filter)
         return baseDao.selectIds(queryFilter, customResultFilters).ids
     }
@@ -975,6 +1025,8 @@ constructor(
 
     /** Registers every id the filter matches as selectable and returns how many those are. */
     private fun registerForSelection(request: HttpServletRequest, filter: MagicFilter): Int {
+        // The rows of a list from another source are no current entries: acting on the ids would change today's.
+        checkNoAlternativeListForSelection(filter)
         val ids = getList(request, filter).resultSet.mapNotNull { getId(it) }
         MultiSelectionSupport.registerEntityIdsForSelection(request, this::class.java, ids)
         return ids.size

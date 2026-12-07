@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import type { Table } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 
 /**
  * Height of the sticky header, which covers the top of the scrolled content (`[&_th]:h-7` in
@@ -81,7 +82,7 @@ export function scrollRowIntoView(
   }
 }
 
-interface UseHighlightedRowOptions<TData> {
+interface UseHighlightedRowOptions<TData extends RowData> {
   table: Table<TData>;
   /** The row to mark, as the backend remembers it (see ResultSet.highlightRowId). */
   highlightRowId?: number | null;
@@ -114,7 +115,7 @@ interface UseHighlightedRowOptions<TData> {
  * @returns whether that jump is still to come — what tells the remembered offset to stand down, since
  *   a user returning from an edit is looking for their entry (see useRememberScroll).
  */
-export function useHighlightedRow<TData>({
+export function useHighlightedRow<TData extends RowData>({
   table,
   highlightRowId,
   containerRef,
@@ -163,7 +164,7 @@ export function useHighlightedRow<TData>({
     // Not in the list at all — a column filter may hide it, or it was deleted for good. Deliberately
     // not remembered as done: should the filter go, the row is still worth showing.
     if (index < 0) return;
-    const { pageIndex, pageSize } = table.getState().pagination;
+    const { pageIndex, pageSize } = table.store.state.pagination;
     const targetPage = Math.floor(index / pageSize);
     if (targetPage !== pageIndex) table.setPageIndex(targetPage);
   }, [table, highlightRowId, containerRef, ready, scope, rows]);

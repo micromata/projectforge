@@ -47,10 +47,12 @@ import org.projectforge.gateway.sync.dto.SyncIcsEntryDto
 import org.projectforge.plugins.datatransfer.DataTransferExternalAccessConfig
 import org.projectforge.rest.pub.CalendarSubscriptionServiceRest
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.reactive.function.client.ClientResponse
-import org.springframework.web.reactive.function.client.WebClient
-import reactor.core.publisher.Mono
+import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
+import org.springframework.web.client.RestClient
 
 class GatewaySyncPushServiceTest {
 
@@ -198,19 +200,18 @@ class GatewaySyncPushServiceTest {
     fun dataTransferAreasArePushedEmptyIfNotViaGateway() {
         val persistenceService = mock<PfPersistenceService>()
         val service = createService(mock(), persistenceService = persistenceService)
-        var path: String? = null
-        val webClient = WebClient.builder().exchangeFunction { request ->
-            path = request.url().path
-            Mono.just(ClientResponse.create(HttpStatus.OK).header("Content-Type", "application/json").body("{}").build())
-        }.build()
-        GatewaySyncPushService::class.java.getDeclaredField("webClient\$delegate").also {
+        val builder = RestClient.builder().baseUrl("http://gateway")
+        val server = MockRestServiceServer.bindTo(builder).build()
+        server.expect(requestTo("http://gateway/datatransferareas"))
+            .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON))
+        GatewaySyncPushService::class.java.getDeclaredField("restClient\$delegate").also {
             it.isAccessible = true
-            it.set(service, lazyOf(webClient))
+            it.set(service, lazyOf(builder.build()))
         }
         val push = GatewaySyncPushService::class.java.declaredMethods.single { it.name == "pushDataTransferAreas" }
             .also { it.isAccessible = true }
         push.invoke(service, true, SyncCounts())
-        assertEquals("/datatransferareas", path, "Pushed, so the gateway withdraws its areas.")
+        server.verify() // Pushed, so the gateway withdraws its areas.
         verifyNoInteractions(persistenceService)
     }
 

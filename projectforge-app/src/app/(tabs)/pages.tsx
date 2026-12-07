@@ -70,8 +70,12 @@ export default function PagesTab() {
       router.navigate('/chat');
       return true;
     }
-    if (page === 'businessCards' || page === 'addresses') {
-      router.navigate(page === 'businessCards' ? '/cards' : '/addresses');
+    if (page === 'businessCards') {
+      router.push('/my-cards');
+      return true;
+    }
+    if (page === 'addresses') {
+      router.navigate('/addresses');
       return true;
     }
     if (page === 'notifications') {

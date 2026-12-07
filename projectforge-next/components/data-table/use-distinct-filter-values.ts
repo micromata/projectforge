@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useMemo } from "react";
-import type { Column } from "@tanstack/react-table";
+import type { Column } from "@/components/data-table/table-types";
 import { compareFilterText, toFilterText } from "./filter-fns";
 
 /**
@@ -21,8 +22,8 @@ export const SELECTION_PREFERRED_MAX = 20;
  * one text). Exact would mean iterating everything — the very work the threshold
  * exists to avoid.
  */
-export function useDistinctValueCount<TData>(
-  column: Column<TData, unknown>
+export function useDistinctValueCount<TData extends RowData, TValue = unknown>(
+  column: Column<TData, TValue>
 ): number {
   return column.getFacetedUniqueValues().size;
 }
@@ -33,9 +34,10 @@ export function useDistinctValueCount<TData>(
  * Only call this where the list is actually rendered: deduplicating and sorting
  * thousands of values is exactly what makes the popover slow to appear.
  */
-export function useDistinctFilterValues<TData>(
-  column: Column<TData, unknown>
-): string[] {
+export function useDistinctFilterValues<
+  TData extends RowData,
+  TValue = unknown,
+>(column: Column<TData, TValue>): string[] {
   const faceted = column.getFacetedUniqueValues();
 
   // Keyed on the faceted map, not on `column`: the column object keeps its

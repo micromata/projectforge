@@ -11,8 +11,10 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
   its section (`renamedNextSections`) join `PageRoutes` when the plugin is initialized, the redirects of old links in
   `OrphanedLinkFilter` follow; its settings are documented in its jar (below); its frontend is loaded at runtime
   ([plugin-frontend.md](next/plugin-frontend.md)).
-- **Still registered here:** `ExternalPlugins` (`projectforge-business/.../plugins/core/ExternalPlugins.kt`) knows each such plugin:
-  id, next routes, prefix of its generated field metadata, package of its entities.
+- **Nothing registered here:** the core has no list of such plugins. The generators tell the entities of an external plugin
+  by its jar (`pf.extraPlugins`): `gen` writes the field metadata of this repository's entities only, and
+  `generatePluginMetadata` (gradle task of `projectforge-application`, `-Ppf.metadata.out=<dir>`, `-Ppf.metadata.check=true`
+  to verify) writes the metadata of the plugin's entities for its frontend (`bin/pf.sh metadata` in the plugin repository).
 - **Binary into the build:** `-Ppf.extraPlugins=<jar or directory>[,...]` (or the environment variable
   `PF_EXTRA_PLUGINS`) adds the jars to the runtime classpath of `projectforge-application`: boot jar
   (`BOOT-INF/lib`), `bootRun` and the generators. The plugin is found by the `ServiceLoader` as every other one
@@ -23,6 +25,10 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
   `BOOT-INF/lib`, so a community build from the sources has the plugin without the plugin repository. The pin
   applies to the boot jar only: `bootRun`, the tests and the generators use `pf.extraPlugins` (a jar of the last release
   might not fit a newer snapshot), which also wins over a pin of the same jar name.
+- **Build info:** the plugin build writes `META-INF/projectforge/plugin-build-<id>.properties` into its jar (version, git branch
+  and commit, commit time, dirty flag); the startup banner (`PluginBuildInfo`) lists it per plugin. The "build date" is the
+  commit time, not the wall clock, so that the jar stays byte-identical for the same commit (pin reuse). A jar without the
+  file (older plugin) is listed as "no build info".
 - **Without the plugin** (no pin, e.g. before the first release with one):
   - `FeaturePathIndex` blocks its next routes: 404 on loading, `FeatureGuard` while navigating, no menu entry anyway.
   - `GenerateNextFieldMetadataTest` keeps its `lib/metadata/<prefix>*.generated.ts`, no orphans.
@@ -44,7 +50,8 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
 - `-PpfCoreDir=<worktree>` builds against a local worktree instead of the submodule.
 - Artifact `plugin/build/libs/projectforge-plugin-cveradar-<version>.jar`, the version is the one of ProjectForge.
 - `bin/pf.sh <pfDev.sh command>` there builds the jar and runs this repository's `pfDev.sh` with it
-  (`PF_EXTRA_PLUGINS`), e.g. `run 1` or `gen` (regenerates `lib/metadata/cvr-*` here, commit them here).
+  (`PF_EXTRA_PLUGINS`), e.g. `run 1`, or `metadata` (writes the field metadata of the plugin's entities into the plugin's frontend with
+  `generatePluginMetadata`; `gen` here writes the metadata of this repository only).
 
 ## Development and release
 
@@ -58,6 +65,9 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
   to `build/external-plugins/` (a later gradle run in the plugin repository can't replace it under a running server) and
   set `PF_EXTRA_PLUGINS`. So the core is always the one you work in. `PF_EXTRA_PLUGINS` set explicitly wins,
   `PF_NO_EXTERNAL_PLUGINS=1` skips it: a dev slot then runs without the plugin (its pages are switched off).
+  A slot created by `setup <n>`/`renew <n>` has `projectforge.plugins.ensure-active=cveradar`, so the plugin is active as soon as
+  its jar is there; add that line to a slot made earlier. The same setup makes `e2e-full-access` a reader, writer and security officer
+  of the plugin (`projectforge.development.e2e-accounts.groups.<role>`, groups are created when missing, `E2ETestAccountsService`).
 - In the plugin repository, `bin/pf.sh [--core <dir>] <command>` does the same the other way round; the submodule is only
   the default there (fresh clone, CI, release pin), `--core`, `PF_CORE_DIR` or `pfCoreDir` choose your checkout.
 - `bin/pfDev.sh release` needs the checkouts of the external plugins for a published release: comma separated in

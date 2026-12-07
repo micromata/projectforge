@@ -15,6 +15,7 @@ import { AttachmentDropZone } from "./attachment-drop-zone";
 import { AttachmentFiles } from "./attachment-files";
 import { useAttachmentService } from "./attachment-service";
 import { AttachmentUploadRow } from "./attachment-upload-row";
+import { useNewAttachmentIds } from "./use-new-attachment-ids";
 
 export interface AttachmentListProps {
   /** Rest path of the entity, i.e. `AbstractEntityRest.category` — "book", "contract", … */
@@ -95,6 +96,12 @@ export interface AttachmentListProps {
    * access of a data transfer area).
    */
   columnStatesStorage?: "prefs" | "local";
+  /**
+   * The user's last visit (a data transfer area's `lastSeen`): the files created after it are marked as new,
+   * those already there when the list first arrived (see useNewAttachmentIds). `undefined` while not known yet,
+   * `null` for no last visit.
+   */
+  newSince?: string | null;
 }
 
 /**
@@ -124,10 +131,12 @@ export function AttachmentList({
   layout,
   columnStates,
   columnStatesStorage,
+  newSince,
 }: AttachmentListProps) {
   const t = useTranslations();
   const { data, isLoading, isError } = useAttachments(entity, id);
   const { mergeResult } = useAttachmentMutations(entity, id);
+  const newIds = useNewAttachmentIds(`${entity}/${id}`, data, newSince);
 
   /**
    * A refusal is a regular HTTP 200 answer (duplicate name, file too large) carrying the backend's
@@ -180,11 +189,13 @@ export function AttachmentList({
 
   // `renameLocked` is a flag the row acts on by itself, so the locked file needs no case of its own
   // downstream: it keeps its download and its delete and loses the pencil.
-  const attachments = (data ?? []).map((a) =>
-    lockedDescription && a.description === lockedDescription
-      ? { ...a, renameLocked: true, description: lockedLabel }
-      : a
-  );
+  const attachments = (data ?? [])
+    .map((a) =>
+      lockedDescription && a.description === lockedDescription
+        ? { ...a, renameLocked: true, description: lockedLabel }
+        : a
+    )
+    .map((a) => (newIds.has(a.fileId) ? { ...a, isNew: true } : a));
   // Embedded, the toolbar carries the add button, so it has to be there before the first file too.
   const upload = !readOnly && !noUpload;
   const showFiles = attachments.length > 0 || (embedded && upload);

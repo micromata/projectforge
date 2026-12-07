@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { GuardedLink } from "@/components/shared/guarded-link";
 import type { ReactNode } from "react";
-import type { ColumnDef, Row } from "@tanstack/react-table";
+import type { ColumnDef, Row } from "@/components/data-table/table-types";
 import {
   formatCurrency,
   formatDate,
@@ -10,6 +11,10 @@ import {
   type FormatContext,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import {
+  CostText,
+  NumericText,
+} from "@/components/data-table/cells/number-text";
 
 /**
  * Column builders of the data tables of the order statistics (forecast and contribution margin): the
@@ -20,7 +25,7 @@ import { cn } from "@/lib/utils";
  * the filters see it as blank and sorting puts it last.
  */
 
-type Col<T> = ColumnDef<T, unknown>;
+type Col<T extends RowData> = ColumnDef<T, unknown>;
 
 /** An amount, red if negative; `className` e.g. marks a preliminary value. */
 export function Money({
@@ -34,23 +39,21 @@ export function Money({
 }) {
   if (value == null) return null;
   return (
-    <span
-      className={cn("tabular-nums", value < 0 && "text-destructive", className)}
-    >
+    <NumericText className={cn(value < 0 && "text-destructive", className)}>
       {formatCurrency(value, ctx)}
-    </span>
+    </NumericText>
   );
 }
 
 /** The sum of `value` over the given rows, e.g. those left by the column filters. */
-export function sumOfFiltered<T>(
+export function sumOfFiltered<T extends RowData>(
   rows: Row<T>[],
   value: (row: T) => number | null | undefined
 ): number {
   return rows.reduce((acc, row) => acc + (value(row.original) ?? 0), 0);
 }
 
-export function textColumn<T>(
+export function textColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | null | undefined,
@@ -65,6 +68,23 @@ export function textColumn<T>(
     meta: { label, filterKind: "text" },
     cell: ({ row }) => value(row.original) ?? "",
     footer,
+  };
+}
+
+/** A cost unit number column (`5.100.01.02`), left-aligned and monospaced like every cost number. */
+export function costColumn<T extends RowData>(
+  id: string,
+  label: string,
+  value: (row: T) => string | null | undefined,
+  size = 110
+): Col<T> {
+  return {
+    id,
+    accessorFn: (row) => value(row) ?? "",
+    header: label,
+    size,
+    meta: { label, filterKind: "text" },
+    cell: ({ row }) => <CostText>{value(row.original) ?? ""}</CostText>,
   };
 }
 
@@ -94,7 +114,7 @@ export function projectGroupColumns<T extends { projectGroup?: string | null }>(
  * An amount column, summed up in the footer over the rows left by the column filters (all pages, not only
  * the current one). `className` styles single cells, e.g. preliminary values.
  */
-export function moneyColumn<T>(
+export function moneyColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => number | null | undefined,
@@ -133,7 +153,7 @@ export function moneyColumn<T>(
 }
 
 /** A plain number (person days, hours, probability), right-aligned and not summed. */
-export function numberColumn<T>(
+export function numberColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => number | null | undefined,
@@ -150,14 +170,14 @@ export function numberColumn<T>(
     sortUndefined: "last",
     meta: { label, align: "right", filterKind: "number" },
     cell: ({ row }) => (
-      <span className="tabular-nums">
+      <NumericText>
         {formatNumber(value(row.original), ctx, fractionDigits)}
-      </span>
+      </NumericText>
     ),
   };
 }
 
-export function dateColumn<T>(
+export function dateColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | null | undefined,
@@ -179,7 +199,7 @@ export function dateColumn<T>(
  * A text linking to `href` of the row (e.g. the order or invoice); plain text without one. An `action`
  * (e.g. an icon button opening details) stands at the right edge of the cell.
  */
-export function linkColumn<T>(
+export function linkColumn<T extends RowData>(
   id: string,
   label: string,
   value: (row: T) => string | number | null | undefined,

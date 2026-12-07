@@ -28,6 +28,7 @@ import jakarta.annotation.PostConstruct
 import org.projectforge.common.logging.error
 import org.projectforge.business.user.AppDeviceDao
 import org.projectforge.business.user.StayLoggedInTokenDao
+import org.projectforge.business.user.apikey.ApiKeyDao
 import org.projectforge.common.scheduling.SchedulerJobArea
 import org.projectforge.common.scheduling.SchedulerJobDefinition
 import org.projectforge.common.scheduling.SchedulerJobRunner
@@ -57,6 +58,9 @@ class CronNightlyJob {
     private lateinit var appDeviceDao: AppDeviceDao
 
     @Autowired
+    private lateinit var apiKeyDao: ApiKeyDao
+
+    @Autowired
     private lateinit var schedulerJobRunner: SchedulerJobRunner
 
     @PostConstruct
@@ -76,6 +80,12 @@ class CronNightlyJob {
             } catch (ex: Throwable) {
                 log.error(JobLogEvents.NIGHTLY_TOKEN_PURGE_FAILED, ex) { "While purging expired stay-logged-in tokens: " + ex.message }
                 run.fail("Purging expired stay-logged-in tokens failed: ${ex.message}", ex)
+            }
+            try {
+                apiKeyDao.purgeExpired()
+            } catch (ex: Throwable) {
+                log.error(JobLogEvents.NIGHTLY_TOKEN_PURGE_FAILED, ex) { "While purging expired api keys: " + ex.message }
+                run.fail("Purging expired api keys failed: ${ex.message}", ex)
             }
             try {
                 hibernateSearchReindexer.execute()

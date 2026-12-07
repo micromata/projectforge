@@ -25,7 +25,6 @@ package org.projectforge.birthdaybutler
 
 import de.micromata.merlin.word.RunsProcessor
 import de.micromata.merlin.word.WordDocument
-import de.micromata.merlin.word.templating.Variables
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.apache.commons.io.output.ByteArrayOutputStream
@@ -40,6 +39,7 @@ import org.projectforge.business.address.AddressStatus
 import org.projectforge.business.address.AddressUserMatcher
 import org.projectforge.business.address.ContactStatus
 import org.projectforge.business.configuration.ConfigurationService
+import org.projectforge.business.office.TemplateVariables
 import org.projectforge.business.user.UserDao
 import org.projectforge.common.StringHelper
 import org.projectforge.common.scheduling.SchedulerJobArea
@@ -223,7 +223,7 @@ class BirthdayButlerService {
     ): ByteArrayOutputStream? {
         try {
             if (birthdayList.isNotEmpty()) {
-                val variables = Variables()
+                val variables = TemplateVariables(VARIABLE_ALIASES)
                 variables.put("table", "") // Marker for finding table (should be removed).
                 variables.put("year", getYear(month))
                 variables.put("month", translateMonth(month, locale = locale))
@@ -324,7 +324,7 @@ class BirthdayButlerService {
             val sourceRow = posTbl!!.getRow(1)
             val ctrow = CTRow.Factory.parse(sourceRow.ctRow.newInputStream())
             val newRow = XWPFTableRow(ctrow, posTbl)
-            val variables = Variables()
+            val variables = TemplateVariables(VARIABLE_ALIASES)
             variables.put("day", "${format(user.birthday.dayOfMonth)}.${format(user.birthday.monthValue)}.")
             variables.put("name", user.name)
             for (cell in newRow.tableCells) {
@@ -345,6 +345,14 @@ class BirthdayButlerService {
         private const val CRON = "0 0 8 L-2 * ?"
 
         private const val NO_ENTRY = "birthdayButler.month.response.noEntry"
+
+        /** German names of the placeholders of the template, next to the English ones. */
+        private val VARIABLE_ALIASES = mapOf(
+            "year" to listOf("Jahr"),
+            "month" to listOf("Monat"),
+            "day" to listOf("Tag"),
+            "name" to listOf("Name"),
+        )
 
         val SCHEDULER_JOB = SchedulerJobDefinition(
             "birthdayButler.monthly", SchedulerJobArea.BUSINESS, BirthdayButlerService::class.java,

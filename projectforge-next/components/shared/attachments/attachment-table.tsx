@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 import { useTranslations } from "next-intl";
-import type { ColumnDef, Table } from "@tanstack/react-table";
+import type { ColumnDef, Table } from "@/components/data-table/table-types";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete01Icon, Edit02Icon } from "@hugeicons/core-free-icons";
 import { DataTable, DataTableColumnHeader } from "@/components/data-table";
@@ -17,6 +17,7 @@ import {
   type Attachment,
 } from "@/lib/rs/attachments";
 import { AttachmentEncryptedBadge } from "./attachment-encrypted-badge";
+import { AttachmentNewBadge } from "./attachment-new-badge";
 import { AttachmentViewButton } from "./attachment-view-button";
 import { useAttachmentService } from "./attachment-service";
 import { inactiveRefClass } from "@/lib/page-def/reference";
@@ -106,7 +107,7 @@ export function attachmentColumns(
       );
     };
   const byTimestamp =
-    (key: "created" | "lastUpdate"): Column["sortingFn"] =>
+    (key: "created" | "lastUpdate"): Column["sortFn"] =>
     (a, b) =>
       (a.original[key] ?? "").localeCompare(b.original[key] ?? "");
   const user = (
@@ -160,7 +161,7 @@ export function attachmentColumns(
       header: header(t("created")),
       size: 150,
       enableColumnFilter: false,
-      sortingFn: byTimestamp("created"),
+      sortFn: byTimestamp("created"),
       meta: { label: t("created") },
       cell: ({ row }) => row.original.createdFormatted ?? "",
     },
@@ -171,7 +172,7 @@ export function attachmentColumns(
       header: header(t("modified")),
       size: 130,
       enableColumnFilter: false,
-      sortingFn: byTimestamp("lastUpdate"),
+      sortFn: byTimestamp("lastUpdate"),
       meta: { label: t("modified") },
       cell: ({ row }) => (
         <span title={row.original.lastUpdateFormatted ?? undefined}>
@@ -270,6 +271,7 @@ function NameCell({
         {attachment.encrypted && (
           <AttachmentEncryptedBadge attachment={attachment} />
         )}
+        {attachment.isNew && <AttachmentNewBadge />}
       </div>
       {attachment.description && (
         <p className="text-[11px] text-muted-foreground">

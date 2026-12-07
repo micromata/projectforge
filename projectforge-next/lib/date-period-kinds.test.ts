@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FormatContext } from "./format";
 import { periodKindOf, type PeriodKind } from "./date-period";
-import { boundsOfPeriod } from "./date-period-bounds";
+import { boundsOfPeriod, currentAnchorOf } from "./date-period-bounds";
 import { plusDays } from "./date-period-math";
 
 const berlin: FormatContext = { locale: "de-DE", timeZone: "Europe/Berlin" };
@@ -9,7 +9,11 @@ const of = (id: string) => periodKindOf(id) as PeriodKind;
 const calWeek = of("week");
 const month = of("month");
 const quarter = of("quarter");
+const fiscalYear = of("fiscalYear");
+const november: FormatContext = { ...berlin, fiscalYearStartMonth: 11 };
 const yearToDate = of("yearToDate");
+const calendarYearToDate = of("calendarYearToDate");
+const fiscalYearToDate = of("fiscalYearToDate");
 const week = of("termWeek");
 const termMonth = of("termMonth");
 const threeMonths = of("termThreeMonths");
@@ -208,11 +212,106 @@ describe("the year to date", () => {
     expect(yearToDate.currentAnchor?.(berlin)).toBe("2026-01-01");
   });
 
+  it("starts in the fiscal year with both boxes still empty, where one is configured", () => {
+    today("2026-08-22T10:00:00.000Z");
+    expect(yearToDate.currentAnchor?.(november)).toBe("2025-11-01");
+    today("2026-11-02T10:00:00.000Z");
+    expect(yearToDate.currentAnchor?.(november)).toBe("2026-11-01");
+  });
+
   it("is the one kind whose end moves with the calendar", () => {
     expect(yearToDate.dependsOnToday).toBe(true);
     for (const kind of [month, ...terms]) {
       expect(kind.dependsOnToday, kind.id).toBeUndefined();
     }
+  });
+});
+
+describe("the fiscal year", () => {
+  it("spans the fiscal year a date lies in", () => {
+    expect(boundsOfPeriod(fiscalYear, "2026-10-31", november)).toEqual({
+      from: "2025-11-01",
+      to: "2026-10-31",
+    });
+    expect(boundsOfPeriod(fiscalYear, "2026-11-01", november)).toEqual({
+      from: "2026-11-01",
+      to: "2027-10-31",
+    });
+    expect(boundsOfPeriod(fiscalYear, "2026-01-01", november)).toEqual({
+      from: "2025-11-01",
+      to: "2026-10-31",
+    });
+  });
+
+  it("pages a whole fiscal year at a time", () => {
+    expect(fiscalYear.shift("2026-03-15", -1, november)).toBe("2024-11-01");
+    expect(fiscalYear.shift("2026-03-15", 2, november)).toBe("2027-11-01");
+  });
+
+  it("is the calendar year where no other start month is configured", () => {
+    expect(boundsOfPeriod(fiscalYear, "2026-08-17", berlin)).toEqual({
+      from: "2026-01-01",
+      to: "2026-12-31",
+    });
+    // Out of range is treated as unset.
+    expect(
+      fiscalYear.beginOf("2026-08-17", { ...berlin, fiscalYearStartMonth: 13 })
+    ).toBe("2026-01-01");
+  });
+});
+
+/** The calendar and the fiscal year up to today: like the year to date, but snapped to the start of the year. */
+describe("the calendar and the fiscal year to date", () => {
+  it("begins on the 1st of January resp. the start of the fiscal year and ends today", () => {
+    today("2026-08-22T10:00:00.000Z");
+    expect(boundsOfPeriod(calendarYearToDate, "2026-05-17", november)).toEqual({
+      from: "2026-01-01",
+      to: "2026-08-22",
+    });
+    expect(boundsOfPeriod(fiscalYearToDate, "2026-05-17", november)).toEqual({
+      from: "2025-11-01",
+      to: "2026-08-22",
+    });
+  });
+
+  it("starts from the current year with both boxes still empty", () => {
+    today("2026-08-22T10:00:00.000Z");
+    expect(currentAnchorOf(calendarYearToDate, november)).toBe("2026-01-01");
+    expect(currentAnchorOf(fiscalYearToDate, november)).toBe("2025-11-01");
+    today("2026-11-05T10:00:00.000Z");
+    expect(currentAnchorOf(fiscalYearToDate, november)).toBe("2026-11-01");
+    expect(boundsOfPeriod(fiscalYearToDate, "2026-11-01", november)).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-05",
+    });
+  });
+
+  it("compares against the same window a year back", () => {
+    today("2026-08-22T10:00:00.000Z");
+    const previousFiscal = fiscalYearToDate.shift("2025-11-01", -1, november);
+    expect(boundsOfPeriod(fiscalYearToDate, previousFiscal, november)).toEqual({
+      from: "2024-11-01",
+      to: "2025-08-22",
+    });
+    const previousCalendar = calendarYearToDate.shift(
+      "2026-01-01",
+      -1,
+      november
+    );
+    expect(
+      boundsOfPeriod(calendarYearToDate, previousCalendar, november)
+    ).toEqual({ from: "2025-01-01", to: "2025-08-22" });
+  });
+
+  it("ends on the 28th of February in a year without the 29th", () => {
+    today("2028-02-29T10:00:00.000Z");
+    expect(calendarYearToDate.endOf("2027-01-01", november)).toBe("2027-02-28");
+    expect(fiscalYearToDate.endOf("2026-11-01", november)).toBe("2027-02-28");
+  });
+
+  it("moves with the calendar, so it is stored rather than read off two dates", () => {
+    expect(calendarYearToDate.dependsOnToday).toBe(true);
+    expect(fiscalYearToDate.dependsOnToday).toBe(true);
   });
 });
 

@@ -34,6 +34,10 @@ class ConfigurationParamCategoryTest {
             Assertions.assertNotNull(param.category, "$param")
         }
         Assertions.assertEquals(ConfigurationCategory.TIMESHEET, ConfigurationParam.TIMESHEET_VACATION_AUTO_BOOKING_DAYS.category)
+        Assertions.assertEquals(ConfigurationCategory.FINANCE, ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH.category)
+        Assertions.assertEquals(ConfigurationEditors.FINANCE, ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH.editors)
+        // Default January: the fiscal year is the calendar year.
+        Assertions.assertEquals(1L, ConfigurationParam.FIBU_FISCAL_YEAR_START_MONTH.defaultLongValue)
     }
 
     @Test

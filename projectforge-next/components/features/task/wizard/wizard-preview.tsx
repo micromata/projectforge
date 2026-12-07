@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
 import { SectionCard } from "@/components/shared/section-card";

@@ -73,6 +73,13 @@ class CachedIdList(
      */
     @Volatile
     var statistics: Any? = null
+
+    /**
+     * Further results computed from this id list once and reused while it is valid, by key — the time sheet
+     * statistics view ([org.projectforge.rest.TimesheetEntityRest.dashboard]). Invalidated with the id list, as
+     * [statistics] is.
+     */
+    val extras: ConcurrentHashMap<String, Any> = ConcurrentHashMap()
 }
 
 /**

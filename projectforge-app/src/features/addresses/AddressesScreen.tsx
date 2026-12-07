@@ -39,7 +39,7 @@ import { errorText, t } from '../../core/i18n/translations';
 import { useColors } from '../../core/ui/colors';
 import { ErrorView } from '../../core/ui/ErrorView';
 import { KeyboardAvoidingFill } from '../../core/ui/KeyboardAvoidingFill';
-import { HeaderAction, ScreenHeader } from '../../core/ui/ScreenHeader';
+import { HeaderAction, HeaderButton, ScreenHeader } from '../../core/ui/ScreenHeader';
 import { AddressBook, AppAddress, itemOffsets, listItems, ListItem, matches, sectionIndex, sectionLetter, sortKey, subtitle } from './address';
 import { AddressAvatar } from './AddressAvatar';
 import { addresses, useAddresses } from './addressesStore';
@@ -59,9 +59,18 @@ async function refreshAddresses() {
 /**
  * The address book like the one of Apple: sections by the first letter with an index at the side, a search field,
  * and the address with its numbers and mail addresses on tap ([onShow]). Editing is done in the web pages
- * ([onCreate]). Port of the Flutter app's AddressesScreen.
+ * ([onCreate]). The header leads to the own business cards ([onShowCards]). Port of the Flutter app's AddressesScreen.
  */
-export function AddressesScreen({ onShow, onCreate }: { onShow: (id: number) => void; onCreate: () => void }) {
+export function AddressesScreen({
+  onShow,
+  onCreate,
+  onShowCards,
+}: {
+  onShow: (id: number) => void;
+  onCreate: () => void;
+  /** The own business cards (the call to action of the header). */
+  onShowCards: () => void;
+}) {
   const colors = useColors();
   const state = useAddresses();
   let body;
@@ -72,6 +81,7 @@ export function AddressesScreen({ onShow, onCreate }: { onShow: (id: number) => 
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t('menu.addressList')}>
+        <HeaderButton icon="id-card-outline" label={t('menu.myBusinessCards')} onPress={onShowCards} />
         <HeaderAction icon="refresh" label={t('refresh')} onPress={() => void refreshAddresses()} />
       </ScreenHeader>
       {body}

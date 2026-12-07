@@ -2,6 +2,8 @@
 
 import { Suspense } from "react";
 import { useTranslations } from "next-intl";
+import { PageHelpLink } from "@/components/shared/page-help-link";
+import { PageTips } from "@/components/shared/page-tips";
 import { PageShell } from "@/components/shared/page-shell";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { TaskWizard } from "@/components/features/task/wizard/task-wizard";
@@ -25,6 +27,8 @@ export default function TaskWizardPage() {
     <PageShell>
       <div className="flex items-center gap-3 border-b bg-background px-4 py-3">
         <h1 className="text-lg font-bold tracking-tight">{title}</h1>
+        <PageHelpLink />
+        <PageTips context="page" />
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-4">
         {/* The wizard reads `?highlightId=`, and `useSearchParams` needs this boundary under

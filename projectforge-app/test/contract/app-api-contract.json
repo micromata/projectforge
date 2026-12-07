@@ -131,6 +131,39 @@
       ]
     },
     {
+      "name": "Availability",
+      "endpoints": [
+        {
+          "call": "GET /rs/vacationExport/users",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "GET /rs/vacationExport/userView",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "GET /rs/vacationExport/groups",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "GET /rs/vacationExport/initial",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "POST /rs/vacationExport/favorites/create",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "POST /rs/vacationExport/favorites/delete",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        },
+        {
+          "call": "POST /rs/vacationExport/favorites/select",
+          "controller": "org.projectforge.rest.VacationExportRest"
+        }
+      ]
+    },
+    {
       "name": "Time sheets",
       "endpoints": [
         {

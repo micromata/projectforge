@@ -26,7 +26,6 @@ dependencies {
     api(libs.jakarta.annotation.api)
     api(libs.jakarta.persistence.api)
     api(libs.jakarta.servlet.api)
-    api(libs.joda.time.joda.time)
     api(libs.org.apache.commons.collections4)
     api(libs.org.eclipse.angus.jakarta.mail)
     api(libs.org.hibernate.orm.core)
@@ -89,6 +88,7 @@ dependencies {
     api(libs.org.apache.commons.text)
     api(libs.org.apache.poi)
     api(libs.org.apache.poi.ooxml)
+    api(libs.org.apache.poi.ooxml.full) // Otherwise version 5.2.3 of xdocreport, next to poi-ooxml-lite of our poi version.
     api(libs.org.apache.xmlgraphics.fop)
     api(libs.org.apache.xmlgraphics.commons)
     api(libs.org.apache.xmlgraphics.batik.codec)
@@ -100,7 +100,6 @@ dependencies {
     api(libs.com.fasterxml.jackson.core.databind)
     api(libs.com.fasterxml.jackson.datatype.hibernate7)
     api(libs.com.fasterxml.jackson.datatype.jsr310)
-    api(libs.se.sawano.java.alphanumeric.comparator)
     api(libs.com.webauthn4j.core)
     api(libs.org.mustangproject.library)
     // Brings com.lowagie:itext:2.1.7, which also serves TimesheetListPdfExport. Don't replace it by OpenPDF:
@@ -122,7 +121,6 @@ dependencies {
     testFixturesImplementation(libs.org.springframework.spring.test)
     testFixturesImplementation(libs.org.mockito.core)
     testFixturesImplementation(libs.org.mockito.kotlin)
-    testFixturesImplementation(libs.com.googlecode.gson)
 
     testImplementation(project(":projectforge-commons-test"))
     testImplementation(libs.org.springframework.spring.test)

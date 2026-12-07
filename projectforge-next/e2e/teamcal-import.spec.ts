@@ -166,9 +166,17 @@ test.describe("team calendar ics import", { tag: "@lane-calendar" }, () => {
       await goto(page, `/teamCalImport?teamCalId=${calendar.id}`);
 
       // Again with the first subject changed: matched by uid, so MODIFIED rather than NEW.
+      // Only once the cleared page is back to the drop area: a file set while the preview is still being
+      // replaced reached the backend empty (HTTP 400, file.upload.error.empty), and the wait for an ok
+      // upload below then ran into the test timeout.
+      const cleared = page.waitForResponse(
+        (r) => r.url().includes("/rs/teamCalImport/cancel") && r.ok()
+      );
       await page
         .getByRole("button", { name: format.t("common.import.clearStorage") })
         .click();
+      await cleared;
+      await expect(page.getByText(events[0].subject)).toHaveCount(0);
       const changed = { ...events[0], subject: `${events[0].subject} changed` };
       const reuploaded = page.waitForResponse(
         (r) => r.url().includes("/rs/teamCalImport/upload") && r.ok()

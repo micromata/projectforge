@@ -1,4 +1,4 @@
-import type { AccessorFnColumnDef } from "@tanstack/react-table";
+import type { AccessorFnColumnDef } from "@/components/data-table/table-types";
 import type { FilterKind } from "@/components/data-table/column-filter-types";
 import { getByPath, type DataObject } from "@/lib/dynamic/path";
 import type { AgGridColumnDef, AgGridNode } from "./ag-grid-types";

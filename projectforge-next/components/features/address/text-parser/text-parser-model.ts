@@ -8,6 +8,7 @@
  */
 
 import type { ParsedAddressField } from "@/lib/rs/address";
+import { socialProfilesToText } from "../social-profiles";
 
 export type AddressBlock = "business" | "postal" | "private";
 
@@ -87,8 +88,20 @@ function normalized(value: unknown): string {
   return value == null ? "" : String(value).trim();
 }
 
+/**
+ * The value of a form field as the offers name it: the social profiles, a list in the form, as their text
+ * (`linkedin: jane-doe` per line), the form the backend offers them in.
+ */
+export function formValueOf(values: FormValues, field: string): string {
+  const value = values[field];
+  if (field === "socialProfiles") {
+    return socialProfilesToText(Array.isArray(value) ? value : null);
+  }
+  return normalized(value);
+}
+
 function hasValue(values: FormValues, field: string): boolean {
-  return normalized(values[field]) !== "";
+  return formValueOf(values, field) !== "";
 }
 
 /**
@@ -102,7 +115,7 @@ export function changedFields(
   return Object.fromEntries(
     Object.entries(offered).filter(([field, offer]) => {
       const value = normalized(offer.value);
-      return value !== "" && value !== normalized(values[field]);
+      return value !== "" && value !== formValueOf(values, field);
     })
   );
 }
@@ -118,7 +131,7 @@ export function fieldsFromComparison(
   const result: OfferedFields = {};
   for (const [field, pair] of Object.entries(comparison)) {
     const vcf = normalized(pair.vcf);
-    const current = normalized(values[field]);
+    const current = formValueOf(values, field);
     // The language is compared by its name (the form holds the locale, `de_DE`), so against the stored one.
     const unchanged =
       vcf === current ||
@@ -195,7 +208,7 @@ export function currentValueOf(
   blockMappings: Partial<Record<AddressBlock, AddressBlock>>
 ): string {
   if (field === "communicationLanguage") return normalized(offer.currentValue);
-  return normalized(values[targetOf(field, fieldMappings, blockMappings)]);
+  return formValueOf(values, targetOf(field, fieldMappings, blockMappings));
 }
 
 /**

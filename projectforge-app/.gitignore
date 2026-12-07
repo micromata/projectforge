@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+credentials.json
+
+# Firebase config of the Android app (ANDROID-SETUP.md)
+google-services.json

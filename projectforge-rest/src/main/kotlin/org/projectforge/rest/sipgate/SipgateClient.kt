@@ -23,31 +23,21 @@
 
 package org.projectforge.rest.sipgate
 
-import io.netty.channel.ChannelOption
-import io.netty.handler.timeout.ReadTimeoutHandler
-import io.netty.handler.timeout.WriteTimeoutHandler
 import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.annotation.PostConstruct
 import org.apache.commons.codec.binary.Base64
 import org.projectforge.business.sipgate.SipgateConfiguration
+import org.projectforge.framework.integration.IntegrationConfig
+import org.projectforge.framework.integration.PooledHttpClients
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.http.client.reactive.ReactorClientHttpConnector
-import org.springframework.http.codec.ClientCodecConfigurer
+import org.springframework.http.client.ClientHttpRequestInterceptor
 import org.springframework.stereotype.Service
-import org.springframework.web.reactive.function.client.ExchangeFilterFunction
-import org.springframework.web.reactive.function.client.ExchangeStrategies
-import org.springframework.web.reactive.function.client.WebClient
-import reactor.core.publisher.Mono
-import reactor.netty.http.client.HttpClient
+import org.springframework.web.client.RestClient
 import java.nio.charset.StandardCharsets
-import java.time.Duration
 import java.time.ZonedDateTime
-import java.util.*
-import java.util.concurrent.TimeUnit
-import jakarta.annotation.PostConstruct
-
 
 private val log = KotlinLogging.logger {}
 
@@ -60,47 +50,25 @@ class SipgateClient {
   @Autowired
   internal lateinit var sipgateConfiguration: SipgateConfiguration
 
+  /**
+   * Only a dependency: the pooled client is created in [postConstruct] and reads the timeouts of the initialized
+   * IntegrationConfig (otherwise the built-in defaults, ignoring projectforge.integration.clients.sipgate.*).
+   */
+  @Autowired
+  private lateinit var integrationConfig: IntegrationConfig
+
   private var debugConsoleOutForTesting = false
 
-  private val timeoutMillis = 30000
-  private val timeoutMillisLong = 30000L
-
-  private var httpClient: HttpClient = HttpClient.create()
-    .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, timeoutMillis)
-    .responseTimeout(Duration.ofMillis(timeoutMillisLong))
-    .doOnConnected { conn ->
-      conn.addHandlerLast(ReadTimeoutHandler(timeoutMillisLong, TimeUnit.MILLISECONDS))
-        .addHandlerLast(WriteTimeoutHandler(timeoutMillisLong, TimeUnit.MILLISECONDS))
-    }
-
-  internal lateinit var webClient: WebClient
+  internal lateinit var restClient: RestClient
 
   class HttpException(val httpStatus: Any, message: String) : RuntimeException(message)
 
   @PostConstruct
   internal fun postConstruct() {
-    val baseUri = sipgateConfiguration.baseUri
-    val token = sipgateConfiguration.token
-    val tokenId = sipgateConfiguration.tokenId
-    val base64 = base64Credentials(tokenId = tokenId, token = token)
-
-    val size = 16 * 1024 * 1024 // 16MB
-    val strategies = ExchangeStrategies.builder()
-      .codecs { codecs: ClientCodecConfigurer ->
-        codecs.defaultCodecs().maxInMemorySize(size)
-      }
-      .build()
-
-    webClient = WebClient.builder()
-      .exchangeStrategies(strategies)
-      .filters { exchangeFilterFunctions ->
-        exchangeFilterFunctions.add(logRequest())
-        exchangeFilterFunctions.add(logResponse())
-      }
-      .baseUrl(baseUri)
-      .clientConnector(ReactorClientHttpConnector(httpClient))
-      .defaultHeader("Authorization", "Basic $base64")
-      .defaultUriVariables(Collections.singletonMap("url", "baseUri"))
+    val base64 = base64Credentials(tokenId = sipgateConfiguration.tokenId, token = sipgateConfiguration.token)
+    // Pooled client with the timeouts of IntegrationConfig; no redirects: they would send the credentials elsewhere.
+    restClient = createBuilder(sipgateConfiguration.baseUri, base64)
+      .requestFactory(PooledHttpClients.requestFactory(IntegrationConfig.SIPGATE, disableRedirects = true))
       .build()
   }
 
@@ -108,74 +76,57 @@ class SipgateClient {
    * @throws HttpException
    */
   internal fun <T : Any> execute(
-    headersSpec: WebClient.RequestHeadersSpec<*>,
+    headersSpec: RestClient.RequestHeadersSpec<*>,
     expectedReturnClass: Class<T>,
     successStatus: HttpStatus = HttpStatus.OK
   ): T? {
-    val mono = headersSpec
+    return headersSpec
       .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
       .accept(MediaType.APPLICATION_JSON)
       .acceptCharset(StandardCharsets.UTF_8)
       .ifNoneMatch("*")
       .ifModifiedSince(ZonedDateTime.now())
-      //.retrieve()
-      //.bodyToMono(String::class.java)
-      //.block()
-      .exchangeToMono { response ->
-        if (response.statusCode() == successStatus) {
+      .exchange { request, response ->
+        val status = response.statusCode
+        if (status.value() == successStatus.value()) {
           if (debugConsoleOutForTesting) {
             println("Success")
           }
-          return@exchangeToMono response.bodyToMono(expectedReturnClass)
-        } else {
-          // The caller logs (or swallows) the HttpException, so a warning is enough here.
-          log.warn { "Sipgate answered ${response.statusCode()} instead of $successStatus: ${response.request().method} ${response.request().uri.path}" }
-          if (debugConsoleOutForTesting) {
-            println("Error: ${response.statusCode()}")
-          }
-          throw HttpException(response.statusCode(), "Error response: ${response.statusCode()}")
+          return@exchange response.bodyTo(expectedReturnClass)
         }
-      }
-      .block()
-    return mono
-  }
-
-  private fun logRequest(): ExchangeFilterFunction {
-    return ExchangeFilterFunction.ofRequestProcessor { clientRequest ->
-      if (log.isDebugEnabled() || debugConsoleOutForTesting) {
-        val sb = StringBuilder("Request: \n")
-        // append clientRequest method and url
-        clientRequest
-          .headers()
-          .forEach { name: String?, values: List<String?> ->
-            sb.append("header '$name': ${values.joinToString()}")
-          }
-        log.debug { sb.toString() }
+        // The caller logs (or swallows) the HttpException, so a warning is enough here.
+        log.warn { "Sipgate answered $status instead of $successStatus: ${request.method} ${request.uri.path}" }
         if (debugConsoleOutForTesting) {
-          println(sb.toString())
+          println("Error: $status")
         }
+        // The body of an error answer holds Sipgate's reason (e.g. which field is invalid): keep it for the log.
+        val body = response.body.readNBytes(MAX_ERROR_BODY_BYTES).toString(StandardCharsets.UTF_8)
+        val reason = if (body.isBlank()) "" else ": ${body.take(500)}"
+        throw HttpException(status, "Error response: $status$reason")
       }
-      return@ofRequestProcessor Mono.just(clientRequest)
-    }
-  }
-
-  private fun logResponse(): ExchangeFilterFunction {
-    return ExchangeFilterFunction.ofResponseProcessor { clientRequest ->
-      if (log.isDebugEnabled() || debugConsoleOutForTesting) {
-        val sb = StringBuilder("Response: \n")
-        // append clientRequest method and url
-        log.debug { sb.toString() }
-        if (debugConsoleOutForTesting) {
-          println(sb.toString())
-        }
-      }
-      return@ofResponseProcessor Mono.just(clientRequest)
-    }
   }
 
   companion object {
+    private const val MAX_ERROR_BODY_BYTES = 4096
+
     internal fun base64Credentials(tokenId: String, token: String): String {
       return Base64.encodeBase64String("$tokenId:$token".toByteArray(Charsets.UTF_8))
+    }
+
+    /**
+     * Without the request factory, so tests can bind a mock server.
+     */
+    internal fun createBuilder(baseUri: String, base64Credentials: String): RestClient.Builder {
+      return RestClient.builder()
+        .baseUrl(baseUri)
+        .defaultHeader(HttpHeaders.AUTHORIZATION, "Basic $base64Credentials")
+        .requestInterceptor(logRequest)
+    }
+
+    /** Method and url only: the headers hold the credentials. */
+    private val logRequest = ClientHttpRequestInterceptor { request, body, execution ->
+      log.debug { "Request: ${request.method} ${request.uri}" }
+      execution.execute(request, body)
     }
   }
 }

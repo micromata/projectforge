@@ -63,6 +63,8 @@ class Address(
     var postalState: String? = null,
     var email: String? = null,
     var website: String? = null,
+    /** The social media profiles, stored as json in [AddressDO.socialProfiles]. */
+    var socialProfiles: MutableList<SocialProfile>? = null,
     var communicationLanguage: Locale? = null,
     var privatePhone: String? = null,
     var privateMobilePhone: String? = null,
@@ -77,6 +79,8 @@ class Address(
     var fingerprint: String? = null,
     var comment: String? = null,
     var birthday: LocalDate? = null,
+    /** If true, the year of [birthday] is unknown and only a placeholder. */
+    var birthdayYearUnknown: Boolean = false,
     var imageData: ByteArray? = null,
     var imageDataPreview: ByteArray? = null,
     /**
@@ -149,6 +153,7 @@ class Address(
                 addressbookList!!.add(addressbook)
             }
         }
+        socialProfiles = src.readSocialProfiles().toMutableList()
         fullLastName = src.fullLastName
         firstName = src.firstName
         organization = src.organization
@@ -156,6 +161,8 @@ class Address(
 
     override fun copyTo(dest: AddressDO) {
         super.copyTo(dest)
+        // Null: not posted (e.g. by a client before the profiles), which keeps the stored ones; empty: none.
+        socialProfiles?.let { dest.writeSocialProfiles(it) }
         if (!addressbookList.isNullOrEmpty()) {
             addressbookList?.forEach { srcAddressbook ->
                 val addressbook = AddressbookDO()

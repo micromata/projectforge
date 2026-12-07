@@ -1,6 +1,606 @@
 {
   "releases": [
     {
+      "id": "9-2-21",
+      "version": "9.2.21",
+      "date": "2026-12-07",
+      "title": "ProjectForge 9.2.21 released",
+      "tag": "9.2.21-RELEASE",
+      "published": false,
+      "summary": [
+        "**First steps** on a fresh installation",
+        "**Tips** on every page",
+        "**Calendar** in a new look",
+        "**Security updates** of Tomcat, Spring, Jackson and the PostgreSQL driver",
+        "Configuration values no longer logged"
+      ],
+      "overview": [
+        "**First steps:** on a fresh installation, administrators find the first steps on the start page (accounts of the team, a project by the access wizard, the quick start); a help icon beside the title of a page opens its chapter of the user guide.",
+        "**Tips:** a bulb beside the title of a page opens its tips on features that can't be seen at first glance, as cards to page through, with links to the general functions of lists and forms; the user guide has them all in the chapter \"Tips and tricks\".",
+        "**Calendar:** on FullCalendar 7, in the app's style, with the view switch and the navigation as buttons of the app.",
+        "**Security updates:** Tomcat 11.0.29, Spring Security 7.1.3, Spring Boot 4.1.3 with Spring Framework 7.0.11 and Netty 4.2.20, Jackson 2.21.9, PostgreSQL JDBC driver 42.7.15 and DOMPurify 3.5.1 in the web frontend, plus patch releases of further libraries.",
+        "**Fixes:** configuration parameters are logged without their value; the time zone selection no longer offers the ambiguous three-letter aliases; the data transfer list shows all areas after a server start; corrected texts of the access management."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "title": "First steps",
+              "items": [
+                "On a fresh installation, administrators find the first steps on the start page: accounts of the team, a project by the access wizard, the quick start.",
+                "A help icon beside the title of a page opens its chapter of the user guide; so does the help entry of the user menu."
+              ]
+            },
+            {
+              "title": "Tips",
+              "items": [
+                "A bulb beside the title of a page opens the tips of that page on features that can't be seen at first glance (shortcuts, input tricks, …) as cards to page through; a dot marks new ones. Links below the cards lead to the general functions of every list or form (column panel, copying a table, entering dates, …) and to the global ones (menu, cost search); the tooltip of the bulb counts them. The user guide has them all in the chapter \"Tips and tricks\"."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "Calendar: on FullCalendar 7, with a new look in the app's style; the view switch and the navigation are buttons of the app."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Access management: the English tooltips of the filters \"ancestors\" and \"descendants\" were swapped; the hint of the wizards names finishing the wizard instead of a \"create button\", the access wizard the group PF_ProjectManager instead of PF_MANAGER.",
+            "Configuration parameters are logged without their value on saving (it may contain secrets or personal data, e.g. the e-mails of the Lanes & Planes settings).",
+            "Data transfer: the list showed only the first area when opened for the first time after a server start (on HSQLDB).",
+            "Time zone selection (setup, my account, users): the deprecated three-letter aliases (e.g. EST, PST, AET) are no longer offered; they are ambiguous and filled the log with warnings. A time zone already stored this way keeps working.",
+            "Security updates of the libraries Tomcat (11.0.29), Spring Security (7.1.3), Spring Boot (4.1.3) with Spring Framework 7.0.11 and Netty 4.2.20, Jackson (2.21.9), PostgreSQL JDBC driver (42.7.15) and log4j-api (2.25.6), plus patch releases of Hibernate, Hibernate Search, HttpClient, Bouncy Castle, commons-lang3 and joda-time."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-20",
+      "version": "9.2.20",
+      "date": "2026-12-05",
+      "title": "ProjectForge 9.2.20 released",
+      "tag": "9.2.20-RELEASE",
+      "downloadLink": true,
+      "sha256": "9dc927cd07a48f8a689f67d4c2e73bdda55aab0dca9fa83ee65e8840a177bd1b",
+      "summary": [
+        "**Lanes & Planes**: rules for the employees sent, names and creditor accounts kept",
+        "**List filters**: calendar year and year to date with a fiscal year",
+        "**Help** in the user menu",
+        "Outgoing invoice list: planned invoices summed as net"
+      ],
+      "overview": [
+        "**Lanes & Planes:** middle names, abbreviations and reference cost centers are kept as maintained in Lanes & Planes. New settings send only employees with a staff number or a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.",
+        "**List filters:** with a fiscal year other than the calendar year, the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".",
+        "**Help:** the user menu links to the user guide.",
+        "**Outgoing invoice list:** the summary row shows the planned invoices as a net sum."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "List filters with a fiscal year other than the calendar year: the periods \"Calendar year\", \"Calendar year to date\" and \"Fiscal year to date\".",
+            "The user menu links to the user guide (Help)."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "Lanes & Planes: middle names, abbreviations and reference cost centers are no longer sent, so the values maintained in Lanes & Planes are kept. New settings: send only employees with a staff number or with a Kost1, and new ones only with a creditor account. The user guide describes what to do for new and leaving employees.",
+            "Outgoing invoice list: the summary row shows the planned invoices as a net sum (before: gross)."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Properties editor: the parameters of the Android pushes (`projectforge.push.fcm.*`), of the push content, the chat, the daily order digest and the photo url of business cards are offered; set by hand they were shown as no longer used."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-19",
+      "version": "9.2.19",
+      "date": "2026-12-04",
+      "title": "ProjectForge 9.2.19 released",
+      "tag": "9.2.19-RELEASE",
+      "published": false,
+      "summary": [
+        "**API keys** for scripts and applications",
+        "**Statistics** of time sheets and orders",
+        "**Fiscal year** with its own start month",
+        "**CVE-Pilot**: server script, kernel CVEs, status per library",
+        "**Mobile app 1.3.0**: availability tab, back button",
+        "Outdated pages after an update can no longer save"
+      ],
+      "overview": [
+        "**API keys:** in \"My account\" for scripts and other applications using the new API (/api/v1), with expiry date, selected permissions and optional IP addresses; never more rights than the user, created with a second factor. Administrators see and revoke the keys of all users.",
+        "**Time sheet statistics:** the time sheet list has a view \"Statistics\" for its filter, with hours per person, over time and per sub-element, and for a structure element its budget with a burn-up; the structure tree opens it with an icon.",
+        "**Order statistics:** the edit page of an order has a tab \"Statistics\" with order value, invoiced and open, performance status, booked hours against the ordered person days, and charts of burn-up, invoicing and hours per position.",
+        "**Fiscal year:** a configurable start month; forecast, contribution margin and reporting start with the current fiscal year, the list filters have the period \"Fiscal year\". Default January, nothing changes.",
+        "**CVE-Pilot:** a script delivered by the server uploads the packages of Debian and Ubuntu servers and their containers from cron; the kernel CVEs of Debian and Ubuntu are matched; the status of all open findings of a library is set at once; API keys may read the results, also as a pipeline gate.",
+        "**Chart dashboards:** in \"Arrange\" a chart is placed freely on the grid and resized at its edges.",
+        "**Mobile app 1.3.0:** a new tab \"Availability\" shows the absences of chosen persons and groups over the next weeks; back and forward buttons in the pages and the chat; business cards in the address book, with social media profiles; failed pages are retried automatically.",
+        "**Invoice template:** prints order number, cost center and contact person of the buyer and the actual VAT rate; the guides describe your own template, with samples for download.",
+        "**Fixes:** a page opened before an update asks for a reload instead of saving without the new fields; umlauts in chat notifications of the app are shown correctly; passkeys are set up in the browser of the device."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "{app} Address book: the social media profiles of an address (LinkedIn …) open with a tap and are found by the search; business cards show their profiles.",
+            "{app} New tab \"Availability\": the vacations and availability entries of chosen persons and groups over the next 4, 8 or 12 weeks, as a bar per person with the absences as text. The persons and groups chosen last are kept, a chip adds yourself, and an address of a colleague opens their availability. The favorites of the team vacation calendar can be chosen, created from the current choice and deleted (groups need server 9.2.18); the funnel shows only the persons with entries.",
+            "{app} The pages and the chat have back and forward buttons in the bottom bar (the app has no browser buttons); the bar fits more icons side by side, and on very narrow screens the buttons move into the \"…\" menu.",
+            {
+              "title": "API keys",
+              "items": [
+                "My account: API keys for scripts and other applications using the new API (/api/v1). Each key has an expiry date, selected permissions and optionally the IP addresses or networks it may be used from; it never grants more rights than its user has, and a key of a deactivated user stops working at once. Creating a key requires a second factor, the key is shown only once; a password change leaves the keys valid, the change password page points this out.",
+                "Administration: list of the API keys of all users, each can be revoked. The longest validity is configured by projectforge.apiKeys.maxValidityDays (default 365 days)."
+              ]
+            },
+            "CVE-Pilot: the vulnerabilities of the kernels of Debian and Ubuntu are matched, against the image of the running kernel (linux-image-…) and with the advisories of the kernels that run somewhere in the inventory only (Ubuntu names some hundred per CVE; setting osv.kernels). The first OSV run after the update reads the advisories of Debian and Ubuntu completely once more. The server script lists only the running kernel.",
+            "CVE-Pilot findings tab, view of the libraries: the security team sets the status of all open findings of a library at once, of all its CVEs (e.g. fix planned for the kernel to be updated), and confirms the ones in progress as fixed after the update; a library removed by the update stays listed until then, the image of a kernel is marked; a hint in the view of the findings if one library brings many CVEs. The notification of new findings has a list per library (variable cvrLibraryList).",
+            "CVE-Pilot: script for servers (misc/cve-pilot/cve-pilot-server-sboms.sh) that uploads the packages of a Debian or Ubuntu server and of its running containers from cron, one component per container: Docker (also Compose and Swarm), Podman (also pods, Quadlet and rootless), Kubernetes nodes, LXD, Incus, LXC, Proxmox and systemd-nspawn. With syft as CycloneDX SBOMs, otherwise the package lists of the distribution plus the jars and Python packages; a warning if the running kernel is older than the installed one. ProjectForge delivers the script itself (/rsPublic/scripts/cve-pilot-server-sboms.sh), the tab API key of a system or an area shows its download, configuration and cron line. With the key of an area one configuration fits all servers: each one is a system named by its host name, created on its first upload (a zip uploaded to an area with the parameter system is the zip of that one system). A server may also be an instance of a system (PF_INSTANCE_ID, the id is shown in the dialog of the instance): uploaded with the key of its system or area into the own components of the instance (rsApiKey/cveradar/instance/…/libraries), the baseline of the system stays as it is.",
+            {
+              "title": "CVE-Pilot",
+              "items": [
+                "API key: may also read the results if switched on for the key (off by default). A list of libraries is checked against a component without storing anything (dry-run): its findings as new, open, assessed or reopened, and the open findings a patch resolves.",
+                "API key: the stored findings of a component, also in the answer of an upload; failOn (e.g. HIGH,KEV) sets the gate of a pipeline, assessed findings don't count."
+              ]
+            },
+            {
+              "title": "Fiscal year",
+              "items": [
+                "New configuration parameter for the start month of the fiscal year (e.g. November). Default January: the fiscal year is the calendar year, and nothing changes.",
+                "Forecast, forecast export, contribution margin and reporting start with the current fiscal year by default.",
+                "List filters: the period \"Fiscal year\", and \"Year to date\" starts with the fiscal year. The net sum chart of the invoices names a fiscal year as \"FY 2025/26\"."
+              ]
+            },
+            {
+              "title": "Time sheet statistics",
+              "items": [
+                "The time sheet list has a second view \"Statistics\" for its filter: booked hours and person days, hours per person, over time, per sub-element or project, and the matrices person × month and person × sub-element.",
+                "With a structure element in the filter: its budget, a burn-up against it and the day the budget is used up at the rate of the last four weeks.",
+                "A click on a person or a sub-element narrows the filter to it.",
+                "The structure tree and the structure element list have an icon beside the consumption bar that opens the statistics of the structure element."
+              ]
+            },
+            "{app} Version 1.3.0 of the app is available in the App Store.",
+            {
+              "title": "Order statistics",
+              "items": [
+                "The edit page of an order has a tab \"Statistics\": order value, invoiced and open, the performance status against the invoices, the booked hours against the ordered person days and how much of the period of performance has passed.",
+                "Charts: a burn-up of the hours of the positions' structure elements with the plan over the period of performance, the performance status against invoices and payment schedule, the invoicing per month with the forecast, and the hours per position and person.",
+                "The positions with their hours and invoices; their structure element opens its time sheet statistics."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "title": "Invoice template",
+              "items": [
+                "The built-in template prints the order number, cost center and contact person of the buyer, the order reference only if given, and the actual VAT rate instead of a fixed 19%.",
+                "User and admin guide describe how to design and install your own template, with sample templates in German and English for download.",
+                "Variants of a template: only files like \"MyInvoice_en.docx\" next to \"MyInvoice.docx\" are offered, no other files starting with the same name.",
+                "Placeholders of the invoice template also have English names, e.g. netSum next to Zwischensumme (or Nettosumme)."
+              ]
+            },
+            {
+              "title": "CVE-Pilot",
+              "items": [
+                "Tab \"Findings\": the columns \"Found in\" and \"Match\" show those of all libraries of a row, not only of the first one, without duplicates; the first three, the others in the tooltip. The quick search and the location filter take all of them into account."
+              ]
+            },
+            "Chart dashboards (invoices, forecast, contribution margin, liquidity, personal statistics): in \"Arrange\" a chart is placed freely on the grid by its handle, gaps allowed, and resized at its right edge, bottom edge or corner. The tile menu keeps the width and height steps and swaps a tile with its neighbour. Arrangements stored before are kept."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "{app} The own business cards moved from their tab into the address book: the button in its header opens the only card at once, otherwise the list. With one tab fewer, the bottom bar has room for forward on every phone."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "{app} Switching to another server: late answers of the old server no longer end up in the address book of the new one.",
+            "{app} Setting up a passkey: the app cannot register one itself, so the setup page now continues in the browser of the device. Pages of the server can ask the app to show them in the browser, as the \"Open in browser\" menu entry does for every page.",
+            "{app} Refused by the SSO proxy: one browser login is enough for all open tabs, a cancelled login is not opened again by the next request, and the notice of the expired SSO login disappears right after the login.",
+            "{app} Pages that failed or didn't load are tried again automatically when the app or the tab is shown again, and a page still loading after returning to the app is no longer reported as not loading.",
+            "{app} Notifications: umlauts and other special characters of chat notifications were shown as HTML entities (e.g. \"&auml;\").",
+            {
+              "title": "Outdated pages after an update",
+              "items": [
+                "A page opened before an update of ProjectForge can no longer save: the server refuses it, the page asks for a reload and keeps the input until then. Previously such a page could save an entry without the fields added by the update.",
+                "Navigating in such a page loads the new version, and a reload always brings it up (the pages are no longer taken from the browser cache)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-18",
+      "version": "9.2.18",
+      "date": "2026-12-02",
+      "title": "ProjectForge 9.2.18 released",
+      "tag": "9.2.18-RELEASE",
+      "published": false,
+      "summary": [
+        "**Addresses**: social media profiles",
+        "**Team vacation calendar**: only persons with entries",
+        "**CVE-Pilot**: much faster imports",
+        "No jump to the calendar after a server restart"
+      ],
+      "overview": [
+        "**Addresses:** any number of social media profiles (LinkedIn, XING, Instagram, Mastodon, GitHub …) per address, shown as links, found by the search and part of the vCard, CardDAV, the Excel export and the business cards.",
+        "**Team vacation calendar:** the switch \"Only persons with entries\" hides the persons without an entry in the period, the months and days stay at the top while scrolling; a red line marks today in all vacation and availability charts.",
+        "**CVE-Pilot:** uploads of thousands of libraries are stored in seconds, the import of the vulnerabilities from the NVD and the EUVD is many times faster.",
+        "**Data transfer:** the list shows the number of new uploads of an observed area as a small counter.",
+        "**Fixes:** after a server restart an open tab no longer jumps to the calendar; a chat message with files only has no empty bubble; npm vulnerabilities fixed."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "title": "Addresses",
+              "items": [
+                "Social media profiles (LinkedIn, XING, Instagram, Mastodon, GitHub and more): any number per address, shown as links and found by the search.",
+                "The profiles are part of the vCard (export, CardDAV, the vCard import) and of the Excel export; a profile url in a pasted signature is offered as a profile, not as the website.",
+                "My business cards: the social media profiles are taken over from the address and are part of the QR code and the wallet pass."
+              ]
+            },
+            "Team vacation calendar: the switch \"Only persons with entries\" hides the persons without a vacation or availability entry in the period (e.g. of a large group); it is kept for next time."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "Vacation and availability charts (team calendar, availability at a glance, vacation and availability forms): a red line marks today.",
+            {
+              "title": "CVE-Pilot",
+              "items": [
+                "Upload of libraries (with an API key, in the dialog and with the SBOM import): thousands of libraries are stored in seconds instead of minutes.",
+                "Import of the vulnerabilities from the NVD and the EUVD: many times faster, above all the first import; no log line per vulnerability any more."
+              ]
+            },
+            "Data transfer: the list shows the number of new uploads of an observed area as a small counter.",
+            "Team vacation calendar: the months and days stay at the top while scrolling down a long list."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Chat: a message with files only no longer shows an empty bubble above the files.",
+            "After a restart of the server, returning to an open tab no longer shows \"no access\" and jumps to the calendar; a login brings back the page shown last."
+          ]
+        },
+        {
+          "type": "security",
+          "items": [
+            "npm vulnerabilities in projectforge-next and projectforge-app fixed: cross-spawn, ws, minimatch, glob, terser and node-forge updated."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-17",
+      "version": "9.2.17",
+      "date": "2026-12-02",
+      "title": "ProjectForge 9.2.17 released",
+      "tag": "9.2.17-RELEASE",
+      "published": false,
+      "summary": [
+        "**Order book**: reference date shows a past state",
+        "**Data transfer**: new uploads counted in the menu",
+        "**Own icon** per installation",
+        "**CVE-Pilot**: larger uploads with an API key",
+        "**Monthly report**: PDF export of the shown month"
+      ],
+      "overview": [
+        "**Order book:** the filter \"Reference date\" shows the order book of a past day from the daily snapshots, marked as historical state; orders open read only and the Excel and forecast exports use that day's state.",
+        "**Data transfer:** observed areas with new uploads of others are counted in the menu and marked in the list; new files are marked as \"new\" until the area is opened.",
+        "**Own icon per installation:** projectforge.faviconFile replaces the ProjectForge flame in the browser tab, bookmarks and on the home screen, so several installations can be told apart.",
+        "**CVE-Pilot upload:** files and zips with an API key up to the SBOM import limit of the area, read as a stream; the tab \"API keys\" shows the component codes and the folder structure of a zip.",
+        "**Outgoing invoice list:** the summary row shows the gross sum of the planned invoices separately.",
+        "**Monthly employee report:** the PDF export always contains the month and user shown on the page."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "Data transfer: observed areas with new uploads of others are counted in the menu (also for the personal box) and marked in the list; opening an area marks them as read, its new files are marked as \"new\".",
+            "Own icon per installation (projectforge.faviconFile): shown instead of the ProjectForge flame in the browser tab, in bookmarks and on the home screen, so that several installations can be told apart; a png is scaled to every size (adminguide, “Icon in the browser tab”).",
+            "Outgoing invoice list: the summary row shows the gross sum of the planned invoices as a separate figure.",
+            "Order book: filter \"Reference date\" shows the order book as it was on a past day (from the daily snapshots), clearly marked as a historical state; an order opens read only as of that day, and the Excel and forecast exports use the state of that day."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "title": "CVE-Pilot",
+              "items": [
+                "Upload with an API key: files and zips up to the SBOM import limit of the area (before 5 or 10 MB); an upload over the limit is refused with its own error text.",
+                "Upload with an API key: large SBOMs are read as a stream, only their libraries stay in memory.",
+                "The tab \"API keys\" shows the codes of the components and the folder structure of a zip."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Monthly employee report: the PDF export now always contains the month and user shown on the page; before, it could contain the current month when the page had reopened on the last selected month."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-16",
+      "version": "9.2.16",
+      "date": "2026-11-26",
+      "title": "ProjectForge 9.2.16 released",
+      "tag": "9.2.16-RELEASE",
+      "published": false,
+      "summary": [
+        "**CVE-Pilot**: access lists for areas and systems, finding history, faster inventory",
+        "**CVE-Pilot**: API keys for areas and systems, upload by component name",
+        "**CVE-Pilot**: CNA entries naming versions only no longer report newer versions",
+        "**Vacation calendar**: custom period",
+        "**Mobile app**: connect with another user"
+      ],
+      "overview": [
+        "**CVE-Pilot inventory:** areas and systems are shared with lists of groups and users for administering, writing and reading, instead of one group; the lists of an area apply to everything below it.",
+        "**CVE-Pilot inventory:** the dialog of a node has a tab \"History\" with the CVEs fixed, planned as fixed or reopened by library updates; the master data show the id of an area, system and component.",
+        "**CVE-Pilot inventory:** the page opens much faster with many libraries (they are loaded in the dialog of a component), and the column \"Technologies updated\" shows the period of the updates below a node.",
+        "**CVE-Pilot upload:** API keys also for areas and systems, upload by the folders of a zip, and the component can be given by its code or name instead of its id.",
+        "**CVE-Pilot matching:** a CNA entry that names versions only no longer reports newer versions as possibly affected; Maven artifacts of Tomcat are matched with the CVEs of Apache Tomcat; findings of a library removed from a component are removed even without imported data.",
+        "**CVE-Pilot NVD import:** gateway timeouts are retried with a halved page size instead of aborting the import.",
+        "**Team vacation calendar:** besides quarter and calendar year, \"Custom period\" lets you choose any range of up to 400 days.",
+        "**Mobile app:** the connect page shows the user logged in in the browser and offers \"Other user\".",
+        "**Administration:** the backup script dumps the whole database including the CVE-Pilot source data, and the start-up log lists the embedded plugins with version, build date and git id."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "CVE-Pilot inventory: the dialog of a node has a tab \"History\" that lists which CVEs an update of the libraries (SBOM) fixed, planned as fixed or reopened (e.g. after a rollback), with the old and new version of the library.",
+            "CVE-Pilot inventory: the master data of an area, system and component show its id (used in the address of an upload with an API key).",
+            "Team vacation calendar: besides quarter and calendar year, \"Custom period\" lets you choose any range of days (up to 400), e.g. over the turn of the year; the arrows page it by the days it spans."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "CVE-Pilot: API keys for areas and systems too (valid for everything below), upload of lists by the folders of a zip or the parameters component/system (missing ones are created with create=true), remove a key, column with the age of the key.",
+            "CVE-Pilot inventory: the page opens much faster with many libraries. The tree only carries the number of the libraries read from lists (SBOM, lock files, JAR lists); the list is loaded when the dialog of a component shows it. The filter of the inventory searches the technologies entered by hand, no longer the libraries read from lists.",
+            "CVE-Pilot inventory: the column \"Technologies updated\" also shows the period of the updates in the components below an area, system or instance (e.g. 11.11.–18.11.2026, or one day).",
+            "Connecting the mobile app: the page shows the user who is logged in in the browser and offers \"Other user\", so the app can be connected with another account after a logout.",
+            "CVE-Pilot upload with an API key: the component can be given by its code or name instead of its id; the API key says where to look (its component, system or area), and system=CODE narrows it if the name is still used twice. A call of the address in a browser (GET) is answered with a hint instead of an error.",
+            "Start-up log: the embedded plugins are listed with their version, build date and git id.",
+            "CVE-Pilot NVD import: gateway timeouts (e.g. 524 of Cloudflare) are retried, with a halved page size afterwards, instead of aborting the import."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "CVE-Pilot inventory: areas and systems are shared with lists of groups and users, for administering, writing and reading (like calendars), instead of one group. Only admins change the lists (and so give rights to others), move or delete an area or system; the lists come on top of the CVE-Pilot roles. The lists of an area apply to everything below it; the former group becomes a group with admin and write access.",
+            "Admin guide: the backup script dumps the whole database, including the CVE-Pilot data of the sources (NVD, EUVD, OSV); only the files stay in a dump of their own. After restoring, no re-import of the sources is needed."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "CVE-Pilot: a CNA entry that names versions only (e.g. 1.7.2) no longer reports newer versions as possibly affected, it counts up to the highest version named. The index of the CNA entries is rebuilt from the stored data at the next start, so the findings of newer versions disappear without an import.",
+            "CVE-Pilot: findings of a library that was removed from a component (e.g. by deleting its libraries) are removed by the matching as well when the vulnerability has no imported data yet (e.g. after restoring only the main dump of a backup); before they stayed until the next import. The history entries \"fixed\" of findings that come back (e.g. libraries uploaded again) are removed.",
+            "CVE-Pilot matching: Maven artifacts of Tomcat (org.apache.tomcat, org.apache.tomcat.embed) are matched with the CVEs of Apache Tomcat, whose CNA entries are spelled differently from the CPE dictionary (apache_tomcat instead of tomcat)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-15",
+      "version": "9.2.15",
+      "date": "2026-11-23",
+      "title": "ProjectForge 9.2.15 released",
+      "tag": "9.2.15-RELEASE",
+      "published": false,
+      "summary": [
+        "**Accounts**: customer data sheet as PDF",
+        "**Lists**: \"Copy table\" for Excel and Numbers",
+        "**Order book statistics**: third comparison year, periods named",
+        "**Sipgate**: failed read no longer wipes the contact sync",
+        "**CVE-Pilot**: number format, upload buttons always visible"
+      ],
+      "overview": [
+        "**Accounts:** the e-invoice block has a button \"Customer data sheet\" that creates a PDF with the invoice data of the account, to send to the customer for checking.",
+        "**Lists:** the export menu has a new entry \"Copy table\" that puts the header and all rows of the current filter on the clipboard, ready to paste into Excel or Numbers.",
+        "**Order book statistics:** contribution margin and forecast get a third comparison period, and comparison columns, tiles and chart lines name their period (e.g. \"2024/2025\") instead of \"previous year\".",
+        "**Tables:** cost unit numbers (Kost1/Kost2) are shown in a monospaced font in all lists, like amounts.",
+        "**Sipgate:** if reading the remote contacts fails, the contact sync is aborted instead of treating all contacts as missing; error answers now log their reason.",
+        "**CVE-Pilot:** counts are shown in the number format of the user, and the buttons for uploading libraries stay visible at the bottom of the dialog."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "Accounts: the e-invoice block has a new button \"Customer data sheet\" that creates a PDF with the invoice data of the account (what is known is filled in, the rest is blank), to send to the customer for checking.",
+            "Lists: the export menu has a new entry \"Copy table\" that puts the header and all rows of the current filter on the clipboard, ready to paste into Excel or Numbers."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "Tables: cost unit numbers (Kost1/Kost2) are shown in a monospaced font in all lists, like amounts, so they line up.",
+            "CVE-Pilot: the buttons for uploading libraries (SBOM etc.) stay visible at the bottom of the dialog and no longer need scrolling.",
+            "CVE-Pilot: counts (findings, libraries, entries) are shown in the number format of the user, with thousands separators.",
+            "Order book statistics (contribution margin and forecast): a third comparison period, three years before the selected start, in the figures, tables, tabs and charts. The Excel export of the forecast is unchanged."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "Order book statistics (contribution margin and forecast): the comparison columns, tiles and chart lines name their period (e.g. \"2024/2025\", or \"2024\" for a calendar year) instead of \"previous year\" and \"year before previous year\"."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Sipgate: if reading the remote contacts fails, the contact sync is aborted instead of treating all contacts as missing (which deleted the sync records and tried to create every contact again on each run). Error answers of Sipgate now log the reason they carry."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-14",
+      "version": "9.2.14",
+      "date": "2026-11-23",
+      "title": "ProjectForge 9.2.14 released",
+      "tag": "9.2.14-RELEASE",
+      "downloadLink": true,
+      "sha256": "48930854872495922330e152f51c47a40ecf79ecebb8dc4859bd1f10da017f48",
+      "summary": [
+        "**Order book**: filter \"Forecast invoicing\" with a period",
+        "**Forecast**: payment schedule stays in its month",
+        "**First setup**: simplified terminal wizard, settings take effect at once",
+        "**Second factor**: SSO login can count as one, passkey recommendation",
+        "**Chat**: preview of PDFs and text files"
+      ],
+      "overview": [
+        "**Order book:** the new filter \"Forecast invoicing\" lists the orders the forecast expects to invoice in a period, with the amount in the column \"Forecast in period\" and its sum in the statistics line.",
+        "**Forecast:** the amount of a payment schedule stays in the month of its date; the rest of a position is distributed on top of it instead of replacing it.",
+        "**First setup:** the graphical and the full-screen terminal wizard are replaced by a small terminal menu; currency, language, time notation and first day of the week are chosen in the browser and take effect without a restart, and the currency symbol of new installations is shown correctly.",
+        "**Second factor:** with `projectforge.2fa.ssoAmrValues` an SSO login counts as a second factor if the SSO server reports a matching authentication method; users without a passkey get a strong recommendation to set one up.",
+        "**Chat:** PDFs and text files of a message can be previewed like attachments elsewhere."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "Chat: PDFs and text files of a message can be previewed (eye button) like attachments elsewhere.",
+            "Order book: new filter \"Forecast invoicing\" with a period. It lists the orders the forecast expects to invoice in that period, with the amount in the column \"Forecast in period\", which appears while the filter is set, and its sum in the statistics line.",
+            "Login via SSO: the new property projectforge.2fa.ssoAmrValues (e.g. mfa,otp,hwk) lets an SSO login count as a second factor, done at the auth_time of the ID token, if the SSO server reports one of these authentication methods (amr). Without it, SSO is only the login and ProjectForge asks for its own second factor on protected pages."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "Second factor entry: users without a passkey get a strong recommendation to set one up, which saves entering a code at every login."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "title": "First setup",
+              "items": [
+                "The graphical and the full-screen terminal wizard are gone: a small menu in the terminal shows directory, port, domain and database with their defaults and lets you change each of them (return saves and continues); in a terminal with colors every page starts on a cleared screen, with the flames of the logo.",
+                "Currency, language, time notation and first day of the week are chosen on the setup page in the browser and take effect at once, without a restart. The same applies to a change of these parameters in the properties editor.",
+                "The setup page is grouped into account, time and region and optional e-mail addresses, and offers the currency as a searchable list.",
+                "The currency symbol of new installations was shown as garbled characters instead of the euro sign.",
+                "A banner with the address of the new instance closes the start output on the console, so it isn't lost between the log lines."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Forecast: the amount of a payment schedule stays in the month of its date. The rest of a position (net sum minus payment schedules) is distributed on top of it, instead of replacing the scheduled amount."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-2-13",
+      "version": "9.2.13",
+      "date": "2026-11-20",
+      "title": "ProjectForge 9.2.13 released",
+      "tag": "9.2.13-RELEASE",
+      "downloadLink": true,
+      "sha256": "a5e9157095ba578da5c19867356ee9e18fb2ffcdfd3f823077ed5eb6f83976af",
+      "summary": [
+        "**CVE-Pilot**: dashboard, API key upload, several CVEs per case",
+        "**Plugins**: own pages for the new interface",
+        "**Order book**: invoice data of an order",
+        "**Addresses**: birthday without year",
+        "**Notification rules**: immediate notification"
+      ],
+      "overview": [
+        "**CVE-Pilot:** a dashboard as the first tab of the start page, an API key per component for uploading lists of libraries without a login, further CVEs per case, matching by the data of the CNA for vulnerabilities without CPE data, a component dialog with tabs, a quick search in all columns of the tables, a column with the latest discussion posts in the list of cases, and remembered filters with a locations multi-select in the findings; the demo on test data is removed.",
+        "**Plugins:** plugins can bring their own pages and texts for the new user interface, loaded at runtime without rebuilding the application.",
+        "**Order book:** an order carries the data of its invoices (customer order number, contract number, cost center, contact person, service period of a payment schedule entry); accounts can be filtered by debitors, creditors and general ledger accounts, and their e-invoice fields name their BT number.",
+        "**Addresses:** a birthday may be entered without the year; the view and the dialogs over the address list are part of the page's url.",
+        "**Notification rules:** a rule can additionally notify immediately after an event is detected.",
+        "**Rich text:** the editors offer the same formatting everywhere (headings, tables, code, code blocks, emoji).",
+        "**Number ranges:** the first proposed local project number is set only by `project-min` of the range.",
+        "{app} Switching to another server no longer mixes the address books of the servers (with the next app version).",
+        "**Fixes:** the net sum in order notification mails, the \"running system uses another value\" hint of the properties editor for plugin settings, and the charts of the CVE-Pilot statistics."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "CVE-Pilot: a case can have further CVEs that belong together and need the same fix or workaround. A CVE belongs to one case only.",
+            "Order book: an order carries the data of its invoices, so finance no longer has to look them up: customer order number (BT-13, also per position), contract number (BT-12), cost center (BT-19, also per position) and the customer's contact person with department and e-mail (BT-56, BT-58). The contact of the order takes precedence over the one of the account; \"Add from account\" fills in the empty contact fields. A payment schedule entry has its own service period (BT-73, BT-74).",
+            "Plugins can bring their own pages for the new user interface, loaded at runtime without rebuilding the application, together with their own texts.",
+            "CVE-Pilot: the list of cases has a column with the latest discussion posts (author and the beginning of the text, newest first).",
+            "CVE-Pilot: every component has an API key (shown, copied and renewed in the component dialog, with its creation date). With it, the lists of libraries (SBOM, lock files, or a zip of them) can be uploaded without a login, e.g. from a build, under its own path /rsApiKey/… (restrictable to an internal network by a reverse proxy or by projectforge.plugin.cveradar.apiKeyUpload.allowedNetworks); libraries missing in the new lists are no longer counted for findings.",
+            "Notification rules: a rule can additionally be set to notify immediately after an event is detected. It is then also checked hourly, and new events are notified right away, besides the chosen schedule.",
+            "CVE-Pilot: a dashboard as the first tab of the start page: systems, components, open findings, critical and high CVEs, open cases and ending risk acceptances now, the systems with the most open findings, and their development over time from a daily snapshot."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "Accounts and outgoing invoices: the e-mail of the contact person (BT-58) sits directly below the contact person (BT-56). The fields of the e-invoice block of an account name their BT number.",
+            "Accounts: the list can be narrowed to debitors, creditors or general ledger accounts. The kinds follow the number ranges of the accounting configuration (debitors and creditors); all other accounts are general ledger accounts.",
+            "CVE-Pilot: vulnerabilities without CPE data of the NVD are matched by the affected products and version ranges of the CNA and marked as possible; Java runtimes (openjdk, temurin) match the Oracle Java entries.",
+            "Rich text editors offer the same formatting everywhere (headings, tables, code, code blocks, emoji), e.g. in the measures and description of CVE-Pilot cases.",
+            "Addresses: a birthday may be entered without the year (\"year unknown\"), as in common address books. It is shown, exported to Excel and vCard and listed in the birthday calendar as day and month only, without an age; vCards with a birthday without year are imported as such.",
+            "Addresses: the view that opens over the address list, and the dialogs for a direct call and for a text message, are part of the page's url. A link to them can be copied, bookmarked and shared, a reload shows them again and the browser's Back button closes them.",
+            "CVE-Pilot: in the findings of a node the locations (upload files) are a multi-select next to the status pills, and the filters (status, key figure, locations, view) are remembered for the next time.",
+            "CVE-Pilot: the description tab of a case shows its key fields (kind, id, all CVEs, fix version, reason of the priority) and carries the edit button. Further CVEs are only possible for cases of kind CVE; an incident with further CVEs is rejected with a message.",
+            "Number ranges: the first proposed local project number is set only by `project-min` of the range; the duplicate setting in the accounting configuration was removed (a stored value is ignored).",
+            {
+              "title": "CVE-Pilot, component dialog",
+              "items": [
+                "Tabs for master data, technologies, libraries and findings; the dialog keeps its size and position when switching tabs.",
+                "Technologies as one row each with column headers, details (CPE, purl) unfolded on demand, and tooltips for the fields.",
+                "The library upload and the list of the libraries unfold in the libraries tab instead of opening another dialog; the list is a table with sorting and column filters.",
+                "The API key has a tab of its own.",
+                "A click on the technologies of a component in the inventory opens the dialog on the libraries tab."
+              ]
+            },
+            "CVE-Pilot tables: the quick search looks in all columns and marks what it found; it is also available for the own devices and the team checks."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            "CVE-Pilot: the demo on fictitious test data is removed, the pages work on the real data only."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Order notification mails: the net sum of the order was always shown as 0,00.",
+            "Properties editor: settings of a plugin that aren't in projectforge.properties (e.g. of the CVE-Pilot) no longer show \"The running system uses another value\"; they run with their default.",
+            "CVE-Pilot: the link to the handbook in the library upload leads to the chapter of the CVE-Pilot.",
+            "CVE-Pilot: the charts of the statistics tab are drawn again (plugins share the charting library of the app instead of bringing a second copy)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "9-2-12",
       "version": "9.2.12",
       "date": "2026-11-17",

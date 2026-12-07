@@ -1,3 +1,4 @@
+import type { RowData } from "@tanstack/react-table";
 import { test, expect, goto } from "./fixtures/auth";
 import { label, userFormat } from "./fixtures/format";
 import { POSTAUSGANG_METADATA } from "../lib/metadata/postausgang.generated";
@@ -86,7 +87,7 @@ for (const book of BOOKS) {
 }
 
 /** The columns a list shows by default, with the key of their header label. */
-function shownColumns<Row, M extends EntityMetadata>(
+function shownColumns<Row extends RowData, M extends EntityMetadata>(
   columns: readonly ColumnDeclaration<Row, M>[],
   metadata: M
 ): { id: string; key: string }[] {

@@ -72,6 +72,41 @@ open class My2FARequestConfiguration {
     internal set // internal for test cases
 
   /**
+   * Values of the `amr` claim (authentication methods, RFC 8176) of the ID token that make a login via SSO (OIDC)
+   * count as a second factor, comma separated, case insensitive (e.g. `mfa,otp,hwk,swk`). The time of that second factor
+   * is the `auth_time` claim: the time the SSO server really authenticated the user, not the start of the shared SSO
+   * session. Without `amr` containing one of the values or without `auth_time`, SSO is only the login and ProjectForge
+   * asks for its own second factor. Empty (default): SSO never counts as second factor.
+   */
+  @Value("\${projectforge.2fa.ssoAmrValues:}")
+  var ssoAmrValues: String = ""
+    internal set // internal for test cases
+
+  /**
+   * The time (millis) to take as `lastSuccessful2FA` of a user just logged in via SSO, see [ssoAmrValues].
+   * @param amr The `amr` claim of the ID token.
+   * @param authTime The `auth_time` claim of the ID token (millis).
+   * @return null, if SSO doesn't count as second factor (not configured, no matching `amr`, no plausible `auth_time`,
+   * or [username] is exempt anyway).
+   */
+  fun getLastSuccessful2FAAfterSsoLogin(
+    username: String?,
+    amr: Collection<String>?,
+    authTime: Long?,
+    now: Long = System.currentTimeMillis(),
+  ): Long? {
+    val accepted = ssoAmrValues.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    if (accepted.isEmpty() || amr.isNullOrEmpty() || authTime == null || isExempt(username)) {
+      return null
+    }
+    if (amr.none { it.trim().lowercase() in accepted }) {
+      return null
+    }
+    // A time in the future (clock skew of the SSO server) never counts as later than now.
+    return minOf(authTime, now)
+  }
+
+  /**
    * Login names (comma separated, case insensitive) that need no second factor, neither after login nor for
    * registering the mobile app. Only meant for the account Apple's app review logs in with: it can't read a mail or
    * an authenticator app. Empty by default; remove the entry after the review.
@@ -201,5 +236,10 @@ open class My2FARequestConfiguration {
   /** For test cases of other modules, see [loginExpiryDays]. */
   fun internalSetLoginExpiryDays4TestCases(days: Int?) {
     loginExpiryDays = days
+  }
+
+  /** For test cases of other modules, see [ssoAmrValues]. */
+  fun internalSetSsoAmrValues4TestCases(values: String) {
+    ssoAmrValues = values
   }
 }

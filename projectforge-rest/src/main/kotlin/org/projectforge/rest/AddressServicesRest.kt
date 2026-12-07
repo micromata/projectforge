@@ -34,6 +34,7 @@ import org.projectforge.business.address.AddressExport
 import org.projectforge.business.address.AddressImageDO
 import org.projectforge.business.address.ImageType
 import org.projectforge.business.address.PersonalAddressDao
+import org.projectforge.business.address.SocialProfile
 import org.projectforge.business.address.vcard.VCardUtils
 import org.projectforge.common.BeanHelper
 import org.projectforge.framework.i18n.translate
@@ -88,6 +89,7 @@ class AddressServicesRest {
         private const val APPLE_SCRIPT_DIR = "misc/"
         private const val APPLE_SCRIPT_FOR_ADDRESS_BOOK = "AddressBookRemoveNotesOfClassWork.scpt"
         internal const val SESSION_VCF_IMAGE_ATTR = "vcfImage"
+        private val BIRTHDAY_WITHOUT_YEAR = Regex("""^(?:--)?(\d{1,2})[-.](\d{1,2})\.?$""")
     }
 
     @Autowired
@@ -461,10 +463,13 @@ class AddressServicesRest {
                 "privateState" -> address.privateState = value
                 "privateCountry" -> address.privateCountry = value
                 "website" -> address.website = value
+                // Text of SocialProfile.toText: the profiles are added to the ones of the form, none removed.
+                "socialProfiles" -> address.socialProfiles =
+                    SocialProfile.merge(address.socialProfiles, SocialProfile.fromText(value)).toMutableList()
                 "comment" -> address.comment = value
                 // Additional VCard fields
                 "birthName" -> address.birthName = value
-                "birthday" -> address.birthday = tryParseLocalDate(value)
+                "birthday" -> setBirthday(address, value)
                 "fingerprint" -> address.fingerprint = value
                 "publicKey" -> address.publicKey = value
                 "form" -> address.form = tryParseFormOfAddress(value)
@@ -539,6 +544,16 @@ class AddressServicesRest {
             }
         }
 
+        // Not one of the properties (see AddressImportDTO): only the profiles the vCard adds are offered.
+        val currentProfiles = currentAddress?.let { SocialProfile.toText(it.readSocialProfiles()) }
+        vcfData.addedSocialProfiles(currentProfiles).takeIf { it.isNotEmpty() }?.let { added ->
+            fields["socialProfiles"] = mapOf(
+                "value" to SocialProfile.toText(added),
+                "confidence" to "high",
+                "currentValue" to (currentProfiles ?: ""),
+            )
+        }
+
         log.info { "Converted VCF data to parsedData format: ${fields.size} fields" }
 
         return mapOf(
@@ -548,6 +563,27 @@ class AddressServicesRest {
     }
 
     class DisplayLanguage(val id: String, val displayName: String)
+
+    /**
+     * Sets the birthday. Accepts a complete date (see [tryParseLocalDate]) or a date without year ("12.05.", "12.05",
+     * "--05-12", "05-12"), which sets `birthdayYearUnknown`.
+     */
+    private fun setBirthday(address: org.projectforge.rest.dto.Address, value: String?) {
+        val match = value?.trim()?.let { BIRTHDAY_WITHOUT_YEAR.matchEntire(it) }
+        if (match != null) {
+            val (first, second) = match.destructured.let { it.component1().toInt() to it.component2().toInt() }
+            val (month, day) = if (value.trim().contains('.')) second to first else first to second
+            try {
+                address.birthday = LocalDate.of(org.projectforge.business.address.AddressDO.BIRTHDAY_PLACEHOLDER_YEAR, month, day)
+                address.birthdayYearUnknown = true
+                return
+            } catch (ex: java.time.DateTimeException) {
+                // Invalid date, falls through to the complete date parsing (which fails too).
+            }
+        }
+        address.birthday = tryParseLocalDate(value)
+        address.birthdayYearUnknown = false
+    }
 
     /**
      * Helper function to parse LocalDate from string using PFDayUtils.parseDate().

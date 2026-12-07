@@ -61,8 +61,8 @@ object GenerateAppI18nMessagesMain {
       appDir = "projectforge-app",
       sourceDir = "src",
       extensions = setOf("ts", "tsx"),
-      // The field labels of the business cards.
-      prefixes = listOf("businessCard."),
+      // The field labels of the business cards, the names of the social networks (socialProfileLabelKey).
+      prefixes = listOf("businessCard.", "address.socialProfile.type."),
     ),
   )
 

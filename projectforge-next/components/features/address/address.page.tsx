@@ -20,6 +20,7 @@ import {
   type AddressValues,
 } from "./address-schema";
 import { AddressOrganizationField } from "./address-suggest-fields";
+import { SocialProfilesField } from "./social-profiles-field";
 import { emptyAddressValues, toFormValues } from "./address-values";
 import type { AddressDetail, AddressListRow } from "./types";
 
@@ -108,7 +109,11 @@ export const ADDRESS_PAGE = definePage<
           { name: "birthName" },
           { name: "form" },
           { name: "title" },
-          { name: "birthday" },
+          // The box beside the date: the year of the date is then only a placeholder.
+          {
+            group: [{ name: "birthday" }, { name: "birthdayYearUnknown" }],
+            packed: true,
+          },
           { name: "email" },
           // The entity labels both just "e-mail".
           { name: "privateEmail", labelKey: "address.privateEmail" },
@@ -139,6 +144,12 @@ export const ADDRESS_PAGE = definePage<
             labelKey: "address.phoneType.privateMobile",
           },
         ],
+      },
+      {
+        // Not only business data (a private Instagram): a card of its own, beside the other contact data.
+        id: "socialProfiles",
+        titleKey: "address.socialProfiles",
+        fields: [{ custom: SocialProfilesField, span: 3 }],
       },
       {
         // The business, postal and private address in one card: only the kinds holding a value are shown,

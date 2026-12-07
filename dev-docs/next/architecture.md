@@ -42,6 +42,17 @@ code:
 - `trailingSlash: true` (so Spring can serve `<route>/index.html`) with
   `skipTrailingSlashRedirect: true` (so a POST is not answered 308 and re-sent — for an upload, that
   means the file twice).
+- **Outdated tabs after a deploy.** A tab keeps running the frontend it was loaded with. Every build gets an
+  id (`scripts/pf-build-id.mjs`: `NEXT_PUBLIC_PF_BUILD_ID` in the bundle, `out/pf-build-id.txt` for Spring), sent
+  as `X-PF-Frontend-Build` with every call (`lib/rs/frontend-build.ts`). `FrontendVersionFilter` (projectforge-rest)
+  answers every `/rs` and `/rsPublic` call with the id it serves and refuses a state changing `/rs` call of another
+  id with 409 `{"frontendOutdated":true}` (except the logout and the reads by POST: `list`, `listPage`, `search`, …,
+  see `READING_POSTS`). `rawRequest` throws that as `RsError.frontendOutdated`,
+  so no write protocol reads it as an answer. `FrontendOutdatedGuard` (root layout) then shows a banner, asks in a
+  dialog after each refused write, and turns the next navigation (path or query) into a full reload; it never reloads
+  by itself where a form could lose input. Calls without the header (the
+  mobile app) and builds without an id (dev) are not checked. `NextCacheControlFilter` serves the pages `no-cache`
+  and `_next/static/` `immutable` (an error `no-store`), so a reload really loads the new build.
 
 ## Directory layout
 
@@ -221,6 +232,24 @@ It also records which old `/wa` or `/react` URLs are redirected (`legacyApp`).
 - **Old links are redirected only if they left ProjectForge** — in a mail (notifications, reminders) or
   a data transfer. Bookmarks alone don't justify a redirect (`PageRoutesTest`, "only links that left
   ProjectForge are redirected").
+
+### Dialogs and the URL
+
+A dialog that should survive a reload and can be sent as a link keeps its state in the URL. Which way depends
+on the case:
+
+- **A nested route under a layout** — the calendar: its `layout` keeps `CalendarShell` mounted and
+  `calendar/[...edit]` renders the edit dialog from the path (`/calendar/timesheet/5`). Fits where a page owns its
+  route tree and the entry has no other page below that path.
+- **A query param (`useUrlDialog`, `hooks/use-url-dialog.ts`)** — a view or send dialog over a page whose
+  `/<entity>/<id>` is already the full page, so the path is taken: the address view over its list
+  (`PageDef.rowDialog`, `?view=<id>`; every list that declares one gets it from the list shell) and the send
+  dialogs of an address (`?dialog=…&dialogAddress=…&dialogFrom=…`). Opening pushes a history entry
+  (`navigateInGesture`), closing goes back if the hook pushed it, else replaces the URL without the params, so Back
+  never leads into a closed dialog. Where the same trigger is mounted twice (a list row and the view dialog over it)
+  the URL names the place that opened it (`dialogFrom`), or both would show the dialog.
+- **The edit modal store** (`EntityEditModalHost`, `openEntityEdit`) opens any entity's form in a dialog from any
+  page, but keeps no URL: use a route or a param where a link matters.
 
 ## Page composition
 

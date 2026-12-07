@@ -42,7 +42,7 @@ import { CompatibilityBanner } from '../../features/home/CompatibilityBanner';
 import { MoreMenu } from '../../features/home/MoreMenu';
 import { ProxyExpiredBanner } from '../../features/home/ProxyExpiredBanner';
 import { askToSwitch } from '../../features/home/switchServer';
-import { TabBar } from '../../features/home/TabBar';
+import { BrowserButtons, TabBar } from '../../features/home/TabBar';
 import { ServerSwitchSheet } from '../../features/home/ServerSwitchSheet';
 import { NotificationsSheet } from '../../features/notifications/NotificationsSheet';
 import { SettingsSheet } from '../../features/settings/SettingsSheet';
@@ -73,6 +73,8 @@ export default function TabsLayout() {
   const rail = width > height ? railSide : null;
   // The sheets of the tab bar leave the bar free.
   const [bar, setBar] = useState({ width: 0, height: 0 });
+  // The browser buttons of the web tabs the bar shows; the menu shows the others.
+  const [barButtons, setBarButtons] = useState<BrowserButtons>({ back: true, forward: true });
 
   // Logged out: no sheet is shown at the next login.
   useEffect(() => tabSheets.close, []);
@@ -152,11 +154,13 @@ export default function TabsLayout() {
             sceneStyle: { backgroundColor: colors.background },
             tabBarPosition: rail ?? 'bottom',
           }}
-          tabBar={(props) => <TabBar {...props} issue={issue} rail={rail} onSize={setBar} />}
+          tabBar={(props) => (
+            <TabBar {...props} issue={issue} rail={rail} onSize={setBar} onBrowserButtons={setBarButtons} />
+          )}
         >
-          <Tabs.Screen name="cards" />
           <Tabs.Screen name="addresses" />
           <Tabs.Screen name="timesheets" />
+          <Tabs.Screen name="availability" />
           <Tabs.Screen name="pages" />
           <Tabs.Screen name="chat" />
         </Tabs>
@@ -173,7 +177,7 @@ export default function TabsLayout() {
             }}
             onOtherServer={(session) => void askToSwitch(session, timesheets.getState().timer != null)}
           />
-          <MoreMenu issue={issue} />
+          <MoreMenu issue={issue} withBack={!barButtons.back} withForward={!barButtons.forward} />
           <ServerSwitchSheet timerRunning={() => timesheets.getState().timer != null} />
           <SettingsSheet />
         </View>

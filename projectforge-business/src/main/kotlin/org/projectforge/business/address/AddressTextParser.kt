@@ -124,15 +124,31 @@ object AddressTextParser {
                 }
             }
 
+            // Extract profile urls of social networks (LinkedIn, XING …): they are no website. Only an url with a
+            // path is a profile: "github.com" alone is only a mention of the network.
+            val socialMatches = if (line.contains("@")) emptyList() else WEBSITE_REGEX.findAll(line)
+                .map { it.value.trimEnd('.', ',', ';', ')') }
+                .filter { SocialProfile.hasPath(it) }
+                .mapNotNull { url -> SocialProfileType.ofUrl(url)?.let { SocialProfile(it, url) } }
+                .toList()
+            if (socialMatches.isNotEmpty()) {
+                result.socialProfiles = SocialProfile.toText(
+                    SocialProfile.merge(SocialProfile.fromText(result.socialProfiles), socialMatches)
+                )
+                processed = true
+            }
+
             // Extract website (but not email)
             if (!line.contains("@")) {
-                WEBSITE_REGEX.find(line)?.let { match ->
+                // The first url of the line that is no social network (a line may name both).
+                WEBSITE_REGEX.findAll(line).firstOrNull { SocialProfileType.ofUrl(it.value) == null }?.let { match ->
                     if (result.website == null && !match.value.contains("@")) {
                         // Additional check: If 2+ words follow the match, it's likely a name with title (e.g., "Dipl.Phys Max Mustermann")
                         val remainingText = line.substring(match.range.last + 1).trim()
                         val wordsAfter = remainingText.split(Regex("""\s+""")).filter { it.isNotBlank() }
 
-                        if (wordsAfter.size < 2) {
+                        // A line with a profile url as well is a list of urls, not a title and a name.
+                        if (wordsAfter.size < 2 || socialMatches.isNotEmpty()) {
                             // Likely a real website
                             result.website = match.value
                             processed = true

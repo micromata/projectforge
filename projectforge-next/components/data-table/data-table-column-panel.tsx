@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import type { Column, Table } from "@tanstack/react-table";
+import type { Column, Table } from "@/components/data-table/table-types";
 import {
   DndContext,
   DragOverlay,
@@ -38,7 +39,7 @@ import { Separator } from "@/components/ui/separator";
 import { HintTooltip } from "@/components/shared/hint-tooltip";
 import { cn } from "@/lib/utils";
 
-interface DataTableColumnPanelProps<TData> {
+interface DataTableColumnPanelProps<TData extends RowData> {
   table: Table<TData>;
   onReset?: () => void;
   /** Styles the trigger, e.g. to sit at pill height in a filter row. */
@@ -49,7 +50,9 @@ interface DataTableColumnPanelProps<TData> {
  * Plain-text column name. `columnDef.header` renders a component (sort button,
  * filter popover), so `meta.label` carries the text for contexts like this.
  */
-function columnLabel<TData>(column: Column<TData, unknown>): string {
+function columnLabel<TData extends RowData>(
+  column: Column<TData, unknown>
+): string {
   const label = column.columnDef.meta?.label;
   if (label) return label;
   const header = column.columnDef.header;
@@ -57,7 +60,7 @@ function columnLabel<TData>(column: Column<TData, unknown>): string {
 }
 
 /** Lets the user show/hide, reorder and pin columns. */
-export function DataTableColumnPanel<TData>({
+export function DataTableColumnPanel<TData extends RowData>({
   table,
   onReset,
   className,
@@ -70,7 +73,7 @@ export function DataTableColumnPanel<TData>({
   // columnOrder. Both listing and reordering have to follow the order the user
   // actually sees, and every setColumnOrder below has to carry all columns —
   // rebuilding the order from a subset silently drops the rest out of it.
-  const order = table.getState().columnOrder;
+  const order = table.store.state.columnOrder;
   const rank = (id: string) => {
     const i = order.indexOf(id);
     // Unordered columns keep their defined order behind the ordered ones (sort is stable).
@@ -88,7 +91,7 @@ export function DataTableColumnPanel<TData>({
   // offset from the pinning order while it renders by columnOrder, the two
   // disagree and the pinned columns overlap.
   const leftPinnedIds = ordered
-    .filter((c) => c.getIsPinned() === "left")
+    .filter((c) => c.getIsPinned() === "start")
     .map((c) => c.id);
 
   const hideable = ordered.filter((c) => c.getCanHide());
@@ -137,8 +140,8 @@ export function DataTableColumnPanel<TData>({
       const pinnedFrom = pinnedIds.indexOf(activeId);
       const pinnedTo = pinnedIds.indexOf(overId);
       table.setColumnPinning({
-        ...table.getState().columnPinning,
-        left: arrayMove(pinnedIds, pinnedFrom, pinnedTo),
+        ...table.store.state.columnPinning,
+        start: arrayMove(pinnedIds, pinnedFrom, pinnedTo),
       });
     }
   }
@@ -155,7 +158,7 @@ export function DataTableColumnPanel<TData>({
     // column has to take so pinning order and column order stay in step.
     const remaining = leftPinnedIds.filter((id) => id !== column.id).length;
 
-    column.pin(isPinned ? false : "left");
+    column.pin(isPinned ? false : "start");
     // The same slot either way: as the last pinned column, or as the first
     // scrolling one right behind the columns that stay pinned.
     others.splice(remaining, 0, column.id);
@@ -287,7 +290,7 @@ export function DataTableColumnPanel<TData>({
   );
 }
 
-interface ColumnRowProps<TData> {
+interface ColumnRowProps<TData extends RowData> {
   column: Column<TData, unknown>;
   label: string;
   isLastVisible: boolean;
@@ -296,7 +299,7 @@ interface ColumnRowProps<TData> {
   onTogglePin: () => void;
 }
 
-function SortableColumnRow<TData>({
+function SortableColumnRow<TData extends RowData>({
   column,
   label,
   isLastVisible,

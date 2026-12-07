@@ -30,10 +30,16 @@ import { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const IS_DEV = process.env.APP_VARIANT === 'development';
 const BUNDLE_ID = IS_DEV ? 'de.projectforge.mobileapp.dev' : 'de.projectforge.mobileapp';
+// Google Play: the id of the Flutter app is taken by an inactive account, so the store app has another package name
+// (it can't be changed once the app exists).
+const ANDROID_PACKAGE = IS_DEV ? 'org.projectforge.mobileapp.dev' : 'org.projectforge.mobileapp';
 // The Expo account and project of the store builds (eas init) aren't part of the repository: locally in .env.local
 // (gitignored, see README), on EAS as environment variables of the project. Without them local builds work as before.
 const EXPO_OWNER = process.env.EXPO_OWNER || undefined;
 const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || undefined;
+// The Firebase config of the Android app (FCM pushes, see ANDROID-SETUP.md): a secret file of the project on EAS
+// (environment variable of type file), locally a path in .env.local. Without it the app builds, but gets no token.
+const GOOGLE_SERVICES_FILE = process.env.GOOGLE_SERVICES_JSON || undefined;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -48,14 +54,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // The callback of the browser login (AppAuthService of the server builds projectforge://auth).
   scheme: 'projectforge',
   // Higher than the Flutter app's last 1.0.1+5. The build numbers go on from there.
-  version: '1.2.0',
+  version: '1.3.0',
   orientation: 'default',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   runtimeVersion: { policy: 'fingerprint' },
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    buildNumber: '11',
+    buildNumber: '13',
     appleTeamId: 'E4Q65AC7LP',
     supportsTablet: true,
     infoPlist: {
@@ -66,13 +72,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   android: {
-    package: BUNDLE_ID,
-    versionCode: 11,
+    package: ANDROID_PACKAGE,
+    versionCode: 13,
     // The launcher masks the icon (circle, squircle, ...): the flames inside the safe zone, on the plate of the icon
     // (dev-docs/logo/render-logos.py).
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#111d30' },
     allowBackup: false,
     predictiveBackGestureEnabled: false,
+    ...(GOOGLE_SERVICES_FILE && { googleServicesFile: GOOGLE_SERVICES_FILE }),
   },
   plugins: [
     'expo-router',
@@ -80,8 +87,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     'expo-sharing',
     'expo-localization',
-    // APNs directly (ApnsPushSender of the server, no FCM). The entitlement `aps-environment` is development; Xcode
-    // switches it to production for App Store and TestFlight builds.
+    // APNs directly on iOS (ApnsPushSender of the server), FCM on Android (FcmPushSender). The entitlement
+    // `aps-environment` is development; Xcode switches it to production for App Store and TestFlight builds.
     'expo-notifications',
   ],
 });

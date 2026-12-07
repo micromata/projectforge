@@ -731,6 +731,7 @@ open class MenuCreator {
                     requiredGroups = arrayOf(ProjectForgeGroup.ADMIN_GROUP, ProjectForgeGroup.FINANCE_GROUP)
                 )
             )
+            .add(MenuItemDef(MenuItemDefId.API_KEYS_ADMIN, requiredGroups = arrayOf(ProjectForgeGroup.ADMIN_GROUP)))
 
 
         //////////////////////////////////////
@@ -830,9 +831,24 @@ open class MenuCreator {
 
     /**
      * @param featureRestPaths See [MenuItemDef.featureRestPaths].
+     * @param badgeCounter See [MenuItemDef.badgeCounter].
+     * @param badgeTooltipKey Only for entries of the main menu (personal entries show no tooltip).
      */
-    fun registerPluginMenu(id: String, i18nLabelKey: String, link: String, featureRestPaths: List<String> = emptyList()) {
-        val menuItemDef = MenuItemDef(id = id, i18nKey = i18nLabelKey, url = link)
+    fun registerPluginMenu(
+        id: String,
+        i18nLabelKey: String,
+        link: String,
+        featureRestPaths: List<String> = emptyList(),
+        badgeCounter: (() -> Int?)? = null,
+        badgeTooltipKey: String? = null,
+    ) {
+        val menuItemDef = MenuItemDef(
+            id = id,
+            i18nKey = i18nLabelKey,
+            url = link,
+            badgeCounter = badgeCounter,
+            badgeTooltipKey = badgeTooltipKey,
+        )
         menuItemDef.featureRestPaths = featureRestPaths
         synchronized(menuItemDefHolder) {
             personalMenuPluginEntries.add(menuItemDef)

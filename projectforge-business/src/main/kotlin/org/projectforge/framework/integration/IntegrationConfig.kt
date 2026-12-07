@@ -99,6 +99,7 @@ open class IntegrationConfig {
         const val IDP = "idp"
         const val ICAL = "ical"
         const val SMS = "sms"
+        const val SIPGATE = "sipgate"
         const val GATEWAY = "gateway"
         const val LANES_AND_PLANES = "lanes-and-planes"
 
@@ -127,6 +128,8 @@ open class IntegrationConfig {
             // The full user import (all employees with their cost units) is one big request.
             LANES_AND_PLANES to IntegrationSettings(responseTimeoutMs = 60_000),
             ICAL to IntegrationSettings(maxResponseBytes = 10L * 1024 * 1024),
+            // As the former client of Sipgate (connecting may take a while).
+            SIPGATE to IntegrationSettings(connectTimeoutMs = 30_000),
             // A preview is nice to have: given up soon, few connections per host.
             LINK_PREVIEW to IntegrationSettings(
                 connectTimeoutMs = 3_000,

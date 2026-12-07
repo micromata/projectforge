@@ -30,7 +30,10 @@ interface FilterPillShellProps {
   active: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Default filters stay on the row, so they only offer emptying, not removing. */
+  /**
+   * Whether the remove × is shown. A default filter stays on the row: it shows the × only while it has a
+   * value, and the × then only empties it.
+   */
   removable: boolean;
   /** Restores the value the popover opened with and closes. */
   onCancel: () => void;

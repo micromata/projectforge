@@ -115,6 +115,11 @@ Shared options: `size` (in pixels; the fixed table layout ignores `minSize`, so 
 `minSize`, `className`, `align`, `filterKind` (`null` = offer none), `cell`, `pinned`, `labelKey`,
 `headerLabelKey` (a shorter header where the full label does not fit).
 
+**Numbers look the same everywhere** (`lib/cell-styles.ts`): amounts, decimals and whole numbers are
+`font-mono tabular-nums` (derived from the `dataType` in a declared list; `NumericText` in hand-built
+tables), cost unit numbers (`5.100.01.02`) are `font-mono` — declare them with `kind: "cost"` (`CostText` /
+`costColumn` in hand-built tables, `kind: "cost"` in an `ImportColumn`). Do not set `font-mono` by hand.
+
 **Pinning** is only a starting point. `defaultPinningOf(columns)` derives the initial pinning from the
 declarations, in declaration order per edge — so the pinned edge and the column order are one
 statement and cannot drift, and a "reset columns" returns to exactly that.
@@ -197,6 +202,11 @@ Note the deliberate split: sorting and the search string go to Spring, while the
 filters and, by default, the paging work on the client, because `getList` returns the whole result set
 at once (up to `maxRows`). A page with `serverPaging` fetches one page at a time instead, see
 [list-paging.md](list-paging.md).
+
+Columns can depend on the filter: `revealedByFilter: "<filter field>"` (see `lib/page-def/types.ts`) keeps a column
+out of the page, and out of the column panel, until the pill filter of that field has a value (used by the order book's
+"forecast in period" column, whose amounts only exist for the filter's period). Such a column is not sortable by the
+backend unless it is declared `sortable: false`, when its values are not a cached property of the entity.
 
 Two behaviours worth knowing because they are invisible in the declaration:
 

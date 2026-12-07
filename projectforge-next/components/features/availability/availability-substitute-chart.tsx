@@ -86,6 +86,7 @@ export function AvailabilitySubstituteChart({
       )}
     >
       <AbsenceChartFrame
+        rowCount={rows.length}
         days={days}
         ariaLabel={t("availability.chart.ariaLabel")}
       >

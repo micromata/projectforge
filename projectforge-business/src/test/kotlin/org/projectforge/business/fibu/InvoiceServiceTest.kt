@@ -300,6 +300,21 @@ class InvoiceServiceTest : AbstractTestBase() {
     }
   }
 
+  /**
+   * A customer reference containing the internal marker of [InvoiceService.replaceLabelValueLines]: the marker is
+   * dropped instead of being found again in the inserted runs, endlessly.
+   */
+  @Test
+  fun invoiceWordDocumentCustomerReferenceWithMarkerTest() {
+    val invoice = discountInvoice()
+    invoice.customerref1 = "Ref: A@@pf-label-value@@B"
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text: String = Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(30), org.junit.jupiter.api.function.ThrowingSupplier {
+      documentText(invoiceService.getInvoiceWordDocument(invoice, null))
+    })
+    Assertions.assertTrue(text.contains("Ref: AB"), text)
+  }
+
   @Test
   fun invoiceWordDocumentWithoutCustomerReferenceTest() {
     val invoice = discountInvoice()
@@ -322,7 +337,87 @@ class InvoiceServiceTest : AbstractTestBase() {
     val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
     Assertions.assertTrue(text.contains("ACME GmbH"), text)
     Assertions.assertTrue(text.contains("Einkauf"), text)
-    Assertions.assertFalse(text.contains("Erika Muster"), text)
+    // The template prints the contact person as a line of its own, not in the address.
+    Assertions.assertFalse(text.contains("Einkauf\nErika Muster") || text.contains("ACME GmbH\nErika Muster"), text)
+    Assertions.assertTrue(text.contains("Ihr Ansprechpartner:\tErika Muster"), text)
+  }
+
+  /**
+   * The packaged template prints the order number, the cost center and the contact person of the buyer if given,
+   * and the VAT rate of the positions.
+   */
+  @Test
+  fun invoiceWordDocumentAllReferencesTest() {
+    val invoice = discountInvoice()
+    invoice.customerOrderNumber = "PO-4711"
+    invoice.customerCostCenter = "KST-0815"
+    invoice.customerContactPerson = "Erika Muster"
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
+    Assertions.assertTrue(text.contains("Ihre Bestellnummer:\tPO-4711"), text)
+    Assertions.assertTrue(text.contains("Ihre Kostenstelle:\tKST-0815"), text)
+    Assertions.assertTrue(text.contains("Ihr Ansprechpartner:\tErika Muster"), text)
+    Assertions.assertTrue(text.contains("+ 19% MwSt."), text)
+    assertNoMarkup(text)
+  }
+
+  /**
+   * Without order number, cost center and contact person, their lines vanish completely.
+   */
+  @Test
+  fun invoiceWordDocumentWithoutReferencesTest() {
+    val invoice = discountInvoice()
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text = documentText(invoiceService.getInvoiceWordDocument(invoice, null))
+    Assertions.assertFalse(text.contains("Bestellnummer"), text)
+    Assertions.assertFalse(text.contains("Kostenstelle"), text)
+    Assertions.assertFalse(text.contains("Ansprechpartner"), text)
+    Assertions.assertFalse(text.contains("Unsere Referenz"), "No order assigned: $text")
+    assertNoMarkup(text)
+  }
+
+  private fun assertNoMarkup(text: String) {
+    Assertions.assertFalse(text.contains("\${") || text.contains("{if") || text.contains("{endif}"), text)
+  }
+
+  /**
+   * A template may use the English names of the placeholders and German synonyms (see
+   * [InvoiceService.VARIABLE_ALIASES]), in placeholders, conditions and the rows of the positions, the German
+   * ones still work.
+   */
+  @Test
+  fun invoiceTemplateWithEnglishPlaceholdersTest() {
+    val invoice = discountInvoice()
+    invoice.customerref1 = "Supplier number: 1140300"
+    RechnungCalculator.calculate(invoice, useCaches = false)
+    val text = XWPFDocument().use { word ->
+      word.createParagraph().createRun().setText("Invoice \${invoiceNumber} of \${invoiceDate}")
+      word.createParagraph().createRun().setText("Net \${netSum} / \${Nettosumme} / \${Zwischensumme}")
+      word.createParagraph().createRun().setText("VAT \${vatRate}%: \${vatAmount}, gross \${grossSum}")
+      word.createParagraph().createRun().setText("{if isDiscount=true}less \${discount} until \${discountDueDate}{endif}")
+      word.createParagraph().createRun().setText("\${customerReference}")
+      val table = word.createTable(2, 2)
+      table.getRow(0).getCell(0).setText("\${table}Pos")
+      table.getRow(0).getCell(1).setText("Text")
+      table.getRow(1).getCell(0).setText("\${positionNumber}")
+      table.getRow(1).getCell(1).setText("\${text}: \${quantity} x \${unitPrice} = \${amount}")
+      de.micromata.merlin.word.WordDocument(word).use { document ->
+        invoiceService.fillTemplate(document, invoice, null)
+        documentText(document.asByteArrayOutputStream)
+      }
+    }
+    val date = DateTimeFormatter.instance().getFormattedDate(invoice.datum)
+    val maturity = DateTimeFormatter.instance().getFormattedDate(invoice.discountMaturity)
+    val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
+    val grouping = java.text.DecimalFormatSymbols.getInstance().groupingSeparator
+    val net = "1${grouping}500${sep}00"
+    Assertions.assertTrue(text.contains("Invoice 12345 of $date"), text)
+    Assertions.assertTrue(text.contains("Net $net / $net / $net"), text)
+    Assertions.assertTrue(text.contains("VAT 19%: 285${sep}00, gross 1${grouping}785${sep}00"), text)
+    Assertions.assertTrue(text.contains("less 3% until $maturity"), text)
+    Assertions.assertTrue(text.contains("Supplier number: 1140300"), text)
+    Assertions.assertTrue(text.contains("Softwareentwicklung: 10${sep}00 x 150${sep}00 = $net"), text)
+    Assertions.assertFalse(text.contains("\${") || text.contains("isDiscount") || text.contains("@@"), text)
   }
 
   private fun discountInvoice(): RechnungDO {
@@ -369,6 +464,10 @@ class InvoiceServiceTest : AbstractTestBase() {
       Assertions.assertEquals("Commerzbank_Deutsch", it[1])
       Assertions.assertEquals("Deutsch", it[2])
       Assertions.assertEquals("Englisch", it[3])
+    }
+    // A file whose name only starts with the template name is no variant of it.
+    invoiceService.getTemplateVariants(arrayOf("test.docx", "testOld.docx", "test_en.docx", "test_en.pdf"), "test").let {
+      Assertions.assertArrayEquals(arrayOf("", "en"), it)
     }
     invoiceService.getTemplateVariants(arrayOf("test.docx"), "test").let {
       Assertions.assertEquals(1, it.size)

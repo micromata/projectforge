@@ -50,6 +50,11 @@ export const ADDRESS_METADATA = {
       i18nKey: "address.birthday",
       required: false,
     },
+    birthdayYearUnknown: {
+      dataType: "BOOLEAN",
+      i18nKey: "address.birthdayYearUnknown",
+      required: false,
+    },
     businessPhone: {
       dataType: "STRING",
       i18nKey: "address.phone",
@@ -302,6 +307,12 @@ export const ADDRESS_METADATA = {
       i18nKey: "address.publicKey",
       required: false,
       maxLength: 20000,
+    },
+    socialProfiles: {
+      dataType: "STRING",
+      i18nKey: "address.socialProfiles",
+      required: false,
+      maxLength: 10000,
     },
     state: {
       dataType: "STRING",

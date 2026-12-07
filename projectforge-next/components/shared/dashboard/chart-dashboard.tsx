@@ -1,32 +1,24 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  rectSortingStrategy,
-  sortableKeyboardCoordinates,
-} from "@dnd-kit/sortable";
 import { useTranslations } from "next-intl";
 import type { DashboardTileLayout } from "@/lib/rs/ui-settings";
 import { cn } from "@/lib/utils";
 import {
-  isDefaultLayout,
-  moveTile,
-  resolveTiles,
+  applyArranged,
+  showTile,
+  swapWithNeighbour,
   updateTile,
+} from "./dashboard-edits";
+import { readingOrder } from "./dashboard-geometry";
+import { DashboardGridLayout } from "./dashboard-grid-layout";
+import {
+  isDefaultLayout,
+  resolveTiles,
   type DashboardTileDefaults,
   type ResolvedTile,
 } from "./dashboard-layout";
-import { DashboardTileCard, TILE_HEIGHT_CLASS } from "./dashboard-tile";
+import { DashboardTileCard, TILE_CHART_CLASS } from "./dashboard-tile";
 import { DashboardToolbar } from "./dashboard-toolbar";
 import {
   useDashboardLayoutPersistence,
@@ -37,8 +29,8 @@ import {
 export interface DashboardTile extends DashboardTileDefaults {
   title: ReactNode;
   /**
-   * The tile's content. `chartClassName` carries the height of the tile's size step and belongs on the
-   * chart's `ChartContainer` (the charts keep their own default height outside a dashboard).
+   * The tile's content. `chartClassName` makes the chart fill the tile and belongs on the chart's
+   * `ChartContainer`; whatever wraps it is a flex column (`flex min-h-0 flex-1 flex-col`) down to it.
    */
   render: (chartClassName: string) => ReactNode;
   /** Content of its own height (e.g. key figures): the tile offers no height steps. */
@@ -46,12 +38,13 @@ export interface DashboardTile extends DashboardTileDefaults {
 }
 
 /**
- * The charts of a page as tiles the user can arrange like a dashboard: reorder by drag and drop, choose a
- * width (⅓, ½, ⅔, full) and a height step, hide tiles and show them again. The layout is stored per user and
- * per dashboard `id` (see `UISettingsRest`), so it follows the user across devices.
+ * The charts of a page as tiles the user can arrange like a dashboard: placed freely on a 12-column grid by
+ * drag and drop, resized at the edges (or by the width/height steps of the tile menu), hidden and shown again.
+ * The layout is stored per user and per dashboard `id` (see `UISettingsRest`), so it follows the user across
+ * devices.
  *
  * Editing is a mode ("Arrange"), so the charts can't be moved by accident while being read. Tiles the page
- * adds later appear with their defaults; tiles it drops vanish from the stored layout.
+ * adds later appear below the others with their defaults; tiles it drops vanish from the stored layout.
  */
 export function ChartDashboard({
   id,
@@ -95,24 +88,61 @@ function DashboardGrid({
   // The user's layout as stored (empty: the defaults), resolved against the declared tiles on every render.
   const [layout, setLayout] = useState<DashboardTileLayout[]>(initialLayout);
   useDashboardLayoutPersistence(id, { tiles: layout });
+  // Rows the content of each fixed-height tile needs, as measured; it follows the content (width, data).
+  const [measured, setMeasured] = useState<Record<string, number>>({});
 
-  const resolved = useMemo(() => resolveTiles(tiles, layout), [tiles, layout]);
+  // The tiles with their place, fixed-height tiles at their measured height: what the grid shows and what
+  // every edit works on, so a tile dropped right under such a tile stays there.
+  const resolved = useMemo(
+    () => resolveTiles(tiles, layout, measured),
+    [tiles, layout, measured]
+  );
   const byId = new Map(tiles.map((tile) => [tile.id, tile]));
+  const fixedHeight = useMemo(
+    () =>
+      new Set(tiles.filter((tile) => tile.fixedHeight).map((tile) => tile.id)),
+    [tiles]
+  );
   const visible = resolved.filter((tile) => !tile.hidden);
+  const order = readingOrder(visible);
 
   /** Stores the edited tiles, or nothing (the defaults) when the edit lands on them again. */
   function apply(next: ResolvedTile[]) {
-    setLayout(isDefaultLayout(tiles, next) ? [] : next);
+    setLayout(isDefaultLayout(tiles, next, measured) ? [] : next);
   }
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  );
+  function measure(tileId: string, rows: number) {
+    setMeasured((prev) =>
+      prev[tileId] === rows ? prev : { ...prev, [tileId]: rows }
+    );
+  }
 
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return;
-    apply(moveTile(resolved, String(active.id), String(over.id)));
+  function renderTile(tile: ResolvedTile, draggable: boolean) {
+    const declared = byId.get(tile.id);
+    const index = order.findIndex((other) => other.id === tile.id);
+    return (
+      <DashboardTileCard
+        tile={tile}
+        title={declared?.title}
+        fixedHeight={declared?.fixedHeight}
+        editing={editing}
+        draggable={draggable}
+        moves={{
+          earlier:
+            index > 0
+              ? () => apply(swapWithNeighbour(resolved, tile.id, -1))
+              : undefined,
+          later:
+            index < order.length - 1
+              ? () => apply(swapWithNeighbour(resolved, tile.id, 1))
+              : undefined,
+        }}
+        onChange={(patch) => apply(updateTile(resolved, tile.id, patch))}
+        onMeasure={(rows) => measure(tile.id, rows)}
+      >
+        {declared?.render(TILE_CHART_CLASS)}
+      </DashboardTileCard>
+    );
   }
 
   return (
@@ -123,42 +153,20 @@ function DashboardGrid({
         hidden={resolved
           .filter((tile) => tile.hidden)
           .map((tile) => ({ id: tile.id, title: byId.get(tile.id)?.title }))}
-        onShow={(tileId) =>
-          apply(updateTile(resolved, tileId, { hidden: false }))
-        }
+        onShow={(tileId) => apply(showTile(resolved, tileId))}
         canReset={layout.length > 0}
         onReset={() => setLayout([])}
       />
       {visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("noTiles")}</p>
       ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={visible.map((tile) => tile.id)}
-            strategy={rectSortingStrategy}
-          >
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              {visible.map((tile) => (
-                <DashboardTileCard
-                  key={tile.id}
-                  tile={tile}
-                  title={byId.get(tile.id)?.title}
-                  fixedHeight={byId.get(tile.id)?.fixedHeight}
-                  editing={editing}
-                  onChange={(patch) =>
-                    apply(updateTile(resolved, tile.id, patch))
-                  }
-                >
-                  {byId.get(tile.id)?.render(TILE_HEIGHT_CLASS[tile.height])}
-                </DashboardTileCard>
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+        <DashboardGridLayout
+          tiles={visible}
+          fixedHeight={fixedHeight}
+          editing={editing}
+          renderTile={renderTile}
+          onArranged={(positions) => apply(applyArranged(resolved, positions))}
+        />
       )}
     </div>
   );

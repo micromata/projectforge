@@ -1,8 +1,9 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import type { Table } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 
 /** Where a list was left: which page, how far down it was scrolled, and on which entry. */
 interface ListView {
@@ -74,7 +75,7 @@ export function forgetMarkedRow(scope?: string) {
  * @param settled Whether the rows on screen are the real ones. Under `keepPreviousData` a fetch in
  *   flight still reports the previous set's page count, which is not the one to clamp against.
  */
-export function useRememberPageIndex<TData>(
+export function useRememberPageIndex<TData extends RowData>(
   scope: string | undefined,
   table: Table<TData>,
   pageIndex: number,

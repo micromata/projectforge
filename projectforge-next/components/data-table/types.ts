@@ -1,10 +1,10 @@
-import type { RowData } from "@tanstack/react-table";
+import type { CellData, RowData, TableFeatures } from "@tanstack/react-table";
 import type { FilterKind } from "./column-filter-types";
 import type { CellSpec } from "./cells/cell-types";
 
+/* eslint-disable @typescript-eslint/no-unused-vars -- the type parameters are required by the module's signature */
 declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- required by the module's signature
-  interface TableMeta<TData extends RowData> {
+  interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {
     /**
      * The active search term, highlighted wherever it matched in a cell's text (see HighlightedText
      * and renderCell). Set once on the table (see useDataTable), so every cell of every DataTable
@@ -13,8 +13,11 @@ declare module "@tanstack/react-table" {
     highlight?: string;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- required by the module's signature
-  interface ColumnMeta<TData extends RowData, TValue> {
+  interface ColumnMeta<
+    TFeatures extends TableFeatures,
+    TData extends RowData,
+    TValue extends CellData = CellData,
+  > {
     /**
      * Plain-text column name. `header` renders a component (sort button, filter
      * popover), so it can't be reused where only text works — the column panel,
@@ -48,7 +51,13 @@ declare module "@tanstack/react-table" {
     pinnedLocked?: boolean;
     /** Extra classes of the cell (`<td>`) itself, e.g. a tinted background (see ColumnBase.cellClassName). */
     cellClassName?: string;
+    /**
+     * The plain text of a cell for the clipboard copy of the table (see CopyTableButton): the value as
+     * the cell shows it (formatted date, amount, enum text), without markup. Absent → the raw value as text.
+     */
+    exportText?: (value: unknown, row: TData) => string;
   }
 }
+/* eslint-enable @typescript-eslint/no-unused-vars */
 
 export {};

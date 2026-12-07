@@ -66,7 +66,11 @@ export function VacationOverlapChart({ className }: { className?: string }) {
         className
       )}
     >
-      <AbsenceChartFrame days={days} ariaLabel={t("vacation.chart.ariaLabel")}>
+      <AbsenceChartFrame
+        rowCount={rows.length}
+        days={days}
+        ariaLabel={t("vacation.chart.ariaLabel")}
+      >
         {rows.map((row, r) => (
           <AbsenceChartRow
             key={row.key}

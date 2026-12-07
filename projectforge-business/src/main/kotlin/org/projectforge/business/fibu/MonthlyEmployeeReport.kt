@@ -23,7 +23,6 @@
 
 package org.projectforge.business.fibu
 
-import org.apache.commons.collections4.MapUtils
 import org.apache.commons.lang3.Validate
 import org.apache.commons.text.StringEscapeUtils
 import org.projectforge.business.PfCaches
@@ -354,7 +353,7 @@ class MonthlyEmployeeReport(user: PFUserDO, year: Int, month: Int) : Serializabl
             }
         }
         for (week in weeks) {
-            if (MapUtils.isNotEmpty(week.kost2Entries)) {
+            if (!week.kost2Entries.isNullOrEmpty()) {
                 for (entry in week.kost2Entries.values) {
                     val kost2 = PfCaches.instance.getKost2IfNotInitialized(entry.kost2)
                     Objects.requireNonNull(kost2)
@@ -377,7 +376,7 @@ class MonthlyEmployeeReport(user: PFUserDO, year: Int, month: Int) : Serializabl
                     totalTimeSavedByAI += entry.timeimeSavedByAIMillis
                 }
             }
-            if (MapUtils.isNotEmpty(week.taskEntries)) {
+            if (!week.taskEntries.isNullOrEmpty()) {
                 for (entry in week.taskEntries.values) {
                     Objects.requireNonNull(entry.task)
                     val taskId = entry.task!!.id!!

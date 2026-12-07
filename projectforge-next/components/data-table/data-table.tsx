@@ -1,11 +1,11 @@
 "use client";
 
+import { type RowData, flexRender } from "@tanstack/react-table";
 import { Fragment, useContext, useEffect, useRef } from "react";
-import {
-  flexRender,
-  type Row,
-  type Table as TanstackTable,
-} from "@tanstack/react-table";
+import type {
+  Row,
+  Table as TanstackTable,
+} from "@/components/data-table/table-types";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslations } from "next-intl";
 import { useDataTable, type UseDataTableOptions } from "./use-data-table";
@@ -57,7 +57,9 @@ const ESTIMATED_DENSE_ROW_HEIGHT = 22;
 // Rows rendered beyond the visible ones, so a fast scroll doesn't show the empty spacer first.
 const VIRTUAL_OVERSCAN = 20;
 
-export interface DataTableProps<TData> extends UseDataTableOptions<TData> {
+export interface DataTableProps<
+  TData extends RowData,
+> extends UseDataTableOptions<TData> {
   /** Pass a table created by useDataTable to share it with a toolbar; otherwise
    *  DataTable creates its own. */
   table?: TanstackTable<TData>;
@@ -203,7 +205,7 @@ export interface DataTableProps<TData> extends UseDataTableOptions<TData> {
   virtualizeRows?: boolean;
 }
 
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
   table: tableProp,
   isLoading = false,
   isFetching = false,
@@ -255,13 +257,13 @@ export function DataTable<TData>({
     MIN_SCROLL_WIDTH,
     containerWidth * MIN_SCROLL_RATIO
   );
-  const rightWidth = table.getRightTotalSize();
+  const rightWidth = table.getEndTotalSize();
   const pinningSuspended: PinningSuspension =
     autoHeight || containerWidth <= 0
       ? "none"
       : containerWidth - rightWidth < minScrollWidth
         ? "all"
-        : containerWidth - rightWidth - table.getLeftTotalSize() <
+        : containerWidth - rightWidth - table.getStartTotalSize() <
             minScrollWidth
           ? "left"
           : "none";
@@ -639,7 +641,7 @@ export function DataTable<TData>({
  * them, between two spacer rows of the height of the others. A component of its own, as the React Compiler skips
  * memoizing whatever calls useVirtualizer, which shall not be every DataTable.
  */
-function VirtualRows<TData>({
+function VirtualRows<TData extends RowData>({
   rows,
   scrollRef,
   dense,

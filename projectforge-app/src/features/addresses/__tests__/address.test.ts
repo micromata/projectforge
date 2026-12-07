@@ -26,12 +26,16 @@ import {
   AppAddress,
   displayName,
   initials,
+  isKnownSocialProfileType,
   listItems,
   matches,
   mergeAddressBook,
   phones,
+  safeHref,
   sectionIndex,
   sectionLetter,
+  socialProfileLabelKey,
+  socialProfiles,
   subtitle,
   withFavorite,
 } from '../address';
@@ -192,6 +196,43 @@ describe('AddressesRepository', () => {
     const old = jest.fn().mockResolvedValue({ ...list, withVCards: undefined });
     await new AddressesRepository({ post: jest.fn(), get: old, download: jest.fn() }, cache(), files()).sync(addressBook(1, [address({ id: 1 })]));
     expect(old.mock.calls.map((it) => it[0])).toEqual(['/rs/address/appList?modifiedSince=1']);
+  });
+
+  it('loads everything once when the server has a newer data version (the social profiles)', async () => {
+    const list = {
+      timestamp: 2,
+      ids: [1],
+      addresses: [address({ id: 1, socialProfiles: [{ type: 'LINKEDIN', label: 'LinkedIn', value: 'jane', href: 'https://www.linkedin.com/in/jane' }] })],
+      withVCards: true,
+      dataVersion: 2,
+    };
+    const get = jest.fn().mockResolvedValue(list);
+    const repository = new AddressesRepository({ post: jest.fn(), get, download: jest.fn() }, cache(), files());
+    const stored = { ...addressBook(1, [address({ id: 1 })]), withVCards: true };
+    const book = await repository.sync(stored);
+    expect(book.dataVersion).toBe(2);
+    expect(socialProfiles(book.addresses[0]).map((it) => it.value)).toEqual(['jane']);
+    await repository.sync(book);
+    // A version newer than the app knows brings nothing it could show: no second full load.
+    get.mockResolvedValue({ ...list, timestamp: 3, dataVersion: 99 });
+    await repository.sync({ ...book, timestamp: 2 });
+    expect(get.mock.calls.map((it) => it[0])).toEqual([
+      '/rs/address/appList?modifiedSince=1',
+      '/rs/address/appList',
+      '/rs/address/appList?modifiedSince=2',
+      '/rs/address/appList?modifiedSince=2',
+    ]);
+  });
+
+  it('finds an address by its social profiles and opens http(s) links only', () => {
+    const jane = address({ id: 1, name: 'Doe', socialProfiles: [{ type: 'XING', label: 'XING', value: 'Jane_Doe', href: null }] });
+    expect(matches(jane, 'jane_doe')).toBe(true);
+    expect(safeHref('https://www.xing.com/profile/Jane_Doe')).toBe('https://www.xing.com/profile/Jane_Doe');
+    expect(safeHref('javascript:alert(1)')).toBeNull();
+    expect(safeHref(null)).toBeNull();
+    expect(socialProfileLabelKey('UNKNOWN')).toBe('address.socialProfile.type.other');
+    expect(isKnownSocialProfileType('LINKEDIN')).toBe(true);
+    expect(isKnownSocialProfileType('MYSPACE')).toBe(false);
   });
 
   it('builds the vCard with the stored photo, or loads it from a server that sends none', async () => {

@@ -102,6 +102,9 @@ open class ForecastExport { // open needed by Wicket.
     private lateinit var rechnungCache: RechnungCache
 
     @Autowired
+    private lateinit var forecastPeriodSums: ForecastPeriodSums
+
+    @Autowired
     private lateinit var rechnungDao: RechnungDao
 
     @Autowired
@@ -199,7 +202,7 @@ open class ForecastExport { // open needed by Wicket.
      * values are those the Excel shows without any autofilter set, but skips everything only needed for the file
      * (project overview, formula evaluation, serialization).
      * @param origFilter The filter for the orders, all criteria are applied (see copyAllFilterCriteria of [xlsExport]).
-     * The start month is taken from its period of performance start date (begin of the year, if not given).
+     * The start month is taken from its period of performance start date (begin of the fiscal year, if not given).
      * @param planningDate If given, the plan is calculated from the closest order book snapshot.
      * @return null, if neither order positions nor invoices were found.
      */
@@ -232,7 +235,7 @@ open class ForecastExport { // open needed by Wicket.
      * restricted to the same orders (by id).
      * @param orderList The orders of the forecast. Must reach 3 years back before [startDate] (by their period of
      * performance), so the invoices of the two prior years find their orders, see [buildQueryFilter].
-     * @param startDate The first month of the forecast (any day of it), the begin of the year if not given.
+     * @param startDate The first month of the forecast (any day of it), the begin of the fiscal year if not given.
      * @param unfiltered True, if [orderList] is the whole order book: invoices without any order are then part of the
      * sums as well (for financial and controlling staff only, see [isShowAll]).
      * @param planningDate If given, the plan is calculated from the closest order book snapshot.
@@ -286,10 +289,11 @@ open class ForecastExport { // open needed by Wicket.
         unfiltered: Boolean,
         planningDate: LocalDate? = null,
         distributeUnusedBudget: Boolean? = null,
+        snapshotDate: LocalDate? = null,
     ): ByteArray? {
         try {
             return exportSelected(
-                orderList, startDate, unfiltered, planningDate, distributeUnusedBudget, snapshotDate = null,
+                orderList, startDate, unfiltered, planningDate, distributeUnusedBudget, snapshotDate = snapshotDate,
                 deletedOrderIds = emptySet(), chartsOnly = false,
             )?.xls
         } catch (ex: Exception) {
@@ -346,7 +350,7 @@ open class ForecastExport { // open needed by Wicket.
     }
 
     private fun getStartDate(startDate: LocalDate?): PFDay {
-        return if (startDate != null) PFDay.from(startDate).beginOfMonth else PFDay.now().beginOfYear
+        return if (startDate != null) PFDay.from(startDate).beginOfMonth else PFDay.now().beginOfFiscalYear
     }
 
     /**
@@ -385,7 +389,7 @@ open class ForecastExport { // open needed by Wicket.
         return getExcelFilename(origFilter.periodOfPerformanceStartDate, distributeUnusedBudget)
     }
 
-    /** The filename of [xlsExport] of the given start date (begin of the year, if not given). */
+    /** The filename of [xlsExport] of the given start date (begin of the fiscal year, if not given). */
     open fun getExcelFilename(startDate: LocalDate?, distributeUnusedBudget: Boolean? = null): String {
         return getFilename(
             getStartDate(startDate),
@@ -497,9 +501,10 @@ open class ForecastExport { // open needed by Wicket.
         val useAuftragsCache = snapshotDate == null
         val prevYearBaseDate = startDate.plusYears(-1) // One year back for getting all invoices.
         val prevPrevYearBaseDate = startDate.plusYears(-2) // Two years back for the prev-prev-year comparison.
+        val prevPrevPrevYearBaseDate = startDate.plusYears(-3) // Three years back: web views only, not part of the Excel.
         val invoiceFilter = RechnungFilter()
         invoiceFilter.fromDate =
-            prevPrevYearBaseDate.plusDays(-1).localDate // Go 1 day back, paranoia setting for getting all invoices for given time period.
+            prevPrevPrevYearBaseDate.plusDays(-1).localDate // Go 1 day back, paranoia setting for getting all invoices for given time period.
         if (snapshotDate != null) {
             // Don't load invoices later than snapshotDate:
             invoiceFilter.toDate = snapshotDate.minusDays(1)
@@ -1015,15 +1020,7 @@ open class ForecastExport { // open needed by Wicket.
         val posInfo = orderInfo?.getInfoPosition(pos.id)
         val netSum = pos.netSum ?: BigDecimal.ZERO
         val invoicedSum = posInfo?.invoicedSum ?: BigDecimal.ZERO
-        val forecastInfo = ForecastOrderPosInfo(order, pos)
-        forecastInfo.distributeUnusedBudget = ctx.distributeUnusedBudget
-        // Distribution must not re-forecast months already covered by actual invoices (respecting baseDate):
-        forecastInfo.lastInvoiceMonth = rechnungCache.getRechnungsPosInfosByAuftragsPositionId(pos.id)
-            ?.filter { it.isInvoiced && (baseDate == null || (it.rechnungInfo?.date ?: LocalDate.MAX) <= baseDate) }
-            ?.mapNotNull { it.rechnungInfo?.date }
-            ?.maxOrNull()
-            ?.let { PFDay.from(it).beginOfMonth }
-        forecastInfo.calculate()
+        val forecastInfo = forecastPeriodSums.calculate(order, pos, baseDate, ctx.distributeUnusedBudget)
         sheet.setBigDecimalValue(row, ForecastCol.NETTOSUMME.header, netSum).cellStyle = ctx.currencyCellStyle
         if (invoicedSum.compareTo(BigDecimal.ZERO) != 0) {
             sheet.setBigDecimalValue(row, ForecastCol.FAKTURIERT.header, invoicedSum).cellStyle =

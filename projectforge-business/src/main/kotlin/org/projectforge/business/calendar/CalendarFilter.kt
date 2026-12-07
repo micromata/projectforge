@@ -24,7 +24,6 @@
 package org.projectforge.business.calendar
 
 import org.projectforge.business.availability.AbsenceKind
-import org.projectforge.business.teamcal.filter.TemplateEntry
 import org.projectforge.favorites.AbstractFavorite
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 
@@ -232,30 +231,4 @@ class CalendarFilter(
     return false
   }
 
-  companion object {
-    // LEGACY STUFF:
-
-    /**
-     * For re-using legacy filters (from ProjectForge version up to 6, Wicket-Calendar).
-     */
-    internal fun copyFrom(templateEntry: TemplateEntry?): CalendarFilter {
-      val filter = CalendarFilter()
-      if (templateEntry != null) {
-        filter.defaultCalendarId = templateEntry.defaultCalendarId
-        filter.name = templateEntry.name
-        filter.showBreaks = templateEntry.isShowBreaks
-        filter.showPlanning = templateEntry.isShowPlanning
-        filter.timesheetUserId = templateEntry.timesheetUserId
-        if (templateEntry.isShowTimesheets)
-          filter.timesheetUserId = ThreadLocalUserContext.loggedInUserId
-        templateEntry.calendarProperties?.forEach {
-          filter.addCalendarId(it.calId)
-        }
-        filter.calendarIds.forEach {
-          filter.setVisibility(it, templateEntry.isVisible(it))
-        }
-      }
-      return filter
-    }
-  }
 }

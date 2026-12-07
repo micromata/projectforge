@@ -358,7 +358,9 @@ async function listProjects(
   listTypes: string[],
   entries: { field: string; value: { values: string[] } }[] = []
 ): Promise<{ name?: string }[]> {
-  const response = await request.post("/rs/project/list", {
+  // doNotStore: a list call of a helper must not become the user's stored project filter, which the
+  // project spec (another lane, same user) expects to be the default "not ended".
+  const response = await request.post("/rs/project/list?doNotStore=true", {
     headers: await writeHeaders(request),
     data: {
       searchString,
@@ -407,8 +409,8 @@ async function massUpdateKost2Arts(
     // The selection stays in the session otherwise, and the list would restore it on its next visit:
     // selection mode, and the late `select` re-laying out the table under a pointer hovering a cell.
     await request.post("/rs/projectSelected/cancel", {
-        headers: await writeHeaders(request),
-      });
+      headers: await writeHeaders(request),
+    });
   }
 }
 

@@ -19,7 +19,7 @@ import { BookingGrantsSection } from "./edit/booking-grants-section";
 import { FinanceSection } from "./edit/finance-section";
 import { FinanceSummary } from "./edit/finance-summary";
 import { GanttSummary } from "./edit/gantt-summary";
-import { MaxHoursField } from "./edit/max-hours-field";
+import { MaxHoursField, MaxHoursWarning } from "./edit/max-hours-field";
 import { ParentTaskField } from "./edit/parent-task-field";
 import { TaskListActions } from "./task-list-actions";
 import {
@@ -117,6 +117,7 @@ export const TASK_PAGE = definePage<
       accessor: (row) => row.kost2WildCard ?? "",
       tooltip: (row) => row.kost2ListAsLines ?? undefined,
       size: 100,
+      kind: "cost",
       sortable: false,
       filterKind: null,
       visible: ({ variables }) => variables?.kost2Configured === true,
@@ -305,7 +306,6 @@ export const TASK_PAGE = definePage<
           // field's BOOLEAN metadata.
           {
             group: [
-              // Custom for its warning, which is shown only where the orders decide (see MaxHoursField).
               { custom: MaxHoursField },
               {
                 name: "maxHoursHasPriority",
@@ -313,6 +313,8 @@ export const TASK_PAGE = definePage<
               },
             ],
           },
+          // Beneath the pair, in its column, only where the orders decide (see MaxHoursWarning).
+          { custom: MaxHoursWarning },
           { name: "shortDescription", span: 3, jiraHint: true },
           { custom: ShortDescriptionJiraLinks, span: 3 },
           { name: "reference", span: 3, jiraHint: true },

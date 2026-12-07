@@ -39,6 +39,7 @@ import org.apache.xmlbeans.XmlException
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRow
 import org.projectforge.business.configuration.ConfigurationService
+import org.projectforge.business.office.TemplateVariables
 import org.projectforge.framework.i18n.I18nHelper
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.time.DateTimeFormatter
@@ -89,11 +90,11 @@ open class InvoiceService {
             return arrayOf("")
         }
         val variants = mutableListOf<String>()
-        files?.filter { it.startsWith(templateName) }?.forEach {
+        files?.filter { it.startsWith(templateName) && it.endsWith(".docx") }?.forEach {
             val baseFilename = it.removePrefix(templateName).removeSuffix(".docx")
             if (baseFilename.isBlank()) {
                 variants.add("")
-            } else if (baseFilename.startsWith("")) {
+            } else if (baseFilename.startsWith("_")) {
                 variants.add(baseFilename.substring(1))
             } else {
                 log.warn { "Language of invoice template '$it' not supported. Should be of form '$templateName.docx' or '${templateName}_xxxx.docx'." }
@@ -105,14 +106,6 @@ open class InvoiceService {
     open fun getInvoiceWordDocument(data: RechnungDO, variant: String?): ByteArrayOutputStream? {
         log.info { "Creating invoice document for invoice number ${data.nummer}." }
         return try {
-            // The stored fields alone, and not `discountZahlungsZielInTagen`: that one is transient and derived
-            // (see AbstractRechnungDO.recalculate), so an invoice just loaded from the database carries no
-            // discount term at all. Wicket happens to hold one because its edit page recalculates the invoice
-            // before building the form, and it is that accident the condition used to rest on - every other
-            // caller (the REST export, the ZUGFeRD conversion) printed an invoice whose discount text was
-            // silently dropped. Since the term is nothing but the days between the two dates, requiring the
-            // dates says the same thing for everybody.
-            val isSkonto = data.datum != null && data.discountMaturity != null && data.discountPercent != null
             // The packaged template where the installation configured none: it is the fallback
             // `getOfficeTemplateFile` is called with anyway, and the only variant of an unconfigured
             // installation is the unnamed one (see getTemplateVariants). Without it the export threw an NPE
@@ -129,79 +122,98 @@ open class InvoiceService {
                 log.error { "Invoice template '$templateName$variantSuffix.docx' not found." }
                 return null
             }
-            val variables = Variables()
-            variables.put("table", "") // Marker for finding table (should be removed).
-            variables.put("Rechnungsadresse", buildFullCustomerAddress(data))
-            val type = if (variant.isNullOrEmpty()) {
-                I18nHelper.getLocalizedMessage(data.typ?.i18nKey)
-            } else {
-                val locale = Locale.of(variant)
-                I18nHelper.getLocalizedMessage(locale, data.typ?.i18nKey)
-            }
-            variables.put("Typ", type)
-            variables.put("Kundenreferenz", data.customerref1)
-            // The order number (BT-13) and the cost center (BT-19) of the e-invoice, so the document states what
-            // its XML does. Always set, empty where missing, with a flag for the template's `{if …}`.
-            val orderNumber = data.customerOrderNumber?.trim().orEmpty()
-            val costCenter = (data.customerCostCenter ?: (data.konto ?: data.kunde?.konto)?.costCenter)?.trim().orEmpty()
-            variables.put("Bestellnummer", orderNumber)
-            variables.put("isBestellnummer", orderNumber.isNotEmpty())
-            variables.put("Kostenstelle", costCenter)
-            variables.put("isKostenstelle", costCenter.isNotEmpty())
-            // The contact person of the buyer (BT-56), from the same source as the e-invoice.
-            val contactPerson = (data.customerContactPerson ?: (data.konto ?: data.kunde?.konto)?.contactPerson)
-                ?.trim().orEmpty()
-            variables.put("Ansprechpartner", contactPerson)
-            variables.put("isAnsprechpartner", contactPerson.isNotEmpty())
-            variables.put(
-                "Auftragsnummer", data.positionenExcludingDeleted.stream()
-                .filter { pos: RechnungsPositionDO -> pos.auftragsPosition != null && pos.auftragsPosition!!.auftrag != null }
-                .map { pos: RechnungsPositionDO -> pos.auftragsPosition!!.auftrag!!.nummer.toString() }
-                .distinct()
-                .collect(Collectors.joining(", ")))
-            variables.put("VORNAME_NACHNAME", ThreadLocalUserContext.loggedInUser?.getFullname()?.uppercase() ?: "")
-            variables.put("Rechnungsnummer", data.belegNummer ?: "")
-            variables.put("Rechnungsdatum", DateTimeFormatter.instance().getFormattedDate(data.datum))
-            variables.put("Faelligkeit", DateTimeFormatter.instance().getFormattedDate(data.faelligkeit))
-            variables.put("Anlage", getReplacementForAttachment(data))
-            variables.put("isSkonto", isSkonto)
-            // A cancellation invoice shares the template of the invoice: the template asks for `isStorno` and
-            // names the cancelled invoice by number and date. Set for every invoice (empty where there is no
-            // original), so a variable used outside of the condition is never left unreplaced.
-            variables.put("isStorno", data.typ == RechnungTyp.CANCELLATION)
-            variables.put("Originalrechnungsnummer", data.originalRechnung?.nummer?.toString() ?: "")
-            variables.put(
-                "Originalrechnungsdatum",
-                DateTimeFormatter.instance().getFormattedDate(data.originalRechnung?.datum)
-            )
-            if (isSkonto) {
-                variables.put("Skonto", formatBigDecimal(data.discountPercent!!.stripTrailingZeros()) + "%")
-                variables.put(
-                    "Faelligkeit_Skonto",
-                    DateTimeFormatter.instance().getFormattedDate(data.discountMaturity)
-                )
-            }
-            variables.put("Zwischensumme", formatCurrencyAmount(data.info.netSum))
-            variables.put("MwSt", formatCurrencyAmount(data.info.vatAmount))
-            val sharedVat = extractSharedVat(data)
-            if (sharedVat != null) {
-                variables.put("MwStSatz", formatBigDecimal(sharedVat.multiply(NumberHelper.HUNDRED)))
-            } else {
-                variables.put("MwStSatz", "??????????")
-            }
-            variables.put("Gesamtbetrag", formatCurrencyAmount(data.info.grossSum))
             // `filename` and not `file.name`: the packaged fallback is a classpath resource, and asking a
             // resource inside a jar for its file throws.
             WordDocument(invoiceTemplate.inputStream, invoiceTemplate.filename).use { document ->
-                generatePosTableRows(document.document, data)
-                replaceLabelValueLines(document.document, "Kundenreferenz", data.customerref1)
-                document.process(variables)
+                fillTemplate(document, data, variant)
                 document.asByteArrayOutputStream
             }
         } catch (e: IOException) {
             log.error(e) { "Could not read invoice template" }
             null
         }
+    }
+
+    /**
+     * Fills the given invoice template with the data of the invoice: the rows of the positions and all
+     * placeholders, by their German names and their aliases (see [VARIABLE_ALIASES]).
+     */
+    internal fun fillTemplate(document: WordDocument, data: RechnungDO, variant: String?) {
+        // The stored fields alone, and not `discountZahlungsZielInTagen`: that one is transient and derived
+        // (see AbstractRechnungDO.recalculate), so an invoice just loaded from the database carries no
+        // discount term at all. Wicket happens to hold one because its edit page recalculates the invoice
+        // before building the form, and it is that accident the condition used to rest on - every other
+        // caller (the REST export, the ZUGFeRD conversion) printed an invoice whose discount text was
+        // silently dropped. Since the term is nothing but the days between the two dates, requiring the
+        // dates says the same thing for everybody.
+        val isSkonto = data.datum != null && data.discountMaturity != null && data.discountPercent != null
+        val variables = TemplateVariables(VARIABLE_ALIASES)
+        variables.put("table", "") // Marker for finding table (should be removed).
+        variables.put("Rechnungsadresse", buildFullCustomerAddress(data))
+        val type = if (variant.isNullOrEmpty()) {
+            I18nHelper.getLocalizedMessage(data.typ?.i18nKey)
+        } else {
+            val locale = Locale.of(variant)
+            I18nHelper.getLocalizedMessage(locale, data.typ?.i18nKey)
+        }
+        variables.put("Typ", type)
+        variables.put("Kundenreferenz", data.customerref1)
+        // The order number (BT-13) and the cost center (BT-19) of the e-invoice, so the document states what
+        // its XML does. Always set, empty where missing, with a flag for the template's `{if …}`.
+        val orderNumber = data.customerOrderNumber?.trim().orEmpty()
+        val costCenter = (data.customerCostCenter ?: (data.konto ?: data.kunde?.konto)?.costCenter)?.trim().orEmpty()
+        variables.put("Bestellnummer", orderNumber)
+        variables.put("isBestellnummer", orderNumber.isNotEmpty())
+        variables.put("Kostenstelle", costCenter)
+        variables.put("isKostenstelle", costCenter.isNotEmpty())
+        // The contact person of the buyer (BT-56), from the same source as the e-invoice.
+        val contactPerson = (data.customerContactPerson ?: (data.konto ?: data.kunde?.konto)?.contactPerson)
+            ?.trim().orEmpty()
+        variables.put("Ansprechpartner", contactPerson)
+        variables.put("isAnsprechpartner", contactPerson.isNotEmpty())
+        val orderNumbers = data.positionenExcludingDeleted.stream()
+            .filter { pos: RechnungsPositionDO -> pos.auftragsPosition != null && pos.auftragsPosition!!.auftrag != null }
+            .map { pos: RechnungsPositionDO -> pos.auftragsPosition!!.auftrag!!.nummer.toString() }
+            .distinct()
+            .collect(Collectors.joining(", "))
+        variables.put("Auftragsnummer", orderNumbers)
+        variables.put("isAuftragsnummer", orderNumbers.isNotEmpty())
+        variables.put("VORNAME_NACHNAME", ThreadLocalUserContext.loggedInUser?.getFullname()?.uppercase() ?: "")
+        variables.put("Rechnungsnummer", data.belegNummer ?: "")
+        variables.put("Rechnungsdatum", DateTimeFormatter.instance().getFormattedDate(data.datum))
+        variables.put("Faelligkeit", DateTimeFormatter.instance().getFormattedDate(data.faelligkeit))
+        variables.put("Anlage", getReplacementForAttachment(data))
+        variables.put("isSkonto", isSkonto)
+        // A cancellation invoice shares the template of the invoice: the template asks for `isStorno` and
+        // names the cancelled invoice by number and date. Set for every invoice (empty where there is no
+        // original), so a variable used outside of the condition is never left unreplaced.
+        variables.put("isStorno", data.typ == RechnungTyp.CANCELLATION)
+        variables.put("Originalrechnungsnummer", data.originalRechnung?.nummer?.toString() ?: "")
+        variables.put(
+            "Originalrechnungsdatum",
+            DateTimeFormatter.instance().getFormattedDate(data.originalRechnung?.datum)
+        )
+        if (isSkonto) {
+            variables.put("Skonto", formatBigDecimal(data.discountPercent!!.stripTrailingZeros()) + "%")
+            variables.put(
+                "Faelligkeit_Skonto",
+                DateTimeFormatter.instance().getFormattedDate(data.discountMaturity)
+            )
+        }
+        variables.put("Zwischensumme", formatCurrencyAmount(data.info.netSum))
+        variables.put("MwSt", formatCurrencyAmount(data.info.vatAmount))
+        val sharedVat = extractSharedVat(data)
+        if (sharedVat != null) {
+            variables.put("MwStSatz", formatBigDecimal(sharedVat.multiply(NumberHelper.HUNDRED).stripTrailingZeros()))
+        } else {
+            variables.put("MwStSatz", "??????????")
+        }
+        variables.put("Gesamtbetrag", formatCurrencyAmount(data.info.grossSum))
+        generatePosTableRows(document.document, data)
+        variables.aliasesOf("Kundenreferenz").forEach {
+            replaceLabelValueLines(document.document, it, data.customerref1)
+        }
+        document.process(variables)
     }
 
     /**
@@ -215,6 +227,8 @@ open class InvoiceService {
         val placeholder = Regex("\\$\\{\\s*${Regex.escape(variable)}\\s*}")
         val paragraphs = document.paragraphs +
                 document.tables.flatMap { tbl -> tbl.rows.flatMap { row -> row.tableCells.flatMap { it.paragraphs } } }
+        // Without the marker: a value containing it would be found again in the inserted runs, endlessly.
+        val text = value?.replace(LABEL_VALUE_MARKER, "")
         paragraphs.filter { placeholder.containsMatchIn(RunsProcessor(it).text) }.forEach { paragraph ->
             // Lets merlin join the runs the placeholder is split into ("$", "{Kundenreferenz}") to one marker.
             RunsProcessor(paragraph).replace(Variables().also { it.put(variable, LABEL_VALUE_MARKER) })
@@ -223,7 +237,7 @@ open class InvoiceService {
                 if (runIndex < 0) {
                     break
                 }
-                insertLabelValueRuns(paragraph, runIndex, value)
+                insertLabelValueRuns(paragraph, runIndex, text)
             }
         }
     }
@@ -389,7 +403,7 @@ open class InvoiceService {
             val sourceRow = posTbl!!.getRow(1)
             val ctrow = CTRow.Factory.parse(sourceRow.ctRow.newInputStream())
             val newRow = XWPFTableRow(ctrow, posTbl)
-            val variables = Variables()
+            val variables = TemplateVariables(VARIABLE_ALIASES)
             variables.put("id", position.number.toString())
             variables.put("Posnummer", position.number.toString())
             variables.put("Text", position.text)
@@ -437,5 +451,46 @@ open class InvoiceService {
 
         /** Temporary text of a placeholder replaced by [replaceLabelValueLines]. */
         private const val LABEL_VALUE_MARKER = "@@pf-label-value@@"
+
+        /**
+         * The other names of the placeholders (by their German names): English ones, so an English template may
+         * use `${netSum}`, and German synonyms such as `Nettosumme`. Documented in the user guide
+         * (invoice_template), keep both in sync.
+         */
+        internal val VARIABLE_ALIASES: Map<String, List<String>> = mapOf(
+            "Rechnungsadresse" to listOf("invoiceAddress"),
+            "Typ" to listOf("type"),
+            "Kundenreferenz" to listOf("customerReference"),
+            "Bestellnummer" to listOf("purchaseOrderNumber"),
+            "isBestellnummer" to listOf("isPurchaseOrderNumber"),
+            "Kostenstelle" to listOf("costCenter"),
+            "isKostenstelle" to listOf("isCostCenter"),
+            "Ansprechpartner" to listOf("contactPerson"),
+            "isAnsprechpartner" to listOf("isContactPerson"),
+            "Auftragsnummer" to listOf("orderNumber"),
+            "isAuftragsnummer" to listOf("isOrderNumber"),
+            "VORNAME_NACHNAME" to listOf("FIRSTNAME_LASTNAME"),
+            "Rechnungsnummer" to listOf("invoiceNumber"),
+            "Rechnungsdatum" to listOf("invoiceDate"),
+            "Faelligkeit" to listOf("dueDate"),
+            "Anlage" to listOf("attachment"),
+            "isSkonto" to listOf("isDiscount"),
+            "Skonto" to listOf("discount"),
+            "Faelligkeit_Skonto" to listOf("discountDueDate"),
+            "isStorno" to listOf("isCancellation"),
+            "Originalrechnungsnummer" to listOf("originalInvoiceNumber"),
+            "Originalrechnungsdatum" to listOf("originalInvoiceDate"),
+            "Zwischensumme" to listOf("netSum", "Nettosumme"),
+            "MwSt" to listOf("vatAmount"),
+            "MwStSatz" to listOf("vatRate"),
+            "Gesamtbetrag" to listOf("grossSum", "Bruttosumme"),
+            // Positions:
+            "Posnummer" to listOf("positionNumber"),
+            "Text" to listOf("text"),
+            "Leistungszeitraum" to listOf("periodOfPerformance"),
+            "Menge" to listOf("quantity"),
+            "Einzelpreis" to listOf("unitPrice"),
+            "Betrag" to listOf("amount"),
+        )
     }
 }

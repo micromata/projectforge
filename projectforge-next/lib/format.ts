@@ -32,6 +32,12 @@ export interface FormatContext {
    * `Intl` would otherwise decide by locale alone.
    */
   hour12?: boolean;
+  /**
+   * The month (1-12) the company's fiscal year begins with (userData.fiscalYearStartMonth). Absent or 1:
+   * the fiscal year is the calendar year, and no surface distinguishes the two (see
+   * `fiscalYearStartMonthOf` in ./date-period-kinds.ts).
+   */
+  fiscalYearStartMonth?: number;
 }
 
 /** The hour options every formatter here shares, so time notation is applied in exactly one place. */
@@ -87,6 +93,7 @@ export function formatContextFrom(
     hour12: user?.timeNotation
       ? user.timeNotation.toUpperCase() === "H12"
       : undefined,
+    fiscalYearStartMonth: user?.fiscalYearStartMonth ?? undefined,
   };
 }
 
@@ -112,6 +119,20 @@ export function formatDate(value: unknown, ctx: FormatContext): string {
     month: "2-digit",
     year: "numeric",
     timeZone: calendarDay ? "UTC" : ctx.timeZone,
+  }).format(date);
+}
+
+/**
+ * Day and month of a calendar day without the year, e.g. 17.06. — for a birthday whose year is unknown (the year
+ * of the value is only a placeholder). Formatted in UTC like [formatDate].
+ */
+export function formatDayMonth(value: unknown, ctx: FormatContext): string {
+  const date = toDate(value);
+  if (!date) return "";
+  return new Intl.DateTimeFormat(ctx.locale, {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "UTC",
   }).format(date);
 }
 
@@ -174,6 +195,19 @@ export function formatYearMonth(iso: unknown, ctx: FormatContext): string {
   return new Intl.DateTimeFormat(ctx.locale, {
     month: "long",
     year: "numeric",
+  }).format(new Date(+match[1], +match[2] - 1, 15));
+}
+
+/**
+ * The month an ISO date lies in, short, with a two-digit year, e.g. `2026-03-17` → "März 26" — for the axis or the
+ * columns of a series of months. Only the date part is read; empty for anything that is no ISO date.
+ */
+export function formatYearMonthShort(iso: unknown, ctx: FormatContext): string {
+  const match = typeof iso === "string" ? /^(\d{4})-(\d{2})/.exec(iso) : null;
+  if (!match) return "";
+  return new Intl.DateTimeFormat(ctx.locale, {
+    month: "short",
+    year: "2-digit",
   }).format(new Date(+match[1], +match[2] - 1, 15));
 }
 

@@ -59,6 +59,30 @@ describe("parseLanesAndPlanesConfig", () => {
     expect(config.generalKost1).toEqual([]);
     expect(config.existingCostObjects).toEqual([]);
     expect(config.userEmails).toEqual([]);
+    expect(config.requireStaffNumber).toBe(false);
+    expect(config.requireKost1).toBe(false);
+    expect(config.requireCreditorAccount).toBe(false);
+  });
+
+  it("reads the Kost1 rule", () => {
+    expect(
+      parseLanesAndPlanesConfig('{"requireKost1":true}').config.requireKost1
+    ).toBe(true);
+    expect(
+      parseLanesAndPlanesConfig('{"requireCreditorAccount":true}').config
+        .requireCreditorAccount
+    ).toBe(true);
+  });
+
+  it("reads the staff number rule", () => {
+    expect(
+      parseLanesAndPlanesConfig('{"requireStaffNumber":true}').config
+        .requireStaffNumber
+    ).toBe(true);
+    expect(
+      parseLanesAndPlanesConfig('{"requireStaffNumber":"yes"}').config
+        .requireStaffNumber
+    ).toBe(false);
   });
 
   it("completes the user emails and drops the removed settings", () => {

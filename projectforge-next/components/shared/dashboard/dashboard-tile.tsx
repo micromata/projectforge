@@ -1,91 +1,96 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { useEffect, useRef, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { DragDropIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type {
-  DashboardTileHeight,
-  DashboardTileWidth,
-} from "@/lib/rs/ui-settings";
 import { cn } from "@/lib/utils";
+import { GRID_GAP, GRID_ROW_HEIGHT } from "./dashboard-geometry";
 import type { ResolvedTile, TilePatch } from "./dashboard-layout";
-import { DashboardTileMenu } from "./dashboard-tile-menu";
+import { DashboardTileMenu, type TileMoves } from "./dashboard-tile-menu";
 
-/** Column span per width — spelled out, so Tailwind finds the classes. Below `lg` every tile spans the row. */
-const WIDTH_CLASS: Record<DashboardTileWidth, string> = {
-  third: "lg:col-span-4",
-  half: "lg:col-span-6",
-  twoThirds: "lg:col-span-8",
-  full: "lg:col-span-12",
-};
-
-/** Chart height per height step; M is the height the charts had before they moved into tiles. */
-export const TILE_HEIGHT_CLASS: Record<DashboardTileHeight, string> = {
-  S: "h-64 w-full",
-  M: "h-[27rem] w-full",
-  L: "h-[36rem] w-full",
-};
+/** Class of the drag handle; the grid starts a drag only there, so the chart's tooltips keep working. */
+export const DRAG_HANDLE_CLASS = "pf-dashboard-drag-handle";
 
 /**
- * One tile of a ChartDashboard: a card spanning the tile's width. In edit mode it shows a drag handle (only
- * the handle starts a drag, so the chart's tooltips keep working) and the tile menu.
+ * Class a tile hands its chart: the chart fills the tile below its header, whatever size it is given. The
+ * charts keep their own default height outside a dashboard.
+ */
+export const TILE_CHART_CLASS = "aspect-auto min-h-0 w-full flex-1";
+
+/**
+ * One tile of a ChartDashboard: a card filling its grid cell. In edit mode it shows a drag handle and the
+ * tile menu; the resize handles are added by the grid. A tile of `fixedHeight` content isn't stretched but
+ * reports the rows its content needs (`onMeasure`), so the grid sizes it to fit.
  */
 export function DashboardTileCard({
   tile,
   title,
   fixedHeight,
   editing,
+  draggable,
+  moves,
   onChange,
+  onMeasure,
   children,
 }: {
   tile: ResolvedTile;
   title: ReactNode;
   fixedHeight?: boolean;
   editing: boolean;
+  /** Whether the grid can be dragged at all (not when the tiles are stacked on a small screen). */
+  draggable: boolean;
+  moves: TileMoves;
   onChange: (patch: TilePatch) => void;
+  onMeasure: (rows: number) => void;
   children: ReactNode;
 }) {
   const t = useTranslations("dashboard");
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: tile.id, disabled: !editing });
+  const ref = useRef<HTMLDivElement>(null);
+  const report = useRef(onMeasure);
+  useEffect(() => {
+    report.current = onMeasure;
+  }, [onMeasure]);
+
+  useEffect(() => {
+    const card = ref.current;
+    if (!fixedHeight || !card) return;
+    const observer = new ResizeObserver(() => {
+      // A tile of h rows is h * row + (h - 1) * gap high.
+      report.current(
+        Math.max(
+          1,
+          Math.ceil(
+            (card.offsetHeight + GRID_GAP) / (GRID_ROW_HEIGHT + GRID_GAP)
+          )
+        )
+      );
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [fixedHeight]);
 
   return (
     <Card
-      ref={setNodeRef}
-      style={{
-        // Translate only: the tiles differ in size, and the scale dnd-kit adds to match them would distort
-        // the chart while it moves.
-        transform: CSS.Translate.toString(transform),
-        transition: isDragging ? "none" : (transition ?? undefined),
-      }}
+      ref={ref}
       className={cn(
-        "col-span-1 min-w-0 gap-2",
-        WIDTH_CLASS[tile.width],
-        editing && "ring-2 ring-primary/30",
-        isDragging && "relative z-10 opacity-80 shadow-lg ring-primary"
+        // Not clipped: a chart's tooltip may be taller than its tile.
+        "min-w-0 gap-2 overflow-visible",
+        !fixedHeight && "h-full",
+        editing && "ring-2 ring-primary/30"
       )}
     >
       <CardHeader className="flex items-center gap-2">
-        {editing && (
+        {editing && draggable && (
           <button
             type="button"
-            ref={setActivatorNodeRef}
-            className="-ml-1 flex cursor-grab touch-none rounded-md bg-orange-500 p-1.5 text-white shadow-sm hover:bg-orange-600 active:cursor-grabbing"
+            className={cn(
+              DRAG_HANDLE_CLASS,
+              "-ml-1 flex cursor-grab touch-none rounded-md bg-orange-500 p-1.5 text-white shadow-sm hover:bg-orange-600 active:cursor-grabbing"
+            )}
             aria-label={t("dragHandle")}
             title={t("dragHandle")}
-            {...attributes}
-            {...listeners}
           >
             <HugeiconsIcon icon={DragDropIcon} size={18} />
           </button>
@@ -95,11 +100,15 @@ export function DashboardTileCard({
           <DashboardTileMenu
             tile={tile}
             fixedHeight={fixedHeight}
+            sizeSteps={draggable}
+            moves={moves}
             onChange={onChange}
           />
         )}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="flex min-h-0 flex-1 flex-col">
+        {children}
+      </CardContent>
     </Card>
   );
 }

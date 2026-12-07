@@ -23,6 +23,7 @@
 
 package org.projectforge.rest
 
+import org.projectforge.business.user.apikey.ApiKeyService
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
 import org.projectforge.business.login.Login
@@ -71,6 +72,9 @@ class ChangePasswordRest : AbstractDynamicPageRest() {
   private lateinit var accessChecker: AccessChecker
 
   @Autowired
+  private lateinit var apiKeyService: ApiKeyService
+
+  @Autowired
   private lateinit var userDao: UserDao
 
   @Autowired
@@ -116,6 +120,11 @@ class ChangePasswordRest : AbstractDynamicPageRest() {
       lastChangeFormatted = user?.let { type.lastChange(it) }?.let { TimeAgo.getDateAndMessage(it) },
       passwordQualityHint = if (type.checksQuality) {
         I18nHelper.getLocalizedMessage(passwordQualityService.passwordQualityI18nKeyAndParams)
+      } else {
+        null
+      },
+      apiKeyCount = if (type == PasswordType.LOGIN) {
+        apiKeyService.listByUser(userId).size.takeIf { it > 0 }
       } else {
         null
       },

@@ -88,13 +88,28 @@ open class ChatFileService : DataTransferAreaHost {
     @Value("\${projectforge.chat.file.maxPerMessage:10}")
     open var maxPerMessage: Int = 10
 
-    /** The synthetic areas of the conversations: area id -> conversation id. */
-    private val areas: ConcurrentHashMap<Long, Long> by lazy {
-        ConcurrentHashMap<Long, Long>().also { map ->
-            persistenceService.executeQuery(
-                "select c.fileAreaId, c.id from ChatConversationDO c where c.fileAreaId is not null",
-                Array<Any?>::class.java,
-            ).forEach { row -> map[(row[0] as Number).toLong()] = (row[1] as Number).toLong() }
+    /** The synthetic areas of the conversations: area id -> conversation id, loaded on first use. */
+    @Volatile
+    private var loadedAreas: ConcurrentHashMap<Long, Long>? = null
+
+    private val areas: ConcurrentHashMap<Long, Long>
+        get() = loadedAreas ?: synchronized(this) {
+            loadedAreas ?: loadAreas().also { loadedAreas = it }
+        }
+
+    /**
+     * In a context of its own: the first use is typically the access check of an area while the list query of the
+     * data transfer still reads its rows, and a query in that context would close its cursor (the list ended after
+     * the first area).
+     */
+    private fun loadAreas(): ConcurrentHashMap<Long, Long> {
+        return ConcurrentHashMap<Long, Long>().also { map ->
+            persistenceService.runIsolatedReadOnly { context ->
+                context.executeQuery(
+                    "select c.fileAreaId, c.id from ChatConversationDO c where c.fileAreaId is not null",
+                    Array<Any?>::class.java,
+                )
+            }.forEach { row -> map[(row[0] as Number).toLong()] = (row[1] as Number).toLong() }
         }
     }
 

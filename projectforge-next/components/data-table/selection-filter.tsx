@@ -1,7 +1,8 @@
 "use client";
 
+import type { RowData } from "@tanstack/react-table";
 import { useState } from "react";
-import type { Column } from "@tanstack/react-table";
+import type { Column } from "@/components/data-table/table-types";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
@@ -17,10 +18,10 @@ import { useDistinctFilterValues } from "./use-distinct-filter-values";
  * expensive part of the filter popover, so it must not run for a column the user
  * only wants to compare against.
  */
-export function SelectionFilter<TData>({
+export function SelectionFilter<TData extends RowData, TValue = unknown>({
   column,
 }: {
-  column: Column<TData, unknown>;
+  column: Column<TData, TValue>;
 }) {
   const t = useTranslations("filter");
   const [search, setSearch] = useState("");

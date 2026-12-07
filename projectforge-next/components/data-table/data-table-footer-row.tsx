@@ -1,6 +1,7 @@
 "use client";
 
-import { flexRender, type Table } from "@tanstack/react-table";
+import { type RowData, flexRender } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 import { TableCell, TableFooter, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import {
@@ -18,7 +19,7 @@ import {
  * Sticks to the bottom like the header sticks to the top, with its own opaque background so rows don't
  * show through while scrolling underneath.
  */
-export function DataTableFooterRow<TData>({
+export function DataTableFooterRow<TData extends RowData>({
   table,
   hasRowActions,
   suspendPinning,

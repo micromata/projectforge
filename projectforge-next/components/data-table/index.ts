@@ -1,6 +1,19 @@
 // Registers the ColumnMeta augmentation (meta.label, meta.align, meta.cellSpec, ...).
 import "./types";
 
+// The table types with the app's TanStack features bound (TanStack Table 9), for the column defs of pages and plugins.
+export type {
+  AppTableFeatures,
+  Cell,
+  CellContext,
+  Column,
+  ColumnDef,
+  ColumnPinningState,
+  Header,
+  HeaderContext,
+  Row,
+  Table,
+} from "./table-types";
 export { DataTable } from "./data-table";
 export type { DataTableProps } from "./data-table";
 export { DataTableColumnHeader } from "./data-table-column-header";
@@ -61,3 +74,4 @@ export {
 } from "./use-column-state-persistence";
 export { renderCell } from "./cells/cell-registry";
 export type { CellIconName, CellKind, CellSpec } from "./cells/cell-types";
+export { CopyTableProvider, useCopyTableContext } from "./copy-table-context";

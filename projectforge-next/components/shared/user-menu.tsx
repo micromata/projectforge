@@ -3,9 +3,12 @@
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, HelpCircleIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import { isInApp } from "@/lib/app-mode";
+import { userGuideUrl } from "@/lib/user-guide-url";
+import { userGuideAnchor } from "@/lib/user-guide-anchors";
+import { useLocale } from "@/i18n/locale-provider";
 import type { MenuItem } from "@/lib/rs/types";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -123,6 +126,7 @@ export function UserMenu({
         ))}
         <MenubarSeparator />
         <ThemeMenu />
+        <HelpEntry />
         <StatusEntries />
         {hasLogout && (
           <>
@@ -134,6 +138,25 @@ export function UserMenu({
         )}
       </MenubarContent>
     </MenubarMenu>
+  );
+}
+
+/** The user guide on the website, at the chapter of the current page, in the user's language and a new tab. */
+function HelpEntry() {
+  const t = useTranslations("statusBar");
+  const { locale } = useLocale();
+  const pathname = usePathname();
+  return (
+    <MenubarItem asChild className={MENU_HOVER_CLASS}>
+      <a
+        href={userGuideUrl(locale, userGuideAnchor(pathname))}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <HugeiconsIcon icon={HelpCircleIcon} />
+        <span className="truncate">{t("help")}</span>
+      </a>
+    </MenubarItem>
   );
 }
 

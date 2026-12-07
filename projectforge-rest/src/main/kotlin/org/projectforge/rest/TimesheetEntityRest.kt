@@ -30,6 +30,8 @@ import org.projectforge.business.configuration.ConfigurationService
 import org.projectforge.business.fibu.kost.KostCache
 import org.projectforge.business.fibu.kost.ProjektCache
 import org.projectforge.business.system.SystemInfoCache
+import org.projectforge.business.task.TaskDao
+import org.projectforge.business.task.TaskNode
 import org.projectforge.business.task.TaskTree
 import org.projectforge.business.task.bookinggrant.TaskBookingGrantDao
 import org.projectforge.business.timesheet.*
@@ -72,6 +74,9 @@ import org.projectforge.rest.fibu.projectCustomersOf
 import org.projectforge.rest.fibu.removeTextFilters
 import org.projectforge.rest.task.Consumption
 import org.projectforge.rest.task.TaskServicesRest
+import org.projectforge.rest.timesheet.TimesheetDashboard
+import org.projectforge.rest.timesheet.TimesheetDashboardBuilder
+import org.projectforge.rest.timesheet.TimesheetDashboardResolver
 import org.projectforge.ui.*
 import org.projectforge.ui.filter.Kost2FilterUtils
 import org.projectforge.ui.filter.UIFilterBooleanElement
@@ -89,6 +94,7 @@ import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -136,6 +142,9 @@ class TimesheetEntityRest : AbstractDTOEntityRest<TimesheetDO, Timesheet, Timesh
 
     @Autowired
     private lateinit var timesheetDao: TimesheetDao
+
+    @Autowired
+    private lateinit var taskDao: TaskDao
 
     @Autowired
     private lateinit var timesheetExport: TimesheetExport
@@ -436,6 +445,127 @@ class TimesheetEntityRest : AbstractDTOEntityRest<TimesheetDO, Timesheet, Timesh
         // IN batches) just to sum them is pure waste (see TimesheetDao.selectStatisticsData). The result is
         // cached with the id list, so this runs once per filter, not per page (see getListPage).
         return buildStatistics(timesheetDao.selectStatisticsData(ids.toList()))
+    }
+
+    /**
+     * The statistics view of the list: the sheets the list shows for [filter] (the same cached id list, see
+     * [getListPageIdList], each row checked again as the list's pages are) aggregated by person, period, sub task,
+     * cost type, tag and location, plus the budget of a filtered task. The aggregation depends on the time sheets only
+     * and is cached with the id list; the budget (task, orders, today's forecast window) is computed on every request.
+     * The filter is not stored as the user's (the list does that).
+     */
+    @AccessChecked("DAO: select access per row (hasUserSelectAccess) + task select access for the budget")
+    @PostMapping("dashboard")
+    fun dashboard(request: HttpServletRequest, @RequestBody filter: MagicFilter): TimesheetDashboard {
+        // The same reading of the task entry as the list's query (see preProcessMagicFilter).
+        val taskEntry = filter.entries.find { it.field == "task" }
+        val taskId = taskEntry?.value?.id ?: taskEntry?.value?.value?.toLongOrNull()
+        val idList = getListPageIdList(request, filter)
+        val withSubTasks = searchSubTasks(filter)
+        // The filtered task, if the user may see it at all (its name and budget are shown).
+        val taskNode = taskId?.let { taskTree.getTaskNodeById(it) }
+            ?.takeIf { taskDao.hasLoggedInUserSelectAccess(it.task, false) }
+        val base = idList.extras[DASHBOARD_EXTRA] as? DashboardBase
+            ?: buildDashboard(idList.ids, idList.truncated, taskNode, withSubTasks).also {
+                idList.extras[DASHBOARD_EXTRA] = it
+            }
+        return base.dashboard.copy(budget = taskNode?.let { buildBudget(it, withSubTasks, base) })
+    }
+
+    /** What [dashboard] caches with the id list: everything that depends on the time sheets only. */
+    internal class DashboardBase(
+        val dashboard: TimesheetDashboard,
+        /** The booked time per day, for the forecast's booking rate. */
+        val millisByDay: Map<LocalDate, Long>,
+    )
+
+    /**
+     * The budget of the filtered task, as the task tree shows it. The burn-up and the forecast only if the filtered
+     * sheets are (nearly) all of the task and its sub tasks: not with "without sub tasks", whose sheets are only a part
+     * of what the budget covers.
+     */
+    private fun buildBudget(node: TaskNode, withSubTasks: Boolean, base: DashboardBase): TimesheetDashboard.Budget {
+        val taskMillis = node.getDuration(taskTree, true) * 1000
+        val budgetMillis = if (node.task.maxHours == 0) null else taskTree.getPersonDays(node)
+            ?.multiply(DateHelper.MILLIS_PER_WORKING_DAY)?.toLong()
+        val complete = withSubTasks && TimesheetDashboardBuilder.isComplete(base.dashboard.totalMillis, taskMillis)
+        return TimesheetDashboard.Budget(
+            consumption = Consumption.create(node),
+            budgetMillis = budgetMillis,
+            taskMillis = taskMillis,
+            complete = complete,
+            forecastDay = if (complete && budgetMillis != null) {
+                TimesheetDashboardBuilder.forecastDay(base.millisByDay, budgetMillis - taskMillis, PFDay.now().localDate)
+            } else null,
+        )
+    }
+
+    internal fun buildDashboard(
+        ids: LongArray,
+        truncated: Boolean,
+        taskNode: TaskNode?,
+        withSubTasks: Boolean,
+    ): DashboardBase {
+        val user = ThreadLocalUserContext.loggedInUser!!
+        // Each row checked again, as the list's pages are: the id list is cached, and an access change since doesn't
+        // invalidate it. Hides the location where the list hides it (a project manager's view of others' sheets).
+        val sheets = timesheetDao.selectDashboardData(ids.toList())
+            .filter { timesheetDao.hasUserSelectAccess(user, it, false) }
+        val entries = sheets.mapNotNull { sheet ->
+            val userId = sheet.user?.id ?: return@mapNotNull null
+            val start = sheet.startTime ?: return@mapNotNull null
+            TimesheetDashboardBuilder.Entry(
+                userId = userId,
+                taskId = sheet.task?.id,
+                kost2Id = sheet.kost2?.id,
+                day = PFDay.from(start).localDate,
+                millis = sheet.duration,
+                tag = sheet.tag,
+                location = sheet.location,
+            )
+        }
+        val costConfigured = Configuration.instance.isCostConfigured
+        val grouping = when {
+            taskNode != null && withSubTasks -> TimesheetDashboard.SubTaskGrouping.SUB_TASKS
+            taskNode == null && costConfigured && entries.any { it.kost2Id != null } ->
+                TimesheetDashboard.SubTaskGrouping.PROJECTS
+            else -> TimesheetDashboard.SubTaskGrouping.TASKS
+        }
+        val resolver = object : TimesheetDashboardResolver(caches, kostCache) {
+            override fun group(
+                entry: TimesheetDashboardBuilder.Entry,
+                grouping: TimesheetDashboard.SubTaskGrouping,
+            ): TimesheetDashboardBuilder.GroupKey {
+                return when (grouping) {
+                    TimesheetDashboard.SubTaskGrouping.SUB_TASKS -> {
+                        val node = taskTree.getTaskNodeById(entry.taskId)
+                        // The child of the filtered task the sheet's task is (or lies under); none: booked on it.
+                        val child = node?.getPathToAncestor(taskNode!!.id)?.firstOrNull()
+                        if (node == null || child == null || node.id == taskNode!!.id) {
+                            TimesheetDashboardBuilder.GroupKey(
+                                taskNode!!.id, taskNode.task.title ?: "", direct = true, taskId = taskNode.id,
+                            )
+                        } else {
+                            TimesheetDashboardBuilder.GroupKey(child.id, child.task.title ?: "", taskId = child.id)
+                        }
+                    }
+
+                    TimesheetDashboard.SubTaskGrouping.PROJECTS -> {
+                        val projekt = kostCache.getKost2(entry.kost2Id)?.projekt?.let { projektCache.getProjekt(it.id) }
+                        TimesheetDashboardBuilder.GroupKey(projekt?.id, projekt?.displayName ?: "")
+                    }
+
+                    // ORDER_POSITIONS is the order dashboard's own grouping, never chosen here.
+                    TimesheetDashboard.SubTaskGrouping.TASKS, TimesheetDashboard.SubTaskGrouping.ORDER_POSITIONS -> {
+                        val task = taskTree.getTaskById(entry.taskId)
+                        TimesheetDashboardBuilder.GroupKey(task?.id, task?.title ?: "", taskId = task?.id)
+                    }
+                }
+            }
+        }
+        val dashboard = TimesheetDashboardBuilder(resolver).build(entries, grouping, truncated = truncated)
+        val millisByDay = entries.groupingBy { it.day }.fold(0L) { sum, entry -> sum + entry.millis }
+        return DashboardBase(dashboard, millisByDay)
     }
 
     /**
@@ -1307,6 +1437,9 @@ class TimesheetEntityRest : AbstractDTOEntityRest<TimesheetDO, Timesheet, Timesh
             withoutSubTasks?.synthetic = true
             return withoutSubTasks?.value?.value != "true"
         }
+
+        /** Key of the statistics view in the extras of the cached id list, see [dashboard]. */
+        private const val DASHBOARD_EXTRA = "dashboard"
 
         /** User-pref name the chosen PDF-export options are stored under, in this entity's category. */
         private const val USER_PREF_PARAM_PDF_EXPORT = "pdfExport"

@@ -203,6 +203,20 @@ open class AddressDO : DefaultBaseDO(), DisplayNameCapable {
     open var website: String? = null
 
     /**
+     * The social media profiles (LinkedIn, XING, Instagram …) as json, see [readSocialProfiles] and [SocialProfile].
+     */
+    @PropertyInfo(i18nKey = "address.socialProfiles")
+    @FullTextField(valueBridge = ValueBridgeRef(type = HibernateSearchSocialProfilesBridge::class))
+    @get:Column(name = "social_profiles", length = 10000)
+    open var socialProfiles: String? = null
+
+    fun readSocialProfiles(): List<SocialProfile> = SocialProfile.read(socialProfiles)
+
+    fun writeSocialProfiles(list: Collection<SocialProfile>?) {
+        socialProfiles = SocialProfile.write(list)
+    }
+
+    /**
      * @return The communication will take place in this language.
      */
     @PropertyInfo(i18nKey = "address.communicationLanguage")
@@ -274,6 +288,14 @@ open class AddressDO : DefaultBaseDO(), DisplayNameCapable {
     @GenericField
     @get:Column
     open var birthday: LocalDate? = null
+
+    /**
+     * If true, the year of the birthday is unknown (e.g. imported from an address book without the year). The year of
+     * [birthday] is then only a placeholder ([BIRTHDAY_PLACEHOLDER_YEAR], a leap year) and must never be displayed.
+     */
+    @PropertyInfo(i18nKey = "address.birthdayYearUnknown")
+    @get:Column(name = "birthday_year_unknown", nullable = false)
+    open var birthdayYearUnknown: Boolean = false
 
     /**
      * Time stamp of last image modification (or deletion). Useful for history of changes.
@@ -551,6 +573,9 @@ open class AddressDO : DefaultBaseDO(), DisplayNameCapable {
         get() = getTransientAttribute("image") as? AddressImageDO
 
     companion object {
+        /** Placeholder year of a birthday with unknown year (a leap year, so that February 29th stays valid). */
+        const val BIRTHDAY_PLACEHOLDER_YEAR = 2000
+
         /**
          * Used for representation in the data base and for hibernate search (lucene).
          */

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Table } from "@tanstack/react-table";
+import type { Table } from "@/components/data-table/table-types";
 import { useMutation } from "@tanstack/react-query";
 import { fetchListPage } from "@/lib/rs/client";
 import { MAX_MASS_UPDATE } from "@/lib/rs/multi-select";
@@ -25,7 +25,7 @@ export function useSelectFirst<Row extends ListRow>(
     mutationFn: async (): Promise<string[]> => {
       if (!table.options.manualPagination) {
         return table
-          .getPrePaginationRowModel()
+          .getPrePaginatedRowModel()
           .rows.slice(0, MAX_MASS_UPDATE)
           .map((row) => row.id);
       }

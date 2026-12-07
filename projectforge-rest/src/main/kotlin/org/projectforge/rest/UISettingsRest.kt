@@ -102,7 +102,8 @@ class UISettingsRest {
 
   /**
    * Keeps only what the client may send: valid, distinct tile ids, known sizes (others become `null`, i.e. the
-   * tile's default) and at most [MAX_TILES] tiles — the value is stored as is, so nothing else may get in.
+   * tile's default), a grid position inside the bounds (else none, so the client places the tile itself) and at most
+   * [MAX_TILES] tiles — the value is stored as is, so nothing else may get in.
    */
   internal fun normalize(layout: DashboardLayout?): DashboardLayout {
     val tiles = layout?.tiles.orEmpty()
@@ -110,11 +111,16 @@ class UISettingsRest {
       .distinctBy { it.id }
       .take(MAX_TILES)
       .map {
+        val positioned = isValidPosition(it)
         DashboardTileLayout(
           id = it.id,
           width = it.width?.takeIf { w -> w in ALLOWED_WIDTHS },
           height = it.height?.takeIf { h -> h in ALLOWED_HEIGHTS },
           hidden = it.hidden == true,
+          x = if (positioned) it.x else null,
+          y = if (positioned) it.y else null,
+          w = if (positioned) it.w else null,
+          h = if (positioned) it.h else null,
         )
       }
     return DashboardLayout(tiles.toMutableList())
@@ -138,6 +144,23 @@ class UISettingsRest {
 
     internal fun isValidId(id: String?): Boolean = id != null && ID_REGEX.matches(id)
 
+    /** Columns of the dashboard grid; a tile spans `w` of them starting at column `x`. */
+    const val GRID_COLS = 12
+    /** Upper bounds of a tile's row and height in grid rows, far beyond any real dashboard. */
+    const val MAX_ROW = 500
+    const val MAX_ROWS_HEIGHT = 60
+
+    /** A position is all four of `x, y, w, h`, inside the grid. */
+    internal fun isValidPosition(tile: DashboardTileLayout): Boolean {
+      val x = tile.x ?: return false
+      val y = tile.y ?: return false
+      val w = tile.w ?: return false
+      val h = tile.h ?: return false
+      // Each value checked on its own before the sum, which could otherwise overflow.
+      return x in 0 until GRID_COLS && w in 1..GRID_COLS && x + w <= GRID_COLS &&
+        y in 0..MAX_ROW && h in 1..MAX_ROWS_HEIGHT
+    }
+
     internal fun dashboardPrefName(id: String) = "dashboard.$id"
   }
 }
@@ -154,7 +177,11 @@ class UITimeGridSettings(var minutes: Int? = null)
  */
 class DashboardLayout(var tiles: MutableList<DashboardTileLayout> = mutableListOf())
 
-/** One tile of a [DashboardLayout]; `null` width/height mean the tile's default size. */
+/**
+ * One tile of a [DashboardLayout]: its place in the 12-column grid (`x, y, w, h` in grid units). Layouts stored before
+ * tiles could be placed freely have only the size steps `width`/`height` (`null`: the tile's default); the client
+ * flows those into rows in their stored order.
+ */
 class DashboardTileLayout(
   var id: String? = null,
   /** One of [UISettingsRest.ALLOWED_WIDTHS]. */
@@ -162,4 +189,12 @@ class DashboardTileLayout(
   /** One of [UISettingsRest.ALLOWED_HEIGHTS]. */
   var height: String? = null,
   var hidden: Boolean? = null,
+  /** Column of the tile's left edge, `0 until` [UISettingsRest.GRID_COLS]. */
+  var x: Int? = null,
+  /** Row of the tile's top edge. */
+  var y: Int? = null,
+  /** Width in columns. */
+  var w: Int? = null,
+  /** Height in grid rows. */
+  var h: Int? = null,
 )
