@@ -30,14 +30,6 @@ import java.util.*
 
 class PFDateCompatibilityUtils {
     companion object {
-        @JvmStatic
-        @Suppress("DEPRECATION") // Reads legacy serialized calendar filters.
-        fun convertToLocalDate(dateMidnight: org.joda.time.DateMidnight?): java.time.LocalDate? {
-            if (dateMidnight == null)
-                return null
-            return java.time.LocalDate.of(dateMidnight.year, dateMidnight.monthOfYear, dateMidnight.dayOfMonth)
-        }
-
         /**
          * dayNumber 0 - Sunday, 1 - Monday, ..., 6 - Saturday, 7 - Sunday.
          */

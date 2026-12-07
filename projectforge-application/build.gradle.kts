@@ -146,6 +146,7 @@ dependencies {
     testImplementation(libs.org.mockito.core)
     testImplementation(libs.org.mockito.junit.jupiter)
     testImplementation(libs.org.mockito.kotlin)
+    testImplementation(libs.org.springframework.spring.test) // MockRestServiceServer
     // This module doesn't apply buildlogic.pf-module-conventions (that plugin's java-library,
     // group/version and resolutionStrategy would clash with the Spring Boot setup below), so the
     // JUnit engine and launcher have to be declared here. Without them no test of this module
@@ -186,7 +187,6 @@ dependencies {
     implementation(libs.org.springframework.boot.restclient)
     implementation("org.springframework.boot:spring-boot-security:$springBootVersion")
     implementation("org.springframework.boot:spring-boot-security-oauth2-client:$springBootVersion")
-    implementation("org.springframework.boot:spring-boot-starter-reactor-netty:$springBootVersion")
     implementation("org.springframework.boot:spring-boot-starter-tomcat:$springBootVersion")
     implementation("org.springframework.data:spring-data-jpa:$springDataVersion")
     implementation("org.springframework.data:spring-data-commons:$springDataVersion")
@@ -205,7 +205,6 @@ dependencies {
     implementation("org.springframework:spring-expression:$springVersion")
     implementation("org.springframework:spring-jdbc:$springVersion")
     implementation("org.springframework:spring-web:$springVersion")
-    implementation("org.springframework:spring-webflux:$springVersion")
 
     // Logging:
     implementation(libs.ch.qos.logback.classic)
@@ -228,7 +227,6 @@ dependencies {
     implementation(libs.com.google.zxing.javase)
     implementation(libs.com.googlecode.ez.vcard)
     implementation(libs.org.freemarker)
-    implementation(libs.com.googlecode.gson)
     implementation(libs.com.thoughtworks.xstream)
     implementation(libs.com.webauthn4j.core)
     /*implementation(libs.com.webauthn4j.spring.security.core) {
@@ -247,7 +245,6 @@ dependencies {
     implementation(libs.jakarta.servlet.api)
     implementation(libs.jakarta.validation.api)
     implementation(libs.jboss.logging)
-    implementation(libs.joda.time.joda.time)
     implementation(libs.org.eclipse.angus.jakarta.mail)
     implementation(libs.org.jetbrains.kotlinx.coroutines.core)
     implementation(libs.net.lingala.zip4j.zip4j)
@@ -296,12 +293,10 @@ dependencies {
     implementation(libs.org.springframework.boot.jackson2)
     implementation(libs.org.springframework.boot.starter.logging)
     implementation(libs.org.springframework.boot.starter.webmvc)
-    implementation(libs.org.springframework.boot.starter.webflux)
     implementation(libs.org.springframework.spring.context)
     implementation(libs.org.springframework.spring.orm)
     implementation(libs.org.springframework.spring.tx)
     implementation(libs.org.springframework.spring.webmvc)
-    implementation(libs.se.sawano.java.alphanumeric.comparator)
 }
 
 sourceSets {

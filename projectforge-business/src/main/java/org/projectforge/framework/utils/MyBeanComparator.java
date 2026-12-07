@@ -25,9 +25,9 @@ package org.projectforge.framework.utils;
 
 import org.apache.commons.lang3.ClassUtils;
 import org.projectforge.common.BeanHelper;
+import org.projectforge.common.AlphanumericComparator;
 import org.projectforge.common.anots.StringAlphanumericSort;
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext;
-import se.sawano.java.text.AlphanumericComparator;
 
 import java.lang.annotation.Annotation;
 import java.util.Comparator;

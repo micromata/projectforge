@@ -25,7 +25,6 @@ package org.projectforge.mail
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.common.logging.error
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.business.configuration.ConfigurationService
 import org.projectforge.business.configuration.DomainService
@@ -314,7 +313,7 @@ open class SendMail : ReloadableProperties {
       Message.RecipientType.TO,
       composedMessage.to.toTypedArray<Address>()
     )
-    if (CollectionUtils.isNotEmpty(composedMessage.cc)) {
+    if (!composedMessage.cc.isNullOrEmpty()) {
       message.setRecipients(
         Message.RecipientType.CC,
         composedMessage.cc.toTypedArray<Address>()

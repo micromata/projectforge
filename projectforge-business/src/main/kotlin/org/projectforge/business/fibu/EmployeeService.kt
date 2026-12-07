@@ -25,7 +25,6 @@ package org.projectforge.business.fibu
 
 import jakarta.annotation.PostConstruct
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
 import org.projectforge.business.PfCaches
 import org.projectforge.business.timesheet.TimesheetDao
 import org.projectforge.business.timesheet.TimesheetFilter
@@ -441,7 +440,7 @@ class EmployeeService {
         filter.userId = user.id
         val list = timesheetDao.select(filter)
         val loggedInUser = ThreadLocalUserContext.requiredLoggedInUser
-        if (CollectionUtils.isNotEmpty(list)) {
+        if (!list.isNullOrEmpty()) {
             for (sheet in list) {
                 monthlyEmployeeReport.addTimesheet(
                     sheet,

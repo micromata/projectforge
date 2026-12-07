@@ -29,6 +29,7 @@ import org.projectforge.business.notification.NotificationDO
 import org.projectforge.business.notification.NotificationDao
 import org.projectforge.business.notification.NotificationDisplay
 import org.projectforge.business.notification.NotificationPreview
+import org.projectforge.business.notification.NotificationService
 import org.projectforge.business.notification.NotificationSeverity
 import org.projectforge.business.notification.NotificationStatus
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
@@ -72,6 +73,9 @@ class NotificationRest {
     @Autowired
     private lateinit var notificationDao: NotificationDao
 
+    @Autowired
+    private lateinit var notificationService: NotificationService
+
     @Autowired(required = false)
     private var previews: List<NotificationPreview> = emptyList()
 
@@ -100,7 +104,25 @@ class NotificationRest {
     @PostMapping("{id}/acknowledge")
     fun acknowledge(@PathVariable("id") id: Long): Notification? {
         val user = ThreadLocalUserContext.requiredLoggedInUser
+        // Its cause may be gone meanwhile (e.g. the missing time sheets booked): then it is finished, not confirmed.
+        val notification = notificationDao.findOwn(id, user) ?: return null
+        if (notificationService.recheck(notification)) {
+            return toDTO(notification, user)
+        }
         return notificationDao.acknowledge(id, user)?.let { toDTO(it, user) }
+    }
+
+    /**
+     * Checks the notification for resolution by its rule right now (the rule job does it only every hour), e.g. when
+     * the recipient opens its link: resolved, it disappears at once.
+     */
+    @AccessChecked("Own user only (NotificationDao.findOwn checks the recipient)")
+    @PostMapping("{id}/recheck")
+    fun recheck(@PathVariable("id") id: Long): Notification? {
+        val user = ThreadLocalUserContext.requiredLoggedInUser
+        val notification = notificationDao.findOwn(id, user) ?: return null
+        notificationService.recheck(notification)
+        return toDTO(notification, user)
     }
 
     /** Marks the notification as done (if its rule allows it, see [NotificationDO.manualDone]). */

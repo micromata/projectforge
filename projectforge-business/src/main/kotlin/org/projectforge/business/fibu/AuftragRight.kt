@@ -23,7 +23,6 @@
 
 package org.projectforge.business.fibu
 
-import org.apache.commons.collections4.CollectionUtils
 import org.projectforge.business.user.*
 import org.projectforge.framework.access.AccessException
 import org.projectforge.framework.access.OperationType
@@ -94,7 +93,7 @@ class AuftragRight() : UserRightAccessCheck<AuftragDO?>(
             && !accessChecker.isUserMemberOfGroup(user, ProjectForgeGroup.FINANCE_GROUP)
         ) {
             // Special field check for non finance administrative staff members:
-            if (CollectionUtils.isNotEmpty(obj.positionenIncludingDeleted)) {
+            if (!obj.positionenIncludingDeleted.isNullOrEmpty()) {
                 if (operationType == OperationType.INSERT) {
                     for (position in obj.positionenExcludingDeleted) {
                         if (position.vollstaendigFakturiert!!) {
@@ -122,7 +121,7 @@ class AuftragRight() : UserRightAccessCheck<AuftragDO?>(
             // thing ("wird manuell von der FiBu gesetzt", PaymentScheduleDO) and every frontend offers it
             // next to the positions' one, so leaving it unchecked would let anybody with write access to
             // the order mark an instalment as invoiced.
-            if (CollectionUtils.isNotEmpty(obj.paymentSchedules)) {
+            if (!obj.paymentSchedules.isNullOrEmpty()) {
                 if (operationType == OperationType.INSERT) {
                     for (schedule in obj.paymentSchedulesExcludingDeleted) {
                         if (schedule.vollstaendigFakturiert) {

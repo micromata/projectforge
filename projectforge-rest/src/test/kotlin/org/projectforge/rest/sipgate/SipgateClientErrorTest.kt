@@ -29,46 +29,44 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
-import org.springframework.web.reactive.function.client.ClientResponse
-import org.springframework.web.reactive.function.client.ExchangeFunction
-import org.springframework.web.reactive.function.client.WebClient
-import reactor.core.publisher.Mono
+import org.springframework.test.web.client.ExpectedCount
+import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.anything
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
+import org.springframework.web.client.RestClient
 
 /**
  * A failed read of Sipgate must not look like an empty list (the contact sync would delete its records and
  * create every contact again), and an error answer keeps the reason Sipgate gives.
  */
 class SipgateClientErrorTest {
-  private fun answering(status: HttpStatus, body: String): Pair<WebClient, SipgateClient> {
-    val exchange = ExchangeFunction {
-      Mono.just(
-        ClientResponse.create(status)
-          .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
-          .body(body).build()
-      )
-    }
-    val webClient = WebClient.builder().exchangeFunction(exchange).baseUrl("http://localhost").build()
+  private fun answering(status: HttpStatus, body: String): Pair<RestClient, SipgateClient> {
+    val builder = SipgateClient.createBuilder("http://localhost", "secret")
+    MockRestServiceServer.bindTo(builder).build()
+      .expect(ExpectedCount.manyTimes(), anything())
+      .andRespond(withStatus(status).contentType(MediaType.APPLICATION_JSON).body(body))
+    val restClient = builder.build()
     val client = SipgateClient()
-    client.webClient = webClient
-    return Pair(webClient, client)
+    client.restClient = restClient
+    return Pair(restClient, client)
   }
 
-  private fun read(webClient: WebClient, client: SipgateClient, throwOnError: Boolean) =
+  private fun read(restClient: RestClient, client: SipgateClient, throwOnError: Boolean) =
     SipgateService.getList(
-      webClient, client, path = "/contacts", entityName = "Contact",
+      restClient, client, path = "/contacts", entityName = "Contact",
       listDataClass = ContactListData::class.java, throwOnError = throwOnError,
     )
 
   @Test
   fun `failed read throws with the reason of Sipgate if requested`() {
-    val (webClient, client) = answering(HttpStatus.BAD_REQUEST, """{"message":"limit too large"}""")
-    val ex = assertThrows<SipgateClient.HttpException> { read(webClient, client, true) }
+    val (restClient, client) = answering(HttpStatus.BAD_REQUEST, """{"message":"limit too large"}""")
+    val ex = assertThrows<SipgateClient.HttpException> { read(restClient, client, true) }
     assertTrue(ex.message!!.contains("limit too large"), ex.message)
   }
 
   @Test
   fun `failed read answers an empty list by default`() {
-    val (webClient, client) = answering(HttpStatus.BAD_REQUEST, "{}")
-    assertEquals(0, read(webClient, client, false).size)
+    val (restClient, client) = answering(HttpStatus.BAD_REQUEST, "{}")
+    assertEquals(0, read(restClient, client, false).size)
   }
 }

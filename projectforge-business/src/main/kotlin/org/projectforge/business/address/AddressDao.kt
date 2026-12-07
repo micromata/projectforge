@@ -25,7 +25,6 @@ package org.projectforge.business.address
 
 import jakarta.annotation.PostConstruct
 import jakarta.persistence.criteria.CriteriaBuilder
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.ArrayUtils
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.business.address.vcard.VCardUtils
@@ -415,7 +414,7 @@ open class AddressDao : BaseDao<AddressDO>(AddressDO::class.java) {
         get() {
             val list = personalAddressDao.list
             val result: MutableList<PersonalAddressDO> = ArrayList()
-            if (CollectionUtils.isNotEmpty(list)) {
+            if (!list.isNullOrEmpty()) {
                 for (entry in list) {
                     if (entry.isFavoriteCard) {
                         result.add(entry)

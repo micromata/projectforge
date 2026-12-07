@@ -23,7 +23,6 @@
 
 package org.projectforge.framework.time;
 
-import org.joda.time.DateTime;
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext;
 
 import java.io.Serializable;
@@ -379,19 +378,6 @@ public class DateHelper implements Serializable {
     }
 
     /**
-     * Should be used application wide for getting and/or displaying the week of year!
-     *
-     * @see PFDay#getWeekOfYear()
-     */
-    @Deprecated
-    public static int getWeekOfYear(final DateTime date) {
-        if (date == null) {
-            return -1;
-        }
-        return getWeekOfYear(date.toDate());
-    }
-
-    /**
      * @param d1
      * @param d2
      * @return True if the dates are both null or both represents the same day (year, month, day) independent of the
@@ -412,23 +398,6 @@ public class DateHelper implements Serializable {
      * @see DateHolder#isSameDay(Date)
      */
     public static boolean isSameDay(final PFDateTime d1, final PFDateTime d2) {
-        if (d1 == null) {
-            return d2 == null;
-        } else if (d2 == null) {
-            return false;
-        }
-        return d1.getYear() == d2.getYear() && d1.getDayOfYear() == d2.getDayOfYear();
-    }
-
-    /**
-     * @param d1
-     * @param d2
-     * @return True if the dates are both null or both represents the same day (year, month, day) independent of the
-     * hours, minutes etc.
-     * @see DateHolder#isSameDay(Date)
-     */
-    @Deprecated
-    public static boolean isSameDay(final DateTime d1, final DateTime d2) {
         if (d1 == null) {
             return d2 == null;
         } else if (d2 == null) {
@@ -464,18 +433,4 @@ public class DateHelper implements Serializable {
         }
     }
 
-    /**
-     * Sets given calendar (UTC) as local time, meaning e. g. 08:00 UTC will be 08:00 local time.
-     *
-     * @param dateTime
-     * @return
-     * @see DateTime#toString(String)
-     * @see DateHelper#parseIsoDate(String, TimeZone)
-     */
-    @Deprecated
-    public static long getDateTimeAsMillis(final DateTime dateTime) {
-        final String isoDateString = dateTime.toString(DateFormats.ISO_TIMESTAMP_MILLIS);
-        final Date date = DateHelper.parseIsoTimestamp(isoDateString, ThreadLocalUserContext.getTimeZone());
-        return date.getTime();
-    }
 }

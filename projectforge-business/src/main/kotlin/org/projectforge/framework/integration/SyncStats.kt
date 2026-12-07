@@ -307,7 +307,7 @@ object SyncStatsRegistry : SystemsStatisticsBuilderInterface {
  */
 object IntegrationErrors {
     /**
-     * True for connect, read and response timeouts of all used clients (JDK, Apache, Netty, Reactor).
+     * True for connect, read and response timeouts of all used clients (JDK, Apache).
      */
     @JvmStatic
     fun isTimeout(e: Throwable): Boolean {

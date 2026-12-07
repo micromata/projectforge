@@ -25,8 +25,6 @@ package org.projectforge.business.task
 
 import jakarta.annotation.PostConstruct
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
-import org.apache.commons.collections4.MapUtils
 import org.dom4j.DocumentHelper
 import org.dom4j.io.OutputFormat
 import org.dom4j.io.XMLWriter
@@ -697,7 +695,7 @@ class TaskTree : AbstractCache(TICKS_PER_HOUR),
      */
     fun hasOrderPositionsEntries(): Boolean {
         checkRefresh()
-        return (MapUtils.isNotEmpty(orderPositionEntries))
+        return (!orderPositionEntries.isNullOrEmpty())
     }
 
     private val orderPositionEntries: Map<Long, Set<OrderPositionInfo>>?
@@ -771,7 +769,7 @@ class TaskTree : AbstractCache(TICKS_PER_HOUR),
 
     private fun addOrderPositionsUpwards(set: MutableSet<OrderPositionInfo>, taskId: Long?) {
         val set2 = getOrderPositionEntries(taskId)
-        if (CollectionUtils.isNotEmpty(set2)) {
+        if (!set2.isNullOrEmpty()) {
             set.addAll(set2!!)
         }
         val task = getTaskById(taskId)
@@ -789,7 +787,7 @@ class TaskTree : AbstractCache(TICKS_PER_HOUR),
         if (taskId == null) { // For new tasks.
             return false
         }
-        if (CollectionUtils.isNotEmpty(getOrderPositionEntries(taskId))) {
+        if (!getOrderPositionEntries(taskId).isNullOrEmpty()) {
             return true
         }
         if (recursive) {

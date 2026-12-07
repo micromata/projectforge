@@ -27,7 +27,6 @@ import jakarta.persistence.Tuple
 import jakarta.transaction.Status
 import jakarta.transaction.Synchronization
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.StringUtils
 import org.hibernate.Session
 import org.projectforge.business.timesheet.TimesheetDO
@@ -159,7 +158,7 @@ open class TaskDao : BaseDao<TaskDO>(TaskDO::class.java), Serializable { // Seri
         )
         // select startTime, stopTime, task.id from TimesheetDO where deleted=false order by task.id");
         val list = mutableListOf<Array<Any?>>()
-        if (!CollectionUtils.isEmpty(result)) {
+        if (!result.isNullOrEmpty()) {
             var currentTaskId: Long? = null
             var totalDuration: Long = 0
             var earliestStart: Date? = null
@@ -224,7 +223,7 @@ open class TaskDao : BaseDao<TaskDO>(TaskDO::class.java), Serializable { // Seri
             Tuple::class.java,
             Pair("taskId", taskId),
         )
-        if (CollectionUtils.isEmpty(result)) {
+        if (result.isNullOrEmpty()) {
             return TaskDurationInfo(0L, null, null)
         }
         var totalDuration: Long = 0
@@ -313,7 +312,7 @@ open class TaskDao : BaseDao<TaskDO>(TaskDO::class.java), Serializable { // Seri
                     Pair("title", task.title),
                 )
             }
-            if (CollectionUtils.isNotEmpty(others)) {
+            if (!others.isNullOrEmpty()) {
                 throw UserException(I18N_KEY_ERROR_DUPLICATE_CHILD_TASKS)
             }
         }
