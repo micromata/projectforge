@@ -123,22 +123,42 @@ class GatewaySyncPushService(
 
     /**
      * Pooled client with the timeouts of [IntegrationConfig.GATEWAY] (the injected [IntegrationConfig] is initialized
-     * before), so a hanging gateway doesn't block the push (and the [pushLock]) forever. No redirects: they would
-     * send the secret header elsewhere.
+     * before), so a hanging gateway doesn't block the push (and the [pushLock]) forever. The timeouts of the client
+     * only limit a single read, so a request is also aborted after [pushDeadline] (a gateway sending its response
+     * very slowly). No redirects: they would send the secret header elsewhere.
      */
     private val restClient: RestClient by lazy {
+        val requestFactory = PooledHttpClients.requestFactory(
+            IntegrationConfig.GATEWAY,
+            disableRedirects = true,
+            deadline = pushDeadline,
+        )
         RestClient.builder()
-            .requestFactory(PooledHttpClients.requestFactory(IntegrationConfig.GATEWAY, disableRedirects = true))
+            .requestFactory(requestFactory)
             .baseUrl(config.url)
             .defaultHeader("X-Gateway-Secret", config.secret)
             .build()
     }
 
     /**
-     * Without the secret: the heartbeat is public. Same pool, but a short read timeout.
+     * Upper bound of a push request: response and connect timeout plus a margin (none, if the response timeout is
+     * unlimited).
+     */
+    private val pushDeadline: Duration? by lazy {
+        val timeouts = IntegrationConfig.get(IntegrationConfig.GATEWAY)
+        timeouts.responseTimeoutMs.takeIf { it > 0 }
+            ?.let { Duration.ofMillis(it + timeouts.connectTimeoutMs + DEADLINE_MARGIN_MS) }
+    }
+
+    /**
+     * Without the secret: the heartbeat is public. Same pool, but a short read timeout and deadline.
      */
     private val heartbeatClient: RestClient by lazy {
-        val requestFactory = PooledHttpClients.requestFactory(IntegrationConfig.GATEWAY, disableRedirects = true)
+        val requestFactory = PooledHttpClients.requestFactory(
+            IntegrationConfig.GATEWAY,
+            disableRedirects = true,
+            deadline = HEARTBEAT_TIMEOUT,
+        )
         requestFactory.setReadTimeout(HEARTBEAT_TIMEOUT)
         RestClient.builder().requestFactory(requestFactory).build()
     }
@@ -669,6 +689,8 @@ class GatewaySyncPushService(
         private const val DELTA_OVERLAP_MS = 5 * 60 * 1000L
 
         private val HEARTBEAT_TIMEOUT = Duration.ofSeconds(10)
+
+        private const val DEADLINE_MARGIN_MS = 10_000L
 
         private const val ADDRESS_BATCH_SIZE = 500
 

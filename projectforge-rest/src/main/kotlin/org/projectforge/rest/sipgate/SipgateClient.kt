@@ -50,6 +50,13 @@ class SipgateClient {
   @Autowired
   internal lateinit var sipgateConfiguration: SipgateConfiguration
 
+  /**
+   * Only a dependency: the pooled client is created in [postConstruct] and reads the timeouts of the initialized
+   * IntegrationConfig (otherwise the built-in defaults, ignoring projectforge.integration.clients.sipgate.*).
+   */
+  @Autowired
+  private lateinit var integrationConfig: IntegrationConfig
+
   private var debugConsoleOutForTesting = false
 
   internal lateinit var restClient: RestClient

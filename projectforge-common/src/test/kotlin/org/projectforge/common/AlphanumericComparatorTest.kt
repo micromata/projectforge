@@ -54,5 +54,7 @@ class AlphanumericComparatorTest {
         assertTrue(comparator.compare("7", "007") < 0)
         assertTrue(comparator.compare("99999999999999999999", "100000000000000000000") < 0) // no overflow
         assertTrue(comparator.compare("2", "a") < 0)
+        // Only ASCII digits are numbers: full width digits are compared as text.
+        assertTrue(comparator.compare("item \uFF10\uFF17", "item \uFF18") < 0)
     }
 }

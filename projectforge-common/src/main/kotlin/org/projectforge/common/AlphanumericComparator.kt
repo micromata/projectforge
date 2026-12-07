@@ -39,7 +39,7 @@ class AlphanumericComparator(locale: Locale = Locale.getDefault()) : Comparator<
         while (i1 < s1.length && i2 < s2.length) {
             val end1 = chunkEnd(s1, i1)
             val end2 = chunkEnd(s2, i2)
-            val result = if (s1[i1].isDigit() && s2[i2].isDigit()) {
+            val result = if (s1[i1].isAsciiDigit() && s2[i2].isAsciiDigit()) {
                 compareNumbers(s1.substring(i1, end1), s2.substring(i2, end2))
             } else {
                 collator.compare(s1.substring(i1, end1), s2.substring(i2, end2))
@@ -58,9 +58,9 @@ class AlphanumericComparator(locale: Locale = Locale.getDefault()) : Comparator<
      * End (exclusive) of the run of digits or of non-digits starting at [start].
      */
     private fun chunkEnd(s: String, start: Int): Int {
-        val digit = s[start].isDigit()
+        val digit = s[start].isAsciiDigit()
         var end = start + 1
-        while (end < s.length && s[end].isDigit() == digit) {
+        while (end < s.length && s[end].isAsciiDigit() == digit) {
             end++
         }
         return end
@@ -81,3 +81,6 @@ class AlphanumericComparator(locale: Locale = Locale.getDefault()) : Comparator<
         return if (result != 0) result else n1.length.compareTo(n2.length)
     }
 }
+
+/** Only ASCII digits: other decimal digits (e.g. full width) would need their own zero handling. */
+private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'

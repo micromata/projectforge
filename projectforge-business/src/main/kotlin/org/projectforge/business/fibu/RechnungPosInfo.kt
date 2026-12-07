@@ -24,7 +24,6 @@
 package org.projectforge.business.fibu
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import org.jetbrains.kotlin.ir.types.IdSignatureValues.result
 import java.io.Serializable
 import java.math.BigDecimal
 

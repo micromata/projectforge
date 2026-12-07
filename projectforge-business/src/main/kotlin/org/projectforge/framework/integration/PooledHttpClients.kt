@@ -37,6 +37,7 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 private val log = KotlinLogging.logger {}
@@ -74,6 +75,8 @@ object PooledHttpClients {
     /**
      * Request factory for [org.springframework.web.client.RestTemplate] and [org.springframework.web.client.RestClient]
      * using the pooled client of the given id (parameters see [get]).
+     * @param deadline If given, a request not completed within this time (body read included) is aborted, see
+     *   [DeadlineRequestFactory]. The timeouts of the client only limit a single read.
      */
     @JvmStatic
     @JvmOverloads
@@ -81,8 +84,10 @@ object PooledHttpClients {
         id: String,
         disableContentCompression: Boolean = false,
         disableRedirects: Boolean = false,
+        deadline: Duration? = null,
     ): HttpComponentsClientHttpRequestFactory {
-        return HttpComponentsClientHttpRequestFactory(get(id, disableContentCompression, disableRedirects))
+        val client = get(id, disableContentCompression, disableRedirects)
+        return if (deadline != null) DeadlineRequestFactory(client, deadline) else HttpComponentsClientHttpRequestFactory(client)
     }
 
     fun closeAll() {
