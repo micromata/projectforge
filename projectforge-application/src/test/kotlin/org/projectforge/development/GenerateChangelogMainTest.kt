@@ -587,7 +587,7 @@ class GenerateChangelogMainTest {
     val empty = (root.deepCopy() as ObjectNode).also { (it["releases"][0] as ObjectNode).remove("sections") }
     val emptyTranslation = (translation.deepCopy() as ObjectNode).also { (it["releases"]["s"] as ObjectNode).remove("sections") }
     val (onlyFragments, onlyFragmentsTranslation) = GenerateChangelogMain.fold(empty, emptyTranslation, "s", fragments)
-    assertEquals(listOf("added", "improved", "fixed"), onlyFragments["releases"][0]["sections"].map { it["type"].asString() })
+    assertEquals(listOf("added", "improved", "fixed"), onlyFragments["releases"][0]["sections"].values().map { it["type"].asString() })
     assertEquals(emptyList<String>(), GenerateChangelogMain.validateTranslation(onlyFragments, onlyFragmentsTranslation))
 
     // projectforge-next shows the fragments as the newest release.
@@ -596,7 +596,7 @@ class GenerateChangelogMainTest {
     assertEquals(GenerateChangelogMain.UNRELEASED_ID, unreleased["id"].asString())
     assertEquals("1.0.1-SNAPSHOT", unreleased["version"].asString())
     assertEquals("2026-10-04", unreleased["date"].asString())
-    assertEquals(listOf("added", "improved", "fixed"), unreleased["sections"].map { it["type"].asString() })
+    assertEquals(listOf("added", "improved", "fixed"), unreleased["sections"].values().map { it["type"].asString() })
     assertEquals(2, next["releases"].size())
     assertEquals(emptyList<String>(), GenerateChangelogMain.validateTranslation(next, nextTranslation))
     assertEquals(

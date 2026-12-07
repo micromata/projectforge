@@ -20,6 +20,9 @@
     }, {
       "type" : "fixed",
       "items" : [ "Dateiablage: Die nächtliche Prüfung setzt bei Zip-Dateien wieder den fehlenden Verschlüsselungsmodus (wie vor 9.2), sodass verschlüsselte Zip-Dateien als solche gekennzeichnet sind." ]
+    }, {
+      "type" : "technology",
+      "items" : [ "Jackson 3.2 ersetzt Jackson 2 für alles JSON von ProjectForge (REST-API, Benutzereinstellungen, gespeicherte Daten), eingestellt wie zuvor Jackson 2, so dass das JSON gleich bleibt; Passkeys nutzen webauthn4j 0.31. Kotlin- und Groovy-Skripte, die selbst Jackson verwenden, sollten auf Jackson 3 (`tools.jackson`) umgestellt werden." ]
     } ]
   },
   "groups" : [ {

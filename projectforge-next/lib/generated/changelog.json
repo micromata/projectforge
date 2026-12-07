@@ -20,6 +20,9 @@
     }, {
       "type" : "fixed",
       "items" : [ "File store: the nightly sanity check sets the missing encryption mode of zip files again (as before 9.2), so encrypted zip files are marked as such." ]
+    }, {
+      "type" : "technology",
+      "items" : [ "Jackson 3.2 replaces Jackson 2 for all JSON of ProjectForge (REST api, user settings, stored data), configured like Jackson 2 before, so the JSON stays the same; passkeys use webauthn4j 0.31. Kotlin and Groovy scripts that use Jackson themselves should switch to Jackson 3 (`tools.jackson`)." ]
     } ]
   },
   "groups" : [ {
