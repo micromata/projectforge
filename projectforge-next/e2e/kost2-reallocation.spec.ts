@@ -3,13 +3,16 @@ import { test, expect, goto, login } from "./fixtures/auth";
 import { hasRole } from "./fixtures/credentials";
 import { label, userFormat } from "./fixtures/format";
 import { MARKER, uniqueSuffix, writeHeaders } from "./fixtures/seed";
+import { escapeRegExp } from "./fixtures/timesheet";
 
 /**
  * The Kost2 reallocation (`/kost2-reallocation`, `Kost2ReallocationRest`), finance only.
  *
- * The cases stop at the preview: applying a run moves time sheets and writes kost2 shares of real accounting
- * records, which no spec may do on a shared database. Each case works on a draft it created itself and deletes
- * it afterwards, whatever happened in between (a draft is deleted for good, an applied run couldn't be).
+ * Applying a run moves time sheets and writes kost2 shares of real accounting records, which no spec may do on a
+ * shared database: a run is applied only on a month (January 2000) whose preview changes nothing, and reverted
+ * right after. Each case works on a run it created itself and deletes it afterwards, whatever happened in between
+ * (an applied run is reverted first, it couldn't be deleted). The numbers are checked by
+ * `Kost2ReallocationServiceTest`.
  *
  * Run as `finance-user` (the finance group without the admin group) and `normalo-user` for the refusal. An
  * instance without these accounts, or without a project, skips rather than fails.
@@ -133,6 +136,90 @@ test.describe("kost2 reallocation", { tag: "@parallel" }, () => {
       const ids = ((await runs.json()) as { id: number }[]).map((r) => r.id);
       expect(ids).not.toContain(runId);
     } finally {
+      await removeDraft(page.request, runId);
+    }
+  });
+
+  test("an empty run is applied, reverted and deleted in the wizard", async ({
+    page,
+  }) => {
+    test.skip(!hasRole("finance-user"), "No finance-user on this instance.");
+    await login(page, "finance-user");
+    const project = await findProject(page.request);
+    test.skip(project == null, "No project on this instance.");
+    const format = await userFormat(page);
+    const description = `${MARKER} reallocation apply ${uniqueSuffix()}`;
+    const runId = await createDraft(page.request, project!.id, description);
+    const button = (key: string) =>
+      page.getByRole("button", { name: label(format, key), exact: true });
+    const confirm = (key: string) =>
+      page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: label(format, key), exact: true })
+        .click();
+    const status = async () => {
+      const res = await page.request.get(`${RS}/list`, {
+        headers: { "X-PF-Frontend": "next" },
+      });
+      const runs = (await res.json()) as { id: number; status: string }[];
+      return runs.find((r) => r.id === runId)?.status;
+    };
+    try {
+      await goto(page, `${ROUTE}/${runId}`);
+      await expect(page.locator("#kr-description")).toHaveValue(description, {
+        timeout: 60_000,
+      });
+      await button("fibu.kost2Reallocation.preview").click();
+      const count = async (key: string) => {
+        const heading = page.getByRole("heading", {
+          name: new RegExp(`^${escapeRegExp(label(format, key))} \\(\\d+\\)$`),
+        });
+        await expect(heading).toBeVisible();
+        return Number(
+          /\((\d+)\)$/.exec((await heading.textContent()) ?? "")?.[1]
+        );
+      };
+      const records = await count("fibu.buchungssaetze");
+      const timesheets = await count("fibu.kost2Reallocation.timesheets");
+      // Applied only if the preview changes nothing: the spec must not move real records or time sheets.
+      test.skip(
+        records !== 0 || timesheets !== 0,
+        "The month of the run has records or time sheets on this instance."
+      );
+
+      await button("fibu.kost2Reallocation.apply").click();
+      await confirm("fibu.kost2Reallocation.apply");
+      await expect(
+        page.getByText(label(format, "fibu.kost2Reallocation.status.APPLIED"), {
+          exact: true,
+        })
+      ).toBeVisible();
+      expect(await status()).toBe("APPLIED");
+      // An applied run offers no delete, only the revert.
+      await expect(button("delete")).toHaveCount(0);
+
+      await button("fibu.kost2Reallocation.revert").click();
+      await confirm("fibu.kost2Reallocation.revert");
+      await expect(
+        page.getByText(
+          label(format, "fibu.kost2Reallocation.status.REVERTED"),
+          { exact: true }
+        )
+      ).toBeVisible();
+      expect(await status()).toBe("REVERTED");
+
+      await button("delete").click();
+      await confirm("delete");
+      await expect(page).toHaveURL(/\/kost2-reallocation\/?$/);
+      expect(await status()).toBeUndefined();
+    } finally {
+      // A draft or a reverted run is deleted; an applied one (failure in between) is reverted first.
+      if ((await status()) === "APPLIED") {
+        await page.request.post(`${RS}/revert`, {
+          headers: await writeHeaders(page.request),
+          data: { runId },
+        });
+      }
       await removeDraft(page.request, runId);
     }
   });

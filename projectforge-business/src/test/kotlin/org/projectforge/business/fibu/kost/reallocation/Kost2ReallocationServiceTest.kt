@@ -240,21 +240,26 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
         val run = f.createRun()
         val from = LocalDate.of(YEAR, MONTH, 1)
         val until = from.plusMonths(1).minusDays(1)
-        fun recordSum(projectId: Long): BigDecimal {
-            return contributionMarginService.load(listOf(projectId), from, until).entries
+        fun recordSum(vararg projectIds: Long): BigDecimal {
+            return contributionMarginService.load(projectIds.toList(), from, until).entries
                 .filter { it.type == ContributionMarginEntryType.RECORD }
                 .sumOf { it.revenue + it.costs }
         }
         val collectiveId = f.collectiveProject.id!!
         val targetId = f.targetProject.id!!
+        // All records of the fixture are on these two projects: their sum is the sum over all projects.
+        val total = recordSum(collectiveId, targetId)
+        assertEquals(sum(f.records), total)
         assertEquals(BigDecimal("200.00"), recordSum(collectiveId))
         assertEquals(BigDecimal.ZERO, recordSum(targetId).stripTrailingZeros())
         service.apply(run.id!!)
         assertEquals(BigDecimal("-400.00"), recordSum(collectiveId), "The rest of the first salary stays.")
         assertEquals(BigDecimal("600.00"), recordSum(targetId), "Salaries (-1100), revenue (2000) and costs (-300).")
+        assertEquals(total, recordSum(collectiveId, targetId), "The run moves, it doesn't change the total.")
         service.revert(run.id!!)
         assertEquals(BigDecimal("200.00"), recordSum(collectiveId))
         assertEquals(BigDecimal.ZERO, recordSum(targetId).stripTrailingZeros())
+        assertEquals(total, recordSum(collectiveId, targetId))
     }
 
     @Test
