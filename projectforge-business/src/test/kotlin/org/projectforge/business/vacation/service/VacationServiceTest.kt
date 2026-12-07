@@ -374,6 +374,24 @@ class VacationServiceTest : AbstractTestBase() {
     }
 
     @Test
+    fun `half day only on a full working day`() {
+        Assertions.assertTrue(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 23)), "Monday")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 24)), "Christmas Eve")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 25)), "Christmas")
+        Assertions.assertFalse(VacationService.isFullWorkingDay(LocalDate.of(2019, Month.DECEMBER, 21)), "Saturday")
+        // Saturday to Monday, half day at the begin: ignored, as on the Saturday.
+        assertBigDecimal(
+            1.0,
+            VacationService.getVacationDays(
+                LocalDate.of(2019, Month.DECEMBER, 21),
+                LocalDate.of(2019, Month.DECEMBER, 23),
+                halfDayBegin = true,
+            ),
+            "days off expected."
+        )
+    }
+
+    @Test
     fun checkHalfDays() {
         val employee = createEmployee("half-day", LocalDate.of(2010, Month.MAY, 1))
         val manager = createEmployee("half-day-manager", LocalDate.of(2018, Month.MAY, 1))

@@ -7088,6 +7088,8 @@
       "_": "Half leave day at last day",
       "tooltip": "The last leave day should be treated as half leave day, if it is a workday."
     },
+    "halfDayIgnoredBegin": "The first day isn't a full working day, so it isn't counted as half day.",
+    "halfDayIgnoredEnd": "The last day isn't a full working day, so it isn't counted as half day.",
     "hr": "HR",
     "leaveAccountEntry": {
       "amount": {

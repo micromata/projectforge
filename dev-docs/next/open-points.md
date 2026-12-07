@@ -27,14 +27,7 @@ backend UILayout are removed. This is the one list of what is left. Remove an en
 - **Faster first page:** `SELECT id` projection in the id pass (criteria mode only), and a real
   `OFFSET/LIMIT` + `COUNT` fast path when the user's row access is uniform (e.g. finance users on orders)
   and no Kotlin-side filters apply.
-- Remove the unused `limitResultSize` of `QueryFilter`/`DBFilter`.
 - Roll out to further lists only when they grow large enough to need it.
-
-## Features
-
-- **Vacation: half day on a non-working day.** If the first or last day of a vacation is marked as a half
-  day but isn't a working day, `VacationService.getVacationDays` silently ignores the flag; the form
-  should point that out.
 
 ## Deferred on purpose
 

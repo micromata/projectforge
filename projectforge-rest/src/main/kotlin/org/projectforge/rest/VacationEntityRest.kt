@@ -136,6 +136,10 @@ class VacationEntityRest :
         var conflict: Boolean? = null,
         var allowedStatus: List<VacationStatus>? = null,
         var chartDays: List<VacationChartDay>? = null,
+        /** The first day is marked as half day, but isn't a full working day: the flag is ignored. */
+        var halfDayBeginIgnored: Boolean? = null,
+        /** The last day is marked as half day, but isn't a full working day: the flag is ignored. */
+        var halfDayEndIgnored: Boolean? = null,
     )
 
     /**
@@ -501,6 +505,10 @@ class VacationEntityRest :
         if (startDate != null && endDate != null) {
             result.workingDays = VacationService.getVacationDays(startDate, endDate, dto.halfDayBegin, dto.halfDayEnd)
             result.workingDaysFormatted = VacationStats.format(result.workingDays)
+            result.halfDayBeginIgnored = dto.halfDayBegin == true && !VacationService.isFullWorkingDay(startDate)
+            // Both flags on the same day: one hint is enough.
+            result.halfDayEndIgnored = dto.halfDayEnd == true && !VacationService.isFullWorkingDay(endDate) &&
+                    !(result.halfDayBeginIgnored == true && startDate == endDate)
         }
         val user = ThreadLocalUserContext.loggedInUser!!
         // A period the chart draws only: the overlaps of a mistyped (or crafted) decade aren't searched for.

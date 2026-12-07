@@ -884,8 +884,7 @@ open class VacationService {
             var numberOfWorkingDays = PFDayUtils.getNumberOfWorkingDays(from, until)
             if (numberOfWorkingDays > BigDecimal.ZERO) {
                 if (useHalfDayBegin) {
-                    val workingHours = PFDayUtils.getNumberOfWorkingDays(from, from)
-                    if (workingHours == BigDecimal.ONE) {
+                    if (isFullWorkingDay(from)) {
                         numberOfWorkingDays -= HALF_DAY
                     } else {
                         log.warn(
@@ -899,8 +898,7 @@ open class VacationService {
                 }
                 if (useHalfDayEnd && (!useHalfDayBegin || from != until)) {
                     // Don't reduce working days if halfDayBegin and halfDayEnd is given for same date.
-                    val workingHours = PFDayUtils.getNumberOfWorkingDays(until, until)
-                    if (workingHours == BigDecimal.ONE) {
+                    if (isFullWorkingDay(until)) {
                         numberOfWorkingDays -= HALF_DAY
                     } else {
                         log.warn(
@@ -914,6 +912,15 @@ open class VacationService {
                 }
             }
             return numberOfWorkingDays
+        }
+
+        /**
+         * A half day is only taken on a full working day: [getVacationDays] ignores the half-day flag of a day
+         * that is a weekend, a holiday or a half working day (e. g. Christmas Eve).
+         */
+        @JvmStatic
+        fun isFullWorkingDay(date: LocalDate): Boolean {
+            return PFDayUtils.getNumberOfWorkingDays(date, date) == BigDecimal.ONE
         }
     }
 }

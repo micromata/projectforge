@@ -173,6 +173,21 @@ class VacationEntityRestTest : AbstractTestBase() {
         assertEquals(0, BigDecimal("4.5").compareTo(stats.workingDays), "Half a day less: ${stats.workingDays}")
         assertNotEquals(leftOfOther, stats.vacationDaysLeftInYear, "Days left of somebody else are not told.")
         assertTrue(stats.allowedStatus!!.isNotEmpty())
+        assertFalse(stats.halfDayBeginIgnored == true)
+        assertFalse(stats.halfDayEndIgnored == true, "Friday is a full working day.")
+        // The half days on a Sunday and a Saturday are ignored, and told so:
+        val weekend = vacationEntityRest.stats(
+            PostData(
+                Vacation(
+                    employee = Employee(own.id), startDate = monday.minusDays(1), endDate = friday.plusDays(1),
+                    halfDayBegin = true, halfDayEnd = true,
+                    manager = Employee(manager.id), replacement = Employee(other.id),
+                ), watchFieldsTriggered = null, serverData = null
+            )
+        )
+        assertEquals(0, BigDecimal(5).compareTo(weekend.workingDays), "${weekend.workingDays}")
+        assertTrue(weekend.halfDayBeginIgnored == true)
+        assertTrue(weekend.halfDayEndIgnored == true)
     }
 
     @Test
