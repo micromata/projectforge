@@ -1,0 +1,1 @@
+^JSON:{"operation":"SELECT","group":"FINANCE_GROUP","day":"2026-10-05","date":"2026-10-05 07:08:09","amount":1234.50,"count":42,"flag":true,"isActive":true,"text":"Umlaute äöü, a slash / and an emoji 😀","map":{"zeta":1,"alpha":"a","list":[1,2]},"items":["first"],"fixed":"initial"}
