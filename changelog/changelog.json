@@ -7,6 +7,7 @@
       "title": "ProjectForge 9.2.22 released",
       "tag": "9.2.22-RELEASE",
       "downloadLink": true,
+      "sha256": "b9631eb7883598134f8dee81933e485d6bd4fc4fa05ed399df0abe995c4e2604",
       "summary": [
         "**Invoice from an order** in the order book",
         "**Cost 2 reallocation** (experimental)",

@@ -15,6 +15,9 @@ What's new in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
 [.changelog-source]
 __2026-12-08, tag https://github.com/micromata/projectforge/tree/9.2.22-RELEASE[9.2.22-RELEASE]__ +++{% include release-pills.html tag="9.2.22-RELEASE" docker="9.2.22" %}+++
 
+[.changelog-checksum]
+SHA-256 of projectforge-application-9.2.22.jar: `+b9631eb7883598134f8dee81933e485d6bd4fc4fa05ed399df0abe995c4e2604+`
+
 - **Invoice from an order** in the order book
 - **Cost 2 reallocation** (experimental)
 - **CVE-Pilot:** KEV catalogue of the CISA and more OSV ecosystems
