@@ -1714,6 +1714,7 @@
           "templateMismatch": "Die Rechnung {arg0} taugt nicht als Vorlage: Sie ist keine Rechnung des Kunden des Auftrags, oder ihre Kostenträger gehören nicht zum Projekt des Auftrags.",
           "templateNotFound": "Die Rechnung {arg0} wurde nicht gefunden."
         },
+        "orderTooltip": "Neue Rechnung aller offenen Positionen dieses Auftrags, vorbelegt mit Texten, Beträgen und Bestellnummer. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts.",
         "tooltip": "Neue Rechnung zu dieser Position, vorbelegt mit Text, Betrag und Bestellnummer. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts."
       },
       "customerContact": {

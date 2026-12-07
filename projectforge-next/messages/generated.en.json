@@ -1714,6 +1714,7 @@
           "templateMismatch": "Invoice {arg0} can''t serve as template: it is no invoice of the customer of the order, or its cost units don''t belong to the project of the order.",
           "templateNotFound": "Invoice {arg0} was not found."
         },
+        "orderTooltip": "New invoice of all open positions of this order, preset with texts, amounts and customer order number. Payment terms, account and cost assignments come from the newest invoice of the project.",
         "tooltip": "New invoice of this position, preset with text, amount and customer order number. Payment terms, account and cost assignments come from the newest invoice of the project."
       },
       "customerContact": {

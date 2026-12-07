@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 import { createInvoiceHref } from "../create-invoice-href";
 
 /**
- * "Create invoice" of one order position: a new, unsaved invoice of this position, built by the backend
- * (`/invoice/new?order=…&orderPosition=…`, see OutgoingInvoiceEntityRest.newBaseDTO). The caller decides whether
- * it is offered at all (a stored, open position and the invoice insert access, see PositionsSection).
+ * "Create invoice": a new, unsaved invoice of one order position (`/invoice/new?order=…&orderPosition=…`), or of all
+ * open positions of the order without [positionId] (the header of the order, see order.page.tsx). Built by the
+ * backend, see OutgoingInvoiceEntityRest.newBaseDTO. The caller decides whether it is offered at all (a stored, open
+ * position and the invoice insert access, see PositionsSection).
  */
 export function CreateInvoiceLink({
   orderId,
@@ -19,12 +20,18 @@ export function CreateInvoiceLink({
   className,
 }: {
   orderId: number;
-  positionId: number;
+  positionId?: number;
   className?: string;
 }) {
   const t = useTranslations();
   return (
-    <HintTooltip text={t("fibu.auftrag.createInvoice.tooltip")}>
+    <HintTooltip
+      text={
+        positionId != null
+          ? t("fibu.auftrag.createInvoice.tooltip")
+          : t("fibu.auftrag.createInvoice.orderTooltip")
+      }
+    >
       <GuardedLink
         href={createInvoiceHref(orderId, positionId)}
         className={cn(
