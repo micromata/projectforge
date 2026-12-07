@@ -193,7 +193,7 @@ open class DBQuery {
         val loggedInUser = ThreadLocalUserContext.loggedInUser
         val granted = mutableMapOf<List<Any?>, Boolean>()
         // As in privateCreateList: an id once, the access of the rows checked, the caps applied to what is granted.
-        val limit = minOf(dbFilter.maxRows, dbFilter.limitResultSize)
+        val limit = dbFilter.maxRows
         val ids = LinkedHashSet<Long>()
         for (row in rows) {
             val id = row[0] as Long
@@ -310,9 +310,7 @@ open class DBQuery {
                         // Current result object fits the modified query:
                         baseDao.afterLoad(next)
                         list.add(next)
-                        // filter.limitResultSize is a workaround for older rest pages don't using Ag-Grid and
-                        // doesn't support paging.
-                        if (++resultCounter >= filter.maxRows || resultCounter >= filter.limitResultSize) {
+                        if (++resultCounter >= filter.maxRows) {
                             break
                         }
                     }
@@ -334,9 +332,7 @@ open class DBQuery {
                         )
                     ) {
                         list.add(next)
-                        // filter.limitResultSize is a workaround for older rest pages don't using Ag-Grid and
-                        // doesn't support paging.
-                        if (++resultCounter >= filter.maxRows || resultCounter >= filter.limitResultSize) {
+                        if (++resultCounter >= filter.maxRows) {
                             break
                         }
                     }
