@@ -503,12 +503,11 @@ class VacationEntityRest :
         val startDate = dto.startDate
         val endDate = dto.endDate
         if (startDate != null && endDate != null) {
-            result.workingDays = VacationService.getVacationDays(startDate, endDate, dto.halfDayBegin, dto.halfDayEnd)
+            val vacationDays = VacationService.countVacationDays(startDate, endDate, dto.halfDayBegin, dto.halfDayEnd)
+            result.workingDays = vacationDays.days
             result.workingDaysFormatted = VacationStats.format(result.workingDays)
-            result.halfDayBeginIgnored = dto.halfDayBegin == true && !VacationService.isFullWorkingDay(startDate)
-            // Both flags on the same day: one hint is enough.
-            result.halfDayEndIgnored = dto.halfDayEnd == true && !VacationService.isFullWorkingDay(endDate) &&
-                    !(result.halfDayBeginIgnored == true && startDate == endDate)
+            result.halfDayBeginIgnored = vacationDays.halfDayBeginIgnored
+            result.halfDayEndIgnored = vacationDays.halfDayEndIgnored
         }
         val user = ThreadLocalUserContext.loggedInUser!!
         // A period the chart draws only: the overlaps of a mistyped (or crafted) decade aren't searched for.

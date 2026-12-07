@@ -287,6 +287,7 @@ class FileStoreTest {
         val plain = store(parent, "attachments", "plain.zip", plainZip)
         val encrypted = store(parent, "attachments", "encrypted.ZIP", encryptedZip)
         val text = store(parent, "attachments", "text.txt", "Hello".toByteArray())
+        val noZip = store(parent, "attachments", "scan.zip", "%PDF-1.7 no zip archive".toByteArray())
         val passwordProtected = fileObject(parent, "attachments", "password.zip")
         fileStore.storeFile(passwordProtected, plainZip.inputStream(), FileSizeStandardChecker(10_000_000), "kai", password = "secret")
         val withZipMode = fileObject(parent, "attachments", "withZipMode.zip")
@@ -302,6 +303,7 @@ class FileStoreTest {
         Assertions.assertEquals(ZipMode.STANDARD, zipMode(plain))
         Assertions.assertEquals(ZipMode.ENCRYPTED, zipMode(encrypted))
         Assertions.assertNull(zipMode(text), "No zip file.")
+        Assertions.assertNull(zipMode(noZip), "Named .zip, but no zip archive.")
         Assertions.assertNull(zipMode(passwordProtected), "Content can't be read without the password.")
         Assertions.assertEquals(ZipMode.ENCRYPTED_AES256, zipMode(withZipMode), "An existing zip mode is kept.")
         Assertions.assertEquals(

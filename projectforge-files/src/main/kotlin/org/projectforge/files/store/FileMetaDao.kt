@@ -134,6 +134,21 @@ internal class FileMetaDao(private val dataSource: DataSource) {
         }
     }
 
+    /**
+     * Sets the zip mode only, and only if there is none yet: a rename or description change done meanwhile (e. g.
+     * while the sanity check streams other files) isn't overwritten.
+     * @return true, if the zip mode was set.
+     */
+    fun setZipModeIfMissing(pk: Long, zipMode: ZipMode): Boolean {
+        return inTransaction { conn ->
+            conn.prepareStatement("UPDATE $TABLE SET zip_mode=? WHERE pk=? AND zip_mode IS NULL").use { ps ->
+                ps.setString(1, zipMode.name)
+                ps.setLong(2, pk)
+                ps.executeUpdate() > 0
+            }
+        }
+    }
+
     fun delete(conn: Connection, pk: Long) {
         conn.prepareStatement("DELETE FROM $TABLE WHERE pk=?").use { ps ->
             ps.setLong(1, pk)

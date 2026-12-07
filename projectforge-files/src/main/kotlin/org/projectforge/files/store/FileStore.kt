@@ -394,18 +394,20 @@ class FileStore internal constructor(
 
     /**
      * Sets the zip mode of a readable `.zip` file without one (as the sanity check of the former JCR did). Files
-     * encrypted by a user password are skipped: their zip content can't be read without the password. The last
-     * update info stays as it is.
+     * encrypted by a user password are skipped: their zip content can't be read without the password. Content that
+     * isn't a zip archive (no entry readable) keeps no zip mode. Only the zip mode is written, the last update info
+     * stays as it is.
      */
     private fun backfillZipMode(meta: FileMeta) {
         if (meta.zipMode != null || meta.aesEncrypted || meta.fileName?.endsWith(".zip", ignoreCase = true) != true) {
             return
         }
         try {
-            val zipMode = openPayload(meta).use { ZipUtils.determineZipMode(it) } ?: return
-            log.info { "Setting zip mode '$zipMode' of file '${meta.fileName}' ['${meta.parentPath}/${meta.relPath}/${meta.fileId}']." }
-            meta.zipMode = zipMode
-            dao.updateInfo(meta)
+            val zipMode = openPayload(meta).use { ZipUtils.detectZipMode(it) } ?: return
+            if (dao.setZipModeIfMissing(meta.pk!!, zipMode)) {
+                log.info { "Zip mode '$zipMode' set for file '${meta.fileName}' ['${meta.parentPath}/${meta.relPath}/${meta.fileId}']." }
+                meta.zipMode = zipMode
+            }
         } catch (ex: Exception) {
             log.warn { "Can't determine zip mode of file '${meta.fileName}' ['${meta.fileId}']: ${ex.message}" }
         }
