@@ -749,22 +749,73 @@ projectforge.lanesandplanes.syncIntervalMs=3600000
 projectforge.lanesandplanes.initialDelayMs=300000
 ----
 
-* The API key is created in L&P by a user who stays active and is part of the push (an employee or an additional
-  user).
 * `dryRun=true` (default): nothing is sent, the payload is written to `<work directory>/lanes-and-planes-users.json`
-  (personal data). Compare it with the user export (CSV) of L&P before the first real push.
-* The push replaces the whole user list of L&P. It is refused, if fewer than `minUsers` users are found or if the
-  number of users dropped by more than half since the last push. Set `minUsers` to about 80 % of the expected users.
-  To push a smaller user list on purpose (e.g. after switching on *Only employees with a staff number*), set `users`
-  in the push state file (see below) to `0` (and lower `minUsers`, if it is above the new number); the next run
-  pushes then.
+  (personal data). The dry run doesn't need the API key. For a quick dry run after a restart, set e.g.
+  `initialDelayMs=30000`.
+* The push replaces the whole user list of L&P. Set `minUsers` to about 80 % of the expected users, not the default
+  `1` (see <<lanes_and_planes_safety>>).
+
+[[lanes_and_planes_api_key]]
+==== API key
+
+The API key is created in L&P by a user under _User account > Personal settings > Create_. It is shown only once,
+doesn't expire and is revoked by deleting it. It belongs to this account: use an admin account that stays active and
+is part of the push (an employee or an additional user).
+
+[[lanes_and_planes_parameter]]
+==== Content settings
+
+The content settings (invoice profile ids, cost centers, cost units, patterns, additional users, existing names,
+e-mails, the rules *Only employees with a staff number*, *Only employees with a Kost1* and *New employees only
+with a creditor account*) are edited in _Administration > Configuration_, parameter *Lanes & Planes*, with an editor
+of their own. They are checked on saving (unknown or inactive Kost1/Kost2 are refused), changes are kept in the
+history, and they are read on every run: a change is sent by the next run. Their meaning is described in the
+link:/docs/userguide/#lanes_and_planes[User guide]. Two of them need data from L&P:
+
+* *Invoice profile ids*: required by L&P for every user, the same for all users, also needed for the dry run. The ids
+  are assigned by L&P (column `invoice_profiles` of the user export).
+* *Existing names in Lanes & Planes*: the user export (column `cost_centers`) misses the cost centers that aren't
+  assigned to any user. Take them from the company-wide list of L&P as well (_Company account > Settings & policies >
+  Manage cost centers_), the deleted ones still shown there included.
+
+[[lanes_and_planes_safety]]
+==== Safety and monitoring
+
+* Nothing is pushed, if the API key or the invoice profile ids are missing, if fewer than `minUsers` users are found
+  or if the number of users dropped by more than half since the last push. To push a smaller user list on purpose
+  (e.g. after switching on *Only employees with a staff number*), set `users` in the push state file (see below) to
+  `0` (and lower `minUsers`, if it is above the new number); the next run pushes then.
 * The number of users of the last push is stored in `<work directory>/lanes-and-planes-state.json`: keep it with
-  the backups of the work directory.
-* The content settings (invoice profile ids, cost centers, cost units, patterns, additional users, existing names,
-  e-mails, the rules *Only employees with a staff number*, *Only employees with a Kost1* and *New employees only
-  with a creditor account*) are edited in
-  _Administration > Configuration_, parameter *Lanes & Planes*, and read on every run.
-* Errors are shown in the <<system_dashboard_and_log_viewer,System dashboard>> (tile "Lanes & Planes").
+  the backups of the work directory. Without it, a dropped number of users isn't detected (log event
+  `lanesAndPlanes.stateMissing`), only `minUsers` protects then.
+* A push is only sent, if the payload changed since the last successful push (the first run after a restart always
+  pushes).
+* Errors are logged (`lanesAndPlanes.push.failed`, `lanesAndPlanes.push.refused`) and shown in the
+  <<system_dashboard_and_log_viewer,System dashboard>> (tile "Lanes & Planes") and in the sync statistics
+  (`lanes-and-planes`). Employees who aren't sent are logged as warnings with the reason. The result per user is
+  only in the user import log of the company account of L&P.
+
+[[lanes_and_planes_first_push]]
+==== First push
+
+. Make a fresh user export (CSV) in the company account of L&P. For every employee whose e-mail there differs from
+  the one in ProjectForge®, enter the e-mail in *E-mails in Lanes & Planes*.
+. Enter the creditor accounts of the employees (_HR > Employees_), if not done yet.
+. Fill in the content settings (see <<lanes_and_planes_parameter>>), including the rules.
+. Enable the interface with `dryRun=true`, restart and wait for the dry run.
+. Compare the dry-run file with the export (by e-mail, case-insensitive) and check the warnings in the log:
+** active in L&P but not sent: would be deactivated (if one of them is responsible for others, L&P refuses the whole
+   push),
+** inactive in L&P but sent: would be reactivated,
+** sent but unknown in L&P: new, with the default role and without travel manager,
+** differing names, staff numbers and creditor accounts,
+** every cost center or cost unit whose number exists in L&P must be sent with the existing name.
+. Make sure the account of the API key is sent and every active user of L&P with responsibilities who isn't an
+  employee is an additional user. The service admin of L&P must not be travel manager of any user (column
+  `travel_managers` of the export); change that in L&P by hand.
+. Set `minUsers`, the API key and `dryRun=false`, restart.
+. After the first push, check the user import log of L&P (roles, managers and cost centers kept?) and that
+  `lanes-and-planes-state.json` was written.
 
 [[number_ranges_of_customers_projects_and_cost_units]]
 === Number ranges of customers, projects and cost units
