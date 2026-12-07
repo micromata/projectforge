@@ -1,5 +1,0 @@
-{
-  "type": "improved",
-  "en": "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check.",
-  "de": "Beim Öffnen oder Bestätigen einer Benachrichtigung wird erneut geprüft, ob ihr Anlass erledigt ist (z. B. die fehlenden Zeitbuchungen inzwischen nachgetragen): Sie verschwindet dann sofort statt erst bei der nächsten stündlichen Prüfung."
-}

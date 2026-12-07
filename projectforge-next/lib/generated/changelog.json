@@ -2,29 +2,12 @@
   "_generated" : "Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.",
   "unreleased" : {
     "id" : "unreleased",
-    "version" : "9.2.21",
-    "date" : "2026-12-07",
+    "version" : "9.2.22",
+    "date" : "2026-11-25",
     "title" : "Not yet released",
-    "summary" : [ "**Invoice from an order** in the order book", "**Cost 2 reallocation** (experimental)", "**CVE-Pilot:** KEV catalogue of the CISA and more OSV ecosystems", "Fewer libraries", "Menu visibility without a restart" ],
-    "overview" : [ "**Invoice from an order:** \"Create invoice\" for the whole order or a position opens a new invoice preset with customer, project, positions, order number and contact; payment terms, account and cost assignments come from the newest invoice of the project as template.", "**Cost 2 reallocation (experimental):** accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along; contribution margin, reporting and scripts use the reallocated shares, which survive a repeated DATEV import and can be reverted.", "**CVE-Pilot:** the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own, with the use in ransomware campaigns in the suggested priority; the advisories of OSV.dev also for RubyGems, Pub, Hex, Swift packages and GitHub Actions.", "**Fewer libraries:** Joda-Time, Spring WebFlux with Reactor and Netty, Gson and alphanumeric-comparator removed; calendar filters saved by ProjectForge 6 and older are no longer taken over.", "**Improvements and fixes:** a notification disappears as soon as its cause is gone when it is opened; the vacation form points out a half day that isn't counted; a group configured for the menu visibility takes effect without a restart; the nightly check marks encrypted zip files again." ],
     "sections" : [ {
       "type" : "added",
-      "items" : [ "Cost 2 reallocation (experimental): accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along. The original booking stays; the contribution margin, the reporting and the scripts use the reallocated shares, which are kept when the DATEV import is repeated and can be reverted.", {
-        "title" : "CVE-Pilot: the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own",
-        "items" : [ "Marks the vulnerabilities listed, also without the NVD import, and takes the marking away from those removed from the catalogue.", "Listed vulnerabilities not stored yet are imported whatever their CVSS score; with the NVD import on, they are fetched from the NVD.", "Shows the use in ransomware campaigns, the due date and the action required by the CISA; the use in ransomware campaigns raises the suggested priority one more step.", "Settings projectforge.plugin.cveradar.kev.* (off by default)." ]
-      }, {
-        "title" : "CVE-Pilot: the advisories of OSV.dev also for RubyGems, Pub (Dart/Flutter), Hex (Erlang/Elixir), Swift packages and GitHub Actions",
-        "items" : [ "The libraries of these ecosystems in SBOMs are matched by purl and version range like the others; the catalogue gets an ecosystem node for each.", "A GitHub Action pinned by a floating tag (v4) or a commit is a possible finding if the advisory touches its line of releases; an exact tag is compared as usual.", "Versions with fewer parts are compared as if padded with zeros (6.0.0 equals 6.0.0.0): GitHub writes the ranges of Rails with four parts, so such vulnerabilities were missed before.", "Part of the default of projectforge.plugin.cveradar.osv.ecosystems; an installation with its own list adds them there (RubyGems, Pub, Hex, SwiftURL, GitHub Actions)." ]
-      }, "Order book: \"Create invoice\" for the whole order and for each position opens a new invoice preset with customer, project, subject, positions (text, open amount or reached payment milestones), customer order number (BT-13) and contact. Payment terms, account and cost assignments come from the newest invoice of the project as template, which can be replaced by another one.", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
-    }, {
-      "type" : "improved",
-      "items" : [ "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check.", "Vacation: a half day on a first or last day that isn't a full working day (weekend, holiday, Christmas Eve) isn't counted as half day; the form now points that out instead of ignoring the box silently." ]
-    }, {
-      "type" : "changed",
-      "items" : [ "Fewer libraries: Joda-Time, Spring WebFlux with Reactor and Netty, Gson and alphanumeric-comparator are no longer needed and have been removed; the Sipgate integration and the gateway push now use the pooled http client with the configured timeouts. Calendar filters saved by ProjectForge 6 and older are no longer taken over (affected users start with the default filter)." ]
-    }, {
-      "type" : "fixed",
-      "items" : [ "Menu visibility: a group configured for a menu (projectforge.menu.visibility.*) takes effect as soon as it exists, without a restart. Right after the initial setup, for example, the licenses were closed to everybody until the next restart.", "File store: the nightly sanity check sets the missing encryption mode of zip files again (as before 9.2), so encrypted zip files are marked as such." ]
+      "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     } ]
   },
   "groups" : [ {
@@ -79,6 +62,34 @@
       } ]
     },
     "updates" : [ {
+      "id" : "9-2-22",
+      "version" : "9.2.22",
+      "date" : "2026-12-08",
+      "title" : "ProjectForge 9.2.22 released",
+      "tag" : "9.2.22-RELEASE",
+      "downloadLink" : true,
+      "summary" : [ "**Invoice from an order** in the order book", "**Cost 2 reallocation** (experimental)", "**CVE-Pilot:** KEV catalogue of the CISA and more OSV ecosystems", "Fewer libraries", "Menu visibility without a restart" ],
+      "overview" : [ "**Invoice from an order:** \"Create invoice\" for the whole order or a position opens a new invoice preset with customer, project, positions, order number and contact; payment terms, account and cost assignments come from the newest invoice of the project as template.", "**Cost 2 reallocation (experimental):** accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along; contribution margin, reporting and scripts use the reallocated shares, which survive a repeated DATEV import and can be reverted.", "**CVE-Pilot:** the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own, with the use in ransomware campaigns in the suggested priority; the advisories of OSV.dev also for RubyGems, Pub, Hex, Swift packages and GitHub Actions.", "**Fewer libraries:** Joda-Time, Spring WebFlux with Reactor and Netty, Gson and alphanumeric-comparator removed; calendar filters saved by ProjectForge 6 and older are no longer taken over.", "**Improvements and fixes:** a notification disappears as soon as its cause is gone when it is opened; the vacation form points out a half day that isn't counted; a group configured for the menu visibility takes effect without a restart; the nightly check marks encrypted zip files again." ],
+      "sections" : [ {
+        "type" : "added",
+        "items" : [ "Cost 2 reallocation (experimental): accounting records, salaries included, can be reallocated retroactively from a collective cost unit to a project, with the time sheets moved along. The original booking stays; the contribution margin, the reporting and the scripts use the reallocated shares, which are kept when the DATEV import is repeated and can be reverted.", {
+          "title" : "CVE-Pilot: the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own",
+          "items" : [ "Marks the vulnerabilities listed, also without the NVD import, and takes the marking away from those removed from the catalogue.", "Listed vulnerabilities not stored yet are imported whatever their CVSS score; with the NVD import on, they are fetched from the NVD.", "Shows the use in ransomware campaigns, the due date and the action required by the CISA; the use in ransomware campaigns raises the suggested priority one more step.", "Settings projectforge.plugin.cveradar.kev.* (off by default)." ]
+        }, {
+          "title" : "CVE-Pilot: the advisories of OSV.dev also for RubyGems, Pub (Dart/Flutter), Hex (Erlang/Elixir), Swift packages and GitHub Actions",
+          "items" : [ "The libraries of these ecosystems in SBOMs are matched by purl and version range like the others; the catalogue gets an ecosystem node for each.", "A GitHub Action pinned by a floating tag (v4) or a commit is a possible finding if the advisory touches its line of releases; an exact tag is compared as usual.", "Versions with fewer parts are compared as if padded with zeros (6.0.0 equals 6.0.0.0): GitHub writes the ranges of Rails with four parts, so such vulnerabilities were missed before.", "Part of the default of projectforge.plugin.cveradar.osv.ecosystems; an installation with its own list adds them there (RubyGems, Pub, Hex, SwiftURL, GitHub Actions)." ]
+        }, "Order book: \"Create invoice\" for the whole order and for each position opens a new invoice preset with customer, project, subject, positions (text, open amount or reached payment milestones), customer order number (BT-13) and contact. Payment terms, account and cost assignments come from the newest invoice of the project as template, which can be replaced by another one." ]
+      }, {
+        "type" : "improved",
+        "items" : [ "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check.", "Vacation: a half day on a first or last day that isn't a full working day (weekend, holiday, Christmas Eve) isn't counted as half day; the form now points that out instead of ignoring the box silently." ]
+      }, {
+        "type" : "changed",
+        "items" : [ "Fewer libraries: Joda-Time, Spring WebFlux with Reactor and Netty, Gson and alphanumeric-comparator are no longer needed and have been removed; the Sipgate integration and the gateway push now use the pooled http client with the configured timeouts. Calendar filters saved by ProjectForge 6 and older are no longer taken over (affected users start with the default filter)." ]
+      }, {
+        "type" : "fixed",
+        "items" : [ "Menu visibility: a group configured for a menu (projectforge.menu.visibility.*) takes effect as soon as it exists, without a restart. Right after the initial setup, for example, the licenses were closed to everybody until the next restart.", "File store: the nightly sanity check sets the missing encryption mode of zip files again (as before 9.2), so encrypted zip files are marked as such." ]
+      } ]
+    }, {
       "id" : "9-2-21",
       "version" : "9.2.21",
       "date" : "2026-12-07",
