@@ -9,6 +9,9 @@
       "type" : "added",
       "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
+      "type" : "improved",
+      "items" : [ "Beim Öffnen oder Bestätigen einer Benachrichtigung wird erneut geprüft, ob ihr Anlass erledigt ist (z. B. die fehlenden Zeitbuchungen inzwischen nachgetragen): Sie verschwindet dann sofort statt erst bei der nächsten stündlichen Prüfung." ]
+    }, {
       "type" : "changed",
       "items" : [ "Weniger Bibliotheken: Joda-Time, Spring WebFlux mit Reactor und Netty, Gson und alphanumeric-comparator werden nicht mehr gebraucht und wurden entfernt; die Sipgate-Anbindung und die Übertragung zum Gateway nutzen jetzt den gepoolten HTTP-Client mit den konfigurierten Timeouts. Kalenderfilter, die ProjectForge 6 und älter gespeichert hat, werden nicht mehr übernommen (Betroffene starten mit dem Standardfilter)." ]
     } ]
