@@ -52,6 +52,8 @@ const UNKNOWN_STATS: VacationFormStats = {
   vacationDaysLeftAfterThisString: null,
   conflictingVacations: null,
   conflict: null,
+  halfDayBeginIgnored: null,
+  halfDayEndIgnored: null,
   chartDays: null,
   replacementAvailabilities: null,
   unavailable: true,

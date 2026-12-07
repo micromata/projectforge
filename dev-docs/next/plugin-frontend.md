@@ -41,6 +41,12 @@ links of notifications and the redirects of `OrphanedLinkFilter` then work as fo
 See `packages/plugin-vite/README.md` (build, `checkBundle`) and `packages/plugin-sdk` (types). The plugin repository takes both
 from its ProjectForge checkout (git submodule, or `PF_CORE_DIR` for development); there is no npm registry. Plugin css must be
 its own (Tailwind does not see plugin sources, use the components of the app where you can).
+The plugin build needs `npm ci` of this package (the names a package exports are read from its `node_modules`).
+The texts of a plugin are its own: the bundle is in the plugin jar, the build of its frontend generates one catalog per locale
+(all keys, flat) and names them in the manifest (`messages`); the app merges them while the plugin is active. No `gen` run here
+for a new text of the plugin.
+The e2e specs of a plugin are its own (`plugin/e2e` in its repository, `bin/pf.sh e2e <slot>`): they use the fixtures and the
+configuration of this package (`e2e/fixtures`, `playwright.config.ts`); `userFormat` merges the texts of the active plugins.
 Table types (`ColumnDef`, `Row`, `Table`, `ColumnPinningState`, …) come from `@/components/data-table`, not from
 `@tanstack/react-table`: TanStack Table 9 binds the registered features into every type, and the app's aliases carry its feature
 set (`components/data-table/table-types.ts`). The pinning state keeps the sides `left`/`right` (stored column state), TanStack's
@@ -64,11 +70,5 @@ pinned by `modules.test.ts`.
 
 ## Open points
 
-- The texts of the plugin are its own: the bundle is in the plugin jar, the build of its frontend generates one catalog per
-  locale (all keys, flat) and names them in the manifest (`messages`); the app merges them while the plugin is active. No
-  `gen` run here for a new text of the plugin.
-- The e2e specs of a plugin are its own (`plugin/e2e` in its repository, `bin/pf.sh e2e <slot>`): they use the fixtures and the
-  configuration of this package (`e2e/fixtures`, `playwright.config.ts`); `userFormat` merges the texts of the active plugins.
-- The plugin build needs `npm ci` of this package (the names a package exports are read from its `node_modules`).
 - `HostPluginRuntime` is only typed for the bridge itself; the plugin source is type-checked against the app's files, not yet in its build.
 - Plugin css is untested; Tailwind does not see plugin sources.

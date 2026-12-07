@@ -27,14 +27,7 @@ backend UILayout are removed. This is the one list of what is left. Remove an en
 - **Faster first page:** `SELECT id` projection in the id pass (criteria mode only), and a real
   `OFFSET/LIMIT` + `COUNT` fast path when the user's row access is uniform (e.g. finance users on orders)
   and no Kotlin-side filters apply.
-- Remove the unused `limitResultSize` of `QueryFilter`/`DBFilter`.
 - Roll out to further lists only when they grow large enough to need it.
-
-## Features
-
-- **Vacation: half day on a non-working day.** If the first or last day of a vacation is marked as a half
-  day but isn't a working day, `VacationService.getVacationDays` silently ignores the flag; the form
-  should point that out.
 
 ## Deferred on purpose
 
@@ -44,5 +37,5 @@ backend UILayout are removed. This is the one list of what is left. Remove an en
   are already declared in `teamEvent.page.tsx`, only the route is missing.
 - **`calendar.useNewCalendarEvents`** — with the flag set, the calendar's `action` answers URLs to
   `calEvent`, for which there is no page. Look at this before switching the flag (currently `false`).
-- **Frontend plugins loaded at runtime** — the seam is in place, what is left (pages/menu/redirects from the manifest, typed bridge, plugin css) is listed in [plugin-frontend.md](plugin-frontend.md#open-points).
+- **Frontend plugins loaded at runtime** — in use (CVE-Pilot), pages and old links come from the plugin (`AbstractPlugin.nextPages`); what is left (typed bridge in the plugin build, plugin css) is listed in [plugin-frontend.md](plugin-frontend.md#open-points).
 - **`NEXT_APP_PATH`** stays `/next` (decided).

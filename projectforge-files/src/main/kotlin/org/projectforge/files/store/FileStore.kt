@@ -27,6 +27,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.common.CryptStreamUtils
 import org.projectforge.common.MaxFileSizeExceeded
 import org.projectforge.common.ZipMode
+import org.projectforge.common.ZipUtils
 import org.projectforge.files.FileInfo
 import org.projectforge.files.FileObject
 import org.projectforge.files.FileSizeChecker
@@ -384,7 +385,31 @@ class FileStore internal constructor(
             } catch (ex: Exception) {
                 "Can't read content: ${ex::class.java.simpleName}: ${ex.message}"
             }
+            if (error == null) {
+                backfillZipMode(meta)
+            }
             consumer(SanityResult(meta.toFileObject(), meta.storage, error))
+        }
+    }
+
+    /**
+     * Sets the zip mode of a readable `.zip` file without one (as the sanity check of the former JCR did). Files
+     * encrypted by a user password are skipped: their zip content can't be read without the password. Content that
+     * isn't a zip archive (no entry readable) keeps no zip mode. Only the zip mode is written, the last update info
+     * stays as it is.
+     */
+    private fun backfillZipMode(meta: FileMeta) {
+        if (meta.zipMode != null || meta.aesEncrypted || meta.fileName?.endsWith(".zip", ignoreCase = true) != true) {
+            return
+        }
+        try {
+            val zipMode = openPayload(meta).use { ZipUtils.detectZipMode(it) } ?: return
+            if (dao.setZipModeIfMissing(meta.pk!!, zipMode)) {
+                log.info { "Zip mode '$zipMode' set for file '${meta.fileName}' ['${meta.parentPath}/${meta.relPath}/${meta.fileId}']." }
+                meta.zipMode = zipMode
+            }
+        } catch (ex: Exception) {
+            log.warn { "Can't determine zip mode of file '${meta.fileName}' ['${meta.fileId}']: ${ex.message}" }
         }
     }
 

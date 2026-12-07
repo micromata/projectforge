@@ -6,11 +6,9 @@
 
 ## Why
 
-- Spring Boot 3.5 is the last 3.x line. Its OSS support ends in 2026 (check the date on
-  [spring.io/projects/spring-boot#support](https://spring.io/projects/spring-boot#support)); after that,
-  security fixes for Spring, Tomcat and Hibernate 6 ship only in the commercial edition.
-- Several libraries are blocked by the 3.x stack: webauthn4j 0.31+ needs Jackson 3, Hibernate Search 8
-  needs Hibernate ORM 7, and Tomcat 11 needs Spring 7.
+- Phase 1 moved off Spring Boot 3.5, whose OSS support ends in 2026.
+- What is left: Boot 4 keeps Jackson 2 only as a deprecated fallback (`spring-boot-jackson2`), and webauthn4j 0.31+
+  needs Jackson 3.
 
 ## Target versions
 
@@ -24,12 +22,12 @@ version exists, it is in parentheses.
 | Spring Security | 7.1.1 | 7.1.1 | lambda DSL only, `PathPatternRequestMatcher` |
 | Spring Data JPA | 4.1.1 | 4.1.x (train 2026.0.1) | |
 | Tomcat | 11.0.26 | 11.0.24 (11.0.26) | Jakarta EE 11, Servlet 6.1 |
-| Hibernate ORM | 7.4.12 | 7.4.5 (7.4.12) | Jakarta Persistence 3.2 |
-| Hibernate Search | 8.4.0 | 8.x (8.4.0) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
+| Hibernate ORM | 7.4.17 | 7.4.5 (7.4.17) | Jakarta Persistence 3.2 |
+| Hibernate Search | 8.4.1 | 8.x (8.4.1) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
 | Hibernate Validator | 9.1.4 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
 | jakarta.persistence-api | 3.2.0 | 3.2.0 | |
-| Jackson | 2.21.7 | 3.1.5 (3.2.3), `tools.jackson.*` | Boot 4 still manages Jackson 2 (2.21.5) as deprecated fallback |
-| jackson-datatype-hibernate | hibernate7 2.21.7 | hibernate7 (2.22.x or 3.x) | |
+| Jackson | 2.21.9 | 3.1.5 (3.2.3), `tools.jackson.*` | Boot 4 still manages Jackson 2 (2.21.5) as deprecated fallback |
+| jackson-datatype-hibernate | hibernate7 2.21.9 | hibernate7 (2.22.x or 3.x) | |
 | webauthn4j | 0.30.3 | 0.31.x | only possible together with Jackson 3 |
 | Flyway | 11.20.3 | 12.4.0 (13.9.0) | 11 works with the Flyway auto-configuration of Boot 4.1 (Phase 3) |
 | HikariCP | 6.3.3 | 7.0.2 (7.1.0) | |
@@ -63,8 +61,8 @@ Counted in `plugins/` and `projectforge-*` (main and test, Kotlin and Java), exc
 ## Order and dependencies
 
 ```
-Phase 0 (on Boot 3.5, independent, can start now)
-   └─> Phase 1: Boot 4 + Spring 7 + Hibernate 7 + Tomcat 11  (still Jackson 2)
+Phase 0 (on Boot 3.5) – done
+   └─> Phase 1: Boot 4 + Spring 7 + Hibernate 7 + Tomcat 11  (still Jackson 2) – done
           └─> Phase 2: Jackson 3 (+ webauthn4j 0.31)
                  └─> Phase 3: remaining majors (Flyway, HikariCP, Groovy 5, …)
 ```
@@ -129,7 +127,7 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
 - [ ] HikariCP 7.
 - [ ] Groovy 5: drop the `extra["groovy.version"]` pin in the application build; user scripts (`ScriptDO` type GROOVY) – run the Groovy test scripts; communicate breaking
       changes to script authors.
-- [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, alphanumeric-comparator 2.0, apacheds 2.0.
+- [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 ## Kotlin scripting engine (in every phase)
 
@@ -160,6 +158,3 @@ path (see `JarExtractor.createFixedTempDirectory`). Check for each phase:
 
 - Jackson 3 defaults: restore Jackson 2 behaviour globally (less risk) or adopt the new defaults and adapt
   the frontends?
-- Window for the Flyway run of the first Boot 4 release in production (and optionally a reindex to drop
-  the old Lucene segments: a full reindex took about a minute on the test database, see step 4 of "Completion of Phase 1").
-- Rollback strategy after the Boot 4 release: keep the index backup, or accept a reindex on rollback?

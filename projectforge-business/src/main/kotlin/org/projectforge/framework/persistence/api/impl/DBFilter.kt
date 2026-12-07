@@ -40,9 +40,6 @@ import kotlin.math.max
 class DBFilter(
     // var paginationPageSize: Int = 50, // currently not implemented in db calls.
     var maxRows: Int = QUERY_FILTER_MAX_ROWS,
-    // Workaround for old pagesrest, using UITable (instead of AgGrid).
-    // No longer set by any page since AddressPagesRest was removed; a candidate for removal.
-    var limitResultSize: Int = Int.MAX_VALUE,
 ) {
     val allPredicates = mutableListOf<DBPredicate>()
 

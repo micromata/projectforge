@@ -1,6 +1,6 @@
 # Digital business cards (QR code, vCard, Apple Wallet)
 
-Status: implemented; open: manual test of the pass on an iPhone.
+Status: implemented, the pass is tested on an iPhone. Open: see [Open points](#open-points).
 
 ## Goal
 
@@ -184,6 +184,6 @@ Style `generic` (a contact is not a ticket or a coupon):
 
 - Manual test with a real gateway and iPhone: does the address book of the scanning phone load the photo url of a
   QR-scanned vCard? (Untested; without it the card works, just without photo.)
-- Exact property names of the Wallet and design configuration (decide with the implementation).
+- `limit_req` for `/rsPublic/contactImage/` in the nginx example of the gateway (`docker/compose/gateway/nginx/nginx.conf`).
 - Which size the photo should have on the gateway: the push brings the address image as stored; the vCard could point
   to it as it is (check typical sizes before deciding on a scaled variant).
