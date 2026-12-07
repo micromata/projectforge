@@ -2896,7 +2896,7 @@
         "apply": "Als Vorlage nehmen",
         "info": "Zahlungsziel, Konto und Kostenzuweisungen aus Rechnung {arg0} vom {arg1} übernommen.",
         "none": "Ohne Vorlage",
-        "noneFound": "Keine Vorlage: keine frühere Rechnung dieses Projekts mit passenden Kostenträgern.",
+        "noneFound": "Keine Vorlage: Vorgeschlagen wird die neueste Rechnung des Projekts mit passenden Kostenträgern, hier gibt es keine.",
         "number": "Nummer einer anderen Rechnung als Vorlage"
       },
       "text": "Text",

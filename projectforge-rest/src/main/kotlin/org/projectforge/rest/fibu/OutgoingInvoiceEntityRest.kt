@@ -408,19 +408,15 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             .firstOrNull { isTemplateOf(it, order) }
     }
 
-    /** Whether [template] may serve as template of an invoice of [order], see [resolveInvoiceTemplate]. */
+    /** Whether [template] may serve as template of an invoice of [order], see [templateMatchesOrder]. */
     private fun isTemplateOf(template: Rechnung, order: AuftragDO): Boolean {
         if (template.deleted || template.typ != RechnungTyp.RECHNUNG) {
             return false
         }
-        val orderKundeId = order.kunde?.nummer
-        if (orderKundeId != null && template.customer?.id != orderKundeId) {
-            return false
-        }
-        val projektId = order.projekt?.id ?: return true
-        return template.positionen.orEmpty().filter { !it.deleted }
+        val kost2ProjektIds = template.positionen.orEmpty().filter { !it.deleted }
             .flatMap { it.kostZuweisungen.orEmpty() }.filter { !it.deleted }
-            .all { kostCache.getKost2(it.kost2?.id)?.projekt?.id == projektId }
+            .map { kostCache.getKost2(it.kost2?.id)?.projekt?.id }
+        return templateMatchesOrder(template.customer?.id, kost2ProjektIds, order.kunde?.nummer, order.projekt?.id)
     }
 
     /**
@@ -1791,6 +1787,30 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
                 throw NewEntryPresetException(ERROR_NOTHING_TO_INVOICE)
             }
             return candidates
+        }
+
+        /**
+         * Whether an invoice of the customer [templateKundeId], whose cost assignments name cost units (Kost2) of the
+         * projects [templateKost2ProjektIds], may serve as template of an invoice of an order of the customer
+         * [orderKundeId] and the project [orderProjektId]: the same customer if the order has one, every cost unit of
+         * the project if the order has one. An order with neither (a free text customer only) accepts no template:
+         * nothing would tell whether its account (the debtor) is the right one.
+         *
+         * `internal` and in the companion object for the reason [prepareInvoiceClone] is.
+         */
+        internal fun templateMatchesOrder(
+            templateKundeId: Long?,
+            templateKost2ProjektIds: Collection<Long?>,
+            orderKundeId: Long?,
+            orderProjektId: Long?,
+        ): Boolean {
+            if (orderKundeId == null && orderProjektId == null) {
+                return false
+            }
+            if (orderKundeId != null && templateKundeId != orderKundeId) {
+                return false
+            }
+            return orderProjektId == null || templateKost2ProjektIds.all { it == orderProjektId }
         }
 
         /**

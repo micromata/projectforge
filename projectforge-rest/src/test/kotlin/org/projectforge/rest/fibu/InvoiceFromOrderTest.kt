@@ -24,6 +24,7 @@
 package org.projectforge.rest.fibu
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -204,6 +205,20 @@ class InvoiceFromOrderTest {
             OutgoingInvoiceEntityRest.customerOrderNumberOf(order, listOf(withOwn, without))
         }
         assertEquals(OutgoingInvoiceEntityRest.ERROR_DIFFERENT_ORDER_NUMBERS, ex.i18nKey)
+    }
+
+    @Test
+    fun `a template has to be of the customer and the project of the order`() {
+        val match = OutgoingInvoiceEntityRest::templateMatchesOrder
+        assertTrue(match(1L, listOf(10L, 10L), 1L, 10L), "Same customer, cost units of the project.")
+        assertTrue(match(1L, emptyList(), 1L, 10L), "No cost assignments at all.")
+        assertFalse(match(2L, listOf(10L), 1L, 10L), "Another customer.")
+        assertFalse(match(1L, listOf(10L, 11L), 1L, 10L), "A cost unit of another project.")
+        assertFalse(match(1L, listOf(null), 1L, 10L), "A cost unit unknown to the cache.")
+        assertTrue(match(1L, listOf(11L), 1L, null), "No project at the order: the customer decides.")
+        assertTrue(match(null, listOf(10L), null, 10L), "No customer at the order: the project decides.")
+        assertFalse(match(1L, listOf(10L), null, null), "Neither customer nor project: no template.")
+        assertFalse(match(null, emptyList(), null, null), "Neither customer nor project: no template.")
     }
 
     @Test

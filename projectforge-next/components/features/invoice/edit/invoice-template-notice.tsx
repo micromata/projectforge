@@ -10,6 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEntityData } from "@/components/shared/form/form-context";
 import { useFormatContext } from "@/hooks/use-format";
+import {
+  confirmLeaveUnsavedChanges,
+  hasUnsavedChanges,
+} from "@/hooks/use-unsaved-changes-warning";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { InvoiceDetail } from "../types";
@@ -25,7 +29,7 @@ const TEMPLATE_NONE = "none";
  * `?template=<number>`), with a box for the number of another one and a way to do without.
  *
  * Choosing one replaces the parameter in the url, so the backend builds the preset anew (and a reload keeps
- * the choice); what was typed in the form so far is replaced by the new preset.
+ * the choice); what was typed in the form so far is replaced by the new preset, after asking.
  */
 export function InvoiceTemplateNotice({ className }: { className?: string }) {
   const t = useTranslations();
@@ -40,7 +44,9 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
   const template = data?.presetTemplate;
   const without = search.get(TEMPLATE_PARAM) === TEMPLATE_NONE;
 
-  const choose = (value: string) => {
+  const choose = async (value: string) => {
+    // The new preset replaces the form: ask first if something was typed, as every way out of the form does.
+    if (hasUnsavedChanges() && !(await confirmLeaveUnsavedChanges())) return;
     const params = new URLSearchParams(search);
     params.set(TEMPLATE_PARAM, value);
     router.replace(`${pathname}?${params}`, { scroll: false });
@@ -76,7 +82,7 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
               if (event.key !== "Enter") return;
               event.preventDefault();
               event.stopPropagation();
-              if (valid) choose(trimmed);
+              if (valid) void choose(trimmed);
             }}
             inputMode="numeric"
             aria-label={t("fibu.rechnung.template.number")}
@@ -88,7 +94,7 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
             size="sm"
             variant="outline"
             disabled={!valid}
-            onClick={() => choose(trimmed)}
+            onClick={() => void choose(trimmed)}
           >
             {t("fibu.rechnung.template.apply")}
           </Button>
@@ -97,7 +103,7 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => choose(TEMPLATE_NONE)}
+              onClick={() => void choose(TEMPLATE_NONE)}
             >
               {t("fibu.rechnung.template.none")}
             </Button>

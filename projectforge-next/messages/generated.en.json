@@ -2896,7 +2896,7 @@
         "apply": "Use as template",
         "info": "Payment terms, account and cost assignments taken from invoice {arg0} of {arg1}.",
         "none": "No template",
-        "noneFound": "No template: no earlier invoice of this project with matching cost units.",
+        "noneFound": "No template: the newest invoice of the project with matching cost units is proposed, there is none here.",
         "number": "Number of another invoice as template"
       },
       "text": "Text",

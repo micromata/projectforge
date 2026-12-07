@@ -36,7 +36,9 @@ Rechnung, `OutgoingInvoiceEntityRest.hasInvoiceInsertAccess`). Der Server prüft
   nennt sie (`InvoiceTemplateNotice`); eine andere lässt sich per Rechnungsnummer wählen (406, wenn sie nicht passt), oder
   keine (`template=none`). Kostenzuweisungen: die Anteile der Vorlagenposition zur selben Auftragsposition, sonst das
   eine Kost1/Kost2-Paar der Vorlage mit dem ganzen Betrag, sonst keine; auf den neuen Betrag skaliert. Ohne Projekt am
-  Auftrag keine Kostenzuweisungen.
+  Auftrag keine Kostenzuweisungen. Ein Auftrag ohne Kunde und ohne Projekt (nur Freitext-Kunde) nimmt keine Vorlage an:
+  Nichts sagt dann, ob deren Konto (Debitor) passt (`templateMatchesOrder`). Der Wechsel der Vorlage fragt vorher, wenn
+  in der Rechnung schon etwas eingegeben ist.
 - Danach die leeren E-Rechnungsfelder aus dem Konto (`fillEInvoiceFieldsFromAccount`), wie beim Klonen.
 
 ## Fehler
