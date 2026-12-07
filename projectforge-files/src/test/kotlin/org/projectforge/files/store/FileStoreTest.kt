@@ -29,14 +29,19 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.projectforge.common.MaxFileSizeExceeded
+import org.projectforge.common.ZipMode
+import org.projectforge.common.ZipUtils
 import org.projectforge.files.FileInfo
 import org.projectforge.files.FileObject
 import org.projectforge.files.FileSizeChecker
 import org.projectforge.files.FileSizeStandardChecker
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 import java.util.*
 import java.util.zip.GZIPInputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import javax.sql.DataSource
 import kotlin.random.Random
 
@@ -264,6 +269,46 @@ class FileStoreTest {
         }
         Assertions.assertEquals(3, count)
         Assertions.assertEquals(setOf(modified.fileId, missing.fileId), errors.keys)
+    }
+
+    @Test
+    fun `sanity check backfills the zip mode of zip files`() {
+        val plainZip = ByteArrayOutputStream().also { baos ->
+            ZipOutputStream(baos).use { zip ->
+                zip.putNextEntry(ZipEntry("hello.txt"))
+                zip.write("Hello world!".toByteArray())
+                zip.closeEntry()
+            }
+        }.toByteArray()
+        val encryptedZip = ByteArrayOutputStream().also { baos ->
+            ZipUtils.encryptZipFile("hello.txt", "test123", "Hello world!".toByteArray().inputStream(), baos)
+        }.toByteArray()
+        val parent = "org.projectforge.fibu.RechnungDO/42"
+        val plain = store(parent, "attachments", "plain.zip", plainZip)
+        val encrypted = store(parent, "attachments", "encrypted.ZIP", encryptedZip)
+        val text = store(parent, "attachments", "text.txt", "Hello".toByteArray())
+        val passwordProtected = fileObject(parent, "attachments", "password.zip")
+        fileStore.storeFile(passwordProtected, plainZip.inputStream(), FileSizeStandardChecker(10_000_000), "kai", password = "secret")
+        val withZipMode = fileObject(parent, "attachments", "withZipMode.zip")
+        fileStore.storeFile(withZipMode, plainZip.inputStream(), FileSizeStandardChecker(10_000_000), "kai")
+        fileStore.changeFileInfo(withZipMode, "kai", newZipMode = ZipMode.ENCRYPTED_AES256)
+        val lastUpdate = fileStore.getFileInfo(parent, "attachments", fileId = plain.fileId)!!.lastUpdate
+
+        var errors = 0
+        fileStore.checkSanity { if (it.error != null) errors++ }
+        Assertions.assertEquals(0, errors)
+
+        fun zipMode(file: FileObject) = fileStore.getFileInfo(parent, "attachments", fileId = file.fileId)!!.zipMode
+        Assertions.assertEquals(ZipMode.STANDARD, zipMode(plain))
+        Assertions.assertEquals(ZipMode.ENCRYPTED, zipMode(encrypted))
+        Assertions.assertNull(zipMode(text), "No zip file.")
+        Assertions.assertNull(zipMode(passwordProtected), "Content can't be read without the password.")
+        Assertions.assertEquals(ZipMode.ENCRYPTED_AES256, zipMode(withZipMode), "An existing zip mode is kept.")
+        Assertions.assertEquals(
+            lastUpdate,
+            fileStore.getFileInfo(parent, "attachments", fileId = plain.fileId)!!.lastUpdate,
+            "The backfill doesn't change the last update.",
+        )
     }
 
     private fun store(

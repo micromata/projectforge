@@ -17,7 +17,3 @@ forces the start.
   as a fallback for existing files.
 - `externalPassword` of the data transfer areas is stored in plain text (separate topic).
 - Remove `LegacyJcrGuard` and the mentions of 9.1.x in the docs, once no installation can come from 9.1.x any more.
-- `zipMode` of `.zip` files is never backfilled (the former JCR sanity check set it with `ZipUtils.determineZipMode` for
-  files without one): add it to `FileStore.checkSanity` (`changeFileInfo(newZipMode = ...)`).
-- `ZipUtilsTest` lives in `projectforge-files`, but `ZipUtils` in `projectforge-common` (left over from
-  `projectforge-jcr`): move the test with its test resources.
