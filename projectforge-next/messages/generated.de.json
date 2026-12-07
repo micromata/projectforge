@@ -1703,6 +1703,20 @@
         "total": "Summe",
         "until": "bis {arg0}"
       },
+      "createInvoice": {
+        "_": "Rechnung anlegen",
+        "error": {
+          "differentOrderNumbers": "Die Positionen haben unterschiedliche Bestellnummern des Kunden ({arg0}), die nicht in eine Rechnung passen. Die Rechnungen sind je Position anzulegen.",
+          "nothingToInvoice": "Der Auftrag hat keine Position mehr, die zu fakturieren ist.",
+          "orderNotFound": "Der Auftrag wurde nicht gefunden.",
+          "positionNotInOrder": "Die Position gehört nicht zu diesem Auftrag.",
+          "positionNotOpen": "Für Position {arg0} ist nichts mehr zu fakturieren (vollständig fakturiert, abgelehnt oder ersetzt).",
+          "templateMismatch": "Die Rechnung {arg0} taugt nicht als Vorlage: Sie ist keine Rechnung des Kunden des Auftrags, oder ihre Kostenträger gehören nicht zum Projekt des Auftrags.",
+          "templateNotFound": "Die Rechnung {arg0} wurde nicht gefunden."
+        },
+        "orderTooltip": "Neue Rechnung aller offenen Positionen dieses Auftrags, vorbelegt mit Texten, Beträgen und Bestellnummer. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts.",
+        "tooltip": "Neue Rechnung zu dieser Position, vorbelegt mit Text, Betrag und Bestellnummer. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts."
+      },
       "customerContact": {
         "fromAccount": "Aus Konto ergänzen",
         "fromAccountDone": "{arg0} Feld(er) aus dem Konto ergänzt.",
@@ -2954,6 +2968,13 @@
         "storniert": "storniert",
         "zahlungserinnerung1": "1. Erinnerung",
         "zahlungserinnerung2": "2. Erinnerung"
+      },
+      "template": {
+        "apply": "Als Vorlage nehmen",
+        "info": "Zahlungsziel, Konto und Kostenzuweisungen aus Rechnung {arg0} vom {arg1} übernommen.",
+        "none": "Ohne Vorlage",
+        "noneFound": "Keine Vorlage: Vorgeschlagen wird die neueste Rechnung des Projekts mit passenden Kostenträgern, hier gibt es keine.",
+        "number": "Nummer einer anderen Rechnung als Vorlage"
       },
       "text": "Text",
       "title": {
