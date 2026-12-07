@@ -169,6 +169,30 @@ class NotificationServiceTest : AbstractTestBase() {
         assertFalse(resolved.isVisibleInApp)
     }
 
+    /** Opening or confirming a notification checks it again at once, not only at the next rule job. */
+    @Test
+    fun recheckTest() {
+        val user = initTestDB.addUser("notification-recheck-user")
+        insertEmployee(user)
+        val task = initTestDB.addTask("notification-recheck-task", "root")
+        val rule = insertRule(TimesheetsMissingRuleHandler.TYPE, user, NotificationDelivery())
+        val today = LocalDate.of(2032, 3, 3)
+        val now = Date.from(today.atTime(12, 0).atZone(ZoneId.of("UTC")).toInstant())
+        assertEquals(1, notificationService.runRule(rule, today, now).created)
+        val notification = notificationDao.select(NotificationDao.Filter(ruleId = rule.id)).single()
+        insertTimesheet(task, user, 1)
+        assertFalse(notificationService.recheck(notificationDao.findOwn(notification.id!!, user)!!))
+        assertEquals(NotificationStatus.OPEN, notificationDao.findById(notification.id)!!.status)
+        insertTimesheet(task, user, 2)
+        insertTimesheet(task, user, 3)
+        assertTrue(notificationService.recheck(notificationDao.findOwn(notification.id!!, user)!!))
+        assertEquals(NotificationStatus.RESOLVED, notificationDao.findById(notification.id)!!.status)
+        // Finished: nothing more to do.
+        assertFalse(notificationService.recheck(notificationDao.findById(notification.id)!!))
+        // Another user's notification isn't found for the recheck:
+        assertFails { notificationDao.findOwn(notification.id!!, initTestDB.getUser(TEST_USER)!!) }
+    }
+
     @Test
     fun passwordNotChangedTest() {
         val user = initTestDB.addUser("notification-password-user")

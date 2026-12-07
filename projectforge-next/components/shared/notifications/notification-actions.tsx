@@ -8,7 +8,8 @@ import type { AppNotification } from "@/lib/rs/notification";
 import { useNotificationActions } from "./use-my-notifications";
 
 /**
- * Open (the link to where its cause is resolved, e.g. the monthly report, if the rule gives one), confirm
+ * Open (the link to where its cause is resolved, e.g. the monthly report, if the rule gives one; the
+ * notification is checked for resolution again then, as when confirmed), confirm
  * (an open notification: no further escalation) and mark as done (a banner whose rule allows it;
  * otherwise a banner goes away once its cause is resolved).
  */
@@ -26,7 +27,7 @@ export function NotificationActions({
   className?: string;
 }) {
   const t = useTranslations("notification");
-  const { acknowledge, done, isPending } = useNotificationActions();
+  const { acknowledge, done, recheck, isPending } = useNotificationActions();
   const canDone =
     confirmable && notification.display === "BANNER" && notification.manualDone;
   const canAcknowledge = confirmable && notification.status === "OPEN";
@@ -38,7 +39,14 @@ export function NotificationActions({
     <div className={cn("flex shrink-0 gap-2", className)}>
       {link && (
         <Button size="sm" variant="outline" className={buttonClass} asChild>
-          <MenuLink url={link} onClick={onOpen}>
+          <MenuLink
+            url={link}
+            onClick={() => {
+              // Its cause may be gone meanwhile (e.g. the time sheets booked): resolved, it disappears.
+              recheck(notification.id);
+              onOpen?.();
+            }}
+          >
             {t("open")}
           </MenuLink>
         </Button>
