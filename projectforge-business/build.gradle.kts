@@ -26,7 +26,6 @@ dependencies {
     api(libs.jakarta.annotation.api)
     api(libs.jakarta.persistence.api)
     api(libs.jakarta.servlet.api)
-    api(libs.joda.time.joda.time)
     api(libs.org.apache.commons.collections4)
     api(libs.org.eclipse.angus.jakarta.mail)
     api(libs.org.hibernate.orm.core)

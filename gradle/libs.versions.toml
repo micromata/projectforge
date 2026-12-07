@@ -23,7 +23,6 @@ org-eclipse-angus-jakarta-mail = "2.0.5"
 jakarta-persistence-api = "3.2.0"
 jakarta-servlet-api = "6.1.0"
 jakarta-validation = "3.1.1"
-joda-time-joda-time = "2.15.0"
 net-lingala-zip4j-zip4j = "2.11.6"
 net-sf-mpxj = "16.9.0"
 org-apache-commons-collections4 = "4.6.0"
@@ -118,7 +117,6 @@ jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-ap
 jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "jakarta-servlet-api" }
 jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version.ref = "jakarta-validation" }
 jboss-logging = { module = "org.jboss.logging:jboss-logging", version.ref = "jboss-logging" }
-joda-time-joda-time = { module = "joda-time:joda-time", version.ref = "joda-time-joda-time" }
 net-lingala-zip4j-zip4j = { module = "net.lingala.zip4j:zip4j", version.ref = "net-lingala-zip4j-zip4j" }
 net-sf-mpxj = { module = "net.sf.mpxj:mpxj", version.ref = "net-sf-mpxj" }
 org-apache-commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "org-apache-commons-collections4" }

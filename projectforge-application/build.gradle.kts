@@ -247,7 +247,6 @@ dependencies {
     implementation(libs.jakarta.servlet.api)
     implementation(libs.jakarta.validation.api)
     implementation(libs.jboss.logging)
-    implementation(libs.joda.time.joda.time)
     implementation(libs.org.eclipse.angus.jakarta.mail)
     implementation(libs.org.jetbrains.kotlinx.coroutines.core)
     implementation(libs.net.lingala.zip4j.zip4j)

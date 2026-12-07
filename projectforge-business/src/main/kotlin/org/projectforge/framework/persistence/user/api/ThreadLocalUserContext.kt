@@ -26,7 +26,6 @@ package org.projectforge.framework.persistence.user.api
 import kotlinx.coroutines.ThreadContextElement
 import kotlinx.coroutines.asContextElement
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.joda.time.DateTimeZone
 import org.projectforge.business.configuration.ConfigurationServiceAccessor
 import org.projectforge.business.user.UserLocale
 import org.projectforge.business.user.UserTimeZone
@@ -203,14 +202,6 @@ object ThreadLocalUserContext {
      */
     val zoneId: ZoneId
         get() = timeZone.toZoneId()
-
-    @JvmStatic
-    @get:Deprecated("")
-    val dateTimeZone: DateTimeZone
-        get() {
-            val timeZone = timeZone
-            return DateTimeZone.forTimeZone(timeZone)
-        }
 
     /**
      * The first day of the week, configured at the given user, if not configured [org.projectforge.business.configuration.ConfigurationService.getDefaultFirstDayOfWeek] is
