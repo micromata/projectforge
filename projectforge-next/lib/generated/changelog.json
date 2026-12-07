@@ -13,10 +13,13 @@
       }, "Order book: \"Create invoice\" for the whole order and for each position opens a new invoice preset with customer, project, subject, positions (text, open amount or reached payment milestones), customer order number (BT-13) and contact. Payment terms, account and cost assignments come from the newest invoice of the project as template, which can be replaced by another one.", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "improved",
-      "items" : [ "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check." ]
+      "items" : [ "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check.", "Vacation: a half day on a first or last day that isn't a full working day (weekend, holiday, Christmas Eve) isn't counted as half day; the form now points that out instead of ignoring the box silently." ]
     }, {
       "type" : "changed",
       "items" : [ "Fewer libraries: Joda-Time, Spring WebFlux with Reactor and Netty, Gson and alphanumeric-comparator are no longer needed and have been removed; the Sipgate integration and the gateway push now use the pooled http client with the configured timeouts. Calendar filters saved by ProjectForge 6 and older are no longer taken over (affected users start with the default filter)." ]
+    }, {
+      "type" : "fixed",
+      "items" : [ "File store: the nightly sanity check sets the missing encryption mode of zip files again (as before 9.2), so encrypted zip files are marked as such." ]
     } ]
   },
   "groups" : [ {

@@ -7109,6 +7109,8 @@
       "_": "Halber Urlaubstag am letzten Tag",
       "tooltip": "Der letzte Tag, sofern es sich um einen Arbeitstag handelt, soll nur halb genommen werden."
     },
+    "halfDayIgnoredBegin": "Der erste Tag ist kein voller Arbeitstag, der halbe Tag wird daher nicht berücksichtigt.",
+    "halfDayIgnoredEnd": "Der letzte Tag ist kein voller Arbeitstag, der halbe Tag wird daher nicht berücksichtigt.",
     "hr": "HR",
     "leaveAccountEntry": {
       "amount": {
