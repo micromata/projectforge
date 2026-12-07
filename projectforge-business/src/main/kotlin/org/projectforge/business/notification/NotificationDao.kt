@@ -328,7 +328,8 @@ class NotificationDao {
         return state
     }
 
-    private fun findOwn(id: Long, user: PFUserDO): NotificationDO? {
+    /** The notification of the given recipient, null if not found; another user's one is refused. */
+    fun findOwn(id: Long, user: PFUserDO): NotificationDO? {
         val notification = findById(id) ?: return null
         if (notification.recipientId != user.id) {
             throw AccessException(user, "access.exception.noAccess")
