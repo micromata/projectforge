@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { ColumnDef } from "@/components/data-table/table-types";
 import { DataTable } from "@/components/data-table";
 import { column } from "./column";
 import { HintedHeading } from "./hinted-label";
@@ -96,7 +97,10 @@ export function PlanView({ plan }: { plan: Kost2ReallocationPlan }) {
     ],
     [t]
   );
-  const table = <T,>(columns: ColumnDef<T, unknown>[], data: T[]) => (
+  const table = <T extends RowData>(
+    columns: ColumnDef<T, unknown>[],
+    data: T[]
+  ) => (
     <DataTable<T>
       columns={columns}
       data={data}

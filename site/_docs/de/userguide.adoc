@@ -1584,6 +1584,35 @@ Für einzelne Kost2 oder Kost2-Arten lässt sich ein Anteil konfigurieren (Stand
 Reisezeit nur zur Hälfte als Arbeitszeit zählen, wird der Anteil auf 0,5 gesetzt. Der Monatsbericht
 berücksichtigt diesen Anteil.
 
+[[kost2_reallocation]]
+==== Kost2-Reallokation [since]##9.2.22##
+
+Zeitberichte werden manchmal rückwirkend von einem Sammeltask (z. B. „sonstige Projekte“ eines Geschäftsbereichs,
+gebucht auf eine Sammel-Kost2) in ein eigenes Projekt umgezogen. Die aus DATEV importierten Buchungssätze tragen dann
+noch die alte Kost2. *Reporting* -> *Kost2-Reallokation* (nur Finanzbuchhaltung) bucht sie auf die Kost2 des
+Zielprojekts um:
+
+* *Lauf:* Zielprojekt, Zeitraum (Monate) und die Quellen: ein Projekt, dessen Kost2 als Sammel-Kost2 dienten, oder
+  einzelne Sammel-Kost2. *Standardregeln* erzeugt je Quell-Kost2 eine Regel auf die Kost2 des Zielprojekts mit
+  derselben Kost2-Art. Eine Regel lässt sich auf einen Kontenbereich beschränken.
+* *Zeitberichte:* Der Lauf erkennt die Zeitberichte des Zeitraums, deren Task im Task-Baum des Zielprojekts liegt, deren
+  Kost2 aber zu einem anderen Projekt gehört. Zeitberichte des Sammeltasks werden vorher in den Task-Baum des
+  Zielprojekts verschoben (z. B. mit der Massenänderung der Zeitberichte).
+* *Gehälter:* Die Gehaltsbuchungen werden nach den Stunden der erkannten Zeitberichte aufgeteilt. Die Vorschau warnt,
+  wenn Zeitberichte nach dem Gehaltsexport geändert wurden.
+* *Vorschau:* je Buchungssatz die Beträge je Kost2 vor und nach dem Lauf sowie die Summen je Kost2. Noch wird nichts
+  geändert.
+* *Anwenden:* speichert die Kost2-Anteile und stellt die Zeitberichte auf die Kost2 des Zielprojekts um, auch wenn sie
+  geschützt sind. Die ursprüngliche Buchung bleibt erhalten; Deckungsbeitrag, Reporting und Skripte rechnen mit den
+  Anteilen.
+* *Zurücknehmen:* löscht die Anteile des Laufs und stellt die Zeitberichte zurück. Das wird abgelehnt, wenn ein
+  späterer Lauf dieselben Sätze geändert hat oder ein umgestellter Zeitbericht danach geändert wurde. Vor dem ersten
+  produktiven Lauf empfiehlt sich eine Sicherung der Datenbank.
+
+Die Anteile bleiben beim erneuten DATEV-Import erhalten, wenn Kost2 und Betrag eines Satzes unverändert sind; sonst
+werden sie verworfen, und der Lauf lässt sich erneut anwenden. Erlöse und Eingangsrechnungen werden vorerst nur über
+Regeln umgebucht.
+
 [[order_book]]
 == Auftragsbuch
 

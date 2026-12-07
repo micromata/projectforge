@@ -1542,6 +1542,31 @@ You may configure a fraction for single cost 2 units or cost 2 types (default is
 travelling time should be counted only as half regarding the employee's working time, you may
 configure the fraction as 0.5. The monthly employee report takes this fraction into account.
 
+[[kost2_reallocation]]
+==== Cost 2 reallocation [since]##9.2.22##
+
+Time sheets are sometimes moved retroactively from a collective task (e.g. "other projects" of a business unit, booked
+on a collective cost 2) to a project of its own. The accounting records imported from DATEV still carry the old cost 2.
+*Reporting* -> *Cost 2 reallocation* (financial staff only) reallocates them to the cost units of the target project:
+
+* *Run:* the target project, the period (months) and the sources: a project whose cost units were used as collective
+  cost units, or single collective cost units. *Default rules* derives one rule per source cost unit: it goes to the
+  cost unit of the target project with the same cost 2 type. A rule may be limited to an account range.
+* *Time sheets:* the run detects the time sheets of the period whose task is in the task tree of the target project,
+  but whose cost unit belongs to another project. Move the time sheets of the collective task into the task tree of the
+  target project first (e.g. with the mass update of time sheets).
+* *Salaries:* the salary records are split by the hours of the detected time sheets. The preview warns if the time
+  sheets were changed after the salary export.
+* *Preview:* per accounting record the amounts per cost unit before and after the run, and the sums per cost unit.
+  Nothing is changed yet.
+* *Apply:* stores the cost unit shares and moves the time sheets to the cost units of the target project, even if
+  they are protected. The original booking stays; the contribution margin, the reporting and the scripts use the shares.
+* *Revert:* deletes the shares of the run and moves the time sheets back. It is refused if a later run changed the same
+  records or a moved time sheet was changed afterwards. Back up the database before the first productive run.
+
+The shares are kept when the DATEV import is repeated with unchanged cost unit and amount; otherwise they are discarded
+and the run can be re-applied. Revenues and incoming invoices are reallocated only by rules for now.
+
 [[order_book]]
 == Order book
 

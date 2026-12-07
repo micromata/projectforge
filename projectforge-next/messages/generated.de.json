@@ -65,6 +65,7 @@
     "addresses": "Adressen",
     "birthName": "Geburtsname",
     "birthday": "Geburtstag",
+    "birthdayYearUnknown": "Jahr unbekannt",
     "book": {
       "export": {
         "_": "Excel-Export",
@@ -228,6 +229,27 @@
       "sendMessageQuestion": "Nachricht jetzt versenden?",
       "title": "SMS senden"
     },
+    "socialProfile": {
+      "add": "Profil hinzufügen",
+      "network": "Netzwerk",
+      "placeholder": "Profil-URL oder Benutzername",
+      "profile": "Profil",
+      "remove": "Profil entfernen",
+      "type": {
+        "bluesky": "Bluesky",
+        "facebook": "Facebook",
+        "github": "GitHub",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "mastodon": "Mastodon",
+        "other": "Sonstiges",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "xing": "XING",
+        "youtube": "YouTube"
+      }
+    },
+    "socialProfiles": "Social Media",
     "state": "Bundesland",
     "title": {
       "_": "Titel",
@@ -274,19 +296,15 @@
         "error": {
           "accountRange": "{arg0}: keine gültigen Kontonummern: {arg1} (z. B. 4000-4799 oder 6300,6800-6855).",
           "duplicateId": "{arg0}: Die Id {arg1} wird schon von einer anderen Zeile verwendet.",
-          "firstProjectNumber": "{arg0}: Die erste vorgeschlagene Projektnummer {arg1} liegt nicht in 0-{arg2}.",
-          "firstProjectNumberRange": "Erste vorgeschlagene Projektnummer: Es gibt keinen Nummernkreis mit dem Präfix {arg0}.",
           "id": "{arg0}: Die Id {arg1} ist kein gültiger Name (Buchstaben, Ziffern und _, beginnend mit einem Buchstaben).",
           "unknownRow": "{arg0}: Es gibt keine Zeile mit der Id {arg1}.",
           "value": "{arg0}: Der Wert lässt sich nicht übersetzen (Formel oder Groovy-Skript)."
         },
-        "firstProjectNumbers": "Erste vorgeschlagene Projektnummer",
         "heading": "Überschrift der BWA",
         "help": {
           "accountRange": "DATEV-Konten, deren Buchungssätze in dieser Zeile summiert werden: einzelne Konten und Bereiche, durch Kommas getrennt, z. B. 4000-4799 oder 6300,6800-6855. Leer bei berechneten Zeilen und Trennzeilen.",
           "creditors": "Kontonummern der Kreditoren (z. B. 70000-79999): Die Kontoauswahl für Kreditoren bietet nur diese Konten an. Leer: alle Konten.",
           "debitors": "Kontonummern der Debitoren (z. B. 10000-12999): Die Kontoauswahl für Debitoren bietet nur diese Konten an. Leer: alle Konten.",
-          "firstProjectNumbers": "Je Nummernkreis: die lokale Projektnummer, ab der für ein neues Projekt die nächste freie Projektnummer vorgeschlagen wird, z. B. 1 für 5.###.01 statt 5.###.00. Niedrigere Nummern können weiterhin von Hand eingegeben werden und werden vorgeschlagen, wenn alle höheren vergeben sind. Leer: 0.",
           "heading": "Überschrift über der betriebswirtschaftlichen Auswertung.",
           "id": "Name der Zeile in Formeln und Skripten anderer Zeilen: Buchstaben, Ziffern und _, beginnend mit einem Buchstaben. Auf eine Zeile ohne Id kann nicht verwiesen werden.",
           "indent": "Einrückung des Titels in der BWA, z. B. 1 oder 2 für Unterzeilen. Leer: keine.",
@@ -323,8 +341,7 @@
           }
         },
         "rows": "Zeilen der betriebswirtschaftlichen Auswertung (BWA)",
-        "summary": "Debitoren {arg0}, Kreditoren {arg1}, {arg2} Zeilen der BWA",
-        "summaryFirstProjectNumbers": "erste vorgeschlagene Projektnummern {arg0}"
+        "summary": "Debitoren {arg0}, Kreditoren {arg1}, {arg2} Zeilen der BWA"
       },
       "categories": {
         "finance": "Finanzen",
@@ -486,6 +503,10 @@
             "_": "Standardsteuersatz (in %)",
             "description": "Wird für die Vorbelegung in Formularen verwendet (z. B. Rechnungseingabe)."
           },
+          "fiscalYearStartMonth": {
+            "_": "Geschäftsjahr: Beginnmonat",
+            "description": "Der Monat (1 = Januar, ..., 12 = Dezember), mit dessen Erstem das Geschäftsjahr beginnt, z. B. 11 für ein Geschäftsjahr vom 1. November bis 31. Oktober. Forecast, Deckungsbeitrag, Reporting und \"Jahr bis heute\" der Listenfilter beginnen dann mit dem Geschäftsjahr, und die Zeitraumfilter der Listen (z. B. Rechnungen, Buchungssätze) bieten die Zeiträume \"Kalenderjahr\", \"Geschäftsjahr\", \"Kalenderjahr bis heute\" und \"Geschäftsjahr bis heute\" an. 1 (Standard): Das Geschäftsjahr ist das Kalenderjahr. Urlaub und Gehälter beziehen sich immer auf das Kalenderjahr."
+          },
           "forecast": {
             "_": "Forecast",
             "description": "Einstellungen des Forecasts (Statistiken): der Hinweis zum Plandatum, der in dessen Tooltip angezeigt wird."
@@ -511,7 +532,7 @@
         },
         "lanesAndPlanes": {
           "_": "Lanes & Planes",
-          "description": "Einstellungen der Übertragung der Mitarbeitenden an das Reisemanagement Lanes & Planes: die Rechnungsprofil-IDs, die allgemeinen Kost1, die allen Usern als Kostenstellen übertragen werden, die allgemeinen Kost2, die allen Usern als Kostenträger übertragen werden, die Muster der Kost2, die den Usern übertragen werden, die sie bebuchen dürfen, die weiteren User, die keine Mitarbeitenden sind, die Namen der in Lanes & Planes schon bestehenden Kostenstellen und Kostenträger und die E-Mails der Mitarbeitenden in Lanes & Planes. Die technischen Einstellungen (Aktivierung, API-Key, Probelauf) stehen in projectforge.properties."
+          "description": "Einstellungen der Übertragung der Mitarbeitenden an das Reisemanagement Lanes & Planes: die Rechnungsprofil-IDs, die allgemeinen Kost1, die allen Usern als Kostenstellen übertragen werden, die allgemeinen Kost2, die allen Usern als Kostenträger übertragen werden, die Muster der Kost2, die den Usern übertragen werden, die sie bebuchen dürfen, die weiteren User, die keine Mitarbeitenden sind, die Namen der in Lanes & Planes schon bestehenden Kostenstellen und Kostenträger, die E-Mails der Mitarbeitenden in Lanes & Planes und ob nur Mitarbeitende mit Personalnummer, Kost1 oder (neue) mit Kreditorenkonto übertragen werden. Die technischen Einstellungen (Aktivierung, API-Key, Probelauf) stehen in projectforge.properties."
         },
         "messageOfTheDay": {
           "_": "Meldung des Tages",
@@ -537,6 +558,10 @@
               "_": "Keine Passwortwiederholung",
               "description": "Ein neues Passwort muss sich vom vorherigen unterscheiden."
             }
+          },
+          "minCharacterClasses": {
+            "_": "Mindestanzahl Zeichenklassen",
+            "description": "Die Anzahl der Zeichenklassen (Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen), aus denen ein Passwort Zeichen enthalten muss, 0 bis 4. Bei 0 braucht ein Passwort mindestens einen Buchstaben und einen Nicht-Buchstaben."
           }
         },
         "pluginsActivated": {
@@ -637,6 +662,10 @@
     },
     "info": "Info",
     "list": "Anhänge",
+    "new": {
+      "_": "Neu",
+      "tooltip": "Seit dem letzten Besuch von jemand anderem hochgeladen"
+    },
     "onlyAvailableAfterSave": "Anhänge können erst hochgeladen werden, nachdem dieses Objekt gespeichert wurde.",
     "password": {
       "info": "Dieses Passwort wird ausschließlich zur Verschlüsselung verwendet und nirgends im System gespeichert oder protokolliert."
@@ -655,6 +684,16 @@
       },
       "dropHere": "Dateien hier ablegen",
       "title": "Dateien durch Klick auswählen oder Dateien hier hinziehen."
+    },
+    "view": {
+      "_": "Anzeigen",
+      "newTab": "In neuem Tab öffnen",
+      "next": "Nächste Datei",
+      "notAvailable": "Diese Datei kann im Browser nicht angezeigt werden. Bitte herunterladen.",
+      "pdfNotSupported": "Dieser Browser zeigt PDFs nicht innerhalb der Seite an. Die Datei kann in einem neuen Tab geöffnet oder heruntergeladen werden.",
+      "previous": "Vorherige Datei",
+      "tooltip": "Zeigt die Datei im Browser an (PDF, Bild oder Text), ohne sie herunterzuladen.",
+      "truncated": "Nur die ersten {arg0} der Datei werden angezeigt. Für den ganzen Inhalt bitte herunterladen."
     },
     "zip": {
       "encrypted": "verschlüsselt",
@@ -783,6 +822,7 @@
     }
   },
   "businessCard": {
+    "addToWallet": "Zum Wallet hinzufügen",
     "address": {
       "_": "Aus Adresse übernehmen",
       "suggestion": "Wahrscheinlich die eigene Adresse",
@@ -803,10 +843,10 @@
     "fax": "Fax",
     "firstName": "Vorname",
     "includePhoto": {
-      "_": "Foto veröffentlichen",
-      "noGateway": "Es ist kein Gateway konfiguriert, Fotos können nicht veröffentlicht werden.",
-      "notAllowed": "Das Foto kann nur aus der eigenen Adresse veröffentlicht werden.",
-      "tooltip": "Das Foto der Adresse wird auf dem Gateway veröffentlicht und in der vCard verlinkt. Nur für die eigene Adresse möglich (ihre E-Mail-Adresse ist eine der eigenen)."
+      "_": "Foto verwenden",
+      "noPhotoUrl": "Es ist keine öffentliche URL für das Foto verfügbar (keine Foto-Basis-URL, kein Gateway und keine öffentliche Domain konfiguriert): Das Foto ist nur auf dem Wallet-Pass, nicht im QR-Code verlinkt.",
+      "notAllowed": "Das Foto kann nur aus der eigenen Adresse verwendet werden: Deren E-Mail-Adresse muss eine der E-Mail-Adressen des eigenen Benutzerkontos sein.",
+      "tooltip": "Das Foto der Adresse wird im Wallet-Pass eingebettet und in der vCard des QR-Codes über eine öffentliche URL mit zufälligem Token (ohne Anmeldung abrufbar) verlinkt. Nur für die eigene Adresse möglich (ihre E-Mail-Adresse ist eine der eigenen)."
     },
     "lastName": "Nachname",
     "limit": "Höchstens {arg0} Visitenkarten.",
@@ -814,6 +854,12 @@
     "new": "Neue Visitenkarte",
     "none": "Noch keine Visitenkarten.",
     "organization": "Organisation",
+    "photoLink": {
+      "confirmRenew": "Bereits verteilte Karten, QR-Codes und vCards zeigen danach kein Foto mehr. Der QR-Code dieser Karte erhält einen neuen Foto-Link. Link erneuern?",
+      "hint": "Das Foto ist über eine öffentliche URL verlinkt, die sich beim Austausch des Bildes nicht ändert. Mit dem Erneuern wird sie widerrufen, z. B. wenn ein QR-Code in falsche Hände geraten ist. Das betrifft alle Karten dieser Adresse.",
+      "renew": "Foto-Link erneuern",
+      "renewed": "Der Foto-Link wurde erneuert."
+    },
     "positionText": "Position",
     "privateCity": "Ort (privat)",
     "privateCountry": "Land (privat)",
@@ -839,6 +885,7 @@
   },
   "calendar": {
     "calendarYear": "Kalenderjahr",
+    "calendarYearToDate": "Kalenderjahr bis heute",
     "chooseDate": "Datum auswählen",
     "chooseTime": "Uhrzeit auswählen",
     "day": {
@@ -853,6 +900,7 @@
     },
     "dayOfWeekShortLabel": "WT",
     "defaultCalendar": "Standardkalender",
+    "eventDetails": "Details",
     "filter": {
       "absenceKinds": {
         "_": "Anzeigen",
@@ -870,6 +918,9 @@
       },
       "visible": "sichtbar"
     },
+    "firstDayOfWeek": "Wochenanfang",
+    "fiscalYear": "Geschäftsjahr",
+    "fiscalYearToDate": "Geschäftsjahr bis heute",
     "holiday": {
       "ascension": "Christi Himmelfahrt",
       "ashWednesday": "Aschermittwoch",
@@ -916,16 +967,25 @@
     "quickselect": {
       "tooltip": {
         "selectCurrentCalendarYear": "Quickselect - aktuelles Kalenderjahr",
+        "selectCurrentCalendarYearToDate": "Quickselect - Kalenderjahr bis heute",
+        "selectCurrentFiscalYear": "Quickselect - aktuelles Geschäftsjahr",
+        "selectCurrentFiscalYearToDate": "Quickselect - Geschäftsjahr bis heute",
         "selectCurrentMonth": "Quickselect - aktueller Monat",
         "selectCurrentQuarter": "Quickselect - aktuelles Quartal",
         "selectCurrentWeek": "Quickselect - aktuelle Woche",
         "selectCurrentYearToDate": "Quickselect - Jahr bis heute",
         "selectNextCalendarYear": "Quickselect - nachfolgendes Kalenderjahr",
+        "selectNextCalendarYearToDate": "Quickselect - nachfolgendes Kalenderjahr bis heute",
+        "selectNextFiscalYear": "Quickselect - nachfolgendes Geschäftsjahr",
+        "selectNextFiscalYearToDate": "Quickselect - nachfolgendes Geschäftsjahr bis heute",
         "selectNextMonth": "Quickselect - nachfolgender Monat",
         "selectNextQuarter": "Quickselect - nachfolgendes Quartal",
         "selectNextWeek": "Quickselect - nachfolgende Woche",
         "selectNextYearToDate": "Quickselect - nachfolgendes Jahr bis heute",
         "selectPreviousCalendarYear": "Quickselect - vorangehendes Kalenderjahr",
+        "selectPreviousCalendarYearToDate": "Quickselect - vorangehendes Kalenderjahr bis heute",
+        "selectPreviousFiscalYear": "Quickselect - vorangehendes Geschäftsjahr",
+        "selectPreviousFiscalYearToDate": "Quickselect - vorangehendes Geschäftsjahr bis heute",
         "selectPreviousMonth": "Quickselect - vorangehender Monat",
         "selectPreviousQuarter": "Quickselect - vorangehendes Quartal",
         "selectPreviousWeek": "Quickselect - vorangehende Woche",
@@ -956,6 +1016,9 @@
       "intro": "Beachte: Die Farben von anderen Kalendern kann einfach durch Klicken auf die Pillen in der Kalenderauswahl oben in der Zeile der Kalenderseite verändert werden."
     },
     "short": {
+      "calendarYearToDate": "KJ→",
+      "fiscalYear": "GJ",
+      "fiscalYearToDate": "GJ→",
       "yearToDate": "J→"
     },
     "shortday": {
@@ -984,6 +1047,7 @@
   "cancel": "Abbrechen",
   "changelog": {
     "allChanges": "Alle Änderungen",
+    "app": "App",
     "collapseAll": "Alle zuklappen",
     "compare": "Änderungen",
     "expandAll": "Alle aufklappen",
@@ -996,6 +1060,11 @@
     "snapshots": "Entwicklungs-Snapshots",
     "tag": "Tag",
     "title": "Changelog",
+    "toc": {
+      "hide": "Inhaltsverzeichnis ausblenden",
+      "show": "Inhaltsverzeichnis einblenden",
+      "title": "Auf dieser Seite"
+    },
     "type": {
       "added": "Neu",
       "admin": "Administration",
@@ -1015,6 +1084,19 @@
   "charactersLeft": "Zeichen übrig.",
   "chat": {
     "backToHost": "Zurück",
+    "block": {
+      "blocked": "Nutzer blockiert",
+      "confirm": "{arg0} blockieren? Direktnachrichten zwischen euch enden, und von diesem Nutzer kommen keine Benachrichtigungen, Erwähnungen oder Suchtreffer mehr.",
+      "folded": "Nachricht eines blockierten Nutzers",
+      "list": {
+        "_": "Blockierte Nutzer",
+        "empty": "Niemand ist blockiert."
+      },
+      "show": "Anzeigen",
+      "unblock": "Blockierung aufheben",
+      "unblocked": "Blockierung aufgehoben",
+      "user": "Nutzer blockieren"
+    },
     "conversation": {
       "empty": "Noch keine Nachrichten.",
       "loadOlder": "Ältere Nachrichten laden",
@@ -1044,6 +1126,7 @@
       "_": "Direktnachrichten",
       "empty": "Noch keine Direktnachrichten.",
       "error": {
+        "blocked": "Direktnachrichten mit diesem Nutzer sind nicht möglich.",
         "self": "An sich selbst lassen sich keine Direktnachrichten schicken."
       },
       "info": "Angeschrieben werden kann jede Person, die in der Personenauswahl erscheint.",
@@ -1071,6 +1154,7 @@
       "directTarget": "Dateien landen im Datentransfer in der persönlichen Box von {arg0}.",
       "download": "Herunterladen",
       "error": {
+        "notAllowed": "In dieser Unterhaltung werden keine Dateien ausgetauscht.",
         "tooLarge": "Die Datei „{arg0}“ ist zu groß (höchstens {arg1}).",
         "tooLargeTogether": "Alle Dateien zusammen sind für eine Nachricht zu groß.",
         "tooMany": "Höchstens {arg0} Dateien pro Nachricht.",
@@ -1080,6 +1164,7 @@
         "_": "Dateien verfügbar",
         "info": "Die Dateien des Raums werden so lange in seinem Datentransferbereich „Chat: …“ aufbewahrt und danach gelöscht."
       },
+      "expiryHint": "Anhänge werden nach {arg0} Tagen gelöscht.",
       "next": "Nächstes Bild",
       "notAvailable": "Datei nicht mehr verfügbar",
       "openArea": "Im Datentransfer öffnen",
@@ -1095,6 +1180,7 @@
       "cancel": "Abbrechen",
       "codeBlock": "Codeblock mit mehreren Zeilen: Enter beginnt eine neue Zeile, Strg+Enter (Mac: ⌘+Enter) sendet.",
       "copyLink": "Link kopieren",
+      "copyText": "Text kopieren",
       "delete": {
         "_": "Löschen",
         "confirm": "Diese Nachricht löschen?"
@@ -1110,6 +1196,9 @@
       },
       "history": "Historie",
       "linkCopied": "Link kopiert.",
+      "linkPreview": {
+        "remove": "Vorschau entfernen"
+      },
       "markUnread": "Als ungelesen markieren",
       "placeholder": "Nachricht schreiben, @ erwähnt jemanden",
       "quote": {
@@ -1119,10 +1208,19 @@
       },
       "react": "Reaktion hinzufügen",
       "reply": "Im Thread antworten",
+      "report": {
+        "_": "Melden",
+        "block": "Autor ebenfalls blockieren",
+        "description": "Die Administratoren erhalten die Nachricht und den Grund. Sonst sieht niemand die Meldung, der Autor erfährt nichts davon.",
+        "done": "Nachricht gemeldet",
+        "reason": "Grund (optional)",
+        "title": "Nachricht melden"
+      },
       "save": "Speichern",
       "seen": "Gelesen",
       "seenBy": "Gelesen von {arg0}",
       "send": "Senden",
+      "textCopied": "Text kopiert.",
       "unhide": "Wieder einblenden"
     },
     "notification": {
@@ -1373,6 +1471,8 @@
     "hide": "Ausblenden",
     "noTiles": "Alle Kacheln sind ausgeblendet.",
     "reset": "Anordnung zurücksetzen",
+    "swapEarlier": "Mit vorheriger Kachel tauschen",
+    "swapLater": "Mit nächster Kachel tauschen",
     "tileMenu": "Kachel-Optionen",
     "width": {
       "_": "Breite",
@@ -1480,6 +1580,7 @@
       "contacts": {
         "info": "Ansprechpartner:innen haben Zugriff auf den Auftrag und seine Rechnungen und bekommen eine E-Mail, wenn er geändert wird (ebenso alle, die ihn bisher bearbeitet haben)."
       },
+      "contractNumber": "Vertragsnummer (BT-12)",
       "contributionMargin": {
         "_": "Deckungsbeitrag",
         "bookingImportEnd": "Buchungssätze sind bis {arg0} importiert. Die späteren Monate (heller) sind vorläufig: Rechnungen als Erlöse, Zeitberichte × Stundensatz als Kosten.",
@@ -1578,14 +1679,18 @@
         "ordersWithoutProject": "{arg0} der ausgewählten Aufträge haben kein Projekt und werden nicht berücksichtigt.",
         "percentage": "DB %",
         "preliminary": "vorläufig",
-        "prevPrevYear": "DB1 Vorvorjahr",
-        "prevPrevYearCosts": "Kosten Vorvorjahr",
-        "prevPrevYearPercentage": "DB % Vorvorjahr",
-        "prevPrevYearRevenue": "Erlöse Vorvorjahr",
-        "prevYear": "DB1 Vorjahr",
-        "prevYearCosts": "Kosten Vorjahr",
-        "prevYearPercentage": "DB % Vorjahr",
-        "prevYearRevenue": "Erlöse Vorjahr",
+        "prevPrevPrevYear": "DB1 {arg0}",
+        "prevPrevPrevYearCosts": "Kosten {arg0}",
+        "prevPrevPrevYearPercentage": "DB % {arg0}",
+        "prevPrevPrevYearRevenue": "Erlöse {arg0}",
+        "prevPrevYear": "DB1 {arg0}",
+        "prevPrevYearCosts": "Kosten {arg0}",
+        "prevPrevYearPercentage": "DB % {arg0}",
+        "prevPrevYearRevenue": "Erlöse {arg0}",
+        "prevYear": "DB1 {arg0}",
+        "prevYearCosts": "Kosten {arg0}",
+        "prevYearPercentage": "DB % {arg0}",
+        "prevYearRevenue": "Erlöse {arg0}",
         "profit": "DB1",
         "project": "Projekt",
         "projects": "Deckungsbeitrag je Projekt",
@@ -1597,6 +1702,40 @@
         "target": "Ziel {arg0} %",
         "total": "Summe",
         "until": "bis {arg0}"
+      },
+      "customerContact": {
+        "fromAccount": "Aus Konto ergänzen",
+        "fromAccountDone": "{arg0} Feld(er) aus dem Konto ergänzt.",
+        "fromAccountHint": "Ergänzt die leeren Kontaktfelder (BT-56, BT-58) aus dem Konto des Kunden. Bereits Ausgefülltes bleibt erhalten.",
+        "fromAccountNothing": "Nichts zu ergänzen: Das Konto hat für die leeren Felder keine Werte."
+      },
+      "customerContactDepartment": "Abteilung Kunde (BT-56)",
+      "customerContactEmail": "E-Mail-Adresse Ansprechpartner Kunde (BT-58)",
+      "customerContactPerson": "Ansprechpartner Kunde (BT-56)",
+      "customerOrderNumber": "Bestellnummer Kunde (BT-13)",
+      "dashboard": {
+        "byPosition": "Stunden je Position",
+        "elapsed": "Leistungszeitraum verstrichen",
+        "empty": "Der Auftrag hat keine Positionen.",
+        "hoursIncomplete": "Nicht alle Zeitberichte der Strukturelemente der Positionen sind sichtbar: Stunden und Leistungsstand umfassen nur die sichtbaren.",
+        "invoicingByMonth": "Fakturierung pro Monat",
+        "invoicingRate": "{arg0} des Auftragswerts",
+        "measurableShare": "Über Stunden gemessen für {arg0} des Werts",
+        "noBudget": "Keine Position hat ein Strukturelement und Personentage: Die Stunden lassen sich mit keinem Budget vergleichen.",
+        "notYetInvoiced": "Noch nicht fakturiert",
+        "orderValue": "Auftragswert (beauftragt)",
+        "overInvoiced": "{arg0} vor dem Leistungsstand fakturiert",
+        "performance": "Leistungsstand und Fakturierung",
+        "performanceInfo": "Leistungsstand je Position: ihr beauftragter Wert × gebuchte / beauftragte Stunden ihres Strukturelements (höchstens 100 %). Eine abgeschlossene Position gilt als voll erbracht, eine Position ohne Strukturelement oder Personentage als in Höhe ihrer Rechnungen erbracht. Keine Kosten: Die Buchungssätze lassen sich nicht auf Strukturelemente aufteilen.",
+        "performedSum": "Leistungsstand",
+        "personDaysWithoutTask": "{arg0} PT beauftragt ohne Strukturelement werden nicht über Stunden gemessen.",
+        "posHours": "Stunden gebucht / beauftragt",
+        "posInvoiced": "Fakturiert / Nettosumme",
+        "savedOnlyHint": "Die Statistik wird über den gespeicherten Auftrag und die sichtbaren Zeitberichte berechnet.",
+        "sharedWith": "Gemeinsam mit {arg0}",
+        "underInvoiced": "{arg0} erbracht, noch nicht fakturiert",
+        "unscheduled": "{arg0} im Zahlungsplan ohne Datum",
+        "userByPosition": "Person × Position"
       },
       "datum": {
         "_": "Angebotsdatum",
@@ -1694,8 +1833,9 @@
             "tooltip": "Optional: Der Forecast des Auftragsbuch-Snapshots dieses Tages (bzw. des nächstgelegenen) wird als Plan angezeigt. Leer lassen, um den Plan auszublenden."
           },
           "planningDateUsed": "Plan des Auftragsbuch-Snapshots vom {arg0}",
-          "prevPrevYear": "Vorvorjahr",
-          "prevYear": "Vorjahr",
+          "prevPrevPrevYear": "{arg0}",
+          "prevPrevYear": "{arg0}",
+          "prevYear": "{arg0}",
           "snapshotDate": {
             "_": "Snapshot-Datum",
             "tooltip": "Optional: Der Forecast wird mit dem Stand des Auftragsbuchs dieses Tages (bzw. des nächstgelegenen Snapshots) berechnet, Rechnungen nur bis zum Vortag. Leer lassen für den aktuellen Stand."
@@ -1729,6 +1869,8 @@
         "_": "Forecast",
         "tooltip": "Export des Forecasts für die aktuelle Auftragsliste. Das Startdatum wird aus dem Leistungszeitraum Start Filter verwendet. Wenn nicht angegeben wird der 01.01.[aktuelles Jahr] verwendet."
       },
+      "forecastInPeriod": "Forecast im Zeitraum",
+      "forecastPeriod": "Forecast-Fakturierung",
       "forecastType": {
         "_": "Forecast-Typ",
         "currentMonth": "Aktueller Monat",
@@ -1744,16 +1886,19 @@
       "invoice": {
         "info": ", fakturiert: {arg0}, noch nicht fakturiert: {arg1}"
       },
+      "invoiceData": "Rechnungsdaten",
       "invoicedExceedsCommissioned": "Der fakturierte Betrag übersteigt den beauftragten Betrag – bitte auf eine falsch zugeordnete Rechnung prüfen.",
       "mail": {
         "digest": {
           "changed": "Geändert",
+          "changes": "Änderungen",
           "created": "Angelegt",
           "deleted": "Gelöscht",
           "intro": "diese Aufträge wurden seit der letzten Zusammenfassung angelegt, geändert oder gelöscht:",
           "subject": "Auftragsänderungen: {arg0}"
         },
-        "intro": "der Auftrag #{arg0} wurde ge&auml;ndert bzw. angelegt."
+        "introChanged": "der folgende Auftrag wurde geändert:",
+        "introCreated": "der folgende Auftrag wurde angelegt:"
       },
       "nettoSumme": {
         "_": "Nettosumme",
@@ -1829,6 +1974,17 @@
         "tooltip": "Berechnet die fakturierten Summen und Rechnungsverknüpfungen aller Aufträge anhand der aktuellen Rechnungen neu."
       },
       "showInactivePosition": "Inaktive Positionen anzeigen",
+      "snapshotBackToCurrent": "Aktuelles Auftragsbuch anzeigen",
+      "snapshotBanner": "Historischer Stand: das Auftragsbuch zu Beginn des {arg0} – nicht der aktuelle Stand",
+      "snapshotBannerNearest": "Für den {arg0} existiert kein Snapshot, angezeigt wird der letzte davor, vom {arg1}.",
+      "snapshotDate": "Stichtag (historischer Stand)",
+      "snapshotForecast": "Forecast dieses Tages",
+      "snapshotIgnoredFilters": "Der Snapshot des Auftragsbuchs kennt diese Filter nicht, sie werden ignoriert:",
+      "snapshotMissing": "Für dieses Datum oder früher existiert kein Snapshot des Auftragsbuchs. Der älteste ist vom {arg0}.",
+      "snapshotNone": "Es existiert noch kein Snapshot des Auftragsbuchs: Sie werden täglich gespeichert, der erste beim nächsten Lauf des Snapshot-Jobs.",
+      "snapshotOpenCurrent": "Aktuellen Auftrag öffnen",
+      "snapshotViewBanner": "Auftrag zum Stichtag {arg0} – nur lesbar, nicht der aktuelle Auftrag",
+      "snapshotViewHint": "Angezeigt werden nur die Daten des Snapshots des Auftragsbuchs: keine Beschreibung, Ansprechpartner, Anhänge oder Kommentare.",
       "statistics": {
         "forecast": "Forecast-Grafiken",
         "open": {
@@ -1838,8 +1994,9 @@
           "bookedDate": "Gebucht am",
           "forecastDetails": "Forecast-Analyse des Auftrags anzeigen",
           "heading": "Zugrundeliegende Daten",
-          "invoicesPrevPrevYear": "Rechnungen Vorvorjahr",
-          "invoicesPrevYear": "Rechnungen Vorjahr",
+          "invoicesPrevPrevPrevYear": "Rechnungen {arg0}",
+          "invoicesPrevPrevYear": "Rechnungen {arg0}",
+          "invoicesPrevYear": "Rechnungen {arg0}",
           "months": "Monats-DB",
           "orderStatus": "Auftragsstatus",
           "positionStatus": "Positionsstatus",
@@ -2007,7 +2164,10 @@
       "textsHint": "Gilt für die Namen von Kundeneinträgen ebenso wie für Kunden, die in Aufträgen und Rechnungen als Freitext erfasst sind. Ein exakter Name (Groß-/Kleinschreibung egal) oder ein Muster: ACME* (beginnt mit), *Logistics (endet mit), *ACME* (enthält). Jeweils mit Enter übernehmen.",
       "title": "Kundengruppen und Business Units"
     },
-    "customerref1": "Kundenreferenz",
+    "customerref1": {
+      "_": "Kundenreferenz",
+      "tooltip": "Wird als Käufer-Referenz (BT-10) der E-Rechnung gesendet, wenn keine Leitweg-ID vorhanden ist. Eine XRechnung braucht BT-10: bei öffentlichen Auftraggebern die Leitweg-ID, sonst irgendeine Referenz wie diese. Bei ZUGFeRD optional. Die Bestellnummer gehört in das eigene Feld (BT-13)."
+    },
     "datev": {
       "import": {
         "_": "Buchhaltungsdaten importieren",
@@ -2178,13 +2338,38 @@
     "konto": {
       "_": "Konto",
       "bezeichnung": "Bezeichnung",
-      "city": "Ort",
-      "contactPerson": "Ansprechpartner",
-      "country": "Land",
+      "city": "Ort (BT-52)",
+      "contactDepartment": "Abteilung (BT-56)",
+      "contactEmail": "E-Mail-Adresse Ansprechpartner Kunde (BT-58)",
+      "contactPerson": {
+        "_": "Ansprechpartner (BT-56)",
+        "tooltip": "Ansprechpartner und Abteilung werden zusammen als ein Text gesendet, die Kontaktstelle des Käufers (BT-56), z.B. \"Erika Mustermann, Einkauf\"."
+      },
+      "costCenter": "Kostenstelle (BT-19)",
+      "country": "Land (BT-55)",
+      "customerDataSheet": {
+        "_": "Kunden-Datenabgleich",
+        "column": {
+          "correction": "Korrektur",
+          "current": "Aktuelle Daten",
+          "field": "Feld"
+        },
+        "confirmation": "Datum, Name und Unterschrift",
+        "filenamePrefix": "Datenabgleich",
+        "intro": "Die Rechnungen werden mit den folgenden Daten gestellt. Bitte prüfen, Fehlendes ergänzen und das Blatt zurücksenden.",
+        "section": {
+          "contact": "Ansprechpartner",
+          "eInvoice": "E-Rechnung",
+          "recipient": "Rechnungsempfänger",
+          "references": "Referenzen und Zahlung"
+        },
+        "title": "Rechnungsdaten des Kunden",
+        "tooltip": "Erzeugt ein PDF mit den Rechnungsdaten dieses Kontos: Bekanntes ist eingetragen, der Rest bleibt leer. Zum Versand an den Kunden zum Abgleich."
+      },
       "eInvoice": "E-Rechnung",
-      "eInvoiceEmail": "E-Rechnungs-E-Mail",
+      "eInvoiceEmail": "E-Mail-Adresse Rechnungseingang Kunde (BT-49)",
       "leitwegId": {
-        "_": "Leitweg-ID",
+        "_": "Leitweg-ID (BT-10)",
         "tooltip": "Pflicht für E-Rechnungen an öffentliche Auftraggeber (z.B. 04011000-1234512345-12)"
       },
       "nummer": "Kontonummer",
@@ -2193,13 +2378,13 @@
         "active": "aktiv",
         "nonactive": "nicht aktiv"
       },
-      "street": "Straße",
+      "street": "Straße (BT-50)",
       "title": {
         "add": "Neues Konto",
         "list": "Liste der Konten"
       },
-      "vatId": "USt-IdNr.",
-      "zipCode": "PLZ"
+      "vatId": "USt-IdNr. (BT-48)",
+      "zipCode": "PLZ (BT-53)"
     },
     "kost": {
       "error": {
@@ -2247,6 +2432,7 @@
       "_": "Kost1",
       "art": "Art",
       "bereich": "Bereich",
+      "copyWithoutDots": "Kost1 ohne Punkte kopieren",
       "endziffer": "Endziffer",
       "id": "Kost1-ID",
       "kost1s": "Kost1s",
@@ -2268,6 +2454,7 @@
     "kost2": {
       "_": "Kost2",
       "art": "Art",
+      "copyWithoutDots": "Kost2 ohne Punkte kopieren",
       "error": {
         "projektNeededForNummernkreis": "Für Kostenträger eines Nummernkreises muss das Projekt angegeben sein.",
         "projektWithoutNumberRange": "Kostenträger (Kost2) gibt es nur für Projekte eines Nummernkreises: Die Nummer des Projekts gehört zu keinem konfigurierten Nummernkreis."
@@ -2630,6 +2817,7 @@
         }
       },
       "currencyConversionFailed": "Rechnung {arg0}: {arg1} → {arg2} am {arg3}                                                                                                           │",
+      "customerOrderNumber": "Bestellnummer",
       "customernr": "Kundennummer",
       "datum": {
         "_": "Rechnungsdatum",
@@ -2639,11 +2827,15 @@
       "discountPercent": "Skonto Prozent",
       "discountZahlungsZiel": "Skonto Zahlungsziel",
       "eInvoice": {
+        "check": {
+          "title": "Prüfung der erzeugten E-Rechnung"
+        },
         "createAndOpen": "Anlegen und E-Rechnung",
         "error": {
           "bankAccountNotConfigured": "Es ist kein Bankkonto des Verkäufers konfiguriert (projectforge.einvoice.seller.bankAccounts). Ein Administrator muss eines hinterlegen.",
           "bankAccountNotFound": "Das Bankkonto dieser Rechnung ({arg0}) ist keines der konfigurierten. Bitte eines davon auswählen.",
           "bankAccountNotSelected": "Für diese Rechnung ist kein Bankkonto ausgewählt.",
+          "buyerReferenceMissing": "Die Käufer-Referenz (BT-10) fehlt: Eine XRechnung braucht die Leitweg-ID oder, ohne diese, die Kundenreferenz.",
           "cancellationNotNegative": "Die Nettosumme einer Storno-Rechnung muss negativ sein: Sie kehrt die Beträge der stornierten Rechnung um.",
           "cancellationOriginalMissing": "Die Storno-Rechnung verweist auf keine stornierte Rechnung mit Rechnungsnummer.",
           "customerAddressIncomplete": "Die Adresse des Kunden ist unvollständig: Postleitzahl und Ort sind erforderlich.",
@@ -2739,11 +2931,13 @@
       "receiver": "Empfänger",
       "rechnungen": "Debitorenrechnungen",
       "sellerBankAccount": "Bankverbindung (Verkäufer)",
+      "sellerContactEmail": "E-Mail-Adresse Ansprechpartner (Verkäufer, BT-43)",
       "showKostZuweisungen": "Kostzuweisungen",
       "showTextAreas": "Positionsbeschreibungen",
       "skonto": "Skonto / Fehlbetrag",
       "statistics": {
         "currentPeriod": "Aktuell",
+        "geplant": "Geplant",
         "previousYear": "Vorjahr",
         "previousYearComparison": "Vorjahresvergleich (gleicher Zeitraum)",
         "previousYearComparisonHint": "Nur bei eingegrenztem Rechnungsdatum-Zeitraum.",
@@ -2928,6 +3122,16 @@
   "finish": "Fertig",
   "firstName": "Vorname",
   "forceDelete": "Unwiderruflich löschen",
+  "frontend": {
+    "outdated": {
+      "banner": "Eine neue Version von ProjectForge ist verfügbar. Änderungen können erst nach dem Neuladen der Seite gespeichert werden.",
+      "error": "Abgelehnt: Eine neue Version von ProjectForge ist verfügbar, die Seite muss zuerst neu geladen werden.",
+      "later": "Später",
+      "reload": "Neu laden",
+      "title": "Neue Version verfügbar",
+      "writeRefused": "Der Server hat die Aktion abgelehnt, weil diese Seite zu einer älteren Version von ProjectForge gehört: Es wurde nichts gespeichert. Nach dem Neuladen muss die Aktion wiederholt werden, bis dahin bleiben die Eingaben hier sichtbar und können kopiert werden."
+    }
+  },
   "gantt": {
     "access": {
       "all": "Alle",
@@ -3013,6 +3217,25 @@
     "male": "männlich",
     "unknown": "unbekannt"
   },
+  "gettingStarted": {
+    "continue": "Weiter zu ProjectForge",
+    "dismiss": "Nicht mehr anzeigen",
+    "done": "Erledigt",
+    "intro": "Drei Schritte, bis das Team seine ersten Zeitberichte bucht. Diese Karte verschwindet, sobald Konten und ein erstes Projekt angelegt sind.",
+    "quickStart": {
+      "info": "Schritt für Schritt auf der Website, mit Urlaub, Kalendern, Rollen und Kostenträgern.",
+      "title": "Den Schnellstart lesen"
+    },
+    "title": "Erste Schritte",
+    "users": {
+      "info": "Ein Konto je Teammitglied, mit Erstpasswort oder später über „Zugangsdaten vergessen?\" auf der Anmeldeseite.",
+      "title": "Konten des Teams anlegen"
+    },
+    "wizard": {
+      "info": "Legt Strukturelement, Teamgruppe und ihre Zugriffsrechte in einem Zug an, mit Vorschau.",
+      "title": "Projekt mit dem Zugriffsassistenten einrichten"
+    }
+  },
   "group": {
     "_": "Gruppe",
     "assignedUsers": "Assoziierte Benutzer:in",
@@ -3088,6 +3311,12 @@
   "history": {
     "entry": "Änderungseintrag",
     "fields": "Felder",
+    "filter": {
+      "modifiedBy": {
+        "_": "Bearbeitet von",
+        "tooltip": "Einträge, die diese Person irgendwann angelegt oder geändert hat."
+      }
+    },
     "newValue": "Neuer Wert",
     "oldValue": "Alter Wert",
     "opType": "Aktion",
@@ -3102,6 +3331,21 @@
     "was": "war"
   },
   "hours": "Stunden",
+  "hoursDashboard": {
+    "booked": "Gebucht",
+    "budget": "Budget",
+    "burnUp": "Burn-up gegen das Budget",
+    "byUser": "Stunden je Person",
+    "cumulative": "Gebucht (kumuliert)",
+    "forecast": "Budget aufgebraucht",
+    "forecastNote": "Beim Tempo der letzten 4 Wochen",
+    "ideal": "Plan (linear über den Leistungszeitraum)",
+    "others": "Sonstige",
+    "overTime": "Zeitverlauf",
+    "person": "Person",
+    "total": "Summe",
+    "userByMonth": "Person × Monat"
+  },
   "hr": {
     "planning": {
       "description": "Tätigkeit",
@@ -3283,7 +3527,22 @@
         "text": "Text"
       },
       "remove": "{arg0} entfernen",
+      "requireCreditorAccount": {
+        "_": "Neue Mitarbeitende nur mit Kreditorenkonto",
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende, die noch nicht in Lanes & Planes sind, nur mit Kreditorenkonto übertragen (Bearbeitungsseite der Mitarbeitenden, DATEV-Konto für die Reisekosten). Mitarbeitende, die schon in Lanes & Planes sind (unter den E-Mails in Lanes & Planes aufgeführt), werden ohne übertragen; ihr Kreditorenkonto in Lanes & Planes bleibt erhalten."
+      },
+      "requireKost1": {
+        "_": "Nur Mitarbeitende mit Kost1",
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne aktive Kost1 (Bearbeitungsseite der Mitarbeitenden) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert. Fallen dadurch auf einmal viele User weg, wird die Übertragung abgelehnt (Schutz gegen verlorene User): bitte an die Administration wenden."
+      },
+      "requireStaffNumber": {
+        "_": "Nur Mitarbeitende mit Personalnummer",
+        "tooltip": "Wenn gesetzt, werden Mitarbeitende ohne Personalnummer (z. B. Freelancer oder Aushilfen) nicht an Lanes & Planes übertragen. User von Lanes & Planes, die nicht übertragen werden, werden dort deaktiviert. Fallen dadurch auf einmal viele User weg, wird die Übertragung abgelehnt (Schutz gegen verlorene User): bitte an die Administration wenden."
+      },
       "summary": "{arg0} allgemeine Kost1 · {arg1} allgemeine Kost2 · {arg2} Muster · {arg3} weitere User · {arg4} bestehende Namen · {arg5} E-Mails in Lanes & Planes",
+      "summaryRequireCreditorAccount": "Neue nur mit Kreditorenkonto",
+      "summaryRequireKost1": "Nur mit Kost1",
+      "summaryRequireStaffNumber": "Nur mit Personalnummer",
       "textHint": "Ein Eintrag pro Zeile oder durch Komma oder Semikolon getrennt, z. B. aus einer CSV-Datei eingefügt.",
       "userEmails": {
         "_": "E-Mails in Lanes & Planes",
@@ -3374,7 +3633,12 @@
       }
     }
   },
+  "list": "Liste",
   "loading": "Laden...",
+  "locale": {
+    "de": "Deutsch",
+    "en": "Englisch"
+  },
   "log": {
     "level": {
       "_": "Level",
@@ -3609,6 +3873,33 @@
     "successfullCompleted": "Aktion erfolgreich durchgeführt: {arg0}",
     "title": "Meldung"
   },
+  "mobileApp": {
+    "devices": {
+      "_": "Apps",
+      "device": "Gerät",
+      "logout": {
+        "question": "Diese App abmelden? Sie kann erst nach einer neuen Anmeldung im Browser wieder genutzt werden.",
+        "successful": "Die App wurde abgemeldet."
+      },
+      "none": "Keine App ist verbunden.",
+      "outdated": "veraltet, bitte aktualisieren",
+      "platform": "System",
+      "tooltip": "Die ProjectForge-App auf diesen Geräten kann ohne Passwort auf ProjectForge zugreifen. Eine App wird nach längerer Zeit ohne Nutzung und bei jeder Änderung des Passworts abgemeldet."
+    },
+    "login": {
+      "cancelled": "Die Anmeldung der App wurde abgebrochen. Dieses Fenster kann geschlossen werden.",
+      "connect": "App verbinden",
+      "done": "Die App ist verbunden. Dieses Fenster kann geschlossen werden.",
+      "invalid": "Der Link der App ist ungültig. Bitte die Anmeldung in der App neu starten.",
+      "loggedInAs": "Angemeldet als {arg0}.",
+      "otherUser": "Anderer Benutzer",
+      "question": "Soll die ProjectForge-App auf dem Gerät „{arg0}“ Zugriff auf dein Konto erhalten?",
+      "questionUnknownDevice": "Soll die ProjectForge-App Zugriff auf dein Konto erhalten?",
+      "secondFactor": "Die ProjectForge-App benötigt einen aktuellen zweiten Faktor. Nach der Bestätigung geht es in der App weiter.",
+      "title": "ProjectForge-App verbinden",
+      "warning": "Nur bestätigen, wenn du die Anmeldung gerade selbst in der App gestartet hast."
+    }
+  },
   "modificationTime": "Änderungszeitraum",
   "modified": "geändert",
   "modifiedBy": "geändert durch",
@@ -3626,6 +3917,7 @@
     "button": "Mehrfachauswahl"
   },
   "name": "Name",
+  "next": "Weiter",
   "nickname": "Rufname",
   "no": "Nein",
   "nothingFound": "Nichts gefunden.",
@@ -3709,6 +4001,16 @@
       "sms": "SMS ({arg0} Zeichen)",
       "withExamples": "Mit Beispielwerten"
     },
+    "push": {
+      "chat": {
+        "text": "Zum Lesen die App öffnen.",
+        "title": "Neue Chat-Nachricht"
+      },
+      "content": "Inhalt in Push-Nachrichten anzeigen",
+      "contentInfo": "Titel und Textanfang einer Benachrichtigung erscheinen auf dem Sperrbildschirm. Die Push-Nachricht wird über den Push-Dienst von Apple zugestellt.",
+      "text": "Zum Ansehen die App öffnen.",
+      "title": "Neue Benachrichtigung"
+    },
     "recipient": "Empfänger",
     "recipients": {
       "allEmployees": "Alle Mitarbeitenden",
@@ -3734,7 +4036,9 @@
         "kost2MissingMonths": "Die Anzahl der Monate muss zwischen 1 und 12 liegen.",
         "noDeliveryStep": "Mindestens ein Zustellungsschritt ist erforderlich.",
         "passwordMaxAgeDays": "Die Anzahl der Tage muss mindestens 1 sein.",
+        "range": "Der Wert muss zwischen {arg0} und {arg1} liegen.",
         "recipientsRequired": "Empfänger sind erforderlich: Eine Rechnung betrifft keinen Benutzer.",
+        "ruleTypeUnknown": "Der Regeltyp ist (nicht mehr) bekannt, z. B. weil sein Plugin nicht installiert ist.",
         "smsTextLength": "Der SMS-Text darf höchstens {arg0} Zeichen lang sein."
       },
       "lastRun": "Letzter Lauf",
@@ -3782,6 +4086,8 @@
     "schedule": {
       "day": "Tag",
       "dayOfWeek": "Wochentag",
+      "immediate": "Sofort nach Erkennen benachrichtigen",
+      "immediateInfo": "Zusätzlich zum Zeitplan wird die Regel stündlich (7 bis 19 Uhr) geprüft; neue Ereignisse werden sofort gemeldet, bereits benachrichtigte Empfänger nicht erneut.",
       "info": "Die Regeln werden einmal täglich am Morgen geprüft.",
       "mode": {
         "DAILY": "Jeden Arbeitstag",
@@ -4000,6 +4306,15 @@
       "title": "Meine Statistiken"
     }
   },
+  "plugin": {
+    "frontend": {
+      "error": {
+        "load": "Das Plugin {name} konnte nicht geladen werden.",
+        "manifests": "Die Plugins konnten nicht geladen werden.",
+        "network": "Der Server ist nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen."
+      }
+    }
+  },
   "plugins": {
     "banking": {
       "account": {
@@ -4058,817 +4373,6 @@
           "list": "Bankkonten"
         }
       }
-    },
-    "cveradar": {
-      "advisories": {
-        "none": "Aktuell keine Client-Hinweise.",
-        "todo": "Was ist zu tun?"
-      },
-      "ai": {
-        "content": "KI-Texte",
-        "import": {
-          "apply": "Importieren",
-          "file": "Datei wählen…",
-          "info": "JSON-Datei hierher ziehen, auswählen oder den Text einfügen.",
-          "invalid": "Ungültige Antwort",
-          "title": "KI-Antwort importieren",
-          "valid": "Die Antwort entspricht dem Schema."
-        },
-        "longDescription": "Langbeschreibung",
-        "marker": {
-          "released": "KI-generiert, freigegeben",
-          "unreleased": "KI-generiert, nicht freigegeben"
-        },
-        "none": "Noch keine KI-Antwort importiert.",
-        "prompt": {
-          "approvedOnly": "Diesen Prompt nur verwenden mit: {arg0}",
-          "copied": "Prompt kopiert.",
-          "copy": "Prompt kopieren",
-          "instruction": "Analysiere die folgende Schwachstelle für ein IT-Unternehmen. Antworte auf Deutsch, ausschließlich mit JSON genau im Format des Beispiels am Ende.",
-          "title": "Prompt für ein freigegebenes KI-System",
-          "withInventory": "Eingesetzte Technologien und Versionen mitgeben (nie Namen oder Kürzel von Systemen)"
-        },
-        "release": "Für Mitarbeitende freigeben",
-        "risk": "Risikoeinschätzung",
-        "shortDescription": "Kurzbeschreibung"
-      },
-      "apply": "Übernehmen",
-      "back": "Zurück",
-      "baseline": {
-        "edit": {
-          "info": "Wirkt sofort in allen Instanzen ohne Abweichung. Deren dadurch gelöste Befunde gehen auf „Behebung geplant“, bis jede Instanz die Behebung bestätigt.",
-          "title": "Version von {arg0} ändern"
-        },
-        "info": "Komponenten und Technologien, einmal für alle Instanzen gepflegt; Instanzen erfassen nur Abweichungen.",
-        "newVersion": "Neue Version (bisher {arg0})",
-        "preview": {
-          "deviating": "Unverändert (eigene Version)",
-          "fixPlanned": "Befunde auf „Behebung geplant“",
-          "inheriting": "Wirkt in"
-        },
-        "title": "Baseline",
-        "version": "Basis {arg0}"
-      },
-      "campaign": {
-        "answer": "Antworten",
-        "answerFor": "Antwort für {arg0}",
-        "answered": "{arg0} von {arg1} beantwortet",
-        "deadline": "Frist {arg0}",
-        "hiddenInstances": "+{arg0} Instanzen anderer Teams, nicht sichtbar",
-        "info": "Jedes Team antwortet je Instanz; die Antwort setzt den Status der Befunde dieser Instanz.",
-        "mandatory": "verpflichtend",
-        "open": "offen",
-        "target": {
-          "CLIENTS": "Alle Mitarbeitenden",
-          "TEAMS": "Teams"
-        },
-        "title": "Feedback {arg0}"
-      },
-      "case": {
-        "assignee": "Bearbeitung",
-        "clientAdvisory": "Für Mitarbeitende freigegeben",
-        "clientAdvisoryHint": "Alle Mitarbeitenden sehen den Fall mit den Maßnahmen für Non-Techies und bestätigen sie, sofern ihre Geräte die Behebung nicht schon belegen.",
-        "clientAgentCheckId": "Prüfung des Client-Agents",
-        "closeReason": "Begründung des Abschlusses",
-        "code": "Kennung",
-        "codeHint": "CVE-ID einer Schwachstelle; ein Vorfall ohne Kennung erhält die nächste des Jahres.",
-        "error": {
-          "codeExists": "Die Kennung {arg0} gibt es schon.",
-          "conflict": "Dieser Fall wurde inzwischen geändert (um {arg0}). Bitte neu laden und die Änderung wiederholen.",
-          "cveId": "Eine CVE braucht ihre CVE-ID, z. B. CVE-2026-12345."
-        },
-        "fixVersion": "Fix-Version",
-        "kind": {
-          "_": "Art",
-          "CVE": "Schwachstelle (CVE)",
-          "INCIDENT": "Vorfall"
-        },
-        "minClientAgentVersion": "Mindestversion des Client-Agents",
-        "new": {
-          "hint": "Die Abschlussübersicht mit Team-Prüfungen und Geräten gibt es nach dem ersten Speichern."
-        },
-        "nonTechMeasures": "Maßnahmen für Non-Techies",
-        "priority": "Priorität",
-        "priorityReason": "Begründung der Priorität",
-        "referenceLinks": "Eigene Referenzen",
-        "section": {
-          "advisory": "Client-Hinweis",
-          "criteria": "Behebungskriterien",
-          "general": "Fall",
-          "measures": "Maßnahmen"
-        },
-        "status": "Status",
-        "techMeasures": "Maßnahmen für Techies",
-        "workaround": "Workaround"
-      },
-      "cases": {
-        "add": "Neuer Fall",
-        "edit": "Fall bearbeiten",
-        "list": "Fälle"
-      },
-      "catalog": {
-        "add": "Darunter hinzufügen",
-        "addNode": "Technologie anlegen",
-        "aliases": "Aliase (einer je Zeile)",
-        "cpe": "CPE",
-        "cpeProduct": "CPE-Produkt",
-        "cpeVendor": "CPE-Hersteller",
-        "createTitle": "Neue Technologie",
-        "delete": "Löschen",
-        "deleteQuestion": "{arg0} löschen? Gelöscht wird nur ein Eintrag ohne Einträge darunter und ohne Technologien, die auf ihn verweisen. Sonst in einen anderen Eintrag zusammenführen.",
-        "ecosystemKey": "Ökosystem der OSV-Daten (z. B. Maven)",
-        "editTitle": "Technologie bearbeiten",
-        "empty": "Der Katalog ist leer.",
-        "error": {
-          "cycle": "Ein Eintrag kann nicht zu sich selbst oder zu einem Eintrag darunter gehören.",
-          "ecosystemKey": "Ein Ökosystem braucht einen eigenen OSV-Schlüssel, andere Ebenen haben keinen.",
-          "kind": "Eine Ebene wird gebraucht.",
-          "merge": "Dorthin lässt sich der Eintrag nicht zusammenführen. Ein Ökosystem wird nicht zusammengeführt, und nicht in einen Eintrag darunter.",
-          "name": "Ein Name wird gebraucht.",
-          "notEmpty": "Darunter gibt es Einträge, oder Technologien verweisen darauf. Stattdessen in einen anderen Eintrag zusammenführen.",
-          "notFound": "Den Katalogeintrag gibt es nicht (mehr).",
-          "parent": "Über einem Ökosystem steht nichts.",
-          "purl": "Ein purl-Name braucht einen purl-Typ.",
-          "purlExists": "Dieses purl hat schon ein anderer Eintrag."
-        },
-        "filter": "Filtern nach Name, Alias, CPE oder purl",
-        "hint": "Der Technologiekatalog als Baum: Ökosysteme (z. B. Java/Maven), darunter Produkte und Frameworks, darunter Bibliotheken. Eine Bibliothek kann zu mehreren Frameworks gehören und steht dann unter jedem. Die Technologien der Systeme verweisen auf diese Einträge. Gepflegt wird der Katalog vom Security-Team.",
-        "kind": "Ebene",
-        "merge": "Zusammenführen",
-        "mergeHint": "Die Technologien der Systeme und die Einträge darunter wandern zum gewählten Eintrag, Name und Aliase dieses Eintrags werden dort Aliase, dieser Eintrag wird gelöscht.",
-        "mergeInto": "Zusammenführen in",
-        "mergeTitle": "In einen anderen Eintrag zusammenführen",
-        "node": "Katalogeintrag",
-        "notInCatalog": "nicht im Katalog",
-        "origin": "Quelle",
-        "parents": "Gehört zu",
-        "parentsHint": "Alle Einträge, zu denen dieser gehört. Eine Bibliothek mehrerer Frameworks nennt alle.",
-        "pick": "Aus dem Katalog",
-        "pickHint": "Übernimmt Produkt, Hersteller, Ökosystem, CPE und purl; die Version bleibt dir.",
-        "purl": "purl",
-        "purlName": "purl-Name",
-        "purlNamespace": "purl-Namespace (z. B. groupId)",
-        "purlType": "purl-Typ (z. B. maven)",
-        "save": "Speichern",
-        "title": "Technologien",
-        "usage": "In Verwendung"
-      },
-      "catalogKind": {
-        "ECOSYSTEM": "Ökosystem",
-        "LIBRARY": "Bibliothek",
-        "PRODUCT": "Produkt / Framework"
-      },
-      "catalogOrigin": {
-        "MANUAL": "manuell",
-        "OSV": "OSV-Ökosystemliste"
-      },
-      "chat": {
-        "caseNotice": "Hier lesen alle mit Zugang zum CVE-Radar mit. Bitte keine Details zu Projekten oder Systemen nennen: Die gehören in die Akte der Team-Prüfung, die nur die gefragte Gruppe, das Security-Team und der Security Officer sehen."
-      },
-      "clientAnswer": {
-        "DONE": "Erledigt",
-        "NOT_AFFECTED": "Nicht betroffen",
-        "QUESTION": "Frage/Problem"
-      },
-      "closure": {
-        "closable": "Schließbar: alle Kriterien sind erfüllt.",
-        "close": "Fall schließen",
-        "closeWithOpenItems": "Es gibt offene Punkte: Schließen kann den Fall jetzt nur der Security Officer, mit Begründung.",
-        "confirmations": "Von Mitarbeitenden bestätigt",
-        "devices": "Geräte",
-        "editCase": "Bearbeiten",
-        "error": {
-          "alreadyClosed": "Der Fall ist schon geschlossen.",
-          "openItems": "Der Fall hat offene Punkte; schließen darf ihn jetzt nur der Security Officer.",
-          "reason": "Zum Schließen ist eine Begründung nötig."
-        },
-        "inactive": "Inaktive Geräte",
-        "noCriteria": "Keine Behebungskriterien: es zählen nur Team-Prüfungen und Bestätigungen.",
-        "notClosable": "Noch nicht schließbar:",
-        "open": {
-          "devicesNoData": "{arg0} Geräte ohne Daten oder Bestätigung",
-          "devicesOpen": "{arg0} Geräte nicht behoben",
-          "questions": "{arg0} offene Rückfragen von Mitarbeitenden",
-          "riskAccepted": "{arg0} akzeptierte Risiken (Entscheidung des Security Officers)",
-          "teamChecks": "{arg0} Team-Prüfungen unbeantwortet oder in Arbeit"
-        },
-        "openOverview": "Abschlussübersicht öffnen",
-        "questions": "Rückfragen",
-        "teamChecks": "Team-Prüfungen",
-        "title": "Abschlussübersicht"
-      },
-      "column": {
-        "assignee": "Bearbeitung",
-        "code": "Kürzel",
-        "component": "Komponente",
-        "confidentiality": "Vertraulichkeit",
-        "cve": "CVE",
-        "cvss": "CVSS",
-        "deviations": "Abweichungen",
-        "due": "Fällig",
-        "epss": "EPSS",
-        "exposed": "Internet",
-        "findingStatus": "Befunde nach Status",
-        "group": "Zuständige Gruppe",
-        "instance": "Instanz",
-        "instances": "Instanzen",
-        "name": "Name",
-        "priority": "Prio",
-        "published": "Veröffentlicht",
-        "site": "Standort",
-        "stage": "Stage",
-        "status": "Status",
-        "technologies": "Technologien",
-        "technology": "Technologie",
-        "title": "Beschreibung"
-      },
-      "confidentiality": {
-        "CONFIDENTIAL": "Vertraulich",
-        "INTERNAL": "Intern",
-        "STRICTLY_CONFIDENTIAL": "Streng vertraulich"
-      },
-      "criticality": {
-        "HIGH": "Hoch",
-        "LOW": "Niedrig",
-        "MEDIUM": "Mittel",
-        "VERY_HIGH": "Sehr hoch"
-      },
-      "dashboard": {
-        "acknowledged": "Kenntnisnahmen: {arg0}",
-        "campaigns": "Laufende Kampagnen",
-        "escalations": "Eskalationen",
-        "newToday": "Neu (24 h)",
-        "openPriority": "Offen {arg0}",
-        "overdue": "Überfällig",
-        "trend": {
-          "closed": "erledigt",
-          "open": "offen",
-          "title": "Befunde der letzten 30 Tage"
-        },
-        "triageOverdue": "Triage überfällig"
-      },
-      "demo": "Demo",
-      "deviation": "Abweichung",
-      "device": {
-        "agentVersion": "Agent-Version",
-        "check": "Prüfung",
-        "checkFailed": "nicht bestanden",
-        "checkPassed": "bestanden",
-        "confirmation": "Bestätigung",
-        "hostname": "Hostname",
-        "lastSeen": "Zuletzt gemeldet",
-        "serialNumber": "Seriennummer",
-        "state": {
-          "CONFIRMED": "Bestätigt",
-          "FIXED": "Behoben",
-          "NO_DATA": "Ohne Daten",
-          "OPEN": "Nicht behoben"
-        },
-        "stateLabel": "Stand",
-        "user": "Person"
-      },
-      "discussion": {
-        "newPost": "Neuer Beitrag (Markdown)",
-        "post": "Beitrag senden",
-        "scope": {
-          "INTERNAL": "Intern",
-          "PUBLIC": "Öffentliche Diskussion",
-          "label": "Sichtbar für"
-        },
-        "title": "Diskussion"
-      },
-      "error": {
-        "answer": "Eine Antwort ist nötig.",
-        "expiryRequired": "Eine Risikoakzeptanz braucht eine Gültigkeitsdauer.",
-        "noAccess": "Für diese Rolle nicht erlaubt.",
-        "notAssignee": "Die verbindliche Priorität setzt, wer die Schwachstelle bearbeitet, oder der Security Officer.",
-        "notFound": "Nicht gefunden.",
-        "openFindings": "Erst schließbar, wenn alle Befunde behoben, abgeschwächt, nicht betroffen oder als Risiko akzeptiert sind.",
-        "reasonRequired": "Eine Begründung ist erforderlich.",
-        "riskNeedsManagement": "Ab P2 genehmigt zusätzlich die Geschäftsleitung; das zeigt der Prototyp nicht."
-      },
-      "escalation": {
-        "acknowledgedBy": "Kenntnis genommen",
-        "active": "Eskaliert: SO und Geschäftsleitung sind hinzugezogen",
-        "automatic": "automatisch nach Regel (P1 oder KEV mit Instanz im Internet)",
-        "start": {
-          "info": "Zieht Security Officer und Geschäftsleitung sofort hinzu, per Banner und Mail.",
-          "title": "Eskalieren"
-        },
-        "title": "Eskalation"
-      },
-      "exploitability": {
-        "HIGH": "hoch",
-        "LOW": "gering",
-        "MEDIUM": "mittel",
-        "NONE": "keine"
-      },
-      "file": {
-        "assignInfo": "Zugewiesen werden können nur aktive Mitglieder des Security-Teams.",
-        "badge": "Akte",
-        "badgeHint": "Zu diesem CVE besteht eine Akte mit Diskussion, Bewertungen und Maßnahmen. Ein Klick auf die Zeile öffnet sie.",
-        "chatUnavailable": "Die Diskussion ist nicht verfügbar.",
-        "closure": "Abschlussübersicht",
-        "error": {
-          "action": "Diese Aktion ist nicht möglich.",
-          "assignee": "Bearbeiter:in muss ein aktives Mitglied des Security-Teams sein.",
-          "closed": "Der Fall ist geschlossen.",
-          "massFailed": "Konnte nicht gespeichert werden, siehe Log.",
-          "massLimit": "Höchstens {arg0} Schwachstellen auf einmal.",
-          "priorityReason": "Die verbindliche Priorität braucht eine Begründung.",
-          "priorityRights": "Die verbindliche Priorität setzen die bearbeitende Person oder der Security Officer.",
-          "reassignRights": "Der Fall ist jemand anderem zugewiesen: Abgeben können ihn nur die bearbeitende Person oder der Security Officer.",
-          "status": "Dieser Status lässt sich hier nicht setzen. Als nicht relevant mit Begründung schließen oder über die Abschlussübersicht."
-        },
-        "noCaseYet": "Zu dieser Schwachstelle wurde noch keine Akte geöffnet. Mit ihr beginnt die Diskussion.",
-        "open": "Akte öffnen",
-        "openFirst": "Zuerst die Akte öffnen (Button oben).",
-        "openTeamCheck": "Akte öffnen",
-        "priorityInfo": "Die verbindliche Priorität setzen die bearbeitende Person oder der Security Officer. Ohne Bearbeiter:in wirst du es.",
-        "setPriority": "Verbindliche Priorität setzen…",
-        "startDiscussion": "Akte öffnen und Diskussion beginnen",
-        "suggested": "Vorschlag",
-        "tab": {
-          "discussion": "Diskussion",
-          "measures": "Maßnahmen",
-          "overview": "NVD-Daten",
-          "ratings": "Bewertungen",
-          "teamChecks": "Team-Prüfungen"
-        },
-        "teamChecksInfo": "Projekte und Systeme werden in der Akte einer Team-Prüfung besprochen. Sie sehen nur die gefragte Gruppe, das Security-Team und der Security Officer.",
-        "teamChecksNone": "Noch keine Team-Prüfungen.",
-        "title": "CVE-Akte"
-      },
-      "filter": {
-        "all": "Alle",
-        "technology": {
-          "label": "Technologie",
-          "placeholder": "Technologie, z. B. spring boot < 3.5.7"
-        },
-        "withVulns": "Nur mit CVEs"
-      },
-      "findingBucket": {
-        "done": "{arg0} erledigt",
-        "inProgress": "{arg0} in Arbeit",
-        "open": "{arg0} offen"
-      },
-      "findingStatus": {
-        "AFFECTED": "Betroffen",
-        "FIXED": "Behoben",
-        "FIX_PLANNED": "Behebung geplant",
-        "IN_REVIEW": "In Prüfung",
-        "MITIGATED": "Abgeschwächt",
-        "NEW": "Neu",
-        "NOT_AFFECTED": "Nicht betroffen",
-        "RISK_ACCEPTED": "Risiko akzeptiert"
-      },
-      "findings": {
-        "confirmFixed": "Behoben bestätigen…",
-        "fixedVersion": "Behobene Version",
-        "openOf": "{arg0} von {arg1} offen",
-        "openOnly": "Nur offene",
-        "riskAccepted": {
-          "info": "Risikoakzeptanz erfordert den Security Officer (ab P2 zusätzlich die Geschäftsleitung) und ein Ablaufdatum."
-        },
-        "riskExpiresInDays": "Gültig für (Tage)",
-        "setStatus": "Status setzen…"
-      },
-      "group": {
-        "overridden": "am System überschrieben"
-      },
-      "hiddenSystems": "+{arg0} weitere betroffene Systeme, nicht sichtbar",
-      "hiddenSystemsShort": "+{arg0} verborgen",
-      "inherited": {
-        "from": "von {arg0}"
-      },
-      "instance": {
-        "contact": "Ansprechpartner:in",
-        "default": "Standardinstanz",
-        "exposed": "aus dem Internet erreichbar",
-        "internal": "nur intern",
-        "openFindings": "{arg0} offen",
-        "raised": "an der Instanz angehoben",
-        "tenant": "Mandant"
-      },
-      "inventory": {
-        "actions": "Aktionen",
-        "add": "Darunter hinzufügen",
-        "addArea": "Bereich anlegen",
-        "addLevel": {
-          "AREA": "Bereich",
-          "COMPONENT": "Komponente",
-          "INSTANCE": "Instanz (Installation)",
-          "SYSTEM": "System"
-        },
-        "addTechnology": "Technologie hinzufügen",
-        "asSystem": "wie das System",
-        "code": "Kürzel",
-        "collapseAll": "Alle zuklappen",
-        "confidentiality": "Vertraulichkeit",
-        "cpe": "CPE",
-        "create": "Neu",
-        "delete": "Löschen",
-        "deleteQuestion": "{arg0} löschen? Gelöscht wird nur ein Knoten ohne Unterknoten.",
-        "description": "Beschreibung",
-        "ecosystem": "Ökosystem (z. B. maven)",
-        "edit": "Bearbeiten",
-        "empty": "Noch nichts zu sehen. Einen Bereich mit einer eigenen Gruppe anlegen und die Systeme darunter einordnen.",
-        "error": {
-          "code": "Das Kürzel darf nur Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich enthalten (bis 50 Zeichen).",
-          "codeExists": "Das Kürzel {arg0} ist schon vergeben.",
-          "cycle": "Ein Bereich lässt sich nicht unter sich selbst hängen.",
-          "group": "Die Gruppe gibt es nicht, oder du bist nicht Mitglied.",
-          "lastInstance": "Die letzte Instanz eines Systems bleibt.",
-          "name": "Ein Name wird gebraucht.",
-          "notEmpty": "Darunter gibt es noch Einträge. Zuerst löschen oder umhängen.",
-          "notFound": "Den Eintrag gibt es nicht (mehr).",
-          "target": "Dorthin lässt sich das nicht umhängen.",
-          "technology": "Eine Technologie braucht ein Produkt."
-        },
-        "expandAll": "Alle aufklappen",
-        "filter": "Filtern nach Kürzel, Name oder Technologie (z. B. log4j < 2.17)",
-        "group": "Gruppe",
-        "groupFrom": "von {arg0}",
-        "groupInfo": {
-          "area": "Optional. Ohne Gruppe gelten die Gruppen der Bereiche darüber. Eine hier gewählte Gruppe sieht und ändert diesen Bereich mit allem darunter zusätzlich.",
-          "root": "Optional, aber ohne Gruppe sieht nur der Security Officer den Bereich, nach dem Speichern auch du nicht. Die Gruppe sieht und ändert diesen Bereich mit allem darunter, gewählt werden kann eine Gruppe, in der du Mitglied bist. Der Security Officer kann den Bereich später umhängen, etwa unter einen Kunden.",
-          "system": "Optional. Die Gruppen der Bereiche darüber sehen und ändern das System ohnehin; eine hier gewählte Gruppe kommt hinzu, etwa für das Team, das es betreibt."
-        },
-        "hiddenSystems": "+{arg0} weitere Systeme, für diese Rolle nicht sichtbar",
-        "hint": "Die Systeme als Baum: Bereiche beliebiger Tiefe, darunter Systeme mit ihren Instanzen (Installationen) und Komponenten. Jeder Knoten wird von den Gruppen gesehen und geändert, die an ihm und an den Bereichen darüber genannt sind.",
-        "kind": "Art",
-        "move": "Umhängen",
-        "moveInfo": "Die Gruppen des Zielbereichs sehen und ändern den Knoten danach. Unter Bereiche anderer oder auf die oberste Ebene hängt nur der Security Officer um.",
-        "moveRoot": "(oberste Ebene)",
-        "moveTarget": "Unter Bereich",
-        "name": "Name",
-        "product": "Produkt oder Ökosystem",
-        "purl": "Package-URL (purl)",
-        "raiseInfo": "Eine Instanz darf Vertraulichkeit und Kritikalität ihres Systems nur anheben, nicht absenken.",
-        "removeTechnology": "Entfernen",
-        "save": "Speichern",
-        "site": "Standort",
-        "stage": "Stage",
-        "title": "Systeme",
-        "vendor": "Hersteller",
-        "version": "Version",
-        "vulnCount": "{arg0} CVE(s)"
-      },
-      "kev": {
-        "info": "Im CISA-Katalog bekannter ausgenutzter Schwachstellen: wird aktiv ausgenutzt.",
-        "label": "KEV"
-      },
-      "level": {
-        "AREA": "Bereich",
-        "COMPONENT": "Komponente",
-        "INSTANCE": "Instanz",
-        "SYSTEM": "System"
-      },
-      "live": {
-        "devices": {
-          "hint": "Alle Geräte, wie der Log-Server sie meldet. Personenbezogene Daten: nur für das Security-Team sichtbar.",
-          "title": "Geräte"
-        },
-        "entry": "Echte Daten:",
-        "my": {
-          "devices": "Meine Geräte",
-          "hint": "Die zu bestätigenden Maßnahmen, die offenen Prüfungen der eigenen Gruppen und die eigenen Geräte, wie der Log-Server sie meldet.",
-          "noDevices": "Für dich sind keine Geräte gemeldet.",
-          "teamChecks": "Prüfungen meiner Gruppen",
-          "title": "Mein CVE-Radar"
-        },
-        "nav": {
-          "cases": "Fälle",
-          "catalog": "Technologien",
-          "devices": "Geräte",
-          "inventory": "Systeme",
-          "my": "Mein CVE-Radar",
-          "prototype": "Demo",
-          "vulnerabilities": "Schwachstellen"
-        },
-        "saved": "Gespeichert."
-      },
-      "masterDataOnly": {
-        "info": "Für diese Rolle sind nur die Stammdaten dieses Systems sichtbar (Kürzel, Name, Gruppe, Stufe). Komponenten und Befunde erfordern eine Freigabe.",
-        "short": "nur Stammdaten"
-      },
-      "matrix": {
-        "actions": "Abweichung von {arg0}",
-        "apply": "In Baseline übernehmen",
-        "info": "Technologie × Instanz. Farbige Zellen weichen von der Baseline ab; ein Klick darauf übernimmt sie in die Baseline oder setzt sie zurück.",
-        "kind": {
-          "ADDED": "zusätzlich",
-          "REMOVED": "fehlt",
-          "VERSION": "andere Version"
-        },
-        "reset": "Abweichung zurücksetzen"
-      },
-      "measures": {
-        "edit": "Maßnahmen bearbeiten",
-        "fixVersion": "Fix-Version",
-        "nonTechMeasures": "Maßnahmen für Nicht-Techies",
-        "none": "Noch nicht beschrieben.",
-        "remediation": "Behebung",
-        "save": "Maßnahmen speichern",
-        "techMeasures": "Maßnahmen für Techies",
-        "workaround": "Workaround"
-      },
-      "menu": "CVE-Radar",
-      "my": {
-        "error": {
-          "question": "Bitte die Frage oder das Problem beschreiben."
-        },
-        "fixedByEvidence": "Deine Geräte melden die Behebung schon, eine Bestätigung ist nicht nötig.",
-        "question": "Frage oder Problem"
-      },
-      "myAreas": {
-        "findings": "Offene Befunde meiner Systeme",
-        "groups": "Meine Gruppen: {arg0}",
-        "openFeedback": "Mein offenes Feedback",
-        "systems": "Meine Systeme"
-      },
-      "no": "nein",
-      "nobody": "niemand",
-      "none": "Keine.",
-      "notFound": "Nicht gefunden oder für diese Rolle nicht sichtbar.",
-      "origin": {
-        "CI": "CI-Pipeline",
-        "MANUAL": "manuell",
-        "SBOM": "SBOM-Datei"
-      },
-      "persona": "Ansicht als",
-      "possiblyAffected": {
-        "info": "Für diese Technologie ist keine genaue Version im Inventar, der Treffer ist daher unsicher.",
-        "label": "möglicherweise"
-      },
-      "priority": {
-        "P1": "P1",
-        "P2": "P2",
-        "P3": "P3",
-        "P4": "P4",
-        "binding": "Verbindliche Priorität",
-        "hint": {
-          "P1": "Kritisch: sofort handeln. Typisch bei einer Schwachstelle aus dem KEV-Katalog oder bei Ausnutzung auf einem exponierten System. Kürzeste Triage- und Behebungsfristen.",
-          "P2": "Hoch: zeitnah beheben. Typisch bei einem CVSS-Wert ab 9 oder einer durch ein zusätzliches Risiko angehobenen P3.",
-          "P3": "Mittel: im regulären Wartungszyklus beheben. Typisch bei einem CVSS-Wert ab 7.",
-          "P4": "Niedrig: bei Gelegenheit beheben, z. B. mit dem nächsten Update. Typisch bei einem CVSS-Wert unter 7."
-        },
-        "suggested": "Vorschlag {arg0}: {arg1}"
-      },
-      "priorityReason": {
-        "cvssP2": "CVSS ≥ 9 → P2",
-        "cvssP3": "CVSS ≥ 7 → P3",
-        "cvssP4": "CVSS < 7 → P4",
-        "epss": "EPSS ≥ 30 % +1",
-        "exposed": "kritische Instanz im Internet +1",
-        "instances": "betroffene Instanzen +1",
-        "kev": "KEV +1"
-      },
-      "prototype": {
-        "banner": "Demo mit fiktiven Testdaten; Änderungen bleiben nur in diesem Browser.",
-        "reset": {
-          "info": "Stellt die Testdaten im Auslieferungszustand wieder her; alle Änderungen gehen verloren.",
-          "label": "Testdaten zurücksetzen"
-        }
-      },
-      "qa": {
-        "audience": {
-          "NONTECH": "alle",
-          "TECH": "Techies"
-        },
-        "title": "Fragen & Antworten"
-      },
-      "rating": {
-        "exploitability": "Ausnutzbarkeit hier",
-        "reason": "Begründung"
-      },
-      "ratings": {
-        "binding": "Verbindliche Priorität {arg0}: {arg1}",
-        "count": "Bewertungen",
-        "delete": "Meine Bewertung löschen",
-        "deviates": "Weicht von der verbindlichen Priorität ab",
-        "deviatesSuggestion": "Weicht vom Vorschlag ab",
-        "exploitability": "Ausnutzbarkeit bei uns",
-        "noBinding": "Noch keine verbindliche Priorität; Vorschlag {arg0}.",
-        "none": "Noch keine Bewertungen.",
-        "notRelevant": "Als nicht relevant geschlossen: {arg0}",
-        "own": "Meine Bewertung",
-        "save": "Bewertung speichern"
-      },
-      "reason": "Begründung",
-      "rights": {
-        "cases": "{arg0} sehen die Fälle. {arg1} legen sie an und bearbeiten sie.",
-        "catalog": "Alle Angemeldeten lesen den Katalog und wählen daraus, wenn sie die Technologien einer Komponente eintragen. {arg1} und {arg2} pflegen ihn.",
-        "closure": "{arg0} sehen nur Zahlen, keine Personen. {arg1} sehen die Geräte der Personen, legen Teamprüfungen an und schließen Fälle. Ein Fall mit offenen Punkten wird nur von {arg2} geschlossen.",
-        "devices": "Nur das {arg1} sieht die Geräte, sie sind personenbezogen.",
-        "file": "{arg0} lesen die Akte und diskutieren mit. {arg1} übernehmen, bewerten und pflegen die Maßnahmen und Teamprüfungen. Die verbindliche Priorität setzen die bearbeitende Person oder {arg2}; einen von anderen übernommenen Fall weisen nur {arg2} neu zu.",
-        "inventory": "Alle Angemeldeten legen Bereiche mit einer eigenen Gruppe an. Die Gruppen an einem Bereich und an den Bereichen darüber sehen und ändern ihn mit allem darunter. {arg1} lesen Systeme der Stufe „intern“; vertrauliche sind nur für diese Gruppen und {arg2}. {arg2} hängen Bereiche auch um, etwa unter einen Kunden. Den Weg zu dem, was sie sehen dürfen, sehen alle, die übrigen Bereiche auf diesem Weg nicht.",
-        "label": "Rechte auf dieser Seite",
-        "list": "{arg0} sehen die Liste und öffnen die Akten. {arg1} bearbeiten mehrere Einträge gemeinsam (übernehmen, Priorität, Status). Alle anderen landen bei „Meine“.",
-        "my": "Alle Angemeldeten sehen hier die eigenen Geräte, die Maßnahmen zum Bestätigen und die Prüfungen der eigenen Gruppen.",
-        "role": {
-          "officer": "Security Officer",
-          "reader": "Leser:innen",
-          "team": "Security-Team"
-        },
-        "teamcheck": "Mitglieder der geprüften Gruppe und das {arg1} antworten. Teamprüfungen anlegen und löschen nur das {arg1}."
-      },
-      "role": {
-        "CA": "CVE-Radar-Admin",
-        "EMPLOYEE": "Mitarbeiter:in",
-        "MG": "Geschäftsleitung",
-        "SO": "Security Officer",
-        "ST": "Security-Team",
-        "TEAM": "Bereichs-/Systemteam"
-      },
-      "save": "Speichern",
-      "saved": "Gespeichert (nur Testdaten).",
-      "sbom": {
-        "change": {
-          "NEW": "neu",
-          "REMOVED": "entfernt",
-          "VERSION": "Version"
-        },
-        "import": "SBOM importieren…",
-        "noChange": "Kein Unterschied.",
-        "sample": "Beispieldatei: {arg0}",
-        "target": {
-          "baseline": {
-            "info": "Ersetzt die Technologien der Komponente in der Baseline; alle Instanzen ohne Abweichung folgen."
-          },
-          "instance": {
-            "info": "Die Unterschiede zur Baseline werden Abweichungen dieser Instanz."
-          },
-          "label": "Ziel"
-        }
-      },
-      "selected": "Ausgewählt: {arg0}",
-      "start": {
-        "demo": {
-          "hint": "Alle geplanten Funktionen des CVE-Radars als klickbarer Prototyp mit fiktiven Testdaten.",
-          "link": "Demo öffnen",
-          "title": "Demo"
-        },
-        "vulnerabilities": {
-          "hint": "Die aus der NVD importierten Schwachstellen ab dem eingestellten CVSS-Wert. Ein Klick auf die CVE öffnet sie bei der NVD."
-        }
-      },
-      "statistics": {
-        "cases": {
-          "series": "Fälle",
-          "title": "Gemeldete Fälle"
-        },
-        "empty": "Im Zeitraum nichts vorhanden.",
-        "granularity": {
-          "_": "Zeitraum",
-          "day": "Tag",
-          "month": "Monat",
-          "week": "Woche"
-        },
-        "vulnerabilities": {
-          "series": "Schwachstellen",
-          "title": "Von der NVD veröffentlichte Schwachstellen"
-        }
-      },
-      "system": {
-        "criticality": "Kritikalität",
-        "grants": "Freigaben",
-        "tab": {
-          "findings": "Befunde",
-          "matrix": "Vergleich",
-          "overview": "Stammdaten & Instanzen"
-        },
-        "type": "Typ"
-      },
-      "systemType": {
-        "APPLICATION": "Anwendung",
-        "CLIENT": "Client",
-        "NETWORK": "Netzwerkgerät",
-        "SAAS": "SaaS",
-        "SERVER": "Server"
-      },
-      "tab": {
-        "advisories": "Client-Hinweise",
-        "dashboard": "Dashboard",
-        "feedback": "Feedback",
-        "findings": "Befunde",
-        "myAreas": "Meine Bereiche",
-        "statistics": "Statistik",
-        "systems": "Systeme & Komponenten",
-        "vulnerabilities": "Schwachstellen (CVEs)"
-      },
-      "tabHint": {
-        "advisories": "Hinweise für Mitarbeitende zum Standard-Client mit Anleitung und Bestätigung.",
-        "dashboard": "Lage auf einen Blick: offene Befunde je Priorität, Überfälliges, Eskalationen und Rücklauf der Kampagnen.",
-        "feedback": "Laufende und abgeschlossene Feedback-Kampagnen mit Rücklaufquote.",
-        "findings": "Jeder Befund einzeln: Schwachstelle × Komponente × Instanz, mit Status und Frist. Hier lassen sich viele Befunde auf einmal bearbeiten, z. B. „behoben“ über mehrere Instanzen bestätigen.",
-        "myAreas": "Die eigenen Bereiche und Systeme mit ihren offenen Befunden.",
-        "systems": "Alle Systeme mit Instanzen und Komponenten. Je Zeile ist zu sehen, welche Schwachstellen sie betreffen und wie weit deren Bearbeitung ist. Ein Klick auf das Kürzel klappt auf und zu, ein Klick daneben öffnet das System.",
-        "vulnerabilities": "Alle importierten Schwachstellen mit Bearbeitungsstatus, Priorität und Status der zugehörigen Befunde. Ein Klick öffnet die Schwachstelle; mehrere angehakte lassen sich gemeinsam bearbeiten."
-      },
-      "teamAnswer": {
-        "FIXED": "Betroffen – behoben",
-        "IN_PROGRESS": "Betroffen – in Arbeit",
-        "NOT_AFFECTED": "Nicht betroffen",
-        "RISK_ACCEPTED": "Risiko akzeptiert (Freigabe durch SO)",
-        "planned": "geplant bis {arg0}",
-        "plannedInDays": "Geplant in Tagen",
-        "version": "Version {arg0}"
-      },
-      "teamCheck": {
-        "add": "Team-Prüfung anfordern",
-        "addInfo": "Die Gruppe prüft, ob das Projekt oder System betroffen ist, und antwortet wie beim Team-Feedback. Ihre Mitglieder finden die Prüfung unter „Mein CVE-Radar“ („Prüfungen meiner Gruppen“); eine Benachrichtigung per Mail gibt es noch nicht, die Gruppe also bitte informieren.",
-        "answer": "Antwort",
-        "answeredBy": "Beantwortet von",
-        "comment": "Kommentar, Version oder geplanter Termin",
-        "date": "Datum",
-        "delete": "Löschen",
-        "deleteFor": "Team-Prüfung {arg0} löschen",
-        "error": {
-          "caseClosed": "Der Fall ist geschlossen.",
-          "group": "Bitte eine Gruppe wählen.",
-          "reason": "Für „nicht betroffen\" und „Risiko akzeptiert\" ist eine Begründung nötig.",
-          "subject": "Bitte das Projekt oder System nennen."
-        },
-        "group": "Gruppe",
-        "none": "Keine Team-Prüfungen.",
-        "open": "offen",
-        "reason": "Begründung",
-        "subject": "Projekt oder System"
-      },
-      "teamCheckFile": {
-        "info": "Team-Prüfung zu {arg0}, gefragt ist die Gruppe {arg1}. Hier dürfen Projekte und Systeme genannt werden: Diese Akte sehen nur diese Gruppe, das Security-Team und der Security Officer.",
-        "title": "Team-Prüfung",
-        "toCase": "Zur Akte der CVE"
-      },
-      "technologyKind": {
-        "ECOSYSTEM": "Ökosystem",
-        "PRODUCT": "Produkt"
-      },
-      "title": "CVE-Radar",
-      "tree": {
-        "collapse": "Zuklappen",
-        "expand": "Aufklappen"
-      },
-      "triage": {
-        "assign": "Zuweisen…",
-        "notRelevant": "Nicht relevant…",
-        "priority": "Priorität setzen",
-        "setPriority": "Priorität setzen…",
-        "takeOver": "Ich übernehme"
-      },
-      "triageStatus": {
-        "CLOSED": "Abgeschlossen",
-        "IN_REMEDIATION": "In Behebung",
-        "IN_TRIAGE": "In Triage",
-        "NEW": "Neu",
-        "NOT_RELEVANT": "Nicht relevant",
-        "RATED": "Bewertet",
-        "hint": {
-          "CLOSED": "Erledigt: behoben, entschärft oder akzeptiert. Ein abgeschlossener Fall wird nicht mehr geändert.",
-          "IN_REMEDIATION": "Maßnahmen sind beschlossen und werden umgesetzt (Update, Workaround, …).",
-          "IN_TRIAGE": "Jemand prüft, ob die Schwachstelle uns betrifft und wie schwer sie wiegt.",
-          "NEW": "Noch nicht angesehen. Wartet darauf, dass jemand sie übernimmt.",
-          "NOT_RELEVANT": "Betrifft uns nicht. Braucht eine Begründung; ein abgeschlossener Fall wird nicht mehr geändert.",
-          "RATED": "Die Einschätzung ist abgeschlossen, eine verbindliche Priorität ist gesetzt."
-        }
-      },
-      "unknown": "unbekannt",
-      "versionNowUnaffected": "Inventar hat bereits eine unkritische Version – bitte bestätigen",
-      "vuln": {
-        "affectedRanges": "Betroffene Konfigurationen",
-        "cvss31Score": "CVSS 3.x",
-        "cvss31Severity": "Schweregrad CVSS 3.x",
-        "cvss31Vector": "Vektor CVSS 3.x",
-        "cvss40Score": "CVSS 4.0",
-        "cvss40Severity": "Schweregrad CVSS 4.0",
-        "cvss40Vector": "Vektor CVSS 4.0",
-        "cwe": "CWE",
-        "description": "Beschreibung (NVD)",
-        "kev": "Aktiv ausgenutzt (KEV) seit",
-        "modified": "Geändert",
-        "nvdStatus": "NVD-Status",
-        "references": "Weitere Referenzen",
-        "remediationHints": "Hinweise zur Behebung",
-        "severity": "Schweregrad",
-        "tab": {
-          "ai": "KI",
-          "discussion": "Diskussion & Q&A",
-          "findingsCount": "Befunde ({arg0})",
-          "measures": "Maßnahmen",
-          "overview": "Überblick",
-          "ratings": "Bewertungen"
-        }
-      },
-      "vulnerabilities": {
-        "legend": {
-          "rejected": "Von der NVD zurückgewiesen"
-        },
-        "nvdLink": "Bei der NVD öffnen",
-        "title": "Schwachstellen (NVD)",
-        "withFindingsOnly": "Nur mit Befunden"
-      },
-      "yes": "ja"
     },
     "datatransfer": {
       "access": {
@@ -5003,6 +4507,10 @@
         "add": "Neuen Bereich für Datentransfer anlegen",
         "heading": "Bereich für Datentransfer",
         "list": "Liste aller Bereiche für Datentransfer"
+      },
+      "unread": {
+        "_": "Neue Uploads",
+        "tooltip": "Beobachtete Bereiche mit neuen Uploads"
       },
       "userWantsToObserve": {
         "_": "Beobachten",
@@ -5282,7 +4790,7 @@
       "title": {
         "add": "Neue Word-Vorlage anlegen",
         "heading": "Word-Vorlage",
-        "list": "Liste aller Word-Vorlagen"
+        "list": "Merlin-Word®-Vorlagen"
       },
       "upload": {
         "serialExecution": {
@@ -5300,7 +4808,8 @@
         "edit": "Variable bearbeiten",
         "mapping": {
           "_": "Zuordnung",
-          "info": "Die Zuordnung wird kommasepariert, z. B. eins, zwei, drei..."
+          "info": "Der Wert dieser Variablen zu jedem Wert ihrer Mastervariablen. Ein Wert darf ein Komma enthalten, er wird automatisch in Anführungszeichen gesetzt.",
+          "notWritable": "Ein Wert mit einem Trennzeichen (, ; :) oder einem Anführungszeichen am Anfang kann nicht zugleich einfache und doppelte Anführungszeichen enthalten."
         },
         "master": {
           "_": "Mastervariable",
@@ -6402,6 +5911,7 @@
       "activeDiffers": "Das laufende System verwendet einen anderen Wert: Ein Neustart steht aus oder der Wert wird überschrieben.",
       "activeSource": "Überschrieben durch: {arg0}",
       "activeValue": "Aktiver Wert",
+      "addListEntry": "Eintrag hinzufügen ({arg0})",
       "addParameter": {
         "_": "Parameter hinzufügen",
         "exists": "Dieser Parameter existiert bereits.",
@@ -6409,6 +5919,7 @@
         "key": "Schlüssel",
         "value": "Wert"
       },
+      "applied": "Die Änderungen sind sofort wirksam.",
       "backupInfo": "Vor jedem Speichern wird eine Kopie der Datei mit Zeitstempel daneben abgelegt (z. B. projectforge.properties.2026-10-20_09-30-15.bak). Die Datei wird nach Gruppen sortiert neu geschrieben; eigene Kommentare bleiben über ihrem Parameter.",
       "cardInfo": "Bearbeitet die Parameter der projectforge.properties im Home-Verzeichnis von ProjectForge: nach Themen gruppiert, mit Beschreibungen und Standardwerten.",
       "changeCount": "{arg0} geändert",
@@ -6426,6 +5937,7 @@
         "info": "Vergleicht die projectforge.properties mit ihren Sicherungskopien oder zwei Sicherungskopien miteinander. Werte von Secrets werden nicht angezeigt, nur ob sie sich geändert haben.",
         "title": "projectforge.properties vergleichen"
       },
+      "effectInfo": "Änderungen werden erst nach einem Neustart von ProjectForge wirksam, außer bei den Parametern mit „sofort wirksam“, die beim Speichern gelten.",
       "example": "Beispiel",
       "expertWarning": "Interne Einstellungen: Nur ändern, wenn genau klar ist, was sie bewirken. Ein falscher Wert kann den Start von ProjectForge verhindern.",
       "fileComment": "Eigener Kommentar in der projectforge.properties",
@@ -6438,18 +5950,23 @@
         "other": "Sonstige"
       },
       "inFileCount": "{arg0} gesetzt",
+      "live": {
+        "_": "sofort wirksam",
+        "tooltip": "Wird beim Speichern wirksam, ohne Neustart von ProjectForge."
+      },
       "noResults": "Keine Parameter gefunden.",
       "notWritable": "Die projectforge.properties existiert nicht oder kann nicht geschrieben werden (fehlende Schreibrechte für die Datei oder ihr Verzeichnis). Die Parameter werden nur lesend angezeigt.",
       "obsoleteInfo": "Im Namensraum von ProjectForge (projectforge.*, pf.*), wird aber von ProjectForge nicht (mehr) verwendet: eine entfallene Option oder ein Tippfehler. Der Parameter hat keine Wirkung.",
       "optional": "optional",
       "otherInfo": "ProjectForge nicht bekannt, z. B. eine Einstellung von Spring Boot oder einer Bibliothek. Bitte prüfen, ob sie noch benötigt wird, und auf Tippfehler achten.",
+      "removeListEntry": "Eintrag entfernen",
       "removed": "entfernt (Standard gilt)",
       "reset": {
         "_": "Auf Standard zurücksetzen",
         "tooltip": "Entfernt den Parameter aus der projectforge.properties, sodass wieder der Standardwert gilt."
       },
       "restartRequired": "Änderungen werden erst nach einem Neustart von ProjectForge wirksam!",
-      "search": "Schlüssel oder Beschreibung suchen",
+      "search": "Schlüssel, Wert oder Beschreibung suchen",
       "secret": {
         "notSet": "Nicht gesetzt",
         "set": "Gesetzt (der Wert wird nicht angezeigt)"
@@ -6544,6 +6061,13 @@
     "testSystem": "Testsystem"
   },
   "table": {
+    "copy": {
+      "_": "Tabelle kopieren",
+      "description": "Kann in Excel, Numbers und Co. importiert werden.",
+      "done": "{arg0} Zeilen in die Zwischenablage kopiert",
+      "failed": "Die Tabelle konnte nicht kopiert werden.",
+      "truncated": "Das Ergebnis ist unvollständig: die Liste hat ihre Zeilengrenze erreicht. Zum Kopieren aller Zeilen den Filter einschränken."
+    },
     "showing": "Anzeige"
   },
   "task": {
@@ -6757,7 +6281,7 @@
       "action": {
         "_": "Aktion",
         "noactionRequired": "Keine Aktion notwendig, da keine Gruppen ausgewählt wurden. Demnach müssen keine Zugriffsrechte angelegt werden.",
-        "taskAndgroupsGiven": "Die notwendigen Zugriffsrechte für die oben angegebene(n) Gruppe(n) werden angelegt, nachdem der Anlegen-Button gedrückt wird. Diese können jederzeit unter dem Menüpunkt Zugriffsverwaltung eingesehen und geändert werden."
+        "taskAndgroupsGiven": "Die notwendigen Zugriffsrechte für die oben angegebene(n) Gruppe(n) werden angelegt, sobald der Assistent abgeschlossen wird. Diese können jederzeit unter dem Menüpunkt Zugriffsverwaltung eingesehen und geändert werden."
       },
       "button": {
         "createGroup": {
@@ -6779,7 +6303,7 @@
       "managerGroup": {
         "_": "Teammanager:in (optional)",
         "groupNameSuffix": "pm",
-        "intro": "Die Teammanager:innen haben mehr Rechte, so dürfen sie beispielsweise die Zeitberichte anderer Nutzer ändern. Wenn sie die Rolle Projektmanagement (Gruppe PF_MANAGER) haben, dürfen sie auch Personal-Planungen vornehmen."
+        "intro": "Die Teammanager:innen haben mehr Rechte, so dürfen sie beispielsweise die Zeitberichte anderer Nutzer ändern. Wenn sie die Rolle Projektmanagement (Gruppe PF_ProjectManager) haben, dürfen sie auch Personal-Planungen vornehmen."
       },
       "pageTitle": "Zugriffsassistent",
       "preview": {
@@ -6877,6 +6401,29 @@
       "vacationPlaceholder": "Urlaub auswählen"
     },
     "bookingGrant": "Ad-hoc-Buchung",
+    "dashboard": {
+      "avgPerPersonDay": "Ø {arg0} je Personentag",
+      "burnUpIncomplete": "Nur, wenn die Liste alle Zeitberichte des Strukturelements enthält, ohne Einschränkung nach Zeitraum, Person oder anderen Kriterien.",
+      "byProject": "Stunden je Projekt",
+      "bySubTask": "Stunden je Unterelement",
+      "byTask": "Stunden je Strukturelement",
+      "clickHint": "Klick: danach filtern",
+      "costTypes": "Kostenarten",
+      "direct": "(direkt)",
+      "empty": "Keine Zeitberichte in der Liste.",
+      "locations": "Orte",
+      "none": "(ohne)",
+      "overbooked": "Überbucht: {arg0}",
+      "period": "Zeitraum",
+      "persons": "{arg0} Personen",
+      "remaining": "Rest: {arg0}",
+      "tags": "Tags",
+      "timesheets": "Zeitberichte",
+      "truncated": "Die Liste ist unvollständig (Zeilenlimit erreicht): Die Zahlen umfassen nur einen Teil der Zeitberichte.",
+      "userByProject": "Person × Projekt",
+      "userBySubTask": "Person × Unterelement",
+      "userByTask": "Person × Strukturelement"
+    },
     "description": "Tätigkeitsbericht",
     "duration": "Dauer",
     "iCalSubscription": "Zeitberichte im iCal-Format für den/die angemeldete:n Benutzer:in exportieren (*.ics).",
@@ -6903,6 +6450,22 @@
     "stopTime": "Ende",
     "tag": "Etikett",
     "templates": "Vorlagen",
+    "timer": {
+      "discard": {
+        "_": "Timer verwerfen",
+        "tooltip": "Beendet den Timer, ohne etwas zu buchen."
+      },
+      "since": "seit {arg0}",
+      "start": {
+        "_": "Timer starten",
+        "tooltip": "Startet einen Timer auf dem Server, der auch in der App gilt. Beim Stoppen öffnet sich ein neuer Zeitbericht; der Start wird auf das Zeitraster abgerundet und das Ende aufgerundet."
+      },
+      "stop": {
+        "_": "Timer stoppen",
+        "button": "Stopp",
+        "tooltip": "Stoppt den Timer und öffnet einen neuen Zeitbericht. Der Start wird auf das Zeitraster abgerundet und das Ende aufgerundet (siehe Mein Zugang)."
+      }
+    },
     "timesheets": "Zeitberichte",
     "title": {
       "add": "Neuer Zeitbericht",
@@ -6913,6 +6476,225 @@
   },
   "timestamp": "Zeitstempel",
   "timezone": "Zeitzone",
+  "tips": {
+    "address": {
+      "businessCards": {
+        "text": "**Meine Visitenkarten** (Schaltfläche über der Liste, auch im Benutzermenü) zeigt die Adressen der eigenen Visitenkarten, bereit zum Weitergeben.",
+        "title": "Meine Visitenkarten"
+      },
+      "duplicates": {
+        "text": "Während eine neue Adresse erfasst wird, erscheinen über dem Formular Adressen mit gleichem Namen und Vornamen, damit niemand doppelt angelegt wird.",
+        "title": "Keine Adresse doppelt"
+      },
+      "parser": {
+        "text": "**Daten einlesen (Text/VCard)**: eine E-Mail-Signatur einfügen oder eine vCard ins Formular ziehen. Die erkannten Felder werden einzeln angeboten und lassen sich einem anderen Telefon-, E-Mail- oder Adressblock zuordnen.",
+        "title": "Signatur übernehmen"
+      },
+      "phone": {
+        "text": "Ein Klick auf eine Telefonnummer ruft direkt oder über die Telefon-App an; bei Mobilnummern lässt sich dort auch eine SMS senden.",
+        "title": "Anrufen mit einem Klick"
+      },
+      "vcf": {
+        "text": "Über der Liste lässt sich eine VCF-Datei importieren (vCards, z. B. aus Outlook oder einem Telefon); jeder Eintrag wird Feld für Feld mit einer schon gespeicherten Adresse verglichen.",
+        "title": "vCards importieren"
+      }
+    },
+    "attachments": {
+      "drop": {
+        "text": "Dateien lassen sich an beliebiger Stelle in die Anhänge ziehen. Mehrere ausgewählte Dateien werden als ein ZIP heruntergeladen; eine Datei kann mit einem Passwort verschlüsselt werden, und die Vorschau blättert mit den Pfeiltasten durch die Dateien.",
+        "title": "Anhänge per Drag & Drop"
+      }
+    },
+    "calendar": {
+      "allDay": {
+        "text": "Der Bereich der ganztägigen Termine wird durch Ziehen an seiner Unterkante höher oder niedriger.",
+        "title": "Mehr Platz für ganztägige Termine"
+      },
+      "availability": {
+        "text": "**Wer ist verfügbar?** (Symbol mit der Person): Kolleginnen und Kollegen auswählen und ihren Urlaub und ihre Verfügbarkeit der nächsten Wochen auf einen Blick sehen.",
+        "title": "Wer ist verfügbar?"
+      },
+      "favorite": {
+        "text": "Ein Kalender-Favorit lässt sich mit der aktuellen Auswahl der Kalender überschreiben oder direkt umbenennen.",
+        "title": "Favoriten aktualisieren"
+      },
+      "touch": {
+        "text": "Auf Telefon oder Tablet zeigt das ⓘ in der Ecke eines Termins seine Details, ohne ihn zu öffnen.",
+        "title": "Details auf Touch-Geräten"
+      }
+    },
+    "chat": {
+      "drafts": {
+        "text": "Eine noch nicht gesendete Nachricht bleibt je Unterhaltung und Thread erhalten, auch über ein Neuladen hinweg (auf diesem Gerät).",
+        "title": "Nichts geht verloren"
+      },
+      "lightbox": {
+        "text": "In der Bildansicht blättern ← und → durch die Bilder der Unterhaltung.",
+        "title": "Durch Bilder blättern"
+      },
+      "markdown": {
+        "text": "Drei Backticks (```) beginnen einen Code-Block, und eingefügtes Markdown wird zu Formatierung.",
+        "title": "Code und Formatierung"
+      },
+      "newLine": {
+        "text": "**Umschalt+Return** beginnt eine neue Zeile; Return sendet.",
+        "title": "Neue Zeile"
+      }
+    },
+    "counter": "{arg0} / {arg1}",
+    "datatransfer": {
+      "chat": {
+        "text": "Jeder Datentransferbereich ist zugleich ein Chatraum: Die Chat-Schaltfläche öffnet ihn. In einer persönlichen Box beginnt sie eine direkte Unterhaltung mit der Besitzerin oder dem Besitzer.",
+        "title": "Jeder Bereich ist ein Chatraum"
+      }
+    },
+    "edit": {
+      "chips": {
+        "text": "Einträge eines Mehrfachauswahlfelds (z. B. Gruppenmitglieder) lassen sich per Klick oder durch Überstreichen auswählen und dann in ein anderes Feld derselben Art ziehen oder mit **Strg/Cmd+C** kopieren und mit **Strg/Cmd+V** einfügen, auch in einem anderen Tab. **Strg/Cmd+Z** macht eine Änderung rückgängig.",
+        "title": "Einträge zwischen Feldern kopieren"
+      },
+      "date": {
+        "text": "Datumsangaben dürfen kurz sein: `9.8.26`, `090826` oder `2026-08-09`. **↑/↓** verschiebt das Datum um einen Tag.",
+        "title": "Datum in Kurzform"
+      },
+      "selectMe": {
+        "text": "Der Smiley neben einem Benutzerfeld wählt mit einem Klick sich selbst aus.",
+        "title": "Sich selbst wählen"
+      },
+      "submit": {
+        "text": "**Return** speichert das Formular; in einem mehrzeiligen Feld ist es **Strg/Cmd+Return**.",
+        "title": "Speichern per Tastatur"
+      },
+      "time": {
+        "text": "Uhrzeiten gehen ohne Doppelpunkt: `9` ist 09:00, `930` ist 09:30, `1430` ist 14:30.",
+        "title": "Uhrzeit ohne Doppelpunkt"
+      },
+      "typeToOpen": {
+        "text": "Einfach auf einem Auswahlfeld lostippen: Es öffnet sich mit der Suche nach dem Getippten.",
+        "title": "Einfach lostippen"
+      }
+    },
+    "global": {
+      "costSearch": {
+        "text": "**Alt/Option+K** öffnet die Kostensuche über jeder Seite, auch während in einem Feld getippt wird.",
+        "title": "Kostensuche überall"
+      },
+      "menu": {
+        "text": "**Strg/Cmd+K** öffnet das Menü mit einer Suche über Menü, Daten und Volltext. **Strg/Cmd+Return** führt dort die Schnellaktion der gewählten Zeile aus (z. B. einen Chat beginnen).",
+        "title": "Das Menü per Tastatur"
+      }
+    },
+    "invoice": {
+      "comparison": {
+        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahr.",
+        "title": "Vergleich mit dem Vorjahr"
+      },
+      "kostCopy": {
+        "text": "Die Kopier-Schaltfläche neben einem Kostenträger kopiert ihn nur als Ziffern, ohne Punkte, wie andere Buchhaltungssysteme ihn erwarten.",
+        "title": "Kostenträger für andere Systeme"
+      }
+    },
+    "list": {
+      "columns": {
+        "text": "**Spalten** (über der Tabelle): Spalten in eine andere Reihenfolge ziehen, links anheften oder ausblenden. Die Breite einer Spalte ändert sich an ihrem rechten Rand im Kopf. Das Layout wird je Benutzer gespeichert.",
+        "title": "Eigene Spalten"
+      },
+      "copyTable": {
+        "text": "**Export → Tabelle kopieren** kopiert das ganze Ergebnis mit den angezeigten Spalten, bereit zum Einfügen in Excel oder Numbers.",
+        "title": "Tabelle nach Excel"
+      },
+      "filterApply": {
+        "text": "In einem geöffneten Filter übernimmt **Strg/Cmd+Return** ihn, egal welches Feld den Fokus hat.",
+        "title": "Filter schnell übernehmen"
+      },
+      "memory": {
+        "text": "Zurück aus einem Eintrag, kehrt die Liste auf die Seite und Zeile zurück, auf der sie verlassen wurde.",
+        "title": "Die Liste merkt sich"
+      },
+      "newEntry": {
+        "text": "**N** oder **+** legt einen neuen Eintrag an; **Alt/Option+N** geht auch in einem Feld.",
+        "title": "Neuer Eintrag per Tastatur"
+      },
+      "selectAll": {
+        "text": "Im Auswahlmodus wählt **Strg/Cmd+A** das ganze Ergebnis aus, nicht nur die angezeigte Seite; **Umschalt+Klick** wählt einen Bereich, und die Pfeiltasten mit **Umschalt** und **Leertaste** wählen per Tastatur.",
+        "title": "Alles auswählen"
+      },
+      "sort": {
+        "text": "**Umschalt+Klick** auf einen Spaltenkopf sortiert nach mehreren Spalten.",
+        "title": "Nach mehreren Spalten sortieren"
+      }
+    },
+    "more": "Weitere Tipps im Benutzerhandbuch",
+    "myAccount": {
+      "apps": {
+        "text": "Jede verbundene ProjectForge-App ist aufgeführt und lässt sich einzeln abmelden, z. B. bei einem verlorenen Telefon.",
+        "title": "Eine App abmelden"
+      },
+      "tokens": {
+        "text": "Die Info-Schaltfläche eines Zugangstokens zeigt, welche Clients ihn benutzt haben (IP, letzter Zugriff), um einen Missbrauch zu erkennen, und für den REST-Client einen QR-Code zum Einrichten einer App.",
+        "title": "Wer hat meinen Token benutzt?"
+      }
+    },
+    "order": {
+      "calculator": {
+        "text": "Der Rechner neben der Nettosumme einer Position summiert Tagessatz × Personentage je Rolle; **Übernehmen** setzt Summe und Personentage ein, und die Rechnung bleibt bei der Position gespeichert.",
+        "title": "Rechner für die Nettosumme"
+      }
+    },
+    "set": {
+      "edit": "Allgemeine Formularfunktionen",
+      "global": "Globale Funktionen",
+      "list": "Allgemeine Tabellenfunktionen",
+      "page": "Tipps dieser Seite"
+    },
+    "taskTree": {
+      "click": {
+        "text": "Ein Klick auf das Symbol oder den Titel eines Strukturelements öffnet oder schließt es; ein Klick an anderer Stelle der Zeile wählt es aus.",
+        "title": "Öffnen oder auswählen"
+      },
+      "keyboard": {
+        "text": "Der Baum funktioniert wie ein Datei-Explorer: **↑/↓** bewegen, **→/←** öffnen und schließen, **Return** wählt aus.",
+        "title": "Der Baum per Tastatur"
+      }
+    },
+    "timesheet": {
+      "duration": {
+        "text": "Wird der Beginn verschoben, wandert das Ende mit, die Dauer bleibt. Ein Ende vor oder gleich dem Beginn zählt als nächster Tag: 22:00–01:30 geht über Mitternacht.",
+        "title": "Beginn und Ende"
+      },
+      "recent": {
+        "text": "**Zuletzt verwendet** öffnet die letzten eigenen Zeitberichte als Tabelle zum Suchen und Sortieren, mit dem Verbrauch jedes Strukturelements; ein Klick übernimmt den Eintrag.",
+        "title": "Mit einem Klick erneut buchen"
+      },
+      "taskPath": {
+        "text": "Ein Klick auf ein übergeordnetes Element im Pfad des Strukturelements ersetzt das ausgewählte durch dieses.",
+        "title": "Zum übergeordneten Element wechseln"
+      },
+      "timer": {
+        "text": "**Timer** in der oberen Leiste: zu Arbeitsbeginn starten, am Ende stoppen, und der neue Zeitbericht ist mit Beginn und Ende ausgefüllt. Er läuft auf dem Server, lässt sich also auch in der App stoppen.",
+        "title": "Der Timer"
+      }
+    },
+    "title": "Tipps",
+    "unread": "Tipps (neue)",
+    "unreadCount": "{arg0} neu",
+    "vacation": {
+      "overlap": {
+        "text": "Das Diagramm im Formular zeigt den Urlaub der Vertretungen im selben Zeitraum, so fallen Tage ohne Vertretung schon beim Eintippen auf.",
+        "title": "Wer vertritt wann?"
+      },
+      "teamCalendar": {
+        "text": "Der **Team-Urlaubskalender** (Schaltfläche über der Liste) zeigt den Urlaub gewählter Kolleginnen, Kollegen und Gruppen je Quartal, Jahr oder beliebigem Zeitraum, mit Verfügbarkeit und als Excel-Arbeitsmappe.",
+        "title": "Team-Urlaubskalender"
+      }
+    },
+    "vacationExport": {
+      "period": {
+        "text": "Der Zeitraum ist Teil der Adresse der Seite, ein Lesezeichen oder Link öffnet also dieselbe Ansicht; die Auswahl der Kolleginnen, Kollegen und Gruppen bleibt erhalten.",
+        "title": "Eine Ansicht merken"
+      }
+    }
+  },
   "title": "Titel",
   "tooltip": {
     "export": {
@@ -6980,9 +6762,9 @@
           "info": "Hierüber kann eine Authenticator-App eingerichtet werden."
         },
         "info": {
-          "1": "### Zwei-Faktor-Authentifizierung (2FA)\n\n* ProjectForge unterstützt 2FA für eine erhöhte Sicherheit. Authenticator-Apps, SMS (wenn konfiguriert) und/oder E-Mails werden als 2. Faktor unterstützt.\n* Immer, wenn ProjectForge einen Code anfordert, kann ein Code aus der Authenticator-App eingegeben werden oder ein Einmalpasswort per E-Mail oder als SMS angefordert werden.\n\nWenn die Angemeldet-Bleiben-Funktion bei der Anmeldung verwendet wird, kann eine unnötig häufige Code-Abfrage vermieden werden!",
-          "2": "Es wird dringend empfohlen, einen zweiten Faktor über eine Authenticator-App und/oder WebAuthn (z. B. Fidu2) und, falls verfügbar, auch eine Mobilfunknummer zum Anfordern von Codes per SMS zu konfiguieren.\n\nEinige Sicherheitsfunktionen, wie z. B. ein Passwort-Reset, steht nur zur Verfügung, wenn mindestens ein 2. Faktor (Authenticator-App, SMS oder WebAuthn) konfiguriert ist.",
-          "3": "Hier können 2FA-Codes getestet werden. Außerdem benötigen Änderungen auf dieser Seite eine aktuelle 2FA-Prüfung.",
+          "1": "Als zweiter Faktor sind Passkeys und Sicherheitsschlüssel (WebAuthn), Authenticator-Apps, E-Mail und, falls konfiguriert, SMS möglich. Fordert ProjectForge einen Code an, genügt einer davon.\n\nMit \"Angemeldet bleiben\" bei der Anmeldung wird der Code nicht unnötig oft abgefragt.",
+          "2": "Es wird dringend empfohlen, einen zweiten Faktor über eine Authenticator-App und/oder WebAuthn (z. B. Passkey, Sicherheitsschlüssel) und, falls verfügbar, auch eine Mobilfunknummer zum Anfordern von Codes per SMS zu konfiguieren.\n\nEinige Sicherheitsfunktionen, wie z. B. ein Passwort-Reset, steht nur zur Verfügung, wenn mindestens ein 2. Faktor (Authenticator-App, SMS oder WebAuthn) konfiguriert ist.",
+          "3": "Hier können 2FA-Codes getestet werden. Änderungen auf dieser Seite erfordern eine aktuelle 2FA-Prüfung.",
           "title": "Zweifaktorauthentifizierung"
         },
         "showAuthenticatorKey": "Authenticator-Zugang anzeigen",
@@ -7005,13 +6787,22 @@
         "info": "Code aus der Authenticator-App oder der Code (Einmalpasswort), welches per E-Mail oder SMS versendet wurde.",
         "validate": "Prüfen"
       },
+      "confirmInBrowser": {
+        "_": "Im Browser bestätigen",
+        "failed": "Der zweite Faktor wurde im Browser nicht bestätigt."
+      },
       "error": {
         "timePenalty": {
           "message": "Die Funktion ist aus Sicherheitsgründen blockiert bis {arg0} ({arg1}) nach {arg2} Fehlversuchen. Bitte beachten, dass dieser Account nach {arg3} Fehlversuchen gesperrt wird."
         },
         "validation": "Code nicht gültig oder die Zweifaktor-Authentifizierung ist noch nicht eingerichtet."
       },
-      "lastSuccessful2FA": "Letzte erfolgreiche 2. Faktorauthentifizierung",
+      "lastSuccessful2FA": "Letzte erfolgreiche 2FA-Prüfung",
+      "passkey": {
+        "recommendation": "Deutliche Empfehlung: Einen Passkey einrichten. Das geht sehr leicht, dauert nur wenige Sekunden und spart künftig bei jeder Anmeldung die Code-Eingabe.",
+        "setupHint": "Nach der Anmeldung: oben rechts auf den eigenen Namen klicken, „Mein Zugang“ öffnen und dort „2. Faktor einrichten“ wählen.",
+        "setupLink": "Jetzt Passkey einrichten"
+      },
       "password": {
         "wrong": "Passwortprüfung fehlgeschlagen."
       },
@@ -7043,6 +6834,63 @@
     "alternativeEmails": {
       "_": "Alternative E-Mail-Adressen",
       "info": "Weitere noch genutzte E-Mail-Adressen, durch Kommas getrennt. Diese Adressen werden ggf. für die Synchronisationsläufe von Fremdsystemen (z. B. Lanes & Planes) benötigt."
+    },
+    "apiKey": {
+      "allowedIps": {
+        "_": "Erlaubte IP-Adressen",
+        "tooltip": "Optional: kommaseparierte IP-Adressen oder Netze (CIDR), z. B. 192.168.1.5, 10.0.0.0/8. Anfragen von anderen Adressen werden abgelehnt. Leer: von überall."
+      },
+      "anyIp": "beliebig",
+      "copy": {
+        "hint": "Den Schlüssel jetzt kopieren: Er wird nur dieses eine Mal angezeigt und lässt sich später nicht mehr anzeigen."
+      },
+      "created": {
+        "_": "erstellt",
+        "title": "API-Schlüssel erstellt"
+      },
+      "error": {
+        "invalidDate": "Ungültiges Datum.",
+        "invalidIps": "Keine IP-Adresse und kein Netz (CIDR): {arg0}",
+        "invalidName": "Der Name darf keine Zeilenumbrüche oder andere Steuerzeichen enthalten.",
+        "noScope": "Mindestens eine Berechtigung auswählen.",
+        "scopeNotGrantable": "Die Berechtigung {arg0} kann nicht vergeben werden.",
+        "tooManyKeys": "Höchstens {arg0} API-Schlüssel pro Benutzer: zuerst nicht mehr benötigte Schlüssel widerrufen.",
+        "unknownScope": "Unbekannte Berechtigung: {arg0}",
+        "validUntilInPast": "Das Datum darf nicht in der Vergangenheit liegen.",
+        "validUntilTooLate": "Ein API-Schlüssel darf höchstens {arg0} Tage gültig sein."
+      },
+      "expired": "abgelaufen",
+      "lastUsed": "zuletzt verwendet",
+      "name": {
+        "_": "Name",
+        "tooltip": "Z. B. das Skript oder die Anwendung, die den Schlüssel verwendet."
+      },
+      "new": "Neuer API-Schlüssel",
+      "none": "Keine API-Schlüssel vorhanden.",
+      "revoke": {
+        "_": "Widerrufen",
+        "question": "Diesen API-Schlüssel widerrufen? Clients, die ihn verwenden, verlieren sofort ihren Zugriff.",
+        "successful": "Der API-Schlüssel wurde widerrufen."
+      },
+      "scope": {
+        "PROFILE_READ": {
+          "_": "Eigenes Profil lesen",
+          "description": "Id, Benutzername und Name des Schlüssel-Inhabers (GET /api/v1/me), z. B. zum Testen eines Schlüssels."
+        }
+      },
+      "scopes": "Berechtigungen",
+      "tooltip": "Mit API-Schlüsseln erhalten Skripte und andere Anwendungen Zugriff auf die API von ProjectForge (/api/v1): nur mit den ausgewählten Berechtigungen und nie mit mehr Rechten als den eigenen. Wer einen Schlüssel hat, hat diesen Zugriff ohne Passwort und zweiten Faktor: Schlüssel daher geheim halten und nicht mehr benötigte widerrufen. Zum Anlegen eines Schlüssels ist ein zweiter Faktor nötig.",
+      "user": "Benutzer",
+      "validUntil": {
+        "_": "Gültig bis",
+        "tooltip": "Letzter Tag der Gültigkeit, höchstens {arg0} Tage im Voraus."
+      }
+    },
+    "apiKeys": {
+      "_": "API-Schlüssel",
+      "admin": {
+        "tooltip": "Die API-Schlüssel aller Benutzer. Ein Schlüssel kann hier widerrufen, aber weder angezeigt noch angelegt werden."
+      }
     },
     "assignedGroups": "Assoziierte Gruppen",
     "authenticationToken": {
@@ -7100,13 +6948,16 @@
       "upload": "Bild hochladen"
     },
     "changePassword": {
+      "apiKeysStayValid": "Dieser Zugang hat API-Schlüssel ({arg0}), die nach einer Passwortänderung gültig bleiben. Möglicherweise kompromittierte Schlüssel daher widerrufen (Mein Zugang -> API-Schlüssel, für Admins auch Administration -> API-Schlüssel).",
       "error": {
         "noCharacter": "Passwort muss mindestens einen Buchstaben haben.",
         "noNonCharacter": "Passwort muss mindestens einen Nicht-Buchstaben haben.",
+        "notEnoughCharacterClasses": "Passwort muss Zeichen aus mindestens {arg0} der 4 Klassen Großbuchstaben, Kleinbuchstaben, Ziffern und Sonderzeichen enthalten.",
         "notMinLength": "Passwort muss mindestens {arg0} Zeichen haben.",
         "oldPasswdEqualsNew": "Neues Passwort darf nicht dem alten entsprechen.",
         "oldPasswordWrong": "Das alte Passwort wurde nicht korrekt eingegeben.",
-        "passwordQualityCheck": "Passwort muss mindestens {arg0} Zeichen und sowohl mindestens einen Buchstaben als auch einen Nicht-Buchstaben enthalten."
+        "passwordQualityCheck": "Passwort muss mindestens {arg0} Zeichen und sowohl mindestens einen Buchstaben als auch einen Nicht-Buchstaben enthalten.",
+        "passwordQualityCheckCharacterClasses": "Passwort muss mindestens {arg0} Zeichen haben und Zeichen aus mindestens {arg1} der 4 Klassen Großbuchstaben, Kleinbuchstaben, Ziffern und Sonderzeichen enthalten."
       },
       "msg": {
         "passwordSuccessfullyChanged": "Passwort wurde erfolgreich geändert."
@@ -7218,6 +7069,7 @@
       }
     },
     "sshPublicKey": "SSH public key",
+    "timesheetTimeGrid": "Zeitraster (Minuten)",
     "title": {
       "add": "Neue:r Benutzer:in",
       "edit": "Benutzer:in bearbeiten",
@@ -7236,6 +7088,7 @@
       "sshPublicKey": "Der eigene öffentliche SSH-Schlüssel, z. B. ssh-ed25519 AAAA…. Hier nie den privaten Schlüssel eintragen.",
       "timeNotation": "Uhrzeiten mit 12 Stunden (am/pm) oder mit 24 Stunden.",
       "timeZone": "Alle Uhrzeiten (Zeitberichte, Kalendertermine) werden in dieser Zeitzone angezeigt und eingegeben.",
+      "timesheetTimeGrid": "Der Timer rundet den Start auf dieses Raster ab und das Ende auf. 15 steht für Viertelstunden. Die Zeiten lassen sich weiterhin auf 5 Minuten genau setzen.",
       "username": "Der Anmeldename. Ändern kann ihn nur die Administration."
     },
     "unassignedGroups": "Nicht assoziierte Gruppen",
@@ -7290,12 +7143,17 @@
       "legend": {
         "holidayOrWeekend": "Wochenende oder Feiertag"
       },
+      "onlyWithEntries": "Nur Personen mit Einträgen",
+      "period": {
+        "maxDays": "Es können höchstens {arg0} Tage auf einmal angezeigt werden; das Ende wurde gekürzt."
+      },
       "persons": "Personen",
       "print": {
         "tooltip": "Druckt den angezeigten Kalender, auf die Seitenbreite verkleinert (im Druckdialog auch als PDF speicherbar)."
       },
       "selectHint": "Mitarbeitende oder Gruppen auswählen, um ihre Urlaube anzuzeigen.",
-      "title": "Team-Urlaubskalender"
+      "title": "Team-Urlaubskalender",
+      "withoutEntriesHidden": "{arg0} ohne Einträge ausgeblendet"
     },
     "halfDay": "Halber Tag",
     "halfDayBegin": {
@@ -7443,6 +7301,26 @@
   "value": "Wert",
   "values": "Werte",
   "webauthn": {
+    "add": "Passkey oder Sicherheitsschlüssel hinzufügen",
+    "browser": {
+      "info": "In der App kann kein Passkey und kein Sicherheitsschlüssel eingerichtet werden. Dafür diese Seite im Browser des Geräts öffnen (Menü „Im Browser öffnen“): Dort erfolgt einmal die Anmeldung, danach kann ein Passkey hinzugefügt werden. Bei einem Single Sign-on funktioniert dort die gewohnte Anmeldung ebenso.",
+      "open": "Im Browser einrichten"
+    },
+    "choice": {
+      "any": {
+        "info": "Der Browser bietet alle Möglichkeiten an, z. B. ein Telefon in der Nähe oder einen Passwort-Manager.",
+        "title": "Andere Möglichkeiten"
+      },
+      "crossPlatform": {
+        "info": "USB- oder NFC-Schlüssel, z. B. YubiKey. Wird bei der Aufforderung eingesteckt oder an das Gerät gehalten.",
+        "title": "Sicherheitsschlüssel"
+      },
+      "platform": {
+        "info": "Touch ID oder Face ID bei Apple-Geräten, Windows Hello, Android. Je nach Einstellung wird der Passkey über den iCloud-Schlüsselbund oder den Passwort-Manager synchronisiert.",
+        "title": "Dieses Gerät (Passkey)"
+      }
+    },
+    "empty": "Noch kein Passkey und kein Sicherheitsschlüssel registriert. Am einfachsten geht es mit Touch ID oder Face ID dieses Geräts.",
     "entry": {
       "delete": {
         "question": "Soll dieser WebAuthn-Token wirklich gelöscht werden? Er kann danach nicht mehr als zweiter Faktor verwendet werden."
@@ -7462,20 +7340,22 @@
       "userNotOwnerOrEntryDoesnotExist": "Der/die Benutzer:in hat nicht das Recht, auf fremde WebAuthn-Einträge zuzugreifen oder der gesuchte Eintrag existiert nicht.",
       "validate": "Fehler bei der Validierung der Authentifizierungsdaten."
     },
-    "info": "WebAuthn ist ein moderner und sicherer Standard, um eine hardwarebasierte Zweifaktorauthentifizierung zu ermöglichen. Hier kannst du einen oder mehrere deiner Token registrieren, um eine bequeme und sichere 2FA zu nutzen.",
+    "info": "Passkeys und Sicherheitsschlüssel sind eine moderne und sichere Möglichkeit, den zweiten Faktor zu bestätigen: Touch ID oder Face ID eines Apple-Geräts, Windows Hello, ein Passkey eines Android-Geräts oder Passwort-Managers oder ein Hardware-Schlüssel (z. B. YubiKey). Es können mehrere registriert werden.",
     "registration": {
       "2FARequired": {
-        "info": "Bitte de 2FA erneuern, bevor ein WebAuthn-Token registriert werden kann."
+        "info": "Zum Registrieren ist eine aktuelle 2FA-Prüfung nötig. Die Prüfung wird beim Hinzufügen angefordert."
       },
       "button": {
         "authenticate": {
-          "_": "WebAuthn",
-          "info": "Du kannst hier registrierte WebAuthn-Token benutzen (z. B. Yubikey)."
+          "_": "Passkey",
+          "info": "Mit einem Passkey (Touch ID, Face ID, Windows Hello) oder einem Sicherheitsschlüssel (z. B. YubiKey) bestätigen."
         },
         "register": "Registrieren"
-      }
+      },
+      "next": "Danach fragt der Browser nach der Bestätigung (Fingerabdruck, Gesicht, PIN oder Schlüssel).",
+      "success": "Registriert"
     },
-    "title": "WebAuthn (Fido2 etc.)"
+    "title": "Passkeys & Sicherheitsschlüssel (WebAuthn)"
   },
   "yes": "Ja"
 }
