@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "File store: the nightly sanity check sets the missing encryption mode of zip files again (as before 9.2), so encrypted zip files are marked as such.",
-  "de": "Dateiablage: Die nächtliche Prüfung setzt bei Zip-Dateien wieder den fehlenden Verschlüsselungsmodus (wie vor 9.2), sodass verschlüsselte Zip-Dateien als solche gekennzeichnet sind."
-}

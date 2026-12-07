@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "Menu visibility: a group configured for a menu (projectforge.menu.visibility.*) takes effect as soon as it exists, without a restart. Right after the initial setup, for example, the licenses were closed to everybody until the next restart.",
-  "de": "Menü-Sichtbarkeit: Eine für ein Menü konfigurierte Gruppe (projectforge.menu.visibility.*) wirkt, sobald sie existiert, ohne Neustart. Direkt nach der Ersteinrichtung waren z. B. die Lizenzen bis zum nächsten Neustart für alle gesperrt."
-}
