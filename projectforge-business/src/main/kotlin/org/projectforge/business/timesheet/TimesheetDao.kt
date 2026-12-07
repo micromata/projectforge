@@ -27,7 +27,6 @@ import jakarta.annotation.PostConstruct
 import jakarta.persistence.Tuple
 import org.projectforge.business.PfCaches
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.Validate
 import org.apache.commons.lang3.builder.ToStringBuilder
 import org.projectforge.business.common.AutoCompletionUtils
@@ -643,7 +642,7 @@ open class TimesheetDao : BaseDao<TimesheetDO>(TimesheetDO::class.java) {
                 if (taskNode != null) {
                     val descendents = taskNode.descendantIds
                     for (taskId in descendents) {
-                        if (CollectionUtils.isNotEmpty(taskTree.getKost2List(taskId))) {
+                        if (!taskTree.getKost2List(taskId).isNullOrEmpty()) {
                             // But Kost2 is available for sub task, so user should book his time sheet
                             // on a sub task with kost2s.
                             throw UserException("timesheet.error.kost2NeededChooseSubTask")

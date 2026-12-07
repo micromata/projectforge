@@ -99,6 +99,7 @@ open class IntegrationConfig {
         const val IDP = "idp"
         const val ICAL = "ical"
         const val SMS = "sms"
+        const val SIPGATE = "sipgate"
         const val GATEWAY = "gateway"
         const val LANES_AND_PLANES = "lanes-and-planes"
 

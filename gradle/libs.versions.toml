@@ -7,7 +7,6 @@ com-fasterxml-jackson-annotations = "2.21" # Since 2.20, jackson-annotations is 
 com-google-zxing-core = "3.5.4"
 com-google-zxing-javase = "3.5.4"
 com-googlecode-ez-vcard = "0.12.2"
-com-googlecode-gson = "2.14.0"
 com-thoughtworks-xstream = "1.4.21"
 com-webauthn4j-core = "0.30.3.RELEASE" # 0.31+ pulls Jackson 3.x which conflicts
 #com-webauthn4j-spring-security-core = "0.10.0.RELEASE"
@@ -64,7 +63,6 @@ org-springframework-spring = "7.0.11"
 org-springframework-security = "7.1.3"
 org-springframework-data = "4.1.3" # spring-data-jpa/-commons, release train 2026.0.x of spring-boot 4.1
 org-yaml-snakeyaml = "2.7"
-se-sawano-java-alphanumeric-comparator = "1.4.1"
 
 # logging
 ch-qos-logback = "1.5.38"
@@ -97,7 +95,6 @@ com-fasterxml-jackson-dataformat-cbor = { module = "com.fasterxml.jackson.datafo
 com-fasterxml-jackson-datatype-hibernate7 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-hibernate7", version.ref = "com-fasterxml-jackson" }
 com-fasterxml-jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "com-fasterxml-jackson" }
 com-fasterxml-jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "com-fasterxml-jackson" }
-com-googlecode-gson = { module = "com.google.code.gson:gson", version.ref = "com-googlecode-gson" }
 com-google-zxing-core = { module = "com.google.zxing:core", version.ref = "com-google-zxing-core" }
 com-google-zxing-javase = { module = "com.google.zxing:javase", version.ref = "com-google-zxing-javase" }
 com-googlecode-ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "com-googlecode-ez-vcard" }
@@ -184,7 +181,6 @@ org-springframework-boot-starter-data-jpa = { module = "org.springframework.boot
 org-springframework-boot-jackson2 = { module = "org.springframework.boot:spring-boot-jackson2", version.ref = "org-springframework-boot" } # Jackson 2 until the Jackson 3 migration
 org-springframework-boot-starter-logging = { module = "org.springframework.boot:spring-boot-starter-logging", version.ref = "org-springframework-boot" }
 org-springframework-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc", version.ref = "org-springframework-boot" }
-org-springframework-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "org-springframework-boot" }
 org-springframework-security-config = { module = "org.springframework.security:spring-security-config", version.ref = "org-springframework-security" }
 org-springframework-security-core = { module = "org.springframework.security:spring-security-core", version.ref = "org-springframework-security" }
 org-springframework-security-oauth2-client = { module = "org.springframework.security:spring-security-oauth2-client", version.ref = "org-springframework-security" }
@@ -196,7 +192,6 @@ org-springframework-spring-tx = { module = "org.springframework:spring-tx", vers
 org-springframework-spring-web = { module = "org.springframework:spring-web", version.ref = "org-springframework-spring" }
 org-springframework-spring-webmvc = { module = "org.springframework:spring-webmvc", version.ref = "org-springframework-spring" }
 org-yaml-snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "org-yaml-snakeyaml" }
-se-sawano-java-alphanumeric-comparator = { module = "se.sawano.java:alphanumeric-comparator", version.ref = "se-sawano-java-alphanumeric-comparator" }
 
 [bundles]
 # Groovy core plus the modules used by our templates and by Groovy user scripts (no groovy-all: ant, sql,

@@ -27,7 +27,6 @@ import jakarta.persistence.NoResultException
 import jakarta.persistence.NonUniqueResultException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.fortuna.ical4j.model.property.RRule
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.StringUtils
 import org.apache.commons.lang3.builder.ToStringBuilder
 import org.projectforge.business.calendar.event.model.ICalendarEvent
@@ -378,7 +377,7 @@ open class TeamEventDao : BaseDao<TeamEventDO>(TeamEventDO::class.java) {
     fun getEventList(filter: TeamEventFilter, calculateRecurrenceEvents: Boolean): List<ICalendarEvent> {
         val result: MutableList<ICalendarEvent> = ArrayList()
         var list = select(filter).toMutableList()
-        if (CollectionUtils.isNotEmpty(list)) {
+        if (!list.isNullOrEmpty()) {
             for (eventDO in list) {
                 if (eventDO.hasRecurrence()) {
                     // Added later.
@@ -427,7 +426,7 @@ open class TeamEventDao : BaseDao<TeamEventDO>(TeamEventDO::class.java) {
     override fun selectForSearchDao(filter: BaseSearchFilter, checkAccess: Boolean): List<TeamEventDO> {
         val teamEventFilter = TeamEventFilter(filter) // May-be called by SeachPage
         val allAccessibleCalendars = teamCalCache!!.allAccessibleCalendars
-        if (CollectionUtils.isEmpty(allAccessibleCalendars)) {
+        if (allAccessibleCalendars.isNullOrEmpty()) {
             // No calendars accessible, nothing to search.
             return ArrayList()
         }
@@ -444,7 +443,7 @@ open class TeamEventDao : BaseDao<TeamEventDO>(TeamEventDO::class.java) {
         } else {
             TeamEventFilter(filter)
         }
-        if (CollectionUtils.isEmpty(teamEventFilter.teamCals) && teamEventFilter.teamCalId == null) {
+        if (teamEventFilter.teamCals.isNullOrEmpty() && teamEventFilter.teamCalId == null) {
             return ArrayList()
         }
         val qFilter = buildQueryFilter(teamEventFilter)
@@ -560,7 +559,7 @@ open class TeamEventDao : BaseDao<TeamEventDO>(TeamEventDO::class.java) {
     private fun buildQueryFilter(filter: TeamEventFilter): QueryFilter {
         val queryFilter = QueryFilter(filter)
         val cals = filter.teamCals
-        if (CollectionUtils.isNotEmpty(cals)) {
+        if (!cals.isNullOrEmpty()) {
             queryFilter.add(isIn<Any>("calendar.id", cals))
         } else if (filter.teamCalId != null) {
             queryFilter.add(eq("calendar.id", filter.teamCalId))

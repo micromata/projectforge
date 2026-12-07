@@ -35,7 +35,6 @@ import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.databind.module.SimpleModule
 import com.fasterxml.jackson.module.kotlin.KotlinModule
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.StringUtils
 import org.apache.commons.lang3.Validate
 import org.projectforge.business.fibu.KundeDO
@@ -598,7 +597,7 @@ class UserPrefDao : BaseDao<UserPrefDO>(UserPrefDO::class.java) {
                     obj.userPrefEntries != null
                 ) {
                     // Legacy entries:
-                    if (CollectionUtils.isEmpty(obj.userPrefEntries)) {
+                    if (obj.userPrefEntries.isNullOrEmpty()) {
                         // All existing entries are deleted, so clear db entries:
                         dbUserPref.userPrefEntries!!.clear()
                     } else {

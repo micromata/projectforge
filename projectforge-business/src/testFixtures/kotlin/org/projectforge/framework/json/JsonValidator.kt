@@ -23,12 +23,18 @@
 
 package org.projectforge.framework.json
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import org.jetbrains.kotlin.ir.types.IdSignatureValues.result
-import kotlin.collections.get
+import com.fasterxml.jackson.core.json.JsonReadFeature
+import com.fasterxml.jackson.databind.json.JsonMapper
+import com.fasterxml.jackson.module.kotlin.readValue
 
 class JsonValidator(val json: String) {
+    companion object {
+        /** Lenient like Gson before: tests write their expectations with single quotes. */
+        private val mapper = JsonMapper.builder()
+            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES, JsonReadFeature.ALLOW_UNQUOTED_FIELD_NAMES)
+            .build()
+    }
+
     private val map: Map<String, Any?>
 
     private val attrPattern = """[a-z_0-9-]*"""
@@ -91,15 +97,18 @@ class JsonValidator(val json: String) {
 
     fun getDouble(path: String): Double? {
         val result = getElement(path) ?: return null
-        if (result is Double) {
-            return result
+        if (result is Number) {
+            return result.toDouble()
         }
-        throw java.lang.IllegalArgumentException("Requested element of path '${path}' isn't of type Double: '${result::class.java}'.")
+        throw java.lang.IllegalArgumentException("Requested element of path '${path}' isn't a number: '${result::class.java}'.")
     }
 
     fun getLong(path: String): Long? {
-        val double = getDouble(path) ?: return null
-        return double.toLong() // Gson uses Double for all numbers.
+        val result = getElement(path) ?: return null
+        if (result is Number) {
+            return result.toLong()
+        }
+        throw java.lang.IllegalArgumentException("Requested element of path '${path}' isn't a number: '${result::class.java}'.")
     }
 
     fun getBoolean(path: String): Boolean? {
@@ -177,7 +186,6 @@ class JsonValidator(val json: String) {
     }
 
     private fun parseJson(json: String): Map<String, Any?> {
-        val mapType = object : TypeToken<Map<String, Any?>>() {}.type
-        return Gson().fromJson<Map<String, String>>(json, mapType)
+        return mapper.readValue(json)
     }
 }

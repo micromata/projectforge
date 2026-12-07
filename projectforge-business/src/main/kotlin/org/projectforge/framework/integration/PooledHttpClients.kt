@@ -72,12 +72,17 @@ object PooledHttpClients {
     }
 
     /**
-     * Request factory for [org.springframework.web.client.RestTemplate] using the pooled client of the given id.
+     * Request factory for [org.springframework.web.client.RestTemplate] and [org.springframework.web.client.RestClient]
+     * using the pooled client of the given id (parameters see [get]).
      */
     @JvmStatic
     @JvmOverloads
-    fun requestFactory(id: String, disableContentCompression: Boolean = false): HttpComponentsClientHttpRequestFactory {
-        return HttpComponentsClientHttpRequestFactory(get(id, disableContentCompression))
+    fun requestFactory(
+        id: String,
+        disableContentCompression: Boolean = false,
+        disableRedirects: Boolean = false,
+    ): HttpComponentsClientHttpRequestFactory {
+        return HttpComponentsClientHttpRequestFactory(get(id, disableContentCompression, disableRedirects))
     }
 
     fun closeAll() {

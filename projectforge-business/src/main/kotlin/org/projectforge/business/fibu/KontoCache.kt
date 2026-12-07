@@ -24,7 +24,6 @@
 package org.projectforge.business.fibu
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.apache.commons.collections4.MapUtils
 import org.projectforge.business.fibu.kost.KundeCache
 import org.projectforge.business.fibu.kost.ProjektCache
 import org.projectforge.framework.cache.AbstractCache
@@ -59,7 +58,7 @@ open class KontoCache : AbstractCache() {
     val isEmpty: Boolean
         get() {
             checkRefresh()
-            return MapUtils.isEmpty(accountMapById)
+            return accountMapById.isNullOrEmpty()
         }
 
     fun getKonto(id: Long?): KontoDO? {

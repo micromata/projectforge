@@ -1,5 +1,0 @@
-{
-  "type": "changed",
-  "en": "The library Joda-Time is no longer needed and has been removed; calendar filters saved by ProjectForge 6 and older are no longer taken over (affected users start with the default filter).",
-  "de": "Die Bibliothek Joda-Time wird nicht mehr gebraucht und wurde entfernt; Kalenderfilter, die ProjectForge 6 und älter gespeichert hat, werden nicht mehr übernommen (Betroffene starten mit dem Standardfilter)."
-}

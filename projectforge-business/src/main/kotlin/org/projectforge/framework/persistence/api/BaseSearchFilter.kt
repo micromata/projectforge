@@ -23,7 +23,6 @@
 
 package org.projectforge.framework.persistence.api
 
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.framework.ToStringUtil
 import java.io.Serializable
@@ -138,14 +137,14 @@ open class BaseSearchFilter : Serializable {
      * @return the first sort order if available, otherwise null.
      */
     fun getSortOrder(): SortOrder {
-        return if (CollectionUtils.isNotEmpty(sortProperties)) sortProperties!!.get(0)!!.sortOrder else SortOrder.ASCENDING
+        return if (!sortProperties.isNullOrEmpty()) sortProperties!!.get(0)!!.sortOrder else SortOrder.ASCENDING
     }
 
     /**
      * @return the first sort order if available, otherwise null.
      */
     fun getSortProperty(): String? {
-        return if (CollectionUtils.isNotEmpty(sortProperties)) sortProperties!!.get(0)!!.property else null
+        return if (!sortProperties.isNullOrEmpty()) sortProperties!!.get(0)!!.property else null
     }
 
     /**

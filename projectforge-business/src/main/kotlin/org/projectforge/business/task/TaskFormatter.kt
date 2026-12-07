@@ -23,7 +23,6 @@
 
 package org.projectforge.business.task
 
-import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.text.StringEscapeUtils
 import org.projectforge.business.common.OutputType
 import org.projectforge.business.utils.HtmlHelper
@@ -78,7 +77,7 @@ open class TaskFormatter : AbstractFormatter() {
                 currentTaskId = n.taskId
             }
             val list = taskTree.getPath(currentTaskId, ancestorTaskId)
-            if (CollectionUtils.isEmpty(list)) {
+            if (list.isNullOrEmpty()) {
                 return ""
             }
             val path = mutableListOf<String?>()

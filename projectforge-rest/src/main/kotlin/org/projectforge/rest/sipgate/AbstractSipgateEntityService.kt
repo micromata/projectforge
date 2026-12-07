@@ -27,8 +27,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.framework.json.JsonUtils
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
-import org.springframework.web.reactive.function.BodyInserters
-import org.springframework.web.reactive.function.client.WebClient
+import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriBuilder
 import jakarta.annotation.PostConstruct
 
@@ -48,11 +47,11 @@ abstract class AbstractSipgateEntityService<T>(
 
   internal var debugConsoleOutForTesting = false
 
-  protected lateinit var webClient: WebClient
+  protected lateinit var restClient: RestClient
 
   @PostConstruct
   internal fun postConstruct() {
-    webClient = sipgateClient.webClient
+    restClient = sipgateClient.restClient
   }
 
   abstract fun setId(obj: T, id: String)
@@ -68,7 +67,7 @@ abstract class AbstractSipgateEntityService<T>(
     throwOnError: Boolean = false,
   ): List<T> {
     return SipgateService.getList(
-      webClient,
+      restClient,
       sipgateClient,
       path = path,
       entityName = entityName,
@@ -84,15 +83,13 @@ abstract class AbstractSipgateEntityService<T>(
   open fun create(entity: T): Boolean {
     val json = JsonUtils.toJson(entity, true)
     try {
-      val uriSpec = webClient.post()
+      val uriSpec = restClient.post()
       if (debugConsoleOutForTesting) {
         println("create body: $json")
       }
       log.info { "${getLogInfo(entity)}: Trying to create $entityName in Sipgate: $json" }
       val bodySpec = uriSpec.uri(path)
-        .body(
-          BodyInserters.fromValue(json)
-        )
+        .body(json)
       val response = sipgateClient.execute(bodySpec, String::class.java, HttpStatus.CREATED)
       if (debugConsoleOutForTesting) {
         println("response: $response")
@@ -114,7 +111,7 @@ abstract class AbstractSipgateEntityService<T>(
       return false
     }
     log.info { "${getLogInfo(entity)}: Trying to delete $entityName #$id: $json" }
-    val uriSpec = webClient.delete()
+    val uriSpec = restClient.delete()
     val headersSpec = uriSpec.uri { uriBuilder: UriBuilder ->
       uriBuilder
         .path("$path/{id}")
@@ -135,7 +132,7 @@ abstract class AbstractSipgateEntityService<T>(
     setId(entity, id)
     val json = JsonUtils.toJson(entity, true)
     try {
-      val uriSpec = webClient.put()
+      val uriSpec = restClient.put()
       val headersSpec = uriSpec.uri { uriBuilder: UriBuilder ->
         uriBuilder
           .path("$path/{id}")
@@ -145,9 +142,7 @@ abstract class AbstractSipgateEntityService<T>(
         println("update body: $json")
       }
       log.info { "${getLogInfo(entity)}: Trying to update $entityName #$id in Sipgate: $json" }
-      val bodySpec = headersSpec.body(
-        BodyInserters.fromValue(json)
-      )
+      val bodySpec = headersSpec.body(json)
       val response = sipgateClient.execute(bodySpec, String::class.java, HttpStatus.NO_CONTENT)
       if (debugConsoleOutForTesting) {
         println("response: $response")
