@@ -88,6 +88,7 @@ dependencies {
     api(libs.org.apache.commons.text)
     api(libs.org.apache.poi)
     api(libs.org.apache.poi.ooxml)
+    api(libs.org.apache.poi.ooxml.full) // Otherwise version 5.2.3 of xdocreport, next to poi-ooxml-lite of our poi version.
     api(libs.org.apache.xmlgraphics.fop)
     api(libs.org.apache.xmlgraphics.commons)
     api(libs.org.apache.xmlgraphics.batik.codec)

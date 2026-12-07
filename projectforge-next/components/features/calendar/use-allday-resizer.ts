@@ -8,11 +8,14 @@ const MIN_HEIGHT = 28;
 const MAX_FRACTION = 0.7;
 
 /**
- * Makes the all-day block of the time-grid views drag-resizable. FullCalendar renders that block at its
- * natural (unbounded) height; globals.css caps it via `--pf-allday-max-height` and lets it scroll. This
- * hook turns the divider FullCalendar draws between the all-day block and the timed grid
- * (`.fc-timegrid-divider`) into a row-resize handle: dragging it rewrites that variable on the container,
- * trading vertical space between the two areas.
+ * Makes the all-day row of the time-grid views drag-resizable. FullCalendar renders that row at its natural
+ * (unbounded) height, so a day full of all-day entries would push the hours off screen; globals.css caps it via
+ * `--pf-allday-max-height` and lets it scroll. This hook turns the divider FullCalendar draws between the all-day row
+ * and the hours into a row-resize handle: dragging it rewrites that variable on the container, trading vertical space
+ * between the two areas.
+ *
+ * FullCalendar 7 has no stable classes of its own in the DOM, so the divider carries the app's `pf-allday-divider`
+ * (option `allDayDividerClass`, see calendarClasses) and the all-day row is the element right before it.
  *
  * It listens on the container by delegation (`closest`), not on the divider itself, so it survives the
  * DOM FullCalendar rebuilds on every view/date change without re-attaching, and it silently no-ops in the
@@ -44,16 +47,14 @@ export function useAllDayResizer(containerRef: RefObject<HTMLElement | null>) {
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (!target?.closest(".fc-timegrid-divider")) return;
-      // The all-day chunk is the only `.fc-daygrid-body` inside a time-grid view; its enclosing scroller
-      // is the element the CSS caps, so its current height is the natural start of the drag.
-      const scroller = container
-        .querySelector(".fc-timegrid .fc-daygrid-body")
-        ?.closest<HTMLElement>(".fc-scroller");
-      if (!scroller) return;
+      const divider = target?.closest(".pf-allday-divider");
+      // The all-day row is the element the CSS caps, so its current height is the natural start of the drag.
+      const row = divider?.previousElementSibling;
+      // The same element the CSS caps (`[role="row"]` right before the divider), or the drag would measure another.
+      if (!row?.matches('[role="row"]')) return;
       e.preventDefault();
       startY = e.clientY;
-      startHeight = scroller.getBoundingClientRect().height;
+      startHeight = row.getBoundingClientRect().height;
       document.body.style.cursor = "row-resize";
       document.body.style.userSelect = "none";
       document.addEventListener("pointermove", onPointerMove);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
-import type { CalendarApi } from "@fullcalendar/core";
+import type { CalendarApi } from "@fullcalendar/react";
 import type { ResponseAction } from "@/lib/rs/types";
 
 /**

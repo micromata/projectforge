@@ -2,7 +2,7 @@
 # https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
-com-fasterxml-jackson = "2.21.7"
+com-fasterxml-jackson = "2.21.9"
 com-fasterxml-jackson-annotations = "2.21" # Since 2.20, jackson-annotations is released without patch version.
 com-google-zxing-core = "3.5.4"
 com-google-zxing-javase = "3.5.4"
@@ -26,23 +26,23 @@ jakarta-validation = "3.1.1"
 net-lingala-zip4j-zip4j = "2.11.6"
 net-sf-mpxj = "16.9.0"
 org-apache-commons-collections4 = "4.6.0"
-org-apache-commons-lang3 = "3.21.0"
+org-apache-commons-lang3 = "3.22.0"
 org-apache-commons-text = "1.15.0"
 org-apache-groovy = "4.0.33"
-org-apache-httpcomponents-client5-httpclient5 = "5.6.4"
+org-apache-httpcomponents-client5-httpclient5 = "5.6.5"
 org-apache-httpcomponents-core5 = "5.4.4" # Needed by httpclient5
 org-apache-poi = "5.5.1"
 org-apache-poi-ooxml = "5.5.1"
 org-apache-xmlgraphics-batik = "1.19"
 org-apache-xmlgraphics-fop = "2.11"
 org-apache-xmlgraphics-commons = "2.11"
-org-bouncycastle-bcprov-jdk18on = "1.86"
-org-bouncycastle-bcpkix-jdk18on = "1.86"
+org-bouncycastle-bcprov-jdk18on = "1.87"
+org-bouncycastle-bcpkix-jdk18on = "1.87"
 org-dom4j = "2.2.0"
 org-flywaydb = "11.20.3"
-org-hibernate-search = "8.4.0.Final"
+org-hibernate-search = "8.4.1.Final"
 org-apache-lucene = "9.12.3" # Must match the Lucene version of hibernate-search-backend-lucene.
-org-hibernate-orm = "7.4.12.Final"
+org-hibernate-orm = "7.4.17.Final"
 org-hibernate-validator = "9.1.4.Final"
 org-hsqldb-hsqldb = "2.7.4"
 org-jetbrains-kotlin = "2.3.21"
@@ -56,13 +56,13 @@ org-mock-server-mockserver-netty-no-dependencies = "5.15.0"
 org-mockito = "5.24.0"
 org-mockito-kotlin = "6.4.0"
 org-mustangproject = "2.26.0"
-org-postgresql = "42.7.13"
+org-postgresql = "42.7.15"
 org-reflections = "0.10.2"
-org-springframework-boot = "4.1.1"
-org-apache-tomcat-embed = "11.0.26" # must match spring-boot
-org-springframework-spring = "7.0.9"
-org-springframework-security = "7.1.1"
-org-springframework-data = "4.1.1" # spring-data-jpa/-commons, release train 2026.0.x of spring-boot 4.1
+org-springframework-boot = "4.1.3"
+org-apache-tomcat-embed = "11.0.29" # Same 11.0.x line as spring-boot (4.1.3 manages 11.0.27), raised for the security fixes of 11.0.29.
+org-springframework-spring = "7.0.11"
+org-springframework-security = "7.1.3"
+org-springframework-data = "4.1.3" # spring-data-jpa/-commons, release train 2026.0.x of spring-boot 4.1
 org-yaml-snakeyaml = "2.7"
 se-sawano-java-alphanumeric-comparator = "1.4.1"
 
@@ -70,7 +70,7 @@ se-sawano-java-alphanumeric-comparator = "1.4.1"
 ch-qos-logback = "1.5.38"
 io-github-oshai-kotlin-logging = "7.0.6"
 jboss-logging = "3.6.3.Final"
-org-apache-logging-log4j = "2.25.5" # Needed by poi.
+org-apache-logging-log4j = "2.25.6" # Needed by poi.
 org-slf4j = "2.0.20"
 
 [libraries]
@@ -133,6 +133,7 @@ org-apache-logging-log4j-api = { module = "org.apache.logging.log4j:log4j-api", 
 org-apache-logging-log4j-to-slf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version.ref = "org-apache-logging-log4j" }
 org-apache-poi = { module = "org.apache.poi:poi", version.ref = "org-apache-poi" }
 org-apache-poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "org-apache-poi-ooxml" }
+org-apache-poi-ooxml-full = { module = "org.apache.poi:poi-ooxml-full", version.ref = "org-apache-poi-ooxml" } # Brought in version 5.2.3 by xdocreport, next to poi-ooxml-lite of poi-ooxml (same schema classes).
 org-apache-tomcat-embed-core = { module = "org.apache.tomcat.embed:tomcat-embed-core", version.ref = "org-apache-tomcat-embed" }
 org-apache-tomcat-embed-websocket = { module = "org.apache.tomcat.embed:tomcat-embed-websocket", version.ref = "org-apache-tomcat-embed" }
 org-apache-tomcat-embed-el = { module = "org.apache.tomcat.embed:tomcat-embed-el", version.ref = "org-apache-tomcat-embed" }
