@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "Configuration parameters are logged without their value on saving (it may contain secrets or personal data, e.g. the e-mails of the Lanes & Planes settings).",
-  "de": "Konfigurationsparameter werden beim Speichern ohne ihren Wert geloggt (er kann Geheimnisse oder personenbezogene Daten enthalten, z. B. die E-Mails der Lanes-&-Planes-Einstellungen)."
-}

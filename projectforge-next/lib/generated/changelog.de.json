@@ -2,26 +2,12 @@
   "_generated" : "Generated from changelog/changelog.json by GenerateChangelogMain — do not edit.",
   "unreleased" : {
     "id" : "unreleased",
-    "version" : "9.2.20",
-    "date" : "2026-12-07",
+    "version" : "9.2.21",
+    "date" : "2026-11-25",
     "title" : "Noch nicht veröffentlicht",
-    "summary" : [ "**Erste Schritte** auf einer frischen Installation", "**Tipps** auf jeder Seite", "**Kalender** in neuem Aussehen", "**Sicherheitsupdates** von Tomcat, Spring, Jackson und dem PostgreSQL-Treiber", "Konfigurationswerte werden nicht mehr geloggt" ],
-    "overview" : [ "**Erste Schritte:** Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite (Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart); ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch.", "**Tipps:** Eine Glühbirne neben dem Titel einer Seite öffnet ihre Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind, als Karten zum Durchblättern, mit Links zu den allgemeinen Funktionen von Listen und Formularen; im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“.", "**Kalender:** auf FullCalendar 7, im Stil der App, mit Ansichtsumschaltung und Navigation als Schaltflächen der App.", "**Sicherheitsupdates:** Tomcat 11.0.29, Spring Security 7.1.3, Spring Boot 4.1.3 mit Spring Framework 7.0.11 und Netty 4.2.20, Jackson 2.21.9, PostgreSQL-JDBC-Treiber 42.7.15 und DOMPurify 3.5.1 im Web-Frontend sowie Patch-Releases weiterer Bibliotheken.", "**Fehlerbehebungen:** Konfigurationsparameter werden ohne ihren Wert geloggt; die Zeitzonenauswahl bietet die mehrdeutigen Kürzel aus drei Buchstaben nicht mehr an; die Datentransferliste zeigt nach einem Serverstart alle Areas; korrigierte Texte der Zugriffsverwaltung." ],
     "sections" : [ {
       "type" : "added",
-      "items" : [ {
-        "title" : "Erste Schritte",
-        "items" : [ "Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite: Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart.", "Ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch, ebenso der Hilfe-Eintrag im Benutzermenü." ]
-      }, {
-        "title" : "Tipps",
-        "items" : [ "Eine Glühbirne neben dem Titel einer Seite öffnet die Tipps dieser Seite zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, …), als Karten zum Durchblättern; ein Punkt markiert neue. Links unter den Karten führen zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Spaltenverwaltung, Tabelle kopieren, Datumseingabe, …) und zu den globalen (Menü, Kostensuche); der Tooltip der Glühbirne zählt sie. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“." ]
-      }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
-    }, {
-      "type" : "changed",
-      "items" : [ "Kalender: auf FullCalendar 7, mit neuem Aussehen im Stil der App; die Ansichtsumschaltung und die Navigation sind Schaltflächen der App." ]
-    }, {
-      "type" : "fixed",
-      "items" : [ "Zugriffsverwaltung: Die englischen Tooltips der Filter „Strukturoberelemente“ und „Strukturunterelemente“ waren vertauscht; der Hinweis der Assistenten nennt den Abschluss des Assistenten statt eines „Anlegen-Buttons“, der Zugriffsassistent die Gruppe PF_ProjectManager statt PF_MANAGER.", "Konfigurationsparameter werden beim Speichern ohne ihren Wert geloggt (er kann Geheimnisse oder personenbezogene Daten enthalten, z. B. die E-Mails der Lanes-&-Planes-Einstellungen).", "Datentransfer: Die Liste zeigte beim ersten Aufruf nach einem Serverstart nur die erste Area (bei HSQLDB).", "Zeitzonenauswahl (Einrichtung, Mein Zugang, Benutzer): Die veralteten Kürzel aus drei Buchstaben (z. B. EST, PST, AET) werden nicht mehr angeboten; sie sind mehrdeutig und füllten das Log mit Warnungen. Eine so bereits gespeicherte Zeitzone funktioniert weiter.", "Sicherheitsupdates der Bibliotheken Tomcat (11.0.29), Spring Security (7.1.3), Spring Boot (4.1.3) mit Spring Framework 7.0.11 und Netty 4.2.20, Jackson (2.21.9), PostgreSQL-JDBC-Treiber (42.7.15) und log4j-api (2.25.6) sowie Patch-Releases von Hibernate, Hibernate Search, HttpClient, Bouncy Castle, commons-lang3 und joda-time." ]
+      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     } ]
   },
   "groups" : [ {
@@ -76,6 +62,31 @@
       } ]
     },
     "updates" : [ {
+      "id" : "9-2-21",
+      "version" : "9.2.21",
+      "date" : "2026-12-07",
+      "title" : "ProjectForge 9.2.21 veröffentlicht",
+      "tag" : "9.2.21-RELEASE",
+      "published" : false,
+      "summary" : [ "**Erste Schritte** auf einer frischen Installation", "**Tipps** auf jeder Seite", "**Kalender** in neuem Aussehen", "**Sicherheitsupdates** von Tomcat, Spring, Jackson und dem PostgreSQL-Treiber", "Konfigurationswerte werden nicht mehr geloggt" ],
+      "overview" : [ "**Erste Schritte:** Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite (Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart); ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch.", "**Tipps:** Eine Glühbirne neben dem Titel einer Seite öffnet ihre Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind, als Karten zum Durchblättern, mit Links zu den allgemeinen Funktionen von Listen und Formularen; im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“.", "**Kalender:** auf FullCalendar 7, im Stil der App, mit Ansichtsumschaltung und Navigation als Schaltflächen der App.", "**Sicherheitsupdates:** Tomcat 11.0.29, Spring Security 7.1.3, Spring Boot 4.1.3 mit Spring Framework 7.0.11 und Netty 4.2.20, Jackson 2.21.9, PostgreSQL-JDBC-Treiber 42.7.15 und DOMPurify 3.5.1 im Web-Frontend sowie Patch-Releases weiterer Bibliotheken.", "**Fehlerbehebungen:** Konfigurationsparameter werden ohne ihren Wert geloggt; die Zeitzonenauswahl bietet die mehrdeutigen Kürzel aus drei Buchstaben nicht mehr an; die Datentransferliste zeigt nach einem Serverstart alle Areas; korrigierte Texte der Zugriffsverwaltung." ],
+      "sections" : [ {
+        "type" : "added",
+        "items" : [ {
+          "title" : "Erste Schritte",
+          "items" : [ "Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite: Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart.", "Ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch, ebenso der Hilfe-Eintrag im Benutzermenü." ]
+        }, {
+          "title" : "Tipps",
+          "items" : [ "Eine Glühbirne neben dem Titel einer Seite öffnet die Tipps dieser Seite zu Funktionen, die nicht auf den ersten Blick zu sehen sind (Tastenkürzel, Eingabehilfen, …), als Karten zum Durchblättern; ein Punkt markiert neue. Links unter den Karten führen zu den allgemeinen Funktionen jeder Liste oder jedes Formulars (Spaltenverwaltung, Tabelle kopieren, Datumseingabe, …) und zu den globalen (Menü, Kostensuche); der Tooltip der Glühbirne zählt sie. Im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“." ]
+        } ]
+      }, {
+        "type" : "changed",
+        "items" : [ "Kalender: auf FullCalendar 7, mit neuem Aussehen im Stil der App; die Ansichtsumschaltung und die Navigation sind Schaltflächen der App." ]
+      }, {
+        "type" : "fixed",
+        "items" : [ "Zugriffsverwaltung: Die englischen Tooltips der Filter „Strukturoberelemente“ und „Strukturunterelemente“ waren vertauscht; der Hinweis der Assistenten nennt den Abschluss des Assistenten statt eines „Anlegen-Buttons“, der Zugriffsassistent die Gruppe PF_ProjectManager statt PF_MANAGER.", "Konfigurationsparameter werden beim Speichern ohne ihren Wert geloggt (er kann Geheimnisse oder personenbezogene Daten enthalten, z. B. die E-Mails der Lanes-&-Planes-Einstellungen).", "Datentransfer: Die Liste zeigte beim ersten Aufruf nach einem Serverstart nur die erste Area (bei HSQLDB).", "Zeitzonenauswahl (Einrichtung, Mein Zugang, Benutzer): Die veralteten Kürzel aus drei Buchstaben (z. B. EST, PST, AET) werden nicht mehr angeboten; sie sind mehrdeutig und füllten das Log mit Warnungen. Eine so bereits gespeicherte Zeitzone funktioniert weiter.", "Sicherheitsupdates der Bibliotheken Tomcat (11.0.29), Spring Security (7.1.3), Spring Boot (4.1.3) mit Spring Framework 7.0.11 und Netty 4.2.20, Jackson (2.21.9), PostgreSQL-JDBC-Treiber (42.7.15) und log4j-api (2.25.6) sowie Patch-Releases von Hibernate, Hibernate Search, HttpClient, Bouncy Castle, commons-lang3 und joda-time." ]
+      } ]
+    }, {
       "id" : "9-2-20",
       "version" : "9.2.20",
       "date" : "2026-12-05",
