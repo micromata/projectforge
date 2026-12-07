@@ -4,12 +4,14 @@
       "**First steps** on a fresh installation",
       "**Tips** on every page",
       "**Calendar** in a new look",
+      "**Security updates** of Tomcat, Spring, Jackson and the PostgreSQL driver",
       "Configuration values no longer logged"
     ],
     "de": [
       "**Erste Schritte** auf einer frischen Installation",
       "**Tipps** auf jeder Seite",
       "**Kalender** in neuem Aussehen",
+      "**Sicherheitsupdates** von Tomcat, Spring, Jackson und dem PostgreSQL-Treiber",
       "Konfigurationswerte werden nicht mehr geloggt"
     ]
   },
@@ -18,12 +20,14 @@
       "**First steps:** on a fresh installation, administrators find the first steps on the start page (accounts of the team, a project by the access wizard, the quick start); a help icon beside the title of a page opens its chapter of the user guide.",
       "**Tips:** a bulb beside the title of a page opens its tips on features that can't be seen at first glance, as cards to page through, with links to the general functions of lists and forms; the user guide has them all in the chapter \"Tips and tricks\".",
       "**Calendar:** on FullCalendar 7, in the app's style, with the view switch and the navigation as buttons of the app.",
+      "**Security updates:** Tomcat 11.0.29, Spring Security 7.1.3, Spring Boot 4.1.3 with Spring Framework 7.0.11 and Netty 4.2.20, Jackson 2.21.9, PostgreSQL JDBC driver 42.7.15 and DOMPurify 3.5.1 in the web frontend, plus patch releases of further libraries.",
       "**Fixes:** configuration parameters are logged without their value; the time zone selection no longer offers the ambiguous three-letter aliases; the data transfer list shows all areas after a server start; corrected texts of the access management."
     ],
     "de": [
       "**Erste Schritte:** Auf einer frischen Installation finden Administrator:innen die ersten Schritte auf der Startseite (Konten des Teams, ein Projekt mit dem Zugriffsassistenten, der Schnellstart); ein Hilfe-Symbol neben dem Titel einer Seite öffnet ihr Kapitel im Benutzerhandbuch.",
       "**Tipps:** Eine Glühbirne neben dem Titel einer Seite öffnet ihre Tipps zu Funktionen, die nicht auf den ersten Blick zu sehen sind, als Karten zum Durchblättern, mit Links zu den allgemeinen Funktionen von Listen und Formularen; im Benutzerhandbuch stehen alle im Kapitel „Tipps und Tricks“.",
       "**Kalender:** auf FullCalendar 7, im Stil der App, mit Ansichtsumschaltung und Navigation als Schaltflächen der App.",
+      "**Sicherheitsupdates:** Tomcat 11.0.29, Spring Security 7.1.3, Spring Boot 4.1.3 mit Spring Framework 7.0.11 und Netty 4.2.20, Jackson 2.21.9, PostgreSQL-JDBC-Treiber 42.7.15 und DOMPurify 3.5.1 im Web-Frontend sowie Patch-Releases weiterer Bibliotheken.",
       "**Fehlerbehebungen:** Konfigurationsparameter werden ohne ihren Wert geloggt; die Zeitzonenauswahl bietet die mehrdeutigen Kürzel aus drei Buchstaben nicht mehr an; die Datentransferliste zeigt nach einem Serverstart alle Areas; korrigierte Texte der Zugriffsverwaltung."
     ]
   }
