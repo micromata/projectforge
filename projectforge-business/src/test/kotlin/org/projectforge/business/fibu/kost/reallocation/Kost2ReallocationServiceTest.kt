@@ -133,7 +133,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `detection, salary shares, rules and apply`() {
-        val f = Fixture(61)
+        val f = Fixture(81)
         val run = f.createRun()
         val detected = service.detectTimesheets(run)
         assertEquals(f.subTimesheets.map { it.id }.toSet(), detected.map { it.id }.toSet(), "Only the moved sub task.")
@@ -172,7 +172,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `second run on the same month, revert in reverse order`() {
-        val f = Fixture(62)
+        val f = Fixture(82)
         val run1 = f.createRun()
         service.apply(run1.id!!)
         // Second run: the time sheets booked directly on the collective task, moved into the task tree of the target
@@ -204,7 +204,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `discarded shares are re-applied from the log`() {
-        val f = Fixture(63)
+        val f = Fixture(83)
         val run = f.createRun()
         service.apply(run.id!!)
         logon(TEST_FINANCE_USER)
@@ -223,7 +223,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `a time sheet changed after the salary export gives a warning`() {
-        val f = Fixture(64)
+        val f = Fixture(84)
         // A collective time sheet of the first employee booked on S1 after the export (which booked all on S0):
         val timesheet = timesheetDao.find(f.collectiveTimesheets.first().id, checkAccess = false)!!
         timesheet.kost2 = f.s1
@@ -236,7 +236,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `the contribution margin of the projects follows the run`() {
-        val f = Fixture(66)
+        val f = Fixture(86)
         val run = f.createRun()
         val from = LocalDate.of(YEAR, MONTH, 1)
         val until = from.plusMonths(1).minusDays(1)
@@ -259,7 +259,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `revert is refused after a moved time sheet was changed`() {
-        val f = Fixture(67)
+        val f = Fixture(87)
         val run = f.createRun()
         service.apply(run.id!!)
         // Somebody moved a time sheet of the run to another task after the apply.
@@ -292,7 +292,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `rules don't chain`() {
-        val f = Fixture(68)
+        val f = Fixture(88)
         val run = f.createRun()
         // A second rule T0 -> S1: the revenue on S0 goes to T0 by the first rule only, not on to S1.
         ruleDao.insert(Kost2ReallocationRuleDO().also { it.run = run; it.sourceKost2 = f.t0; it.targetKost2 = f.s1 })
@@ -303,7 +303,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `finance only, also for the time sheet protection`() {
-        val f = Fixture(65)
+        val f = Fixture(85)
         val run = f.createRun()
         logon(TEST_USER)
         assertThrows<AccessException> { service.checkAccess() }
@@ -331,7 +331,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `concurrent applies of the same run apply it once`() {
-        val f = Fixture(69)
+        val f = Fixture(89)
         val run = f.createRun()
         val start = CountDownLatch(1)
         val executor = Executors.newFixedThreadPool(2)
@@ -359,7 +359,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `revert skips a deleted time sheet and refuses a changed kost2`() {
-        val f = Fixture(70)
+        val f = Fixture(90)
         val run = f.createRun()
         service.apply(run.id!!)
         val deleted = timesheetDao.find(f.subTimesheets.first().id, checkAccess = false)!!
@@ -380,7 +380,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `status transitions are checked`() {
-        val f = Fixture(71)
+        val f = Fixture(91)
         val run = f.createRun()
         assertErrorKey("fibu.kost2Reallocation.error.notApplied") { service.revert(run.id!!) }
         assertErrorKey("fibu.kost2Reallocation.error.notApplied") { service.reapply(run.id!!) }
@@ -400,7 +400,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `rules match by their account range, the first matching rule of a source wins`() {
-        val f = Fixture(72)
+        val f = Fixture(92)
         // Revenue (4400) by the first rule to T0, the other costs (4900) by the second one to S1, the salary records
         // by neither (no rule covers 6000 explicitly): their split goes to T0, the target of the first rule of S0.
         val run = f.createRun(withRule = false)
@@ -423,7 +423,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `a period without records and time sheets changes nothing`() {
-        val f = Fixture(73)
+        val f = Fixture(93)
         val run = newRun(f, month = MONTH + 1)
         runDao.insert(run)
         val preview = service.preview(run.id!!)
@@ -439,7 +439,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `a missing salary record refuses the apply, a missing salary gives a warning`() {
-        val f = Fixture(74)
+        val f = Fixture(94)
         // No salary stored for the first employee, no salary record for the second one.
         persistenceService.runInTransaction { context ->
             context.executeUpdate(
@@ -466,7 +466,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `an employee without kost1 refuses the apply`() {
-        val f = Fixture(75)
+        val f = Fixture(95)
         persistenceService.runInTransaction { context ->
             context.executeUpdate("update EmployeeDO e set e.kost1 = null where e.user.id = :userId", Pair("userId", f.user2.id))
         }
@@ -481,7 +481,7 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
 
     @Test
     fun `a re-apply whose salary record is gone is refused`() {
-        val f = Fixture(76)
+        val f = Fixture(96)
         val run = f.createRun()
         service.apply(run.id!!)
         // A DATEV reimport discarded the shares, the salary record of the second employee went to another kost1.
@@ -544,9 +544,10 @@ class Kost2ReallocationServiceTest : AbstractTestBase() {
     private fun sum(records: List<BuchungssatzDO>) = records.sumOf { it.betrag!! }
 
     /**
-     * The data of a test (own customer number [n], so the tests don't interfere): the collective project S (kost2
-     * S0, S1) on the collective task, the target project T (kost2 T0) on the target task, a sub task of the collective
-     * task moved into the target task tree.
+     * The data of a test (own customer number [n] in 81..99, so the tests interfere neither with each other nor with
+     * the other tests of the same test database, which use lower numbers): the collective project S (kost2 S0, S1) on
+     * the collective task, the target project T (kost2 T0) on the target task, a sub task of the collective task moved
+     * into the target task tree.
      */
     private inner class Fixture(val n: Int) {
         lateinit var s0: Kost2DO
