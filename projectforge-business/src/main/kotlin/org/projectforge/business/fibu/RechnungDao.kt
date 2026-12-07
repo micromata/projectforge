@@ -488,6 +488,22 @@ open class RechnungDao : BaseDao<RechnungDO>(RechnungDO::class.java) {
     }
 
     /**
+     * @return The ids of the newest (undeleted) invoices of type [RechnungTyp.RECHNUNG] of the given project, newest
+     * first (by date, then number), at most [maxResults]. Without access check: the candidates for the template of
+     * a new invoice (`OutgoingInvoiceEntityRest`), each of which is read with the access check of the user.
+     */
+    fun selectLatestIdsOfProjekt(projektId: Long, maxResults: Int): List<Long> {
+        return persistenceService.executeQuery(
+            "select r.id from RechnungDO r where r.projekt.id = :projektId and r.deleted = false and r.typ = :typ" +
+                    " order by r.datum desc, r.nummer desc",
+            Long::class.javaObjectType,
+            Pair("projektId", projektId),
+            Pair("typ", RechnungTyp.RECHNUNG),
+            maxResults = maxResults,
+        )
+    }
+
+    /**
      * @return The (undeleted) cancellation invoice of the given invoice, if any.
      */
     fun findCancellationOf(originalId: Long?): RechnungDO? {

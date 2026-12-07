@@ -83,6 +83,7 @@ import org.projectforge.ui.filter.UIFilterObjectElement
 import org.projectforge.ui.filter.inGroup
 import org.projectforge.ui.filter.addLeading
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.context.annotation.Lazy
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -141,6 +142,11 @@ open class OrderEntityRest : // open: proxied by Spring.
 
   @Autowired
   private lateinit var rechnungDao: RechnungDao
+
+  /** Lazy: the invoice rest is no dependency of the order rest beyond the flag invoiceInsertAccess. */
+  @Lazy
+  @Autowired
+  private lateinit var outgoingInvoiceEntityRest: OutgoingInvoiceEntityRest
 
   @Autowired
   private lateinit var kontoCache: KontoCache
@@ -233,6 +239,9 @@ open class OrderEntityRest : // open: proxied by Spring.
     // on outgoing invoices, exactly as Wicket's InvoicePositionsPanel gates its link. A non-finance user
     // who may read this order still sees the numbers, but as plain text (see Auftrag.invoicesSelectAccess).
     auftrag.invoicesSelectAccess = rechnungDao.hasLoggedInUserSelectAccess(throwException = false)
+    // Whether the order form offers "create invoice" (whole order and per position): the insert right of invoices and
+    // the access to a single invoice, see OutgoingInvoiceEntityRest.newBaseDTO, which checks both again.
+    auftrag.invoiceInsertAccess = editMode && outgoingInvoiceEntityRest.hasInvoiceInsertAccess()
     if (obj.id == null) {
       return auftrag
     }

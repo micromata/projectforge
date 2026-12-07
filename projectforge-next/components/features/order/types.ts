@@ -175,6 +175,11 @@ export interface OrderDetail {
    * link, since a non-finance reader could not open the invoice (see `Auftrag.invoicesSelectAccess`).
    */
   invoicesSelectAccess?: boolean;
+  /**
+   * Whether "create invoice" is offered, for the order and per position: the insert right of invoices and the
+   * access to a single invoice (see `Auftrag.invoiceInsertAccess`). Only on the edit page.
+   */
+  invoiceInsertAccess?: boolean;
   created?: string | null;
   lastUpdate?: string | null;
 }

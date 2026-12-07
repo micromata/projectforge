@@ -392,8 +392,10 @@ export function fetchOne<O>(
  *   read one: `TaskEntityRest` takes `parentTaskId` and presets the parent of a new subtask, which is
  *   the only way the tree can say "add below *this* task". Null and undefined are dropped, so a
  *   caller may pass an unresolved id without special-casing it.
+ * @throws RsError with status 406 and the backend's message as its message if the parameters ask for a
+ *   preset that can't be built (`NewEntryPresetException`).
  */
-export function fetchNew<O>(
+export async function fetchNew<O>(
   entity: string,
   params?: Record<string, string | number | boolean | null | undefined>,
   signal?: AbortSignal
@@ -403,11 +405,24 @@ export function fetchNew<O>(
     if (value !== undefined && value !== null) query.set(key, String(value));
   }
   const suffix = query.size > 0 ? `?${query}` : "";
-  return request<O>(
-    `/rs/${entity}/newEntry${suffix}`,
-    { method: "GET" },
-    signal
-  );
+  const path = `/rs/${entity}/newEntry${suffix}`;
+  const res = await rawRequest(path, { method: "GET" }, signal);
+  if (res.status === 406) {
+    // A preset the parameters can't produce (e.g. an order position of another order, see
+    // NewEntryPresetException): the backend's message, which the edit page shows instead of the form.
+    const body = (await res.json().catch(() => null)) as {
+      validationErrors?: { message?: string }[];
+    } | null;
+    const message = body?.validationErrors
+      ?.map((error) => error.message)
+      .filter(Boolean)
+      .join(" ");
+    throw new RsError(406, message || `406 ${res.statusText}: ${path}`);
+  }
+  if (!res.ok) {
+    throw new RsError(res.status, `${res.status} ${res.statusText}: ${path}`);
+  }
+  return (await res.json()) as O;
 }
 
 // Entity writes (insert, update, markAsDeleted, …) live in ./entity.ts: they speak the

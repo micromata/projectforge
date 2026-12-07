@@ -154,6 +154,11 @@ export interface InvoiceDetail {
    * (`RechnungDO.isCancellable` and no [cancellationInvoice]). Read-only.
    */
   cancellable?: boolean;
+  /**
+   * The invoice a new invoice built from an order (`/invoice/new?order=…`) took its payment terms, account and
+   * cost assignments from (`OutgoingInvoiceEntityRest.applyInvoiceTemplate`). Read-only, on that preset only.
+   */
+  presetTemplate?: InvoiceRef | null;
   // `customer`/`project` as the DTO names them, not `kunde`/`projekt` as the entity does — the JSON
   // carries the DTO's names, and `Rechnung.copyTo` is what maps them back.
   customer?: EntityRefDto | null;

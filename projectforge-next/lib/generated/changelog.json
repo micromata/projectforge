@@ -10,7 +10,7 @@
       "items" : [ {
         "title" : "CVE-Pilot: the catalogue of known exploited vulnerabilities (KEV) of the CISA as a source of its own",
         "items" : [ "Marks the vulnerabilities listed, also without the NVD import, and takes the marking away from those removed from the catalogue.", "Listed vulnerabilities not stored yet are imported whatever their CVSS score; with the NVD import on, they are fetched from the NVD.", "Shows the use in ransomware campaigns, the due date and the action required by the CISA; the use in ransomware campaigns raises the suggested priority one more step.", "Settings projectforge.plugin.cveradar.kev.* (off by default)." ]
-      }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+      }, "Order book: \"Create invoice\" for the whole order and for each position opens a new invoice preset with customer, project, subject, positions (text, open amount or reached payment milestones), customer order number (BT-13) and contact. Payment terms, account and cost assignments come from the newest invoice of the project as template, which can be replaced by another one.", "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "improved",
       "items" : [ "Opening or confirming a notification checks again whether its cause is gone (e.g. the missing time sheets have been booked meanwhile): it then disappears at once instead of at the next hourly check." ]

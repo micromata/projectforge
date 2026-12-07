@@ -32,6 +32,7 @@ import { orderSnapshotUrl } from "@/lib/rs/order";
 import type { OrderStatistics } from "./order-statistics";
 import { emptyOrderValues, toFormValues } from "./order-values";
 import type { OrderDetail, OrderListRow } from "./types";
+import { createInvoiceHref } from "./create-invoice-href";
 
 /** REST category of an order — `OrderEntityRest` is mapped to "order", not to "auftrag". */
 
@@ -330,6 +331,19 @@ export const ORDER_PAGE = definePage<
     // a fresh draft the user edits and saves (see OrderEntityRest.prepareOrderClone for what it keeps and
     // what it drops).
     clone: true,
+    // "Create invoice" of the whole order: a new, unsaved invoice of all its open positions, built by the
+    // backend (`OutgoingInvoiceEntityRest.newBaseDTO`). Each position has its own link (CreateInvoiceLink).
+    // Only for the user who may write invoices (`Auftrag.invoiceInsertAccess`); the backend checks it again.
+    crossLinks: [
+      {
+        labelKey: "fibu.auftrag.createInvoice._",
+        prominent: true,
+        href: (order) =>
+          order?.id != null && order.invoiceInsertAccess === true
+            ? createInvoiceHref(order.id)
+            : null,
+      },
+    ],
     sections: [
       {
         id: "head",

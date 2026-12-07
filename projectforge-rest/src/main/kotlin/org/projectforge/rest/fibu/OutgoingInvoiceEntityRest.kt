@@ -29,6 +29,15 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.PfCaches
 import org.projectforge.business.fibu.AbstractRechnungDO
 import org.projectforge.business.fibu.AuftragAndRechnungDaoHelper
+import org.projectforge.business.fibu.AuftragDO
+import org.projectforge.business.fibu.AuftragDao
+import org.projectforge.business.fibu.AuftragsCache
+import org.projectforge.business.fibu.AuftragsOrderState
+import org.projectforge.business.fibu.AuftragsPositionDO
+import org.projectforge.business.fibu.OrderInfo
+import org.projectforge.business.fibu.OrderPositionInfo
+import org.projectforge.business.fibu.PaymentScheduleDO
+import org.projectforge.business.fibu.PeriodOfPerformanceType
 import org.projectforge.business.fibu.EInvoiceExportService
 import org.projectforge.business.fibu.BankAccountConfig
 import org.projectforge.business.fibu.EInvoiceSellerConfig
@@ -76,13 +85,16 @@ import org.projectforge.rest.config.Rest
 import org.projectforge.rest.config.RestUtils
 import org.projectforge.rest.core.AbstractDTOEntityRest
 import org.projectforge.rest.core.AccessChecked
+import org.projectforge.rest.core.NewEntryPresetException
 import org.projectforge.rest.core.ResultSet
 import org.projectforge.rest.core.ValidationUtils
 import org.projectforge.rest.core.getObjectList
 import org.projectforge.rest.core.saveOrUpdate
 import org.projectforge.rest.dto.Kost2
+import org.projectforge.rest.dto.KostZuweisung
 import org.projectforge.rest.dto.PostData
 import org.projectforge.rest.dto.Rechnung
+import org.projectforge.rest.dto.RechnungsPosition
 import org.projectforge.ui.ResponseAction
 import org.projectforge.ui.TargetType
 import org.projectforge.ui.UILabelledElement
@@ -104,8 +116,10 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.util.Date
 
 private val log = KotlinLogging.logger {}
@@ -136,6 +150,12 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
 
     @Autowired
     private lateinit var kontoCache: KontoCache
+
+    @Autowired
+    private lateinit var auftragDao: AuftragDao
+
+    @Autowired
+    private lateinit var auftragsCache: AuftragsCache
 
     @Autowired
     private lateinit var rechnungCache: RechnungCache
@@ -267,13 +287,150 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
      * constant of the status is `GEPLANT` though, whose invoice gets no number, so `GESTELLT` is named here.
      */
     override fun newBaseDTO(request: HttpServletRequest?): Rechnung {
-        val rechnung = super.newBaseDTO(request)
-        rechnung.datum = LocalDate.now()
+        val order = request?.getParameter(PARAM_ORDER)?.takeIf { it.isNotBlank() }?.let { loadOrderForInvoice(it) }
+        val rechnung = if (order != null) {
+            // editMode: the detail view of an invoice, so checkSingleInvoiceDetailAccess runs (order book users have
+            // the insert right of nothing, but the check is the one the edit page makes).
+            transformFromDB(invoiceHeadFromOrder(order), editMode = true)
+        } else {
+            super.newBaseDTO(request)
+        }
+        val today = LocalDate.now()
+        rechnung.datum = today
         rechnung.status = RechnungStatus.GESTELLT
         rechnung.typ = RechnungTyp.RECHNUNG
         // BT-43: the seller's contact email, configured once per installation; editable per invoice.
         rechnung.sellerContactEmail = sellerConfig.defaultContactEmail()
+        if (order != null) {
+            presetFromOrder(rechnung, order, request, today)
+        }
         return rechnung
+    }
+
+    /**
+     * The order a new invoice is built from (`/invoice/new?order=<id>`), with the read access of the user checked
+     * by [AuftragDao.find]. The insert right of invoices is checked by `newEntry` already.
+     */
+    private fun loadOrderForInvoice(param: String): AuftragDO {
+        checkSingleInvoiceDetailAccess()
+        val orderId = NumberHelper.parseLong(param, logMessage = false)
+            ?: throw NewEntryPresetException(ERROR_ORDER_NOT_FOUND)
+        val order = auftragDao.find(orderId) ?: throw NewEntryPresetException(ERROR_ORDER_NOT_FOUND)
+        if (order.deleted) {
+            throw NewEntryPresetException(ERROR_ORDER_NOT_FOUND)
+        }
+        return order
+    }
+
+    /**
+     * The head of an invoice built from [order], as an unsaved [RechnungDO], so [transformFromDB] maps customer and
+     * project the way the edit page gets them: customer, project, subject (the title of the order, Finance) and
+     * the period of performance. The rest follows in [presetFromOrder].
+     */
+    private fun invoiceHeadFromOrder(order: AuftragDO): RechnungDO {
+        return RechnungDO().also { invoice ->
+            invoice.kunde = kundeCache.getKundeIfNotInitialized(order.kunde)
+            invoice.kundeText = if (invoice.kunde == null) order.kundeText else null
+            invoice.projekt = projektCache.getProjekt(order.projekt?.id)
+            invoice.betreff = order.titel
+            invoice.periodOfPerformanceBegin = order.periodOfPerformanceBegin
+            invoice.periodOfPerformanceEnd = order.periodOfPerformanceEnd
+        }
+    }
+
+    /**
+     * Fills a new invoice from [order]: its positions (all open ones, or the one named by `orderPosition`), the
+     * buyer reference (BT-13) and cost center (BT-19) of the positions or else of the order, the contact of the
+     * order (BT-56/58, which has priority over the account's), then the template ([resolveInvoiceTemplate]) and
+     * at last the e-invoice fields still empty from the account, as [prepareClone] does.
+     */
+    private fun presetFromOrder(rechnung: Rechnung, order: AuftragDO, request: HttpServletRequest, today: LocalDate) {
+        val positionId = request.getParameter(PARAM_ORDER_POSITION)?.takeIf { it.isNotBlank() }?.let {
+            NumberHelper.parseLong(it, logMessage = false) ?: throw NewEntryPresetException(ERROR_POSITION_NOT_IN_ORDER)
+        }
+        val orderInfo = auftragsCache.getOrderInfo(order)
+        val positions = buildInvoicePositionsFromOrder(
+            order,
+            orderInfo.infoPositions.orEmpty(),
+            order.paymentSchedules.orEmpty(),
+            positionId,
+            Configuration.instance.getPercentValue(ConfigurationParam.FIBU_DEFAULT_VAT),
+        )
+        rechnung.positionen = positions.toMutableList()
+        val linkedIds = positions.mapNotNull { it.auftragsPosition?.id }.toSet()
+        val orderPositions = order.positionen.orEmpty().filter { it.id in linkedIds }
+        rechnung.customerOrderNumber = customerOrderNumberOf(order, orderPositions)
+        rechnung.customerCostCenter = customerCostCenterOf(order, orderPositions)
+        rechnung.customerContactPerson = order.customerContactPerson
+        rechnung.customerContactDepartment = order.customerContactDepartment
+        rechnung.customerContactEmail = order.customerContactEmail
+        if (positionId != null) {
+            // A position with a period of its own is invoiced for that one.
+            orderPositions.singleOrNull()?.takeIf { it.hasOwnPeriodOfPerformance() }?.let { pos ->
+                rechnung.periodOfPerformanceBegin = pos.periodOfPerformanceBegin
+                rechnung.periodOfPerformanceEnd = pos.periodOfPerformanceEnd
+            }
+        }
+        resolveInvoiceTemplate(order, request.getParameter(PARAM_TEMPLATE))?.let { template ->
+            applyInvoiceTemplate(rechnung, template, today, copyCostAssignments = order.projekt != null)
+        }
+        fillEInvoiceFieldsFromAccount(rechnung, eInvoiceAccountOf(rechnung), sellerConfig.bankAccounts)
+    }
+
+    /**
+     * The invoice a new invoice from [order] takes its payment terms, account and cost assignments from:
+     * - `none`: none;
+     * - an invoice number: that invoice, which has to be an invoice (no cancellation or credit note) of the
+     *   customer of the order whose cost units (Kost2) all belong to the project of the order, else 406;
+     * - nothing: the newest invoice of the project of the order that fulfills the same, if any.
+     *
+     * Read through [baseDao] with the access check of the user, as the edit page of the template would be.
+     */
+    private fun resolveInvoiceTemplate(order: AuftragDO, param: String?): Rechnung? {
+        val value = param?.trim()
+        if (value == TEMPLATE_NONE) {
+            return null
+        }
+        if (!value.isNullOrEmpty()) {
+            val nummer = NumberHelper.parseInteger(value, logMessage = false) ?: throw NewEntryPresetException(ERROR_TEMPLATE_NOT_FOUND, value)
+            val id = baseDao.findByNummer(nummer)?.id ?: throw NewEntryPresetException(ERROR_TEMPLATE_NOT_FOUND, value)
+            val template = baseDao.find(id)?.let { transformFromDB(it, editMode = true) }
+                ?: throw NewEntryPresetException(ERROR_TEMPLATE_NOT_FOUND, value)
+            if (!isTemplateOf(template, order)) {
+                throw NewEntryPresetException(ERROR_TEMPLATE_MISMATCH, value)
+            }
+            return template
+        }
+        val projektId = order.projekt?.id ?: return null
+        return baseDao.selectLatestIdsOfProjekt(projektId, TEMPLATE_CANDIDATES).asSequence()
+            .mapNotNull { id -> baseDao.find(id, checkAccess = false)?.takeIf { baseDao.hasLoggedInUserSelectAccess(it, false) } }
+            .map { transformFromDB(it, editMode = true) }
+            .firstOrNull { isTemplateOf(it, order) }
+    }
+
+    /** Whether [template] may serve as template of an invoice of [order], see [resolveInvoiceTemplate]. */
+    private fun isTemplateOf(template: Rechnung, order: AuftragDO): Boolean {
+        if (template.deleted || template.typ != RechnungTyp.RECHNUNG) {
+            return false
+        }
+        val orderKundeId = order.kunde?.nummer
+        if (orderKundeId != null && template.customer?.id != orderKundeId) {
+            return false
+        }
+        val projektId = order.projekt?.id ?: return true
+        return template.positionen.orEmpty().filter { !it.deleted }
+            .flatMap { it.kostZuweisungen.orEmpty() }.filter { !it.deleted }
+            .all { kostCache.getKost2(it.kost2?.id)?.projekt?.id == projektId }
+    }
+
+    /**
+     * Whether the logged-in user may create an invoice (from an order): the insert right of invoices and the access
+     * to a single invoice ([checkSingleInvoiceDetailAccess]). The flag `invoiceInsertAccess` of the order form.
+     *
+     * `open`: called by [OrderEntityRest] through the Spring proxy, whose own fields are never injected.
+     */
+    open fun hasInvoiceInsertAccess(): Boolean {
+        return hasSingleInvoiceDetailAccess() && baseDao.hasLoggedInUserInsertAccess(null, false)
     }
 
     /**
@@ -1517,6 +1674,231 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
     }
 
     companion object {
+        /** Parameters of `newEntry` for an invoice built from an order (`/invoice/new?order=…`). */
+        internal const val PARAM_ORDER = "order"
+        internal const val PARAM_ORDER_POSITION = "orderPosition"
+        internal const val PARAM_TEMPLATE = "template"
+
+        /** Value of [PARAM_TEMPLATE] for "no template at all", instead of the one proposed. */
+        internal const val TEMPLATE_NONE = "none"
+
+        /** How many of the newest invoices of the project are examined for a template proposal. */
+        private const val TEMPLATE_CANDIDATES = 10
+
+        internal const val ERROR_ORDER_NOT_FOUND = "fibu.auftrag.createInvoice.error.orderNotFound"
+        internal const val ERROR_POSITION_NOT_IN_ORDER = "fibu.auftrag.createInvoice.error.positionNotInOrder"
+        internal const val ERROR_POSITION_NOT_OPEN = "fibu.auftrag.createInvoice.error.positionNotOpen"
+        internal const val ERROR_NOTHING_TO_INVOICE = "fibu.auftrag.createInvoice.error.nothingToInvoice"
+        internal const val ERROR_DIFFERENT_ORDER_NUMBERS = "fibu.auftrag.createInvoice.error.differentOrderNumbers"
+        internal const val ERROR_TEMPLATE_NOT_FOUND = "fibu.auftrag.createInvoice.error.templateNotFound"
+        internal const val ERROR_TEMPLATE_MISMATCH = "fibu.auftrag.createInvoice.error.templateMismatch"
+
+        /**
+         * The positions of a new invoice built from [order] (`/invoice/new?order=…[&orderPosition=…]`), each linked
+         * to its order position, with quantity 1, the default VAT ([defaultVat]; the form sets it only for a row
+         * added there) and the period of performance of the position if it has one of its own.
+         *
+         * - Candidates are the positions that are neither deleted, nor fully invoiced, nor lost (rejected, replaced).
+         * - The amount is the sum of the reached payment schedule entries of the position not invoiced yet
+         *   ([OrderInfo.PaymentScheduleInfo.toBeInvoiced]; entries not reached yet are left out), with the comments
+         *   of the entries below the title of the position (Finance). Without such entries it's the rest not
+         *   invoiced yet ([OrderPositionInfo.notYetInvoiced]). The same as "to be invoiced" of the order book.
+         * - For the whole order ([positionId] null) positions with an amount of 0 are left out. If none remains,
+         *   all candidates come without an amount. Payment schedule entries without a position (not possible any
+         *   more, but in old orders) become positions of their own without a link, their comment as text.
+         * - [positionId] given: only that position, which has to be one of the order (else
+         *   [ERROR_POSITION_NOT_IN_ORDER]) and a candidate (else [ERROR_POSITION_NOT_OPEN]).
+         *
+         * No cost assignments here, they come from the template ([applyInvoiceTemplate]).
+         *
+         * `internal` and in the companion object for the reason [prepareInvoiceClone] is: testable without a
+         * Spring context (`InvoiceFromOrderTest`).
+         *
+         * @param positionInfos The cached infos of the positions ([org.projectforge.business.fibu.AuftragsCache]),
+         * matched by id, for the sums invoiced so far.
+         * @param paymentSchedules The payment schedule of the order (the entities: the cached infos abbreviate the
+         * comment).
+         * @throws NewEntryPresetException if there is nothing to invoice or [positionId] isn't valid.
+         */
+        internal fun buildInvoicePositionsFromOrder(
+            order: AuftragDO,
+            positionInfos: Collection<OrderPositionInfo>,
+            paymentSchedules: Collection<PaymentScheduleDO>,
+            positionId: Long?,
+            defaultVat: BigDecimal?,
+        ): List<RechnungsPosition> {
+            val orderPositions = order.positionen.orEmpty().filter { !it.deleted }
+            val schedules = paymentSchedules.filter { !it.deleted }
+                .filter { OrderInfo.PaymentScheduleInfo(it).toBeInvoiced }
+            fun isCandidate(pos: AuftragsPositionDO): Boolean {
+                val info = positionInfos.find { it.id == pos.id } ?: return false
+                return !info.deleted && !info.vollstaendigFakturiert && pos.vollstaendigFakturiert != true &&
+                        info.status.orderState != AuftragsOrderState.LOST
+            }
+            fun invoicePosition(pos: AuftragsPositionDO): RechnungsPosition {
+                val reached = schedules.filter { it.positionNumber == pos.number }
+                val amount: BigDecimal?
+                val text: String?
+                if (reached.isNotEmpty()) {
+                    amount = reached.sumOf { it.amount ?: BigDecimal.ZERO }
+                    text = (listOf(pos.titel) + reached.map { it.comment }).filter { !it.isNullOrBlank() }
+                        .joinToString("\n").ifBlank { null }
+                } else {
+                    amount = positionInfos.find { it.id == pos.id }?.notYetInvoiced
+                    text = pos.titel
+                }
+                return RechnungsPosition(
+                    text = text,
+                    menge = BigDecimal.ONE,
+                    einzelNetto = amount?.takeIf { it.signum() != 0 },
+                    vat = defaultVat,
+                    auftragsPosition = RechnungsPosition.OrderPositionRef(
+                        id = pos.id,
+                        auftragId = order.id,
+                        auftragNummer = order.nummer,
+                        number = pos.number,
+                    ),
+                ).also { position ->
+                    if (pos.hasOwnPeriodOfPerformance()) {
+                        position.periodOfPerformanceType = PeriodOfPerformanceType.OWN
+                        position.periodOfPerformanceBegin = pos.periodOfPerformanceBegin
+                        position.periodOfPerformanceEnd = pos.periodOfPerformanceEnd
+                    }
+                }
+            }
+            if (positionId != null) {
+                val pos = orderPositions.find { it.id == positionId }
+                    ?: throw NewEntryPresetException(ERROR_POSITION_NOT_IN_ORDER)
+                if (!isCandidate(pos)) {
+                    throw NewEntryPresetException(ERROR_POSITION_NOT_OPEN, pos.number)
+                }
+                return listOf(invoicePosition(pos))
+            }
+            val candidates = orderPositions.filter { isCandidate(it) }.map { invoicePosition(it) }
+            val withoutPosition = schedules.filter { it.positionNumber == null }.map { schedule ->
+                RechnungsPosition(
+                    text = schedule.comment,
+                    menge = BigDecimal.ONE,
+                    einzelNetto = schedule.amount,
+                    vat = defaultVat,
+                )
+            }
+            val result = candidates.filter { it.einzelNetto != null } + withoutPosition
+            if (result.isNotEmpty()) {
+                return result
+            }
+            if (candidates.isEmpty()) {
+                throw NewEntryPresetException(ERROR_NOTHING_TO_INVOICE)
+            }
+            return candidates
+        }
+
+        /**
+         * The buyer reference (BT-13) of an invoice of [positions] of [order]: the number of a position, or else
+         * the one of the order (Finance). Positions with different numbers can't go into one invoice
+         * ([ERROR_DIFFERENT_ORDER_NUMBERS]): the invoice then has to be created per position.
+         */
+        internal fun customerOrderNumberOf(order: AuftragDO, positions: Collection<AuftragsPositionDO>): String? {
+            val orderValue = order.customerOrderNumber?.trim()?.ifEmpty { null }
+            val numbers = positions.map { it.customerOrderNumber?.trim()?.ifEmpty { null } ?: orderValue }.distinct()
+            if (numbers.size > 1) {
+                throw NewEntryPresetException(ERROR_DIFFERENT_ORDER_NUMBERS, numbers.map { it ?: "–" }.joinToString(", "))
+            }
+            return numbers.firstOrNull() ?: orderValue
+        }
+
+        /**
+         * The cost center of the buyer (BT-19) of an invoice of [positions] of [order]: the one of the positions
+         * if they agree, else the one of the order. No reason to refuse the invoice, unlike [customerOrderNumberOf].
+         */
+        internal fun customerCostCenterOf(order: AuftragDO, positions: Collection<AuftragsPositionDO>): String? {
+            val orderValue = order.customerCostCenter?.trim()?.ifEmpty { null }
+            return positions.map { it.customerCostCenter?.trim()?.ifEmpty { null } ?: orderValue }.distinct()
+                .singleOrNull() ?: orderValue
+        }
+
+        /**
+         * Takes over from [template] what a new invoice of the same project usually has in common with it
+         * (Finance): the payment terms in days (due date and discount maturity from [today]) and the discount, the
+         * account (the debtor), and the cost assignments.
+         *
+         * Cost assignments, only if [copyCostAssignments] (the order has a project, whose cost units the template
+         * was checked against): a position linked to the same order position as a position of the template gets
+         * the shares of that one; else, if the template uses exactly one pair of Kost1 and Kost2, every position gets
+         * it with its full amount; else none. The shares are scaled to the amount of the position (rounded to cents,
+         * the rest to the last share); a position without an amount gets them without one.
+         *
+         * `internal` and in the companion object for the reason [prepareInvoiceClone] is.
+         */
+        internal fun applyInvoiceTemplate(
+            dto: Rechnung,
+            template: Rechnung,
+            today: LocalDate,
+            copyCostAssignments: Boolean = true,
+        ) {
+            val templateDate = template.datum
+            if (templateDate != null) {
+                template.faelligkeit?.let { dueDate ->
+                    val days = ChronoUnit.DAYS.between(templateDate, dueDate).toInt()
+                    dto.zahlungsZielInTagen = days
+                    dto.faelligkeit = today.plusDays(days.toLong())
+                }
+                template.discountMaturity?.let { maturity ->
+                    val days = ChronoUnit.DAYS.between(templateDate, maturity).toInt()
+                    dto.discountZahlungsZielInTagen = days
+                    dto.discountMaturity = today.plusDays(days.toLong())
+                    dto.discountPercent = template.discountPercent
+                }
+            }
+            template.konto?.let { dto.konto = it }
+            dto.presetTemplate = Rechnung.InvoiceRef(
+                id = template.id,
+                nummer = template.nummer,
+                belegNummer = template.belegNummer,
+                datum = template.datum,
+            )
+            if (!copyCostAssignments) {
+                return
+            }
+            val templatePositions = template.positionen.orEmpty().filter { !it.deleted }
+            fun assignmentsOf(position: RechnungsPosition) =
+                position.kostZuweisungen.orEmpty().filter { !it.deleted && it.kost1?.id != null && it.kost2?.id != null }
+            val pairs = templatePositions.flatMap { assignmentsOf(it) }.distinctBy { it.kost1?.id to it.kost2?.id }
+            dto.positionen?.forEach { position ->
+                val orderPositionId = position.auftragsPosition?.id
+                val shares = templatePositions
+                    .firstOrNull { orderPositionId != null && it.auftragsPosition?.id == orderPositionId && assignmentsOf(it).isNotEmpty() }
+                    ?.let { assignmentsOf(it) }
+                    ?: pairs.singleOrNull()?.let { listOf(it) }
+                    ?: return@forEach
+                position.kostZuweisungen = scaledAssignments(shares, position.einzelNetto?.let { it * (position.menge ?: BigDecimal.ONE) })
+            }
+        }
+
+        /**
+         * New cost assignments with the cost units of [shares], their amounts in the proportion of [shares] summing
+         * up to [amount]. Equal shares if the template's amounts sum up to 0.
+         */
+        private fun scaledAssignments(shares: List<KostZuweisung>, amount: BigDecimal?): MutableList<KostZuweisung> {
+            val total = shares.sumOf { it.netto ?: BigDecimal.ZERO }
+            var rest = amount
+            return shares.mapIndexed { index, share ->
+                val netto = if (amount == null) {
+                    null
+                } else if (index == shares.size - 1) {
+                    rest
+                } else {
+                    val fraction = if (total.signum() != 0) {
+                        (share.netto ?: BigDecimal.ZERO).divide(total, 10, RoundingMode.HALF_UP)
+                    } else {
+                        BigDecimal.ONE.divide(BigDecimal(shares.size), 10, RoundingMode.HALF_UP)
+                    }
+                    (amount * fraction).setScale(2, RoundingMode.HALF_UP).also { rest = rest!! - it }
+                }
+                KostZuweisung(index = index.toShort(), netto = netto, kost1 = share.kost1, kost2 = share.kost2)
+            }.toMutableList()
+        }
+
         private val customerFilter = CustomerChecklistFilter("outgoingInvoice/customerFilterValues")
         private val businessUnitFilter = BusinessUnitChecklistFilter("outgoingInvoice/businessUnitFilterValues")
         private val projectFilter = ProjectChecklistFilter("outgoingInvoice/projectFilterValues")

@@ -307,7 +307,13 @@ constructor(
         // The preset may carry more than defaults (e.g. the variable names a script can use), so only for a user
         // who may add an entry at all.
         checkLoggedInUserInsertAccess()
-        return ResponseEntity(newBaseDTO(request), HttpStatus.OK)
+        val dto = try {
+            newBaseDTO(request)
+        } catch (ex: NewEntryPresetException) {
+            // A preset the request parameters can't produce (406 with the message, see NewEntryPresetException).
+            return ex.toResponseEntity()
+        }
+        return ResponseEntity(dto, HttpStatus.OK)
     }
 
     /**

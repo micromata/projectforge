@@ -1,7 +1,7 @@
 # Wünsche des Finance-Teams: Buchungskonten, Auftragsbuch, Rechnung auf Knopfdruck
 
-**Status:** Plan, nicht begonnen. Die Rechnung aus dem Auftrag (Schritt 4) ist in
-[invoice-from-order.md](invoice-from-order.md) ausgearbeitet und wartet auf die Antworten von Finance.
+**Status:** Teils umgesetzt (Schritte 1, 3, 4 ohne Button je Zahlplanposition, 6). Die Rechnung aus dem Auftrag
+(Schritt 4) beschreibt [invoice-from-order.md](invoice-from-order.md).
 
 ## Empfehlung: Konten sind Sache von Finance
 
@@ -24,11 +24,11 @@ braucht einen Weg, den Debitor am Auftrag festzulegen, ohne dass Nutzer ohne Kon
 
 | Schritt | Inhalt                                                                                              | Stand       |
 |---------|-----------------------------------------------------------------------------------------------------|-------------|
-| 0       | Diese Doku, offene Fragen an Finance (siehe invoice-from-order.md)                                  | Fragen offen |
+| 0       | Diese Doku, offene Fragen an Finance (siehe invoice-from-order.md)                                  | beantwortet  |
 | 1       | Kontoliste: Filter Debitoren / Kreditoren / Sachkonten (konfigurierte Nummernkreise, `AccountingConfig`) | umgesetzt   |
 | 2       | Kontomaske: BT-58 unter BT-56, BT-Nummern an den Feldern, fehlende gängige BT-Felder (siehe unten)  | teils       |
 | 3       | Auftrag: BT-12, BT-13 (`customerOrderNumber`, auch Position), BT-19, BT-56/58 mit Vorrang vor dem Konto, Leistungszeitraum (BT-73/74) im Zahlplan | umgesetzt (ohne Snapshots/Excel) |
-| 4       | Rechnung auf Knopfdruck, Variante 1 (Gesamtauftrag, Position, Zahlplanposition)                      | in Arbeit (Zahlplanposition-Button fehlt noch im Plan) |
+| 4       | Rechnung auf Knopfdruck, Variante 1 (Gesamtauftrag, Position, Zahlplanposition)                      | umgesetzt (ohne Button je Zahlplanposition) |
 | 5       | Rechnungsassistent (Variante 2)                                                                      | später      |
 | 6       | Kunden-Datenabgleichsblatt als PDF aus der Kontomaske                                                 | umgesetzt   |
 
@@ -65,8 +65,8 @@ Zahlungsbedingungen, Käufer-Referenz), ist offen und kommt mit den Fragen an Fi
 - **Button je Zahlplanposition:** Das Dokument nennt drei Buttons (Gesamtauftrag, Position, Zahlplanposition). Der Plan in
   `invoice-from-order.md` kennt nur Gesamtauftrag und Position; Raten fließen in die Position ein. Ein Link je Rate fehlt.
 - **Mehrere Bestellnummern beim Gesamtauftrag:** Haben die Positionen unterschiedliche Bestellnummern des Kunden, müssen
-  getrennte Rechnungen entstehen. Beim Button „Gesamtauftrag“ ist offen, ob er dann fragt, warnt oder pro Nummer eine
-  Rechnung vorschlägt. Der Wizard (Schritt 5) gibt in diesem Fall eine Fehlermeldung aus.
+  getrennte Rechnungen entstehen. Entschieden: Der Button „Gesamtauftrag“ lehnt dann mit einer Meldung ab (406), die
+  Rechnungen werden je Position angelegt. Der Wizard (Schritt 5) gibt in diesem Fall ebenfalls eine Fehlermeldung aus.
 - **Auswahlfenster bei mehreren Positionen:** im Plan durch Buttons je Position ersetzt; Finance bestätigen lassen.
 - **Wizard (Variante 2):** Fragen „Zahlplan oder Positionsbereich?“ und „Welche Positionen?“ plus Validierung der
   Bestellnummern. Zukunftsidee: weitere Freitext-Positionen (z. B. weiterberechnete Tokenkosten).

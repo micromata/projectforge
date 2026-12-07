@@ -1703,6 +1703,19 @@
         "total": "Total",
         "until": "until {arg0}"
       },
+      "createInvoice": {
+        "_": "Create invoice",
+        "error": {
+          "differentOrderNumbers": "The positions have different customer order numbers ({arg0}), which can''t go into one invoice. Create the invoices per position.",
+          "nothingToInvoice": "The order has no position left to invoice.",
+          "orderNotFound": "The order was not found.",
+          "positionNotInOrder": "The position does not belong to the order.",
+          "positionNotOpen": "Position {arg0} has nothing left to invoice (fully invoiced, rejected or replaced).",
+          "templateMismatch": "Invoice {arg0} can''t serve as template: it is no invoice of the customer of the order, or its cost units don''t belong to the project of the order.",
+          "templateNotFound": "Invoice {arg0} was not found."
+        },
+        "tooltip": "New invoice of this position, preset with text, amount and customer order number. Payment terms, account and cost assignments come from the newest invoice of the project."
+      },
       "customerContact": {
         "fromAccount": "Add from account",
         "fromAccountDone": "{arg0} field(s) added from the account.",
@@ -2878,6 +2891,13 @@
         "storniert": "canceled",
         "zahlungserinnerung1": "1st payment reminder",
         "zahlungserinnerung2": "2nd payment reminder"
+      },
+      "template": {
+        "apply": "Use as template",
+        "info": "Payment terms, account and cost assignments taken from invoice {arg0} of {arg1}.",
+        "none": "No template",
+        "noneFound": "No template: no earlier invoice of this project with matching cost units.",
+        "number": "Number of another invoice as template"
       },
       "text": "Text",
       "title": {
