@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "en": "Order book: \"Create invoice\" for the whole order and for each position opens a new invoice preset with customer, project, subject, positions (text, open amount or reached payment milestones), customer order number (BT-13) and contact. Payment terms, account and cost assignments come from the newest invoice of the project as template, which can be replaced by another one.",
+  "de": "Auftragsbuch: „Rechnung anlegen“ für den ganzen Auftrag und je Position öffnet eine neue Rechnung, vorbelegt mit Kunde, Projekt, Betreff, Positionen (Text, offener Betrag oder erreichte Zahlplanraten), Bestellnummer (BT-13) und Ansprechpartner. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts als Vorlage, die sich durch eine andere ersetzen lässt."
+}

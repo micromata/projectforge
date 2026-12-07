@@ -156,6 +156,13 @@ class Rechnung(
         }
     }
 
+    /**
+     * The invoice a new invoice built from an order took its payment terms, its account and its cost assignments
+     * from (`OutgoingInvoiceEntityRest.newBaseDTO`, parameter `template`). Read-only and on that preset only: the
+     * form names it in a banner, where another one can be chosen. Never written back ([copyTo] ignores it).
+     */
+    var presetTemplate: InvoiceRef? = null
+
     /** An order as a link to it needs it: the id to navigate to and the number to show. */
     class OrderRef(
         var id: Long? = null,

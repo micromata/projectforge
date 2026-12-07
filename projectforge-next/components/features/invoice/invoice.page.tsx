@@ -16,7 +16,7 @@ import { InvoiceExportMenu } from "./edit/invoice-export-menu";
 import { InvoiceNumberField } from "./edit/invoice-number-field";
 import { OriginalInvoiceField } from "./edit/original-invoice-field";
 import { eInvoiceAddressFields } from "@/components/shared/invoice/e-invoice-address-fields";
-import { CancellationNotice } from "./edit/cancellation-notice";
+import { InvoiceIntro } from "./edit/invoice-intro";
 import { PaymentTermsFields } from "@/components/shared/invoice/payment-terms-fields";
 import { PositionsSection } from "./edit/positions-section";
 import { SellerBankAccountField } from "./edit/seller-bank-account-field";
@@ -295,6 +295,10 @@ export const INVOICE_PAGE = definePage<
     // The recurring monthly invoice: the next one is the last one with a new date, so it is written by
     // cloning it (see OutgoingInvoiceEntityRest.prepareClone for what a clone keeps and what it drops).
     clone: true,
+    // "Create invoice" of an order (whole order or one position, see order.page.tsx): the backend builds the
+    // invoice from it (`OutgoingInvoiceEntityRest.newBaseDTO`), `template` names the invoice its payment terms,
+    // account and cost assignments come from (or `none`), see InvoiceTemplateNotice.
+    newEntryParams: ["order", "orderPosition", "template"],
     // The one write the invoice offers besides the save: the first half of the e-invoice section's two
     // buttons, which saves and then *stays* on the page, unlike the save — the export that follows it is
     // built from what it wrote (see lib/rs/submit-meta.ts, EInvoiceActions).
@@ -451,7 +455,8 @@ export const INVOICE_PAGE = definePage<
     editBanner: InvoiceEditBanner,
     // Only on either end of a cancellation, above the head rather than one of its fields: how it works,
     // while it is new that it is not in effect until saved, and on the cancelled invoice where its status
-    // comes from (see CancellationNotice).
-    editIntro: CancellationNotice,
+    // comes from (see CancellationNotice). On a new invoice built from an order, the template it took its
+    // payment terms, account and cost assignments from (see InvoiceTemplateNotice).
+    editIntro: InvoiceIntro,
   },
 });

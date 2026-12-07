@@ -170,6 +170,13 @@ class Auftrag(
     var invoicesSelectAccess: Boolean = false
 
     /**
+     * Whether the user may create an invoice from this order (button "create invoice" of the order and of each
+     * position, `/invoice/new?order=…`): the insert right of invoices plus the access to a single invoice. Set by
+     * `OrderEntityRest.transformFromDB` for the edit page only; the invoice endpoint checks both itself.
+     */
+    var invoiceInsertAccess: Boolean = false
+
+    /**
      * Everything a list row shows, and nothing that costs a query.
      *
      * [AuftragDO.positionen] and [AuftragDO.paymentSchedules] are `FetchType.LAZY`, so reading either one

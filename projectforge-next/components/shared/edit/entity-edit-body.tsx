@@ -34,6 +34,7 @@ import type { ListRow } from "@/hooks/use-entity-list-page";
 import { leafKeyOf } from "@/lib/leaf-key";
 import type { EntityMetadata } from "@/lib/metadata/types";
 import type { EditablePageDef } from "@/lib/page-def/types";
+import { RsError } from "@/lib/rs/client";
 import { entityAccess, type EntityAccessFlags } from "@/lib/rs/entity-access";
 import { DeclaredSection } from "./declared-sections";
 import { EntityCrossLinks } from "./entity-cross-links";
@@ -307,6 +308,10 @@ export function EntityEditBody<
       <Centered>{t("loading")}</Centered>
     );
   if (notFound) return <Centered>{t("entityEdit.notFound")}</Centered>;
+  // A preset the parameters of an add can't produce (406 of `newEntry`, e.g. `/invoice/new?order=…` of an
+  // order with nothing left to invoice): the backend's message instead of an empty form.
+  if (id == null && error instanceof RsError && error.status === 406)
+    return <Centered>{error.message}</Centered>;
 
   // A section whose subject the installation doesn't know is dropped here — missing from the tab strip
   // and the cards alike (see SectionDef.visible).

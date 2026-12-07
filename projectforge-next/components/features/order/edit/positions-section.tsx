@@ -8,7 +8,7 @@ import { emptyPositionValues, nextPositionNumber } from "../order-values";
 import { useOrderSums } from "../use-order-sums";
 import { PositionRow } from "./position-row";
 import type { OrderPositionValues } from "../order-schema";
-import type { OrderDetail } from "../types";
+import type { OrderDetail, OrderPositionDto } from "../types";
 
 /**
  * The positions of an order: the collection that makes this page the hard case — any number of rows,
@@ -75,9 +75,28 @@ export function PositionsSection({ id }: { id: number | null }) {
             // the finance staff's (see Auftrag.invoicesSelectAccess).
             invoicesSelectAccess={order?.invoicesSelectAccess === true}
             invoiceInfo={invoiceInfo}
+            // "Create invoice" of this position: stored, open (as stored, not as edited) and the user's to invoice.
+            createInvoiceOrderId={
+              id != null &&
+              order?.invoiceInsertAccess === true &&
+              invoiceInfo != null &&
+              isOpenForInvoice(invoiceInfo)
+                ? id
+                : undefined
+            }
           />
         );
       }}
     />
+  );
+}
+
+/** Lost positions (rejected, replaced) and fully invoiced ones have nothing left to invoice. */
+function isOpenForInvoice(position: OrderPositionDto): boolean {
+  return (
+    !position.deleted &&
+    position.vollstaendigFakturiert !== true &&
+    position.status !== "ABGELEHNT" &&
+    position.status !== "ERSETZT"
   );
 }
