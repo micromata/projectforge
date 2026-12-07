@@ -23,7 +23,7 @@
 
 package org.projectforge.business.push
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.projectforge.business.user.AppDeviceDO
@@ -33,31 +33,31 @@ import java.util.Base64
 class FcmPushSenderTest {
     @Test
     fun `payload carries the text, the ids as strings and the channel`() {
-        val json = ObjectMapper().readTree(
+        val json = PfJsonMapper.plain.readTree(
             FcmPushSender.payload(PushMessage("Title", "Text", 3, true, "/chat/5", 42L, "pf.example.org"), "tok:en", 7L),
         ).path("message")
-        Assertions.assertEquals("tok:en", json.path("token").asText())
-        Assertions.assertEquals("Title", json.path("notification").path("title").asText())
-        Assertions.assertEquals("Text", json.path("notification").path("body").asText())
-        Assertions.assertEquals("HIGH", json.path("android").path("priority").asText())
+        Assertions.assertEquals("tok:en", json.path("token").asString())
+        Assertions.assertEquals("Title", json.path("notification").path("title").asString())
+        Assertions.assertEquals("Text", json.path("notification").path("body").asString())
+        Assertions.assertEquals("HIGH", json.path("android").path("priority").asString())
         Assertions.assertEquals(
             FcmPushSender.CHANNEL_IMPORTANT,
-            json.path("android").path("notification").path("channel_id").asText(),
+            json.path("android").path("notification").path("channel_id").asString(),
         )
         val data = json.path("data")
-        Assertions.assertEquals("7", data.path("device").asText())
-        Assertions.assertEquals("pf.example.org", data.path("server").asText())
-        Assertions.assertEquals("3", data.path("badge").asText())
-        Assertions.assertEquals("/chat/5", data.path("link").asText())
-        Assertions.assertEquals("42", data.path("notificationId").asText())
-        data.properties().forEach { Assertions.assertTrue(it.value.isTextual, it.key) }
+        Assertions.assertEquals("7", data.path("device").asString())
+        Assertions.assertEquals("pf.example.org", data.path("server").asString())
+        Assertions.assertEquals("3", data.path("badge").asString())
+        Assertions.assertEquals("/chat/5", data.path("link").asString())
+        Assertions.assertEquals("42", data.path("notificationId").asString())
+        data.properties().forEach { Assertions.assertTrue(it.value.isString, it.key) }
 
-        val quiet = ObjectMapper().readTree(
+        val quiet = PfJsonMapper.plain.readTree(
             FcmPushSender.payload(PushMessage("T", "B", 0, false, null, null), "x"),
         ).path("message")
         Assertions.assertEquals(
             FcmPushSender.CHANNEL_DEFAULT,
-            quiet.path("android").path("notification").path("channel_id").asText(),
+            quiet.path("android").path("notification").path("channel_id").asString(),
         )
         Assertions.assertTrue(quiet.path("data").path("link").isMissingNode)
         Assertions.assertTrue(quiet.path("data").path("device").isMissingNode)
@@ -93,7 +93,7 @@ class FcmPushSenderTest {
         val pem = "-----BEGIN PRIVATE KEY-----\n" +
             Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(pair.private.encoded) +
             "\n-----END PRIVATE KEY-----\n"
-        val json = ObjectMapper().writeValueAsString(
+        val json = PfJsonMapper.plain.writeValueAsString(
             mapOf("project_id" to "pf-app", "client_email" to "push@pf-app.iam.gserviceaccount.com", "private_key" to pem),
         )
         val account = FcmPushSender.parseAccount(json)
@@ -103,8 +103,8 @@ class FcmPushSenderTest {
 
         val parts = FcmPushSender.createJwt(account, 1000L).split(".")
         Assertions.assertEquals(3, parts.size)
-        val claims = ObjectMapper().readTree(Base64.getUrlDecoder().decode(parts[1]))
-        Assertions.assertEquals("push@pf-app.iam.gserviceaccount.com", claims.path("iss").asText())
+        val claims = PfJsonMapper.plain.readTree(Base64.getUrlDecoder().decode(parts[1]))
+        Assertions.assertEquals("push@pf-app.iam.gserviceaccount.com", claims.path("iss").asString())
         Assertions.assertEquals(4600L, claims.path("exp").asLong())
         val signature = java.security.Signature.getInstance("SHA256withRSA")
         signature.initVerify(pair.public)

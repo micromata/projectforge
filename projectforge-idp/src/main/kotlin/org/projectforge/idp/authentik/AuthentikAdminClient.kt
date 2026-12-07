@@ -23,9 +23,9 @@
 
 package org.projectforge.idp.authentik
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import org.projectforge.framework.integration.HttpClientJson
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.module.kotlin.readValue
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.framework.integration.IntegrationConfig
 import org.projectforge.framework.integration.PooledHttpClients
@@ -42,7 +42,6 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.ResourceAccessException
-import org.springframework.web.client.RestTemplate
 import org.springframework.web.util.UriComponentsBuilder
 
 private val log = KotlinLogging.logger {}
@@ -77,9 +76,9 @@ open class AuthentikAdminClient(
     // returns Content-Length based on the compressed size but the body is decompressed.
     // Pooled client with timeouts (IntegrationConfig "idp"), created on first use after the configuration is read.
     private val restTemplate by lazy {
-        RestTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP, disableContentCompression = true))
+        HttpClientJson.restTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP, disableContentCompression = true))
     }
-    private val objectMapper: ObjectMapper = jacksonObjectMapper()
+    private val objectMapper = PfJsonMapper.kotlin
 
     private val apiBaseUrl: String
         get() = "${authentikConfig.serverUrl}/api/v3"

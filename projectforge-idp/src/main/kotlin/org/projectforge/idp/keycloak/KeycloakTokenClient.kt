@@ -23,6 +23,7 @@
 
 package org.projectforge.idp.keycloak
 
+import org.projectforge.framework.integration.HttpClientJson
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.framework.integration.IntegrationConfig
 import org.projectforge.framework.integration.PooledHttpClients
@@ -32,7 +33,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
-import org.springframework.web.client.RestTemplate
 import java.time.Instant
 
 private val log = KotlinLogging.logger {}
@@ -46,7 +46,7 @@ private val log = KotlinLogging.logger {}
 open class KeycloakTokenClient(private val keycloakConfig: KeycloakConfig) {
 
     // Pooled client with timeouts (IntegrationConfig "idp"), created on first use after the configuration is read.
-    private val restTemplate by lazy { RestTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP)) }
+    private val restTemplate by lazy { HttpClientJson.restTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP)) }
 
     @Volatile
     private var cachedToken: String? = null

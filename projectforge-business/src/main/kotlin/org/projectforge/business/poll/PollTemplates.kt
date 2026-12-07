@@ -23,7 +23,7 @@
 
 package org.projectforge.business.poll
 
-import com.fasterxml.jackson.core.type.TypeReference
+import tools.jackson.core.type.TypeReference
 import org.projectforge.framework.json.JsonUtils
 import java.util.*
 

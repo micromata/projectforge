@@ -23,6 +23,7 @@
 
 package org.projectforge.business.lanesandplanes
 
+import org.projectforge.framework.integration.HttpClientJson
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.common.logging.error
 import org.projectforge.common.logging.warn
@@ -39,7 +40,6 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.HttpStatusCodeException
-import org.springframework.web.client.RestTemplate
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.locks.ReentrantLock
@@ -65,7 +65,7 @@ open class LanesAndPlanesSyncService(
 
     private val pushLock = ReentrantLock()
 
-    private val restTemplate by lazy { RestTemplate(PooledHttpClients.requestFactory(IntegrationConfig.LANES_AND_PLANES)) }
+    private val restTemplate by lazy { HttpClientJson.restTemplate(PooledHttpClients.requestFactory(IntegrationConfig.LANES_AND_PLANES)) }
 
     /** Hash of the last payload accepted by Lanes & Planes (in memory: the first run after a restart always pushes). */
     private var lastPushedHash: Int? = null

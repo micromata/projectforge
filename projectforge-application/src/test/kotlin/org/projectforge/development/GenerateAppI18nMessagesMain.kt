@@ -24,8 +24,8 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.SerializationFeature
 import java.io.File
 import java.nio.charset.StandardCharsets
 
@@ -110,7 +110,7 @@ object GenerateAppI18nMessagesMain {
         bundleKeys.filter { key -> target.prefixes.any { key.startsWith(it) } })
       .distinct()
       .sorted()
-    val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
+    val mapper = PfJsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build()
     return LOCALES.entries.associate { (locale, suffix) ->
       val properties = if (suffix.isEmpty()) defaults else GenerateNextI18nMessagesMain.readProperties(rootDir, suffix)
       val catalog = LinkedHashMap<String, String>()

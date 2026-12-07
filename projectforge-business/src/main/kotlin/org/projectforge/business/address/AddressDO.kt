@@ -23,7 +23,7 @@
 
 package org.projectforge.business.address
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import org.projectforge.framework.persistence.history.NoHistory
 import io.github.oshai.kotlinlogging.KotlinLogging

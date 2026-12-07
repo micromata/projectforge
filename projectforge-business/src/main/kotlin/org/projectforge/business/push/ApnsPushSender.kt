@@ -23,7 +23,7 @@
 
 package org.projectforge.business.push
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.projectforge.business.user.AppDeviceDO
@@ -116,7 +116,7 @@ open class ApnsPushSender : PushSender {
         if (status == 200) {
             return PushResult.OK
         }
-        val reason = body?.let { runCatching { mapper.readTree(it).path("reason").asText() }.getOrNull() }
+        val reason = body?.let { runCatching { mapper.readTree(it).path("reason").asString() }.getOrNull() }
         log.warn { "Push to app device #${device.id} refused: $status $reason" }
         if (status == 403) {
             synchronized(this) { jwt = null } // ExpiredProviderToken or a wrong key: sign anew next time.
@@ -140,7 +140,7 @@ open class ApnsPushSender : PushSender {
         private const val SANDBOX_HOST = "api.sandbox.push.apple.com"
         private const val JWT_VALID_MILLIS = 50 * 60 * 1000L
         private val UNREGISTERED_REASONS = setOf("BadDeviceToken", "Unregistered", "DeviceTokenNotForTopic")
-        private val mapper = ObjectMapper()
+        private val mapper = PfJsonMapper.plain
         private val base64 = Base64.getUrlEncoder().withoutPadding()
 
         internal fun parseKey(pem: String): PrivateKey {

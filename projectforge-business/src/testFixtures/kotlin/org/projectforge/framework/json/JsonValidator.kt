@@ -23,15 +23,15 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.json.JsonReadFeature
-import com.fasterxml.jackson.databind.json.JsonMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.core.json.JsonReadFeature
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.module.kotlin.readValue
 
 class JsonValidator(val json: String) {
     companion object {
         /** Lenient like Gson before: tests write their expectations with single quotes. */
-        private val mapper = JsonMapper.builder()
-            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES, JsonReadFeature.ALLOW_UNQUOTED_FIELD_NAMES)
+        private val mapper = PfJsonMapper.builder()
+            .enable(JsonReadFeature.ALLOW_SINGLE_QUOTES, JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES)
             .build()
     }
 

@@ -13,8 +13,8 @@ tasks.withType<KotlinCompile> {
 
 dependencies {
     api(project(":projectforge-common"))
-    api(libs.com.fasterxml.jackson.core)
-    api(libs.com.fasterxml.jackson.core.databind)
+    api(libs.tools.jackson.core)
+    api(libs.tools.jackson.databind)
     api(libs.com.fasterxml.jackson.core.annotations)
     api(libs.org.springframework.spring.context)
     api(libs.jakarta.annotation.api)

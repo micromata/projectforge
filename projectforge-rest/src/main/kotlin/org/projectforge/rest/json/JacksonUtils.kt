@@ -23,7 +23,7 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.core.JsonGenerator
+import tools.jackson.core.JsonGenerator
 import java.math.BigDecimal
 
 class JacksonUtils {
@@ -31,57 +31,57 @@ class JacksonUtils {
     fun writeField(jgen: JsonGenerator, field: String, value: Any?) {
       if (value == null) return
       when (value) {
-        is String -> jgen.writeStringField(field, value)
-        is Boolean -> jgen.writeBooleanField(field, value)
-        is Int -> jgen.writeNumberField(field, value)
-        is Double -> jgen.writeNumberField(field, value)
-        is Float -> jgen.writeNumberField(field, value)
-        is Long -> jgen.writeNumberField(field, value)
-        is BigDecimal -> jgen.writeNumberField(field, value)
-        else -> jgen.writeStringField(field, value.toString())
+        is String -> jgen.writeStringProperty(field, value)
+        is Boolean -> jgen.writeBooleanProperty(field, value)
+        is Int -> jgen.writeNumberProperty(field, value)
+        is Double -> jgen.writeNumberProperty(field, value)
+        is Float -> jgen.writeNumberProperty(field, value)
+        is Long -> jgen.writeNumberProperty(field, value)
+        is BigDecimal -> jgen.writeNumberProperty(field, value)
+        else -> jgen.writeStringProperty(field, value.toString())
       }
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: Boolean?) {
       if (value == null) return
-      jgen.writeBooleanField(field, value)
+      jgen.writeBooleanProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: String?) {
       if (value == null) return
-      jgen.writeStringField(field, value)
+      jgen.writeStringProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: Int?) {
       if (value == null) return
-      jgen.writeNumberField(field, value)
+      jgen.writeNumberProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: Double?) {
       if (value == null) return
-      jgen.writeNumberField(field, value)
+      jgen.writeNumberProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: Float?) {
       if (value == null) return
-      jgen.writeNumberField(field, value)
+      jgen.writeNumberProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: Long?) {
       if (value == null) return
-      jgen.writeNumberField(field, value)
+      jgen.writeNumberProperty(field, value)
     }
 
     fun writeField(jgen: JsonGenerator, field: String, value: BigDecimal?) {
       if (value == null) return
-      jgen.writeNumberField(field, value)
+      jgen.writeNumberProperty(field, value)
     }
 
     fun writeStringMapField(jgen: JsonGenerator, field: String, value: Map<String, String>?) {
       if (value == null) return
-      jgen.writeObjectFieldStart(field);
+      jgen.writeObjectPropertyStart(field);
       value.forEach {
-        jgen.writeObjectField(it.key, it.value);
+        jgen.writePOJOProperty(it.key, it.value);
       }
       jgen.writeEndObject();
     }

@@ -25,8 +25,9 @@ package org.projectforge.framework.support
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonPropertyOrder
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.SerializationFeature
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.inclusion
 import org.projectforge.common.logging.LogAudience
 import org.projectforge.common.logging.LogCategory
 import org.projectforge.common.logging.LogEventRegistry
@@ -69,9 +70,11 @@ class LogAnalysisExport(
         const val SOURCE_DASHBOARD = "dashboard"
         const val SOURCE_DIGEST = "digest"
 
-        private val MAPPER = jacksonObjectMapper()
-            .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
+        private val MAPPER = PfJsonMapper.builder()
+            .addModule(PfJsonMapper.kotlinModule())
+            .inclusion(JsonInclude.Include.NON_NULL)
             .enable(SerializationFeature.INDENT_OUTPUT)
+            .build()
 
         internal fun iso(millis: Long?): String? = millis?.let { Instant.ofEpochMilli(it).toString() }
 

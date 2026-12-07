@@ -23,8 +23,8 @@
 
 package org.projectforge.business.fibu
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.JsonNode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.common.logging.warn
 import org.springframework.stereotype.Service
@@ -51,7 +51,7 @@ class ExchangeRateApiService {
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build()
 
-    private val objectMapper = ObjectMapper()
+    private val objectMapper = PfJsonMapper.plain
 
     /**
      * Fetches the current exchange rate from external API.
@@ -137,7 +137,7 @@ class ExchangeRateApiService {
         return try {
             val root: JsonNode = objectMapper.readTree(jsonResponse)
             val rate = root.takeIf { it.isArray }
-                ?.firstOrNull { it.get("quote")?.asText() == targetCurrency }
+                ?.firstOrNull { it.get("quote")?.asString() == targetCurrency }
                 ?.get("rate")
                 ?.takeIf { it.isNumber }
             if (rate != null) {

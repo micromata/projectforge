@@ -23,11 +23,10 @@
 
 package org.projectforge.framework.persistence.api.impl
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.ser.std.StdSerializer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.DocumentId
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.FullTextField
@@ -43,7 +42,6 @@ import org.projectforge.framework.persistence.api.BaseDao
 import org.projectforge.framework.persistence.entities.DefaultBaseDO
 import org.projectforge.framework.persistence.metamodel.HibernateMetaModel.getEntityInfo
 import org.projectforge.framework.persistence.search.ClassBridge
-import java.io.IOException
 import java.lang.reflect.AccessibleObject
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
@@ -239,8 +237,7 @@ class HibernateSearchClassInfo(baseDao: BaseDao<*>) {
     }
 
     class ClassBridgesSerializer : StdSerializer<Any>(Any::class.java) {
-        @Throws(IOException::class, JsonProcessingException::class)
-        override fun serialize(value: Any?, jgen: JsonGenerator, provider: SerializerProvider) {
+        override fun serialize(value: Any?, jgen: JsonGenerator, provider: SerializationContext) {
             if (value == null) {
                 jgen.writeNull()
                 return

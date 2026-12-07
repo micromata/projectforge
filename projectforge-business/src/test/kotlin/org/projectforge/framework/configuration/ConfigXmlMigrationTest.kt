@@ -235,15 +235,15 @@ class ConfigXmlMigrationTest {
             ConfigurationJsonValidators.registerType(
                 ConfigurationParam.HOLIDAYS, HolidaysConfig.typeReference, HolidaysConfig::validate)
             ConfigurationJsonValidators.registerType(
-                ConfigurationParam.JIRA, object : com.fasterxml.jackson.core.type.TypeReference<JiraConfig>() {}, JiraConfig::validate)
+                ConfigurationParam.JIRA, object : tools.jackson.core.type.TypeReference<JiraConfig>() {}, JiraConfig::validate)
             ConfigurationJsonValidators.registerType(
                 ConfigurationParam.CONTRACT_TYPES,
-                object : com.fasterxml.jackson.core.type.TypeReference<List<ContractType>>() {},
+                object : tools.jackson.core.type.TypeReference<List<ContractType>>() {},
                 ConfigurationService::validateContractTypes,
             )
             ConfigurationJsonValidators.registerType(
                 ConfigurationParam.FIBU_ACCOUNTING,
-                object : com.fasterxml.jackson.core.type.TypeReference<AccountingConfig>() {},
+                object : tools.jackson.core.type.TypeReference<AccountingConfig>() {},
                 AccountingConfigValidator::validate,
             )
         }

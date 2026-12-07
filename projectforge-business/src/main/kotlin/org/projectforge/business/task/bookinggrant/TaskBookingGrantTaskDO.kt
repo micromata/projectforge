@@ -24,7 +24,7 @@
 package org.projectforge.business.task.bookinggrant
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import org.projectforge.business.task.TaskDO
 import org.projectforge.common.anots.PropertyInfo

@@ -24,7 +24,7 @@
 
 package org.projectforge.business.address.businesscard
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
@@ -130,21 +130,21 @@ class PassKitServiceTest {
                 listOf("pass.json", "manifest.json", "signature", "icon.png", "icon@2x.png", "logo.png", "thumbnail.png")
             ), files.keys.toString()
         )
-        val mapper = ObjectMapper()
+        val mapper = PfJsonMapper.plain
         val manifest = mapper.readTree(files["manifest.json"])
         files.filterKeys { it != "manifest.json" && it != "signature" }.forEach { (name, content) ->
             val sha1 = MessageDigest.getInstance("SHA-1").digest(content).joinToString("") { "%02x".format(it) }
-            assertEquals(sha1, manifest[name].asText(), name)
+            assertEquals(sha1, manifest[name].asString(), name)
         }
         assertEquals(files.size - 2, manifest.size())
 
         val pass = mapper.readTree(files["pass.json"])
-        assertEquals("pass.test.businesscard", pass["passTypeIdentifier"].asText())
-        assertEquals("TEAM123456", pass["teamIdentifier"].asText())
-        assertEquals("card-1", pass["serialNumber"].asText())
-        assertEquals("Kai Reinhard", pass["generic"]["primaryFields"][0]["value"].asText())
-        assertEquals("PKBarcodeFormatQR", pass["barcodes"][0]["format"].asText())
-        assertEquals(vCard, pass["barcodes"][0]["message"].asText())
+        assertEquals("pass.test.businesscard", pass["passTypeIdentifier"].asString())
+        assertEquals("TEAM123456", pass["teamIdentifier"].asString())
+        assertEquals("card-1", pass["serialNumber"].asString())
+        assertEquals("Kai Reinhard", pass["generic"]["primaryFields"][0]["value"].asString())
+        assertEquals("PKBarcodeFormatQR", pass["barcodes"][0]["format"].asString())
+        assertEquals(vCard, pass["barcodes"][0]["message"].asString())
 
         // Detached signature of the manifest, with the pass certificate and the WWDR certificate in it.
         val signed = CMSSignedData(CMSProcessableByteArray(files["manifest.json"]!!), files["signature"]!!)

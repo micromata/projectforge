@@ -23,18 +23,14 @@
 
 package org.projectforge.framework
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.PropertyAccessor
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.ser.std.StdSerializer
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.lang3.builder.EqualsBuilder
 import org.apache.commons.lang3.builder.HashCodeBuilder
@@ -48,12 +44,14 @@ import org.projectforge.business.fibu.kost.Kost1DO
 import org.projectforge.business.fibu.kost.Kost2DO
 import org.projectforge.business.task.TaskDO
 import org.projectforge.business.task.TaskTree
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.fieldsOnly
+import org.projectforge.common.json.inclusion
 import org.projectforge.business.teamcal.admin.model.TeamCalDO
 import org.projectforge.framework.json.*
 import org.projectforge.framework.persistence.user.entities.GroupDO
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.projectforge.framework.time.PFDateTime
-import java.io.IOException
 import java.sql.Timestamp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -84,7 +82,7 @@ fun toJsonString(
 private val log = KotlinLogging.logger {}
 
 class ToStringUtil {
-    class Serializer<T>(val clazz: Class<T>, val serializer: JsonSerializer<T>)
+    class Serializer<T>(val clazz: Class<T>, val serializer: ValueSerializer<T>)
 
     class Configuration(
         var preferEmbeddedSerializers: Boolean = false,
@@ -112,7 +110,7 @@ class ToStringUtil {
             TaskDO::class.java
         )
 
-        private val mapperMap = mutableMapOf<ObjectMapperKey, ObjectMapper>()
+        private val mapperMap = mutableMapOf<ObjectMapperKey, JsonMapper>()
 
 
         /**
@@ -172,19 +170,19 @@ class ToStringUtil {
 
         internal fun writeFields(jgen: JsonGenerator, id: Long?, fieldName: String, value: String?) {
             if (id == null) {
-                jgen.writeNullField("id")
+                jgen.writeNullProperty("id")
             } else {
-                jgen.writeNumberField("id", id)
+                jgen.writeNumberProperty("id", id)
             }
             if (value != null) {
-                jgen.writeStringField(fieldName, value)
+                jgen.writeStringProperty(fieldName, value)
             }
         }
 
         private fun getObjectMapper(
             objClass: Class<*>?,
             configuration: Configuration,
-        ): ObjectMapper {
+        ): JsonMapper {
             val key = if (objClass != null && embeddedSerializerClasses.any { it.isAssignableFrom(objClass) }) {
                 ObjectMapperKey(objClass, configuration)
             } else {
@@ -194,12 +192,6 @@ class ToStringUtil {
             if (mapper != null) {
                 return mapper
             }
-            mapper = ObjectMapper()
-            mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE)
-            mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
-            mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-            // mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_DEFAULT)
-            mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false)
             val module = SimpleModule()
             module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
             module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
@@ -224,16 +216,20 @@ class ToStringUtil {
                 register(module, ProjektDO::class.java, ProjektSerializer(), objClass)
                 register(module, TaskDO::class.java, TaskSerializer(), objClass)
             }
-            mapper.registerModule(module)
-            mapper.registerModule(KotlinModule.Builder().build())
+            mapper = PfJsonMapper.builder()
+                .fieldsOnly()
+                .inclusion(JsonInclude.Include.NON_NULL)
+                .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
+                .addModule(module)
+                .addModule(PfJsonMapper.kotlinModule())
+                .build()
             mapperMap[key] = mapper
             return mapper
         }
     }
 
     abstract class EmbeddedDOSerializer<T>(val clazz: Class<T>) : StdSerializer<T>(clazz) {
-        @Throws(IOException::class, JsonProcessingException::class)
-        override fun serialize(value: T?, jgen: JsonGenerator, provider: SerializerProvider) {
+        override fun serialize(value: T?, jgen: JsonGenerator, provider: SerializationContext) {
             if (value == null) {
                 jgen.writeNull()
                 return
@@ -316,8 +312,7 @@ class ToStringUtil {
     }
 
     class SqlDateSerializer : StdSerializer<java.sql.Date>(java.sql.Date::class.java) {
-        @Throws(IOException::class, JsonProcessingException::class)
-        override fun serialize(value: java.sql.Date?, jgen: JsonGenerator, provider: SerializerProvider) {
+        override fun serialize(value: java.sql.Date?, jgen: JsonGenerator, provider: SerializationContext) {
             if (value == null) {
                 jgen.writeNull()
                 return

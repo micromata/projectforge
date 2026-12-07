@@ -13,7 +13,7 @@ tasks.withType<KotlinCompile> {
 
 dependencies {
     api(project(":projectforge-common"))
-    api(libs.com.fasterxml.jackson.core.databind)
+    api(libs.tools.jackson.databind)
 }
 
 description = "projectforge-model"

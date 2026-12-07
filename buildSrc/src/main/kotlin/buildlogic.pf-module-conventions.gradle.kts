@@ -45,14 +45,15 @@ tasks.withType<Javadoc>() {
 }
 
 configurations.all {
-    // Spring Boot 4 starters pull in Jackson 3 (tools.jackson). ProjectForge stays on Jackson 2 (spring-boot-jackson2)
-    // until the Jackson 3 migration, so Spring MVC doesn't switch the JSON mapper of the REST API.
-    exclude(group = "org.springframework.boot", module = "spring-boot-starter-jackson")
     resolutionStrategy {
         preferProjectModules() // Prioritize local modules.
-        // Force all Jackson module versions to match project's explicit Jackson version.
-        // Transitive dependencies (e.g. ez-vcard, flyway) may pull in newer Jackson versions.
+        // ProjectForge uses Jackson 3 (tools.jackson). Jackson 2 is only pulled in by libraries (flyway, mpxj, mustang,
+        // ez-vcard), each asking for another 2.x version: align them to one. The annotations (2.x) serve both.
         val jacksonVersion = libs.findVersion("com.fasterxml.jackson").get().requiredVersion
+        val tools = libs.findVersion("tools.jackson").get().requiredVersion
+        force("tools.jackson:jackson-bom:$tools")
+        force("tools.jackson.core:jackson-core:$tools")
+        force("tools.jackson.core:jackson-databind:$tools")
         force("com.fasterxml.jackson:jackson-bom:$jacksonVersion")
         force("com.fasterxml.jackson.core:jackson-core:$jacksonVersion")
         force("com.fasterxml.jackson.core:jackson-databind:$jacksonVersion")

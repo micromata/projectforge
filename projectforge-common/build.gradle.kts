@@ -35,6 +35,9 @@ dependencies {
     api(libs.org.apache.logging.log4j.to.slf4j)
 
     api(libs.commons.beanutils)
+    api(libs.tools.jackson.databind) // PfJsonMapper
+    api(libs.tools.jackson.module.kotlin)
+    api(libs.com.fasterxml.jackson.core.annotations)
     api(libs.org.jetbrains.kotlin.stdlib)
     api(libs.org.jetbrains.kotlin.reflect)
     api(libs.org.apache.commons.collections4)

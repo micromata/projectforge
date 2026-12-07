@@ -23,6 +23,7 @@
 
 package org.projectforge.gateway.push
 
+import org.projectforge.framework.integration.HttpClientJson
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.address.AddressDO
 import org.projectforge.business.address.AddressDao
@@ -133,7 +134,7 @@ class GatewaySyncPushService(
             disableRedirects = true,
             deadline = pushDeadline,
         )
-        RestClient.builder()
+        HttpClientJson.restClientBuilder()
             .requestFactory(requestFactory)
             .baseUrl(config.url)
             .defaultHeader("X-Gateway-Secret", config.secret)
@@ -160,7 +161,7 @@ class GatewaySyncPushService(
             deadline = HEARTBEAT_TIMEOUT,
         )
         requestFactory.setReadTimeout(HEARTBEAT_TIMEOUT)
-        RestClient.builder().requestFactory(requestFactory).build()
+        HttpClientJson.restClientBuilder().requestFactory(requestFactory).build()
     }
 
     /**
