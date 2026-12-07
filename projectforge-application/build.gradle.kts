@@ -33,7 +33,7 @@ extra["junit-jupiter.version"] = libs.versions.org.junit.get()
 // Same for Groovy: Boot 4 manages Groovy 5, which would mix the Groovy 5 modules (json, xml, templates, ...) with
 // the Groovy 4 core of our catalog. Groovy 5 is a separate step (major-upgrades.md, Phase 3).
 extra["groovy.version"] = libs.versions.org.apache.groovy.get()
-// Boot 4.1.1 manages freemarker 2.3.34 (CVE-2026-84939), the catalog has the fixed version.
+// Boot 4.1.1 managed freemarker 2.3.34 (CVE-2026-84939); keep the version of the catalog, which may be newer than the BOM.
 extra["freemarker.version"] = libs.versions.org.freemarker.get()
 
 configurations.all {
@@ -266,6 +266,7 @@ dependencies {
     implementation(libs.org.apache.tomcat.embed.el)
     implementation(libs.org.apache.poi)
     implementation(libs.org.apache.poi.ooxml)
+    implementation(libs.org.apache.poi.ooxml.full)
     implementation(libs.org.apache.xmlgraphics.batik.codec)
     implementation(libs.org.apache.xmlgraphics.batik.constants)
     implementation(libs.org.apache.xmlgraphics.batik.dom)
