@@ -775,22 +775,77 @@ projectforge.lanesandplanes.syncIntervalMs=3600000
 projectforge.lanesandplanes.initialDelayMs=300000
 ----
 
-* Den API-Key legt in L&P ein User an, der aktiv bleibt und mit übertragen wird (Mitarbeitende oder weiterer User).
 * `dryRun=true` (Vorgabe): Es wird nichts gesendet, die Daten werden nach
-  `<Arbeitsverzeichnis>/lanes-and-planes-users.json` geschrieben (personenbezogene Daten). Vor der ersten echten
-  Übertragung mit dem User-Export (CSV) von L&P vergleichen.
-* Die Übertragung ersetzt die ganze Userliste von L&P. Sie unterbleibt, wenn weniger als `minUsers` User gefunden
-  werden oder die Zahl der User seit der letzten Übertragung um mehr als die Hälfte gesunken ist. `minUsers` auf
-  etwa 80 % der erwarteten User setzen. Soll eine kleinere Userliste bewusst übertragen werden (z. B. nach dem
-  Einschalten von *Nur Mitarbeitende mit Personalnummer*), in der Statusdatei (siehe unten) `users` auf `0` setzen
-  (und `minUsers` senken, falls es über der neuen Zahl liegt); der nächste Lauf überträgt dann.
+  `<Arbeitsverzeichnis>/lanes-and-planes-users.json` geschrieben (personenbezogene Daten). Der Probelauf braucht
+  keinen API-Key. Für einen schnellen Probelauf nach einem Neustart z. B. `initialDelayMs=30000` setzen.
+* Die Übertragung ersetzt die ganze Userliste von L&P. `minUsers` auf etwa 80 % der erwarteten User setzen, nicht auf
+  die Vorgabe `1` (siehe <<lanes_and_planes_safety>>).
+
+[[lanes_and_planes_api_key]]
+==== API-Key
+
+Den API-Key legt ein User in L&P unter _Benutzerkonto > Persönliche Einstellungen > Erstellen_ an. Er wird nur
+einmal angezeigt, läuft nicht ab und wird durch Löschen widerrufen. Er gehört zu diesem Konto: Daher ein Admin-Konto
+verwenden, das aktiv bleibt und mit übertragen wird (Mitarbeitende oder weiterer User).
+
+[[lanes_and_planes_parameter]]
+==== Inhaltliche Einstellungen
+
+Die inhaltlichen Einstellungen (Rechnungsprofil-IDs, Kostenstellen, Kostenträger, Muster, weitere User, bestehende
+Namen, E-Mails, die Regeln *Nur Mitarbeitende mit Personalnummer*, *Nur Mitarbeitende mit Kost1* und *Neue
+Mitarbeitende nur mit Kreditorenkonto*) werden unter _Administration > Konfiguration_, Parameter *Lanes & Planes*,
+mit einem eigenen Editor gepflegt. Sie werden beim Speichern geprüft (unbekannte oder inaktive Kost1/Kost2 werden
+abgelehnt), Änderungen stehen in der Historie, und sie werden bei jedem Lauf gelesen: Eine Änderung überträgt der
+nächste Lauf. Ihre Bedeutung beschreibt das link:/de/docs/userguide/#lanes_and_planes[Benutzerhandbuch]. Zwei
+davon brauchen Daten aus L&P:
+
+* *Rechnungsprofil-IDs*: von L&P für jeden User verlangt, für alle gleich, auch für den Probelauf nötig. Die IDs
+  vergibt L&P (Spalte `invoice_profiles` des User-Exports).
+* *Bestehende Namen in Lanes & Planes*: Dem User-Export (Spalte `cost_centers`) fehlen die Kostenstellen, die keinem
+  User zugeordnet sind. Diese zusätzlich aus der firmenweiten Liste von L&P übernehmen (_Firmenkonto > Einstellungen &
+  Richtlinien > Kostenstellen verwalten_), einschließlich der dort noch angezeigten gelöschten.
+
+[[lanes_and_planes_safety]]
+==== Sicherheit und Überwachung
+
+* Es wird nichts übertragen, wenn API-Key oder Rechnungsprofil-IDs fehlen, wenn weniger als `minUsers` User gefunden
+  werden oder wenn die Zahl der User seit der letzten Übertragung um mehr als die Hälfte gesunken ist. Soll eine
+  kleinere Userliste bewusst übertragen werden (z. B. nach dem Einschalten von *Nur Mitarbeitende mit
+  Personalnummer*), in der Statusdatei (siehe unten) `users` auf `0` setzen (und `minUsers` senken, falls es über der
+  neuen Zahl liegt); der nächste Lauf überträgt dann.
 * Die Zahl der User der letzten Übertragung steht in `<Arbeitsverzeichnis>/lanes-and-planes-state.json`: mit den
-  Backups des Arbeitsverzeichnisses sichern.
-* Die inhaltlichen Einstellungen (Rechnungsprofil-IDs, Kostenstellen, Kostenträger, Muster, weitere User,
-  bestehende Namen, E-Mails, die Regeln *Nur Mitarbeitende mit Personalnummer*, *Nur Mitarbeitende mit Kost1* und
-  *Neue Mitarbeitende nur mit Kreditorenkonto*)
-  werden unter _Administration > Konfiguration_, Parameter *Lanes & Planes*, gepflegt und bei jedem Lauf gelesen.
-* Fehler zeigt das <<system_dashboard_and_log_viewer,System-Dashboard>> (Kachel „Lanes & Planes“).
+  Backups des Arbeitsverzeichnisses sichern. Ohne sie wird eine gesunkene Zahl der User nicht erkannt (Log-Ereignis
+  `lanesAndPlanes.stateMissing`), dann schützt nur noch `minUsers`.
+* Übertragen wird nur, wenn sich die Daten seit der letzten erfolgreichen Übertragung geändert haben (der erste Lauf
+  nach einem Neustart überträgt immer).
+* Fehler werden protokolliert (`lanesAndPlanes.push.failed`, `lanesAndPlanes.push.refused`) und im
+  <<system_dashboard_and_log_viewer,System-Dashboard>> (Kachel „Lanes & Planes“) sowie in der Sync-Statistik
+  (`lanes-and-planes`) angezeigt. Nicht übertragene Mitarbeitende stehen mit dem Grund als Warnung im Log. Das
+  Ergebnis je User steht nur im User-Import-Log des Firmenkontos von L&P.
+
+[[lanes_and_planes_first_push]]
+==== Erste Übertragung
+
+. Im Firmenkonto von L&P einen frischen User-Export (CSV) erstellen. Für alle Mitarbeitenden, deren E-Mail dort von
+  der in ProjectForge® abweicht, die E-Mail unter *E-Mails in Lanes & Planes* eintragen.
+. Die Kreditorenkonten der Mitarbeitenden eintragen (_HR > Mitarbeitende_), falls noch nicht geschehen.
+. Die inhaltlichen Einstellungen ausfüllen (siehe <<lanes_and_planes_parameter>>), einschließlich der Regeln.
+. Die Schnittstelle mit `dryRun=true` aktivieren, neu starten und den Probelauf abwarten.
+. Die Datei des Probelaufs mit dem Export vergleichen (nach E-Mail, ohne Groß-/Kleinschreibung) und die Warnungen im
+  Log prüfen:
+** in L&P aktiv, aber nicht übertragen: würde deaktiviert (ist einer davon für andere verantwortlich, lehnt L&P die
+   ganze Übertragung ab),
+** in L&P inaktiv, aber übertragen: würde reaktiviert,
+** übertragen, aber in L&P unbekannt: neu, mit der Standardrolle und ohne Travel-Manager,
+** abweichende Namen, Personalnummern und Kreditorenkonten,
+** jede Kostenstelle und jeder Kostenträger, deren Nummer in L&P existiert, muss mit dem bestehenden Namen übertragen
+   werden.
+. Sicherstellen, dass das Konto des API-Keys übertragen wird und alle aktiven User von L&P mit Verantwortung, die
+  keine Mitarbeitenden sind, weitere User sind. Der Service-Admin von L&P darf bei keinem User Travel-Manager sein
+  (Spalte `travel_managers` des Exports); das in L&P von Hand ändern.
+. `minUsers`, den API-Key und `dryRun=false` setzen, neu starten.
+. Nach der ersten Übertragung das User-Import-Log von L&P prüfen (Rollen, Manager und Kostenstellen erhalten?) und ob
+  `lanes-and-planes-state.json` geschrieben wurde.
 
 [[number_ranges_of_customers_projects_and_cost_units]]
 === Nummernkreise von Kunden, Projekten und Kostenträgern
