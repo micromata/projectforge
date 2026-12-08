@@ -7,6 +7,7 @@ import {
   writeHeaders,
   type SeededTask,
 } from "./fixtures/seed";
+import { saveSheet } from "./fixtures/timesheet";
 import { TIMESHEET_ENTITY } from "../components/features/timesheet/timesheet.page";
 
 /**
@@ -36,17 +37,12 @@ test.describe("timesheet list → edit", { tag: "@parallel" }, () => {
     description = `${MARKER} timesheet ${task.suffix}`;
     // The save answers with the calendar redirect, not the new id (TimesheetEntityRest.onAfterEdit), so
     // the fixture's `insert` can't be used: the id is read back from the list of the run's own task.
-    const res = await page.request.put(`/rs/${TIMESHEET_ENTITY}/saveorupdate`, {
-      headers: await writeHeaders(page.request),
-      data: {
-        data: {
-          task: { id: task.child.id },
-          user: { id: userData.userId },
-          startTime: "2099-06-01T08:00:00.000Z",
-          stopTime: "2099-06-01T09:00:00.000Z",
-          description,
-        },
-      },
+    const res = await saveSheet(page.request, {
+      task: { id: task.child.id },
+      user: { id: userData.userId },
+      startTime: "2099-09-01T08:00:00.000Z",
+      stopTime: "2099-09-01T09:00:00.000Z",
+      description,
     });
     expect(res.ok(), await res.text()).toBe(true);
     const list = await page.request.post(`/rs/${TIMESHEET_ENTITY}/listPage`, {

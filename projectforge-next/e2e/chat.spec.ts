@@ -431,6 +431,7 @@ test.describe("chat", { tag: "@parallel" }, () => {
     const other = await browser.newPage({
       baseURL: test.info().project.use.baseURL,
     });
+    let sessionId: string | undefined;
     try {
       await loginWithOwnSession(other, "normalo-user");
       const opened = await page.request.post("/rs/chatDirect/open", {
@@ -463,8 +464,12 @@ test.describe("chat", { tag: "@parallel" }, () => {
       await sendDialog
         .getByRole("button", { name: t("chat.secret.start") })
         .click();
-      const sessionId = ((await (await offered).json()) as { id: string }).id;
-      const offer = other.getByTestId("chat-secret-offer");
+      sessionId = ((await (await offered).json()) as { id: string }).id;
+      // The direct conversation of the two users is the same in every run: an offer a failed run left open is
+      // shown as well, only this run's one counts.
+      const offer = other.locator(
+        `[data-testid="chat-secret-offer"][data-session-id="${sessionId}"]`
+      );
       await expect(offer).toBeVisible({ timeout: 10_000 });
       await seen;
       await offer
@@ -527,6 +532,13 @@ test.describe("chat", { tag: "@parallel" }, () => {
         timeout: 10_000,
       });
     } finally {
+      // A failed run leaves no open offer behind (an ended session answers an error, that's fine).
+      if (sessionId) {
+        await page.request.post(
+          `/rs/chatSecret/${encodeURIComponent(sessionId)}/cancel`,
+          { headers: await writeHeaders(page.request), data: {} }
+        );
+      }
       await other.close();
     }
   });
@@ -678,13 +690,22 @@ test.describe("chat", { tag: "@parallel" }, () => {
         .getByRole("menuitem", { name: t("richTextEditor.color.red") })
         .click();
       // The menu returns no focus to the editor and the text stays selected: click into the editor once the
-      // menu has closed and collapse the selection to the end, or the next typing replaces the marker.
+      // menu has closed and collapse the selection to the end, or the next typing replaces the marker. Wait for
+      // the editor's own selection (ProseMirror), not the browser's: the editor takes the collapsed browser
+      // selection over only on its next selectionchange, typed at once the text would still replace the marker.
       await expect(page.getByRole("menu")).toBeHidden();
       await expect(async () => {
         await editor.click();
         await page.keyboard.press("ControlOrMeta+End");
         expect(
-          await page.evaluate(() => window.getSelection()?.isCollapsed)
+          await editor.evaluate(
+            (element) =>
+              (
+                element as HTMLElement & {
+                  editor?: { state: { selection: { empty: boolean } } };
+                }
+              ).editor?.state.selection.empty
+          )
         ).toBe(true);
       }).toPass();
       // Inline code by its markdown, then a code block from the toolbar: Enter is a new line there.

@@ -34,6 +34,7 @@ export function SecretOfferRow({
       // Comes in noticeably: it appears below a conversation that may be read at the moment.
       className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-primary/5 px-3 py-2 text-sm duration-500 animate-in fade-in slide-in-from-bottom-2"
       data-testid="chat-secret-offer"
+      data-session-id={session.id}
     >
       <p className="flex-1">
         {offered

@@ -12,6 +12,7 @@ import {
   writeHeaders,
 } from "./fixtures/seed";
 import { createInvoice, removeInvoice } from "./fixtures/invoice";
+import { saveSheet } from "./fixtures/timesheet";
 import { TIMESHEET_ENTITY } from "../components/features/timesheet/timesheet.page";
 import { INVOICE_PAGE } from "../components/features/invoice/invoice.page";
 
@@ -83,19 +84,18 @@ test.describe("stored XSS: free texts stay text", { tag: "@parallel" }, () => {
       userData: { userId: number };
     };
     // Far in the future, so it collides with no real booking (see timesheet-list-edit.spec.ts).
-    const res = await page.request.put(`/rs/${TIMESHEET_ENTITY}/saveorupdate`, {
-      headers: await writeHeaders(page.request),
-      data: {
-        data: {
-          task: { id: taskId },
-          user: { id: userData.userId },
-          startTime: "2099-07-01T08:00:00.000Z",
-          stopTime: "2099-07-01T09:00:00.000Z",
-          description: text,
-          location: text,
-        },
+    const res = await saveSheet(
+      page.request,
+      {
+        task: { id: taskId },
+        user: { id: userData.userId },
+        startTime: "2099-11-01T08:00:00.000Z",
+        stopTime: "2099-11-01T09:00:00.000Z",
+        description: text,
+        location: text,
       },
-    });
+      (description) => description.startsWith(PROOF)
+    );
     expect(res.ok(), await res.text()).toBe(true);
     const list = await page.request.post(`/rs/${TIMESHEET_ENTITY}/listPage`, {
       headers: await writeHeaders(page.request),

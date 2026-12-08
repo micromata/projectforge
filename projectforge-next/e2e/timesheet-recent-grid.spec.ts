@@ -8,6 +8,7 @@ import {
   writeHeaders,
   type SeededTask,
 } from "./fixtures/seed";
+import { saveSheet } from "./fixtures/timesheet";
 import { TIMESHEET_ENTITY } from "../components/features/timesheet/timesheet.page";
 
 /**
@@ -25,18 +26,13 @@ test.describe("timesheet recent entries grid", () => {
   const timesheetIds: number[] = [];
 
   async function book(page: Page, userId: number, hour: number, label: string) {
-    const res = await page.request.put(`/rs/${TIMESHEET_ENTITY}/saveorupdate`, {
-      headers: await writeHeaders(page.request),
-      data: {
-        data: {
-          task: { id: task.child.id },
-          user: { id: userId },
-          startTime: `2099-06-01T${String(hour).padStart(2, "0")}:00:00.000Z`,
-          stopTime: `2099-06-01T${String(hour + 1).padStart(2, "0")}:00:00.000Z`,
-          location: `${MARKER} ${label} ${task.suffix}`,
-          description: `${MARKER} recent ${label} ${task.suffix}`,
-        },
-      },
+    const res = await saveSheet(page.request, {
+      task: { id: task.child.id },
+      user: { id: userId },
+      startTime: `2099-10-01T${String(hour).padStart(2, "0")}:00:00.000Z`,
+      stopTime: `2099-10-01T${String(hour + 1).padStart(2, "0")}:00:00.000Z`,
+      location: `${MARKER} ${label} ${task.suffix}`,
+      description: `${MARKER} recent ${label} ${task.suffix}`,
     });
     expect(res.ok(), await res.text()).toBe(true);
   }

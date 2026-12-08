@@ -24,8 +24,7 @@ export function DataTransferFilesTab({ view }: { view: DataTransferView }) {
   const id = view.area.id!;
   const newSince = useMarkDataTransferRead(
     id,
-    view.area.userWantsToObserve === true,
-    view.lastSeen
+    view.area.userWantsToObserve === true
   );
 
   return (
