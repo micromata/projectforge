@@ -23,17 +23,15 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParseException
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.exc.StreamReadException
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.time.PFDateTimeUtils
-import java.io.IOException
 import java.text.ParseException
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -59,8 +57,7 @@ enum class UtilDateFormat(val pattern: String) {
  */
 class UtilDateSerializer(private val format: UtilDateFormat) : StdSerializer<java.util.Date>(java.util.Date::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: java.util.Date?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: java.util.Date?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -78,7 +75,7 @@ class UtilDateSerializer(private val format: UtilDateFormat) : StdSerializer<jav
 class UtilDateDeserializer(private val format: UtilDateFormat? = null) : StdDeserializer<java.util.Date>(java.util.Date::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): java.util.Date? {
-        val date = parseDate(format, p.text, p) ?: return null
+        val date = parseDate(format, p.string, p) ?: return null
         return PFDateTime.fromOrNull(date, PFDateTimeUtils.ZONE_UTC)?.utilDate
     }
 
@@ -87,7 +84,7 @@ class UtilDateDeserializer(private val format: UtilDateFormat? = null) : StdDese
             try {
                 return PFDateTimeUtils.parse(dateString)?.localDateTime
             } catch (e: ParseException) {
-                throw JsonParseException(p, dateString, e)
+                throw StreamReadException(p, dateString, e)
             }
         }
     }

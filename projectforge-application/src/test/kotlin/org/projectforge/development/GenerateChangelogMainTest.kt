@@ -23,9 +23,9 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -104,7 +104,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun invalidReleasesAreReported() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"news": [], "releases": [
         {"id": "b", "version": "2", "date": "2026-01-01", "title": "B", "fromCommit": "aaaaaaa", "toCommit": "bbbbbbb",
@@ -127,7 +127,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun releasesAreGroupedByMajorVersion() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "s3", "version": "9.1-SNAPSHOT", "date": "2026-10-09"},
@@ -143,29 +143,29 @@ class GenerateChangelogMainTest {
       """.trimIndent()
     )
     val groups = GenerateChangelogMain.groups(root)
-    fun ids(releases: List<JsonNode>) = releases.map { it["id"].asText() }
+    fun ids(releases: List<JsonNode>) = releases.map { it["id"].asString() }
     assertEquals(listOf("9", "8", "6"), groups.map { it.major })
     // The 8.2 snapshots lead up to 9.0.0, a snapshot ahead of the latest release stays with its own major.
-    assertEquals("r900", groups[0].head!!["id"].asText())
+    assertEquals("r900", groups[0].head!!["id"].asString())
     assertEquals(listOf("r902", "r901"), ids(groups[0].updates))
     assertEquals(listOf("s3", "s2", "s1"), ids(groups[0].snapshots))
-    assertEquals("s3", groups[0].newest["id"].asText())
-    assertEquals("r80", groups[1].head!!["id"].asText())
+    assertEquals("s3", groups[0].newest["id"].asString())
+    assertEquals("r80", groups[1].head!!["id"].asString())
     assertEquals(listOf("r81"), ids(groups[1].updates))
     // Without a release X.0, the oldest release of the major opens it.
-    assertEquals("r622", groups[2].head!!["id"].asText())
+    assertEquals("r622", groups[2].head!!["id"].asString())
     assertEquals("8", GenerateChangelogMain.majorOf("8.2-SNAPSHOT"))
     // The website lists each snapshot with the major of its own version.
     val site = GenerateChangelogMain.groups(root, snapshotsOfOwnMajor = true)
     assertEquals(listOf("9", "8", "6"), site.map { it.major })
     assertEquals(listOf("s3"), ids(site[0].snapshots))
     assertEquals(listOf("s2", "s1"), ids(site[1].snapshots))
-    assertEquals("r80", site[1].head!!["id"].asText())
+    assertEquals("r80", site[1].head!!["id"].asString())
   }
 
   @Test
   fun releaseNeedsItsEntryWithSummaryAndOverview() {
-    val mapper = ObjectMapper()
+    val mapper = PfJsonMapper.plain
     val today = LocalDate.of(2026, 10, 6)
     fun check(version: String, releaseVersion: String = version, tag: String = "$releaseVersion-RELEASE", levels: Boolean = true): List<String> {
       val levelsJson = if (levels) "\"summary\": [\"Key\"], \"overview\": [\"Topic\"]," else ""
@@ -200,7 +200,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun aMissingReleaseEntryIsAddedOnTop() {
-    val mapper = ObjectMapper()
+    val mapper = PfJsonMapper.plain
     val today = LocalDate.of(2026, 10, 8)
     val root = mapper.readTree(
       """
@@ -221,8 +221,8 @@ class GenerateChangelogMainTest {
       """{"id":"8-2-2","version":"8.2.2","date":"2026-10-08","title":"ProjectForge 8.2.2 released","tag":"8.2.2-RELEASE","downloadLink":true}""",
       added["releases"][0].toString()
     )
-    assertEquals(listOf("8-2-2", "8-2-1"), addedTranslation["releases"].fieldNames().asSequence().toList())
-    assertEquals("ProjectForge 8.2.2 veröffentlicht", addedTranslation["releases"]["8-2-2"]["title"].asText())
+    assertEquals(listOf("8-2-2", "8-2-1"), addedTranslation["releases"].propertyNames().asSequence().toList())
+    assertEquals("ProjectForge 8.2.2 veröffentlicht", addedTranslation["releases"]["8-2-2"]["title"].asString())
     // Ready for the release once the fragments and the release summary are folded into it.
     val fragments = listOf(fragment("20261008-a.json", """{"type": "fixed", "en": "fix", "de": "Korrektur"}"""))
     val (unsummarized, unsummarizedTranslation) = GenerateChangelogMain.fold(added, addedTranslation, "8-2-2", fragments)
@@ -233,13 +233,13 @@ class GenerateChangelogMainTest {
     )
     val (folded, foldedTranslation) = GenerateChangelogMain.fold(added, addedTranslation, "8-2-2", fragments, summary)
     assertEquals(emptyList<String>(), GenerateChangelogMain.checkRelease(folded, foldedTranslation, "8.2.2", today))
-    assertEquals("ProjectForge 8.2.2: a fix", folded["releases"][0]["title"].asText())
+    assertEquals("ProjectForge 8.2.2: a fix", folded["releases"][0]["title"].asString())
     // The fields keep the order of the sources.
     assertEquals(
       listOf("id", "version", "date", "title", "tag", "downloadLink", "summary", "overview", "sections"),
-      folded["releases"][0].fieldNames().asSequence().toList()
+      folded["releases"][0].propertyNames().asSequence().toList()
     )
-    assertEquals(listOf("title", "summary", "overview", "sections"), foldedTranslation["releases"]["8-2-2"].fieldNames().asSequence().toList())
+    assertEquals(listOf("title", "summary", "overview", "sections"), foldedTranslation["releases"]["8-2-2"].propertyNames().asSequence().toList())
     // A mini release has no download link.
     val mini = GenerateChangelogMain.withRelease(root, translation, "8.2.2", false, today).first["releases"][0]
     assertEquals(false, mini["published"].asBoolean())
@@ -251,7 +251,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun releaseNotesAreGitHubMarkdown() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [{"id": "r", "version": "8.3.0", "date": "2026-10-06", "title": "Release",
          "intro": ["{red}**Update recommended.**{/red} Intro."], "summary": ["**Key**"], "overview": ["Topic\n- detail"],
@@ -290,7 +290,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun releaseNotesIncludeTheUnpublishedReleasesSinceTheLastPublishedOne() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
          {"id": "r3", "version": "8.3.3", "tag": "8.3.3-RELEASE", "summary": ["Summary 3"],
@@ -340,9 +340,9 @@ class GenerateChangelogMainTest {
       GenerateChangelogMain.releaseNotesMarkdown(root, "8.3.3")
     )
     // A published release directly after a published one lists its own changes only.
-    assertEquals(listOf("r0"), GenerateChangelogMain.aggregatedReleases(root, "8.3.0").map { it["id"].asText() })
+    assertEquals(listOf("r0"), GenerateChangelogMain.aggregatedReleases(root, "8.3.0").map { it["id"].asString() })
     // A mini release has a GitHub release of its own, with its own changes only.
-    assertEquals(listOf("r2"), GenerateChangelogMain.aggregatedReleases(root, "8.3.2").map { it["id"].asText() })
+    assertEquals(listOf("r2"), GenerateChangelogMain.aggregatedReleases(root, "8.3.2").map { it["id"].asString() })
     val mini = GenerateChangelogMain.releaseNotesMarkdown(root, "8.3.2")
     assertTrue(
       mini.startsWith(
@@ -358,7 +358,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun releaseNotesOfAnUpdateLinkToTheMajorRelease() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
          {"id": "r1", "version": "9.0.1", "tag": "9.0.1-RELEASE", "sections": [{"type": "fixed", "items": ["fix 1"]}]},
@@ -380,7 +380,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun onlyATaggedReleaseWithoutDownloadLinkCanBeUnpublished() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "a", "version": "1.0.2", "date": "2026-01-03", "title": "A", "tag": "1.0.2-RELEASE", "published": "no",
@@ -401,7 +401,7 @@ class GenerateChangelogMainTest {
   @Test
   fun onlyAPublishedReleaseHasAJarChecksum() {
     val sha256 = "0123456789abcdef".repeat(4)
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "a", "version": "1.0.3", "date": "2026-01-04", "title": "A", "tag": "1.0.3-RELEASE", "sha256": "ABC",
@@ -420,7 +420,7 @@ class GenerateChangelogMainTest {
 
     val added = GenerateChangelogMain.withSha256(root, "1.0.1", sha256)
     assertEquals(listOf("id", "version", "date", "title", "tag", "downloadLink", "sha256", "sections"),
-      added["releases"][2].fieldNames().asSequence().toList())
+      added["releases"][2].propertyNames().asSequence().toList())
     assertTrue(assertThrows<IllegalArgumentException> { GenerateChangelogMain.withSha256(root, "1.0.2", sha256) }
       .message!!.contains("isn't published"))
     assertTrue(assertThrows<IllegalArgumentException> { GenerateChangelogMain.withSha256(root, "1.0.1", "x") }
@@ -438,7 +438,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun translationKeepsTheStructureOfTheSource() {
-    val mapper = ObjectMapper()
+    val mapper = PfJsonMapper.plain
     val root = mapper.readTree(
       """
       {"releases": [{"id": "r1", "version": "1", "date": "2026-01-01", "title": "Release", "tag": "1-RELEASE",
@@ -453,11 +453,11 @@ class GenerateChangelogMainTest {
     )
     assertEquals(emptyList<String>(), GenerateChangelogMain.validateTranslation(root, translation))
     val translated = GenerateChangelogMain.translate(root, translation)
-    assertEquals("Freigabe", translated["releases"][0]["title"].asText())
-    assertEquals("eins", translated["releases"][0]["summary"][0].asText())
-    assertEquals("2026-01-01", translated["releases"][0]["date"].asText())
-    assertEquals("Gruppe", translated["releases"][0]["sections"][0]["items"][1]["title"].asText())
-    assertEquals("1-RELEASE", translated["releases"][0]["tag"].asText())
+    assertEquals("Freigabe", translated["releases"][0]["title"].asString())
+    assertEquals("eins", translated["releases"][0]["summary"][0].asString())
+    assertEquals("2026-01-01", translated["releases"][0]["date"].asString())
+    assertEquals("Gruppe", translated["releases"][0]["sections"][0]["items"][1]["title"].asString())
+    assertEquals("1-RELEASE", translated["releases"][0]["tag"].asString())
 
     val broken = mapper.readTree(
       """
@@ -494,7 +494,7 @@ class GenerateChangelogMainTest {
     val (item, itemErrors) = parse("20261006-item.json", """{"type": "added", "en": "Item\n- sub", "de": "Punkt\n- unter"}""")
     assertEquals(emptyList<String>(), itemErrors)
     assertEquals(LocalDate.of(2026, 10, 6), item!!.date)
-    assertEquals("Punkt\n- unter", item.de.asText())
+    assertEquals("Punkt\n- unter", item.de.asString())
     val (group, groupErrors) = parse(
       "20261007-group.json",
       """{"type": "changed", "en": "Group", "de": "Gruppe", "items": [{"en": "a", "de": "b"}]}"""
@@ -551,7 +551,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun foldAddsTheFragmentsAtTheSamePositionToBothLanguages() {
-    val mapper = ObjectMapper()
+    val mapper = PfJsonMapper.plain
     val root = mapper.readTree(
       """
       {"releases": [{"id": "s", "version": "1.0.1-SNAPSHOT", "date": "2026-10-01", "title": "S",
@@ -584,31 +584,31 @@ class GenerateChangelogMainTest {
     // The sources themselves are unchanged.
     assertEquals(2, root["releases"][0]["sections"].size())
     // A release entry may have no sections of its own, they all come from the fragments.
-    val empty = root.deepCopy<ObjectNode>().also { (it["releases"][0] as ObjectNode).remove("sections") }
-    val emptyTranslation = translation.deepCopy<ObjectNode>().also { (it["releases"]["s"] as ObjectNode).remove("sections") }
+    val empty = (root.deepCopy() as ObjectNode).also { (it["releases"][0] as ObjectNode).remove("sections") }
+    val emptyTranslation = (translation.deepCopy() as ObjectNode).also { (it["releases"]["s"] as ObjectNode).remove("sections") }
     val (onlyFragments, onlyFragmentsTranslation) = GenerateChangelogMain.fold(empty, emptyTranslation, "s", fragments)
-    assertEquals(listOf("added", "improved", "fixed"), onlyFragments["releases"][0]["sections"].map { it["type"].asText() })
+    assertEquals(listOf("added", "improved", "fixed"), onlyFragments["releases"][0]["sections"].values().map { it["type"].asString() })
     assertEquals(emptyList<String>(), GenerateChangelogMain.validateTranslation(onlyFragments, onlyFragmentsTranslation))
 
     // projectforge-next shows the fragments as the newest release.
     val (next, nextTranslation) = GenerateChangelogMain.withUnreleased(root, translation, fragments)
     val unreleased = next["releases"][0]
-    assertEquals(GenerateChangelogMain.UNRELEASED_ID, unreleased["id"].asText())
-    assertEquals("1.0.1-SNAPSHOT", unreleased["version"].asText())
-    assertEquals("2026-10-04", unreleased["date"].asText())
-    assertEquals(listOf("added", "improved", "fixed"), unreleased["sections"].map { it["type"].asText() })
+    assertEquals(GenerateChangelogMain.UNRELEASED_ID, unreleased["id"].asString())
+    assertEquals("1.0.1-SNAPSHOT", unreleased["version"].asString())
+    assertEquals("2026-10-04", unreleased["date"].asString())
+    assertEquals(listOf("added", "improved", "fixed"), unreleased["sections"].values().map { it["type"].asString() })
     assertEquals(2, next["releases"].size())
     assertEquals(emptyList<String>(), GenerateChangelogMain.validateTranslation(next, nextTranslation))
     assertEquals(
       "neu",
-      GenerateChangelogMain.translate(next, nextTranslation)["releases"][0]["sections"][0]["items"][0].asText()
+      GenerateChangelogMain.translate(next, nextTranslation)["releases"][0]["sections"][0]["items"][0].asString()
     )
     assertEquals(root to translation, GenerateChangelogMain.withUnreleased(root, translation, emptyList()))
     // The summary of the next release alone is shown, too.
     val summary = releaseSummary("""{"summary": {"en": ["Key"], "de": ["Stichwort"]}, "overview": {"en": ["T"], "de": ["T"]}}""")
     val (summarized, summarizedTranslation) = GenerateChangelogMain.withUnreleased(root, translation, emptyList(), summary)
-    assertEquals("Key", summarized["releases"][0]["summary"][0].asText())
-    assertEquals("Stichwort", summarizedTranslation["releases"][GenerateChangelogMain.UNRELEASED_ID]["summary"][0].asText())
+    assertEquals("Key", summarized["releases"][0]["summary"][0].asString())
+    assertEquals("Stichwort", summarizedTranslation["releases"][GenerateChangelogMain.UNRELEASED_ID]["summary"][0].asString())
   }
 
   @Test
@@ -627,7 +627,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun aMajorIsOnePageOfTheWebsiteWithCollapsibleLevels() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "r1", "version": "9.0.1", "date": "2026-10-07", "title": "Update", "tag": "9.0.1-RELEASE", "published": false,
@@ -723,7 +723,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun theGermanPagesOfTheWebsiteHaveGermanLabels() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "r1", "version": "9.0.1", "date": "2026-10-07", "title": "Update veröffentlicht", "tag": "9.0.1-RELEASE",
@@ -757,7 +757,7 @@ class GenerateChangelogMainTest {
 
   @Test
   fun theChangelogPageStartsWithTheLatestRelease() {
-    val root = ObjectMapper().readTree(
+    val root = PfJsonMapper.plain.readTree(
       """
       {"releases": [
         {"id": "s", "version": "9.1-SNAPSHOT", "date": "2026-10-09", "title": "Snapshot", "fromCommit": "aaaaaaa",
@@ -790,7 +790,7 @@ class GenerateChangelogMainTest {
     val rootDir = GenerateChangelogMain.resolveRootDir()
     listOf(GenerateChangelogMain.SOURCE, GenerateChangelogMain.SOURCE_DE).forEach { path ->
       val text = File(rootDir, path).readText(StandardCharsets.UTF_8)
-      assertEquals(text, GenerateChangelogMain.sourceJson(ObjectMapper().readTree(text)), path)
+      assertEquals(text, GenerateChangelogMain.sourceJson(PfJsonMapper.plain.readTree(text)), path)
     }
   }
 

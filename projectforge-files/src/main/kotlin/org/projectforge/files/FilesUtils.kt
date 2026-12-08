@@ -23,18 +23,22 @@
 
 package org.projectforge.files
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.PropertyAccessor
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.fieldsOnly
+import org.projectforge.common.json.inclusion
+import tools.jackson.databind.SerializationFeature
 
 private val log = KotlinLogging.logger {}
 
 object FilesUtils {
 
-  private val mapper = ObjectMapper()
+  private val mapper = PfJsonMapper.builder()
+    .fieldsOnly()
+    .inclusion(JsonInclude.Include.NON_NULL)
+    .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
+    .build()
 
   fun toJson(obj: Any): String {
     return try {
@@ -44,12 +48,5 @@ object FilesUtils {
       log.error(ex) { "Exception while serializing object of type '${obj::class.java.simpleName}' #$id: ${ex.message}" }
       "[*** Exception while serializing object of type '${obj::class.java.simpleName}', see log files #$id for more details.]"
     }
-  }
-
-  init {
-    mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE)
-    mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
-    mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-    mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false)
   }
 }

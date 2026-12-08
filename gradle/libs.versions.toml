@@ -2,15 +2,16 @@
 # https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
-com-fasterxml-jackson = "2.21.9"
-com-fasterxml-jackson-annotations = "2.21" # Since 2.20, jackson-annotations is released without patch version.
+com-fasterxml-jackson = "2.21.9" # Jackson 2 is no longer used by ProjectForge itself, only by flyway, mpxj, mustang and ez-vcard (aligned in buildlogic.pf-module-conventions).
+com-fasterxml-jackson-annotations = "2.22" # Since 2.20 without patch version. Jackson 3 uses the 2.x annotations (3.2.x: 2.22).
 com-google-zxing-core = "3.5.4"
 com-google-zxing-javase = "3.5.4"
 com-googlecode-ez-vcard = "0.12.2"
 com-thoughtworks-xstream = "1.4.21"
-com-webauthn4j-core = "0.30.3.RELEASE" # 0.31+ pulls Jackson 3.x which conflicts
+com-webauthn4j-core = "0.31.11.RELEASE" # 0.31 needs Jackson 3.2.3+
 #com-webauthn4j-spring-security-core = "0.10.0.RELEASE"
 com-zaxxer-hikaricp = "6.3.3"
+tools-jackson = "3.2.4" # Boot 4.1 manages 3.1.x; webauthn4j 0.31 needs 3.2.3+.
 commons-beanutils = "1.11.0"
 commons-io = "2.22.0"
 de-micromata-merlin = "1.1.16"
@@ -89,12 +90,11 @@ org-springframework-spring-test = { module = "org.springframework:spring-test", 
 ch-qos-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "ch-qos-logback" }
 ch-qos-logback-core = { module = "ch.qos.logback:logback-core", version.ref = "ch-qos-logback" }
 com-fasterxml-jackson-core-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "com-fasterxml-jackson-annotations" }
-com-fasterxml-jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "com-fasterxml-jackson" }
-com-fasterxml-jackson-core-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "com-fasterxml-jackson" }
-com-fasterxml-jackson-dataformat-cbor = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-cbor", version.ref = "com-fasterxml-jackson" }
-com-fasterxml-jackson-datatype-hibernate7 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-hibernate7", version.ref = "com-fasterxml-jackson" }
-com-fasterxml-jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "com-fasterxml-jackson" }
-com-fasterxml-jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "com-fasterxml-jackson" }
+tools-jackson-core = { module = "tools.jackson.core:jackson-core", version.ref = "tools-jackson" }
+tools-jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "tools-jackson" }
+tools-jackson-dataformat-cbor = { module = "tools.jackson.dataformat:jackson-dataformat-cbor", version.ref = "tools-jackson" }
+tools-jackson-datatype-hibernate7 = { module = "tools.jackson.datatype:jackson-datatype-hibernate7", version.ref = "tools-jackson" }
+tools-jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "tools-jackson" }
 com-google-zxing-core = { module = "com.google.zxing:core", version.ref = "com-google-zxing-core" }
 com-google-zxing-javase = { module = "com.google.zxing:javase", version.ref = "com-google-zxing-javase" }
 com-googlecode-ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "com-googlecode-ez-vcard" }
@@ -178,7 +178,7 @@ org-springframework-boot-restclient = { module = "org.springframework.boot:sprin
 org-springframework-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "org-springframework-boot" }
 org-springframework-boot-starter = { module = "org.springframework.boot:spring-boot-starter", version.ref = "org-springframework-boot" }
 org-springframework-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa", version.ref = "org-springframework-boot" }
-org-springframework-boot-jackson2 = { module = "org.springframework.boot:spring-boot-jackson2", version.ref = "org-springframework-boot" } # Jackson 2 until the Jackson 3 migration
+org-springframework-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson", version.ref = "org-springframework-boot" } # Jackson 3 auto-configuration (JsonMapper, http message converters)
 org-springframework-boot-starter-logging = { module = "org.springframework.boot:spring-boot-starter-logging", version.ref = "org-springframework-boot" }
 org-springframework-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc", version.ref = "org-springframework-boot" }
 org-springframework-security-config = { module = "org.springframework.security:spring-security-config", version.ref = "org-springframework-security" }

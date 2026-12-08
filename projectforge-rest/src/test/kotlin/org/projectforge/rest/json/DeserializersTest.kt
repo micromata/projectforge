@@ -23,8 +23,9 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.module.SimpleModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -32,10 +33,9 @@ class DeserializersTest {
 
     @Test
     fun textTest() {
-        val mapper = ObjectMapper()
         val module = SimpleModule()
         module.addDeserializer(String::class.java, TextDeserializer())
-        mapper.registerModule(module)
+        val mapper = PfJsonMapper.builder().addModule(module).build()
         assertEquals("", readText(mapper, ""))
         assertEquals("+49 30 12345678", readText(mapper, "\u202D+49 30 12345678\u202C"))
         assertEquals("test test", readText(mapper, " \u202D test \u202Ctest\u202C  "))

@@ -23,16 +23,13 @@
 
 package org.projectforge.rest.config
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.PropertyAccessor
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.*
-import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier
-import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.module.kotlin.KotlinModule
-import com.fasterxml.jackson.module.kotlin.addDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.*
+import tools.jackson.databind.deser.ValueDeserializerModifier
+import tools.jackson.databind.deser.DeserializationProblemHandler
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.json.JsonMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.hibernate.proxy.AbstractLazyInitializer
 import org.projectforge.business.address.AddressbookDO
@@ -46,6 +43,9 @@ import org.projectforge.business.task.TaskDO
 import org.projectforge.business.teamcal.admin.model.TeamCalDO
 import org.projectforge.business.timesheet.TimesheetDO
 import org.projectforge.common.BeanHelper
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.fieldsOnly
+import org.projectforge.common.json.inclusion
 import org.projectforge.framework.files.Attachment
 import org.projectforge.framework.json.HibernateProxySerializer
 import org.projectforge.framework.json.JsonUtils
@@ -85,14 +85,14 @@ open class JacksonConfiguration {
 
     private val registeredDelegatingDeserializers = mutableListOf<Class<*>>()
 
-    private class MySerializer<T>(val cls: Class<out T>, val serializer: JsonSerializer<T>)
-    private class MyDeserializer<T : Any>(val cls: Class<T>, val deserializer: JsonDeserializer<T>)
+    private class MySerializer<T>(val cls: Class<out T>, val serializer: ValueSerializer<T>)
+    private class MyDeserializer<T : Any>(val cls: Class<T>, val deserializer: ValueDeserializer<T>)
 
     /**
      * Plugins may register your own serializers on startup.
      */
     @JvmStatic
-    fun <T> register(cls: Class<out T>, serializer: JsonSerializer<T>) {
+    fun <T> register(cls: Class<out T>, serializer: ValueSerializer<T>) {
       registeredSerializers.add(MySerializer(cls, serializer))
       throw IllegalArgumentException("Not yet implemented (type hassle see below).")
     }
@@ -101,7 +101,7 @@ open class JacksonConfiguration {
      * Plugins may register your own deserializers on startup.
      */
     @JvmStatic
-    fun <T : Any> register(cls: Class<T>, deserializer: JsonDeserializer<T>) {
+    fun <T : Any> register(cls: Class<T>, deserializer: ValueDeserializer<T>) {
       registeredDeserializers.add(MyDeserializer(cls, deserializer))
       throw IllegalArgumentException("Not yet implemented (type hassle see below).")
     }
@@ -189,58 +189,53 @@ open class JacksonConfiguration {
   @Value("\${projectforge.rest.json.failOnUnknownJsonProperties:false}")
   private var failOnUnknownJsonProperties: Boolean = false
 
-  private var objectMapper: ObjectMapper? = null
+  private var objectMapper: JsonMapper? = null
 
+  /**
+   * The mapper of the REST api (Spring MVC's `JacksonJsonHttpMessageConverter` takes this bean instead of the one of
+   * Spring Boot's auto-configuration). Starts from [PfJsonMapper.builder], i.e. with the defaults of Jackson 2.
+   */
   @Bean
-  open fun objectMapper(): ObjectMapper {
+  open fun objectMapper(): JsonMapper {
     objectMapper?.let { return it }
-    val mapper = ObjectMapper()
-    mapper.registerModule(KotlinModule.Builder().build())
-    mapper.configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true)
-    mapper.configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
     if (failOnUnknownJsonProperties) {
       log.warn { "Unknown JSON properties are not allowed in REST call, due to configuration in projectforge.properties:projectforge.rest.json.failOnUnknownJsonProperties (OK, but Rest calls may fail)." }
     }
-    mapper.configure(
-      DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
-      failOnUnknownJsonProperties
-    ) // Should be true in development mode!
-    //mapper.configure(MapperFeature.DEFAULT_VIEW_INCLUSION, true)
-    mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE)
-    mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
-    mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-
     val module = object : SimpleModule() {
       override fun setupModule(context: SetupContext) {
         super.setupModule(context)
-        context.addDeserializationProblemHandler(object : DeserializationProblemHandler() {
+        context.addHandler(object : DeserializationProblemHandler() {
           override fun handleUnknownProperty(
-            ctxt: DeserializationContext?,
-            p: JsonParser?,
-            deserializer: JsonDeserializer<*>?,
+            ctxt: DeserializationContext,
+            p: JsonParser,
+            deserializer: ValueDeserializer<*>,
             beanOrClass: Any?,
-            propertyName: String?
+            propertyName: String
           ): Boolean {
             if (beanOrClass == null)
               return false
             val clazz = if (beanOrClass is Class<*>) beanOrClass else beanOrClass.javaClass
-            if (allowedUnknownGlobalProperties.contains(propertyName)) {
-              return BeanHelper.determineSetter(
-                clazz,
-                propertyName
-              ) == null // Don't ignore global properties if setter is available.
+            val ignore = if (allowedUnknownGlobalProperties.contains(propertyName)) {
+              // Don't ignore global properties if setter is available.
+              BeanHelper.determineSetter(clazz, propertyName) == null
+            } else {
+              allowedUnknownProperties[clazz]?.contains(propertyName) ?: false
             }
-            return allowedUnknownProperties[clazz]?.contains(propertyName) ?: false
+            if (ignore) {
+              // A handled property is not skipped by Jackson: an object or array value would be read as properties.
+              p.skipChildren()
+            }
+            return ignore
           }
         })
       }
     }
-    module.setDeserializerModifier(object : BeanDeserializerModifier() {
+    module.setDeserializerModifier(object : ValueDeserializerModifier() {
       override fun modifyDeserializer(
         config: DeserializationConfig,
-        beanDesc: BeanDescription,
-        deserializer: JsonDeserializer<*>
-      ): JsonDeserializer<*>? {
+        beanDesc: BeanDescription.Supplier,
+        deserializer: ValueDeserializer<*>
+      ): ValueDeserializer<*> {
         registeredDelegatingDeserializers.forEach {
           if (beanDesc.beanClass == it) {
             return IdObjectDeserializer(deserializer, it)
@@ -285,7 +280,16 @@ open class JacksonConfiguration {
     registeredDeserializers.forEach {
       //module.addDeserializer(it.cls, it.deserializer) // Type hassle
     }
-    mapper.registerModule(module)
+    // Module order as in Jackson 2 (registerModule: Kotlin first, then this one, which wins).
+    val mapper = PfJsonMapper.builder()
+      .addModule(PfJsonMapper.kotlinModule())
+      .enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT)
+      .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+      .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, failOnUnknownJsonProperties) // Should be true in development mode!
+      .fieldsOnly()
+      .inclusion(JsonInclude.Include.NON_NULL)
+      .addModule(module)
+      .build()
     objectMapper = mapper
     return mapper
   }

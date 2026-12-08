@@ -24,7 +24,7 @@
 
 package org.projectforge.business.address.businesscard
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.bouncycastle.cert.jcajce.JcaCertStore
 import org.bouncycastle.cms.CMSProcessableByteArray
@@ -288,6 +288,6 @@ open class PassKitService {
     private fun String?.clean(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
     companion object {
-        private val MAPPER = ObjectMapper()
+        private val MAPPER = PfJsonMapper.plain
     }
 }

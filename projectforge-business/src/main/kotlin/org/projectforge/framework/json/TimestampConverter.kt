@@ -23,16 +23,14 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.time.PFDateTimeUtils
-import java.io.IOException
 import java.sql.Timestamp
 
 /**
@@ -42,8 +40,7 @@ import java.sql.Timestamp
  */
 class TimestampSerializer(private val format: UtilDateFormat) : StdSerializer<Timestamp>(Timestamp::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: Timestamp?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: Timestamp?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -61,7 +58,7 @@ class TimestampSerializer(private val format: UtilDateFormat) : StdSerializer<Ti
 class TimestampDeserializer(private val format: UtilDateFormat? = null) : StdDeserializer<Timestamp>(Timestamp::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): Timestamp? {
-        val date = UtilDateDeserializer.parseDate(format, p.text, p) ?: return null
+        val date = UtilDateDeserializer.parseDate(format, p.string, p) ?: return null
         return PFDateTime.fromOrNull(date, PFDateTimeUtils.ZONE_UTC)?.sqlTimestamp
     }
 }

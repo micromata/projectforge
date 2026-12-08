@@ -23,7 +23,7 @@
 
 package org.projectforge.business.user
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import org.projectforge.business.address.ImageType
 import org.projectforge.framework.json.IdOnlySerializer

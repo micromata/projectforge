@@ -23,8 +23,8 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.databind.JavaType
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.JavaType
+import tools.jackson.databind.ObjectMapper
 import org.springframework.core.annotation.AnnotatedElementUtils
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestMethod
@@ -64,9 +64,9 @@ internal class ApiContractChecks(private val mapper: ObjectMapper) {
         propertiesOf(mapper.constructType(type), deserialize).map { it.name }.toSet()
 
     private fun propertiesOf(type: JavaType, deserialize: Boolean) = if (deserialize) {
-        mapper.deserializationConfig.introspect(type).findProperties()
+        mapper._deserializationContext().introspectBeanDescription(type).findProperties()
     } else {
-        mapper.serializationConfig.introspect(type).findProperties()
+        mapper._serializationContext().introspectBeanDescription(type).findProperties()
     }
 
     /** The verb (null: any, a mapping without method) and full path of every request mapping of the controller. */

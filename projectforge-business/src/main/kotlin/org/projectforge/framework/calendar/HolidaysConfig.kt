@@ -24,7 +24,7 @@
 
 package org.projectforge.framework.calendar
 
-import com.fasterxml.jackson.core.type.TypeReference
+import tools.jackson.core.type.TypeReference
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.framework.configuration.ConfigurationJsonValues
 import org.projectforge.framework.configuration.ConfigurationParam

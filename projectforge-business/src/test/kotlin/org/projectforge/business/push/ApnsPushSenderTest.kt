@@ -23,7 +23,7 @@
 
 package org.projectforge.business.push
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.projectforge.business.user.AppDeviceDO
@@ -39,10 +39,10 @@ class ApnsPushSenderTest {
         val jwt = ApnsPushSender.createJwt(pair.private, "KEY1234567", "TEAM123456", 1_700_000_000L)
         val (header, claims, signature) = jwt.split(".")
         val decoder = Base64.getUrlDecoder()
-        val mapper = ObjectMapper()
-        Assertions.assertEquals("ES256", mapper.readTree(decoder.decode(header)).path("alg").asText())
-        Assertions.assertEquals("KEY1234567", mapper.readTree(decoder.decode(header)).path("kid").asText())
-        Assertions.assertEquals("TEAM123456", mapper.readTree(decoder.decode(claims)).path("iss").asText())
+        val mapper = PfJsonMapper.plain
+        Assertions.assertEquals("ES256", mapper.readTree(decoder.decode(header)).path("alg").asString())
+        Assertions.assertEquals("KEY1234567", mapper.readTree(decoder.decode(header)).path("kid").asString())
+        Assertions.assertEquals("TEAM123456", mapper.readTree(decoder.decode(claims)).path("iss").asString())
         Assertions.assertEquals(64, decoder.decode(signature).size, "Raw r||s, not DER.")
         val verifier = Signature.getInstance("SHA256withECDSAinP1363Format")
         verifier.initVerify(pair.public)
@@ -61,19 +61,19 @@ class ApnsPushSenderTest {
 
     @Test
     fun `payload carries the text and the ids`() {
-        val json = ObjectMapper().readTree(
+        val json = PfJsonMapper.plain.readTree(
             ApnsPushSender.payload(PushMessage("Title", "Text", 3, true, "/chat/5", 42L, "pf.example.org"), 7L),
         )
-        Assertions.assertEquals("Title", json.path("aps").path("alert").path("title").asText())
-        Assertions.assertEquals("Text", json.path("aps").path("alert").path("body").asText())
-        Assertions.assertEquals("pf.example.org", json.path("aps").path("alert").path("subtitle").asText())
+        Assertions.assertEquals("Title", json.path("aps").path("alert").path("title").asString())
+        Assertions.assertEquals("Text", json.path("aps").path("alert").path("body").asString())
+        Assertions.assertEquals("pf.example.org", json.path("aps").path("alert").path("subtitle").asString())
         Assertions.assertEquals(7L, json.path("device").asLong())
-        Assertions.assertEquals("pf.example.org", json.path("server").asText())
+        Assertions.assertEquals("pf.example.org", json.path("server").asString())
         Assertions.assertEquals(3, json.path("aps").path("badge").asInt())
-        Assertions.assertEquals("default", json.path("aps").path("sound").asText())
-        Assertions.assertEquals("/chat/5", json.path("link").asText())
+        Assertions.assertEquals("default", json.path("aps").path("sound").asString())
+        Assertions.assertEquals("/chat/5", json.path("link").asString())
         Assertions.assertEquals(42L, json.path("notificationId").asLong())
-        val silent = ObjectMapper().readTree(ApnsPushSender.payload(PushMessage("T", "B", 0, false, null, null)))
+        val silent = PfJsonMapper.plain.readTree(ApnsPushSender.payload(PushMessage("T", "B", 0, false, null, null)))
         Assertions.assertTrue(silent.path("aps").path("sound").isMissingNode)
         Assertions.assertTrue(silent.path("link").isMissingNode)
         Assertions.assertTrue(silent.path("aps").path("alert").path("subtitle").isMissingNode)

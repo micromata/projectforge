@@ -35,11 +35,10 @@ extra["junit-jupiter.version"] = libs.versions.org.junit.get()
 extra["groovy.version"] = libs.versions.org.apache.groovy.get()
 // Boot 4.1.1 managed freemarker 2.3.34 (CVE-2026-84939); keep the version of the catalog, which may be newer than the BOM.
 extra["freemarker.version"] = libs.versions.org.freemarker.get()
-
-configurations.all {
-    // See buildlogic.pf-module-conventions: Jackson 2 only until the Jackson 3 migration.
-    exclude(group = "org.springframework.boot", module = "spring-boot-starter-jackson")
-}
+// Boot 4.1 manages Jackson 3.1.x, webauthn4j 0.31 needs 3.2.3+: the catalog wins (its bom brings the 2.x annotations).
+// Jackson 2 likewise (only transitive, see buildlogic.pf-module-conventions).
+extra["jackson-bom.version"] = libs.versions.tools.jackson.get()
+extra["jackson-2-bom.version"] = libs.versions.com.fasterxml.jackson.asProvider().get()
 
 tasks.withType<Test> {
     useJUnitPlatform() // JUnit Jupiter. Same as buildlogic.pf-module-conventions does for the other modules.
@@ -52,7 +51,6 @@ springBoot {
 val kotlinVersion = libs.versions.org.jetbrains.kotlin.get() // Current version.
 val kotlinxCoroutinesVersion = libs.versions.org.jetbrains.kotlinx.coroutines.core.get() // Current version.
 
-val jacksonVersion = libs.versions.com.fasterxml.jackson.asProvider().get()
 val springVersion = libs.versions.org.springframework.spring.get()
 val springBootVersion = libs.versions.org.springframework.boot.get()
 val springSecurityVersion = libs.versions.org.springframework.security.get()
@@ -175,11 +173,6 @@ dependencies {
     implementation("org.apache.httpcomponents.core5:httpcore5:${libs.versions.org.apache.httpcomponents.core5.get()}")
     implementation("org.apache.httpcomponents.core5:httpcore5-h2:${libs.versions.org.apache.httpcomponents.core5.get()}")
 
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-toml:$jacksonVersion")
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:$jacksonVersion")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:$jacksonVersion")
-    implementation("com.fasterxml.jackson.module:jackson-module-parameter-names:$jacksonVersion")
-
     implementation("org.springframework.boot:spring-boot-starter-jdbc:$springBootVersion")
     // Boot 4 split the auto-configurations into modules. Flyway (spring.flyway.*), RestTemplateBuilder, web security
     // (HttpSecurity of SpringSecurityConfig/GatewaySecurityConfig) and OAuth2 login (spring.security.oauth2.client.*) need theirs:
@@ -217,12 +210,11 @@ dependencies {
     implementation(libs.org.jetbrains.kotlinx.coroutines.slf4j)
 
     implementation(libs.com.fasterxml.jackson.core.annotations)
-    implementation(libs.com.fasterxml.jackson.core)
-    implementation(libs.com.fasterxml.jackson.core.databind)
-    implementation(libs.com.fasterxml.jackson.dataformat.cbor)
-    implementation(libs.com.fasterxml.jackson.datatype.hibernate7)
-    implementation(libs.com.fasterxml.jackson.datatype.jsr310)
-    implementation(libs.com.fasterxml.jackson.module.kotlin)
+    implementation(libs.tools.jackson.core)
+    implementation(libs.tools.jackson.databind)
+    implementation(libs.tools.jackson.dataformat.cbor)
+    implementation(libs.tools.jackson.datatype.hibernate7)
+    implementation(libs.tools.jackson.module.kotlin)
     implementation(libs.com.google.zxing.core)
     implementation(libs.com.google.zxing.javase)
     implementation(libs.com.googlecode.ez.vcard)
@@ -290,7 +282,7 @@ dependencies {
     implementation(libs.org.springframework.boot.dependencies)
     implementation(libs.org.springframework.boot.starter)
     implementation(libs.org.springframework.boot.starter.data.jpa)
-    implementation(libs.org.springframework.boot.jackson2)
+    implementation(libs.org.springframework.boot.jackson)
     implementation(libs.org.springframework.boot.starter.logging)
     implementation(libs.org.springframework.boot.starter.webmvc)
     implementation(libs.org.springframework.spring.context)

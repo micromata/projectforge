@@ -23,7 +23,7 @@
 
 package org.projectforge.flyway.dbmigration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
@@ -73,14 +73,14 @@ class V9_0_12_PollMigrationHsqldbTest {
                     assertEquals("11,12", it.getString("attendee_user_ids"))
                     assertEquals("13", it.getString("full_access_user_ids"))
                     assertEquals(false, it.getBoolean("template"))
-                    val questions = ObjectMapper().readValue(it.getString("questions"), List::class.java)
+                    val questions = PfJsonMapper.plain.readValue(it.getString("questions"), List::class.java)
                     assertEquals(2, questions.size)
                 }
                 statement.executeQuery("SELECT pk, answers FROM t_poll_response").use {
                     it.next()
                     // The latest response is kept:
                     assertEquals(3, it.getLong("pk"))
-                    val answers = ObjectMapper().readValue(it.getString("answers"), List::class.java)
+                    val answers = PfJsonMapper.plain.readValue(it.getString("answers"), List::class.java)
                     assertEquals("new", (answers[1] as Map<*, *>)["text"])
                     assertEquals(false, it.next())
                 }

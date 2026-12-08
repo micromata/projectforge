@@ -23,20 +23,18 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParseException
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.exc.StreamReadException
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.time.PFDateTimeUtils
 import org.projectforge.framework.time.PFDay
 import org.projectforge.framework.time.PFDayUtils
-import java.io.IOException
 import java.text.ParseException
 
 /**
@@ -46,8 +44,7 @@ import java.text.ParseException
  */
 class PFDaySerializer : StdSerializer<PFDay>(PFDay::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: PFDay?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: PFDay?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -63,14 +60,14 @@ class PFDaySerializer : StdSerializer<PFDay>(PFDay::class.java) {
 class PFDayDeserializer : StdDeserializer<PFDay>(PFDay::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): PFDay? {
-        val dateString = p.text
+        val dateString = p.string
         if (StringUtils.isBlank(dateString)) {
             return null
         }
         try {
             return PFDay.fromOrNull(PFDayUtils.parseDate(dateString))
         } catch (e: ParseException) {
-            throw JsonParseException(p, dateString, e)
+            throw StreamReadException(p, dateString, e)
         }
     }
 }

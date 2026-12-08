@@ -23,10 +23,10 @@
 
 package org.projectforge.framework.persistence.database.json
 
-import com.fasterxml.jackson.databind.*
-import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.databind.ser.BeanSerializerModifier
+import tools.jackson.databind.*
+import tools.jackson.databind.deser.ValueDeserializerModifier
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.ser.ValueSerializerModifier
 import org.projectforge.framework.persistence.entities.AbstractBaseDO
 
 /**
@@ -39,17 +39,17 @@ class MyJacksonModule: SimpleModule() {
 
     override fun setupModule(context: SetupContext) {
         super.setupModule(context)
-        context.addBeanSerializerModifier(object : BeanSerializerModifier() {
+        context.addSerializerModifier(object : ValueSerializerModifier() {
             override fun modifySerializer(
-                    config: SerializationConfig, desc: BeanDescription, serializer: JsonSerializer<*>): JsonSerializer<*> {
+                    config: SerializationConfig, desc: BeanDescription.Supplier, serializer: ValueSerializer<*>): ValueSerializer<*> {
                 return if (AbstractBaseDO::class.java.isAssignableFrom(desc.getBeanClass())) {
                     @Suppress("UNCHECKED_CAST")
-                    AbstractBaseDOSerializer(serializer as JsonSerializer<Any>, objectIdRegistry)
+                    AbstractBaseDOSerializer(serializer as ValueSerializer<Any>, objectIdRegistry)
                 } else serializer
             }
         })
-        context.addBeanDeserializerModifier(object : BeanDeserializerModifier() {
-            override fun modifyDeserializer(config: DeserializationConfig?, beanDesc: BeanDescription?, deserializer: JsonDeserializer<*>?): JsonDeserializer<*> {
+        context.addDeserializerModifier(object : ValueDeserializerModifier() {
+            override fun modifyDeserializer(config: DeserializationConfig, beanDesc: BeanDescription.Supplier, deserializer: ValueDeserializer<*>): ValueDeserializer<*> {
                 return super.modifyDeserializer(config, beanDesc, deserializer)
             }
         })

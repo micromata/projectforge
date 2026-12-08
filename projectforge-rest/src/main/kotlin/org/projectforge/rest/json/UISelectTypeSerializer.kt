@@ -23,13 +23,11 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.ui.AutoCompletion
 import org.projectforge.ui.UISelect
-import java.io.IOException
 
 /**
  * Serialization. This serialization is needed, because the values of UI Select are serialized with a customizable
@@ -38,14 +36,13 @@ import java.io.IOException
  */
 class UISelectTypeSerializer : StdSerializer<UISelect<*>>(UISelect::class.java) {
 
-  @Throws(IOException::class, JsonProcessingException::class)
-  override fun serialize(value: UISelect<*>?, jgen: JsonGenerator, provider: SerializerProvider) {
+  override fun serialize(value: UISelect<*>?, jgen: JsonGenerator, provider: SerializationContext) {
     if (value == null) return
 
     jgen.writeStartObject()
-    jgen.writeStringField("id", value.id)
-    jgen.writeStringField("type", value.type.name)
-    jgen.writeStringField("key", value.key)
+    jgen.writeStringProperty("id", value.id)
+    jgen.writeStringProperty("type", value.type.name)
+    jgen.writeStringProperty("key", value.key)
     JacksonUtils.writeField(jgen, "required", value.required)
     JacksonUtils.writeField(jgen, "multi", value.multi)
     JacksonUtils.writeField(jgen, "label", value.label)
@@ -55,12 +52,12 @@ class UISelectTypeSerializer : StdSerializer<UISelect<*>>(UISelect::class.java) 
     JacksonUtils.writeField(jgen, "valueProperty", value.valueProperty)
 
     if (!value.values.isNullOrEmpty()) {
-      jgen.writeArrayFieldStart("values")
+      jgen.writeArrayPropertyStart("values")
       value.values?.forEach {
         if (it.id != null) {
           jgen.writeStartObject()
           JacksonUtils.writeField(jgen, value.valueProperty, it.id) // Custom serialization needed.
-          jgen.writeStringField(value.labelProperty, it.displayName)         // Custom serialization needed.
+          jgen.writeStringProperty(value.labelProperty, it.displayName)         // Custom serialization needed.
           jgen.writeEndObject()
         }
       }
@@ -68,18 +65,18 @@ class UISelectTypeSerializer : StdSerializer<UISelect<*>>(UISelect::class.java) 
     }
 
     if (value.favorites != null) {
-      jgen.writeArrayFieldStart("favorites")
+      jgen.writeArrayPropertyStart("favorites")
       value.favorites?.forEach {
         jgen.writeStartObject()
         JacksonUtils.writeField(jgen, "id", it.id)
-        jgen.writeStringField("name", it.name)
+        jgen.writeStringProperty("name", it.name)
         jgen.writeEndObject()
       }
       jgen.writeEndArray()
     }
 
     if (value.autoCompletion != null) {
-      jgen.writeObjectFieldStart("autoCompletion")
+      jgen.writeObjectPropertyStart("autoCompletion")
       val ac = value.autoCompletion
       JacksonUtils.writeField(jgen, "minChars", ac?.minChars)
       JacksonUtils.writeField(jgen, "url", ac?.url)
@@ -106,11 +103,11 @@ class UISelectTypeSerializer : StdSerializer<UISelect<*>>(UISelect::class.java) 
     labelProperty: String
   ) {
     if (entries != null) {
-      jgen.writeArrayFieldStart(property)
+      jgen.writeArrayPropertyStart(property)
       entries.forEach {
         jgen.writeStartObject()
         JacksonUtils.writeField(jgen, valueProperty, it.value)
-        jgen.writeStringField(labelProperty, it.label)
+        jgen.writeStringProperty(labelProperty, it.label)
         JacksonUtils.writeField(jgen, "allSearchableFields", it.allSearchableFields)
         jgen.writeEndObject()
       }

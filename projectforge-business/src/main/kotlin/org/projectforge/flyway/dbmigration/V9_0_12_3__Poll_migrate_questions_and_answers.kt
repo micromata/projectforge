@@ -23,7 +23,7 @@
 
 package org.projectforge.flyway.dbmigration
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.flywaydb.core.api.migration.BaseJavaMigration
 import org.flywaydb.core.api.migration.Context
@@ -52,7 +52,7 @@ private val log = KotlinLogging.logger {}
 @Suppress("ClassName")
 class V9_0_12_3__Poll_migrate_questions_and_answers : BaseJavaMigration() {
     companion object {
-        private val mapper = ObjectMapper()
+        private val mapper = PfJsonMapper.plain
 
         private val QUESTION_TYPES = mapOf(
             "PollTextQuestion" to "TEXT",

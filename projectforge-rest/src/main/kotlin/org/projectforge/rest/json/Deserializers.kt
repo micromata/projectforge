@@ -23,11 +23,11 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.node.NumericNode
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.node.NumericNode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.framework.persistence.user.entities.PFUserDO
@@ -47,7 +47,7 @@ private val log = KotlinLogging.logger {}
 @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
 class IntDeserializer : StdDeserializer<java.lang.Integer>(java.lang.Integer::class.java) {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Integer? {
-        val str = p.text
+        val str = p.string
         if (StringUtils.isBlank(str)) {
             return null
         }
@@ -62,7 +62,7 @@ class IntDeserializer : StdDeserializer<java.lang.Integer>(java.lang.Integer::cl
 @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
 class LongDeserializer : StdDeserializer<java.lang.Long>(java.lang.Long::class.java) {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): java.lang.Long? {
-        val str = p.text
+        val str = p.string
         if (StringUtils.isBlank(str)) {
             return null
         }
@@ -80,7 +80,7 @@ class LongDeserializer : StdDeserializer<java.lang.Long>(java.lang.Long::class.j
 class BigDecimalDeserializer : StdDeserializer<BigDecimal>(BigDecimal::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): BigDecimal? {
-        val str = p.text
+        val str = p.string
         if (StringUtils.isBlank(str)) {
             return null
         }
@@ -101,12 +101,12 @@ class UtcDateDeserializer : StdDeserializer<Date>(Date::class.java) {
     }
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Date? {
-        val str = p.text
+        val str = p.string
         if (str.isNullOrBlank()) {
             return null
         }
         try {
-            val instant = Instant.from(formatter.parse(p.text))
+            val instant = Instant.from(formatter.parse(p.string))
             return Date.from(instant)
         } catch (ex: Exception) {
             throw ctxt.weirdStringException(str, Date::class.java, "Can't parse date.")
@@ -124,7 +124,7 @@ class UtcDateDeserializer : StdDeserializer<Date>(Date::class.java) {
  */
 class TextDeserializer : StdDeserializer<String>(String::class.java) {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): String? {
-        var text = p.text ?: return null
+        var text = p.string ?: return null
 
         // erases all the ASCII control characters
         text = text.replace("[\\p{Cntrl}&&[^\r\n\t]]".toRegex(), "")
@@ -140,8 +140,8 @@ class TextDeserializer : StdDeserializer<String>(String::class.java) {
  * Deserialization of PFUserDO.
  */
 class PFUserDODeserializer : StdDeserializer<PFUserDO>(PFUserDO::class.java) {
-    override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): PFUserDO? {
-        val node: JsonNode = p.codec.readTree(p)
+    override fun deserialize(p: JsonParser, ctxt: DeserializationContext): PFUserDO? {
+        val node: JsonNode = ctxt.readTree(p)
         try {
             val id = (node.get("id") as NumericNode).numberValue().toLong()
             val user = PFUserDO()

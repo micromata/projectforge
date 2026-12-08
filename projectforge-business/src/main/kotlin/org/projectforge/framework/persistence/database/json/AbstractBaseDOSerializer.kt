@@ -23,22 +23,19 @@
 
 package org.projectforge.framework.persistence.database.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import org.projectforge.framework.persistence.entities.AbstractBaseDO
-import java.io.IOException
 
 /**
  * WIP: Trying to export and import whole database as json (for db migration and for creating test data).
  *
  * @author Kai Reinhard
  */
-internal class AbstractBaseDOSerializer(private val defaultSerializer: JsonSerializer<Any>, val objectIdRegistry: ObjectIdRegistry) : JsonSerializer<AbstractBaseDO<*>>() {
+internal class AbstractBaseDOSerializer(private val defaultSerializer: ValueSerializer<Any>, val objectIdRegistry: ObjectIdRegistry) : ValueSerializer<AbstractBaseDO<*>>() {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: AbstractBaseDO<*>, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: AbstractBaseDO<*>, jgen: JsonGenerator, provider: SerializationContext) {
         if (objectIdRegistry.wasWritten(value)) {
             val id = value.id
             if (id is Int) {

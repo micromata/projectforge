@@ -23,7 +23,7 @@
 
 package org.projectforge.framework.persistence.user.entities
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import org.projectforge.business.user.UserTokenType
 import org.projectforge.common.anots.PropertyInfo
 import org.projectforge.framework.persistence.entities.DefaultBaseDO

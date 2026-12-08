@@ -25,15 +25,12 @@
 
 package org.projectforge.business.user
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.PropertyAccessor
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.module.SimpleModule
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.lang3.StringUtils
 import org.apache.commons.lang3.Validate
@@ -46,6 +43,9 @@ import org.projectforge.business.fibu.kost.Kost2Dao
 import org.projectforge.business.task.TaskDO
 import org.projectforge.business.task.TaskDao
 import org.projectforge.common.StringHelper
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.fieldsOnly
+import org.projectforge.common.json.inclusion
 import org.projectforge.common.logging.error
 import org.projectforge.framework.access.AccessException
 import org.projectforge.framework.access.OperationType
@@ -71,7 +71,6 @@ import org.projectforge.framework.utils.GZIPHelper
 import org.projectforge.framework.utils.NumberHelper.parseLong
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
-import java.io.IOException
 import java.io.Serializable
 import java.lang.reflect.AccessibleObject
 import java.lang.reflect.Field
@@ -697,7 +696,7 @@ class UserPrefDao : BaseDao<UserPrefDO>(UserPrefDO::class.java) {
         fun serialize(value: Any?, compressBigContent: Boolean = true): String {
             val json = try {
                 MAGIC_JSON_START + objectMapper.writeValueAsString(value)
-            } catch (ex: JsonProcessingException) {
+            } catch (ex: JacksonException) {
                 log.error("Error while trying to serialize object as json: " + ex.message, ex)
                 ""
             }
@@ -720,7 +719,7 @@ class UserPrefDao : BaseDao<UserPrefDO>(UserPrefDO::class.java) {
             // if (!isJsonObject(useJson)) return null
             try {
                 return objectMapper.readValue(useJson, classOfT)
-            } catch (ex: IOException) {
+            } catch (ex: JacksonException) { // Unchecked in Jackson 3 (Jackson 2: an IOException)
                 log.error(UserLogEvents.PREF_NOT_DESERIALIZABLE) {
                     "Can't deserialize json object${context?.let { " ($it)" } ?: ""} (may-be incompatible ProjectForge versions): ${ex.message}, json=$useJson"
                 }
@@ -728,35 +727,33 @@ class UserPrefDao : BaseDao<UserPrefDO>(UserPrefDO::class.java) {
             }
         }
 
-        val objectMapper: ObjectMapper by lazy {
-            ObjectMapper().also { mapper ->
-                mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE)
-                mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
-                mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL)
-                mapper.setSerializationInclusion(JsonInclude.Include.NON_DEFAULT)
-                mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false)
-                mapper.configure(DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES, false)
-                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+        val objectMapper: JsonMapper by lazy {
+            val module = SimpleModule()
+            module.addSerializer(LocalDate::class.java, LocalDateSerializer())
+            module.addDeserializer(LocalDate::class.java, LocalDateDeserializer())
 
-                val module = SimpleModule()
-                module.addSerializer(LocalDate::class.java, LocalDateSerializer())
-                module.addDeserializer(LocalDate::class.java, LocalDateDeserializer())
+            module.addSerializer(PFDateTime::class.java, PFDateTimeSerializer())
+            module.addDeserializer(PFDateTime::class.java, PFDateTimeDeserializer())
 
-                module.addSerializer(PFDateTime::class.java, PFDateTimeSerializer())
-                module.addDeserializer(PFDateTime::class.java, PFDateTimeDeserializer())
+            module.addSerializer(
+                java.util.Date::class.java,
+                UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS)
+            )
+            module.addDeserializer(java.util.Date::class.java, UtilDateDeserializer())
 
-                module.addSerializer(
-                    java.util.Date::class.java,
-                    UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS)
-                )
-                module.addDeserializer(java.util.Date::class.java, UtilDateDeserializer())
+            module.addSerializer(Date::class.java, SqlDateSerializer())
+            module.addDeserializer(Date::class.java, SqlDateDeserializer())
 
-                module.addSerializer(Date::class.java, SqlDateSerializer())
-                module.addDeserializer(Date::class.java, SqlDateDeserializer())
-
-                mapper.registerModule(module)
-                mapper.registerModule(KotlinModule.Builder().build())
-            }
+            PfJsonMapper.builder()
+                .fieldsOnly()
+                // Jackson 2 called setSerializationInclusion twice, NON_DEFAULT won (NON_NULL included):
+                .inclusion(JsonInclude.Include.NON_DEFAULT)
+                .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
+                .disable(DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .addModule(module)
+                .addModule(PfJsonMapper.kotlinModule())
+                .build()
         }
 
         internal fun getUncompressed(content: String?): String {

@@ -23,21 +23,19 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import org.projectforge.framework.persistence.api.BaseDO
 import org.projectforge.framework.persistence.api.IdObject
-import java.io.IOException
 
-class IdOnlySerializer : JsonSerializer<IdObject<*>>() {
-    @Throws(IOException::class)
-    override fun serialize(value: IdObject<*>?, gen: JsonGenerator, serializers: SerializerProvider) {
+class IdOnlySerializer : ValueSerializer<IdObject<*>>() {
+    override fun serialize(value: IdObject<*>?, gen: JsonGenerator, serializers: SerializationContext) {
         writeObject(value, gen, serializers)
     }
 
     companion object {
-        internal fun writeObject(value: IdObject<*>?, gen: JsonGenerator, serializers: SerializerProvider) {
+        internal fun writeObject(value: IdObject<*>?, gen: JsonGenerator, serializers: SerializationContext) {
             if (value == null) {
                 gen.writeNull()
                 return
@@ -46,13 +44,13 @@ class IdOnlySerializer : JsonSerializer<IdObject<*>>() {
             JsonThreadLocalContext.get()?.let { ctx ->
                 if (ctx.preferEmbeddedSerializers == true || ctx.ignoreIdOnlySerializers == true) {
                     // Check if another serializer exists
-                    val existingSerializer = serializers.findValueSerializer(value.javaClass, null)
+                    val existingSerializer = serializers.findValueSerializer(value.javaClass)
                     if (existingSerializer != null && existingSerializer.javaClass != IdOnlySerializer::class.java) {
                         existingSerializer.serialize(value, gen, serializers)
                         return
                     }
                     // Let Jackson serialize the value:
-                    serializers.defaultSerializeValue(value, gen)
+                    serializers.writeValue(gen, value)
                     return
                 }
             }

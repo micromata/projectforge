@@ -23,9 +23,9 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.projectforge.framework.utils.SourcesUtils
-import com.fasterxml.jackson.databind.JsonNode as JsonNodeJackson
+import tools.jackson.databind.JsonNode as JsonNodeJackson
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Properties
@@ -217,7 +217,7 @@ object GenerateNextI18nMessagesMain {
     LOCALES.keys.forEach { locale ->
       val file = File(rootDir, "$OUT_DIR/$locale.json")
       if (file.exists()) {
-        collectKeys(ObjectMapper().readTree(file.readText(ENCODING)), "", keys)
+        collectKeys(PfJsonMapper.plain.readTree(file.readText(ENCODING)), "", keys)
       }
     }
     return keys
