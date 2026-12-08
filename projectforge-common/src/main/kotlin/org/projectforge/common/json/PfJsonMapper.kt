@@ -26,6 +26,9 @@ package org.projectforge.common.json
 import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.PropertyAccessor
+import tools.jackson.core.StreamReadConstraints
+import tools.jackson.core.StreamWriteConstraints
+import tools.jackson.core.json.JsonFactory
 import tools.jackson.databind.MapperFeature
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.KotlinFeature
@@ -44,13 +47,23 @@ import tools.jackson.module.kotlin.KotlinModule
  * `JsonMapper.builder()`, `JsonMapper()` or `jacksonObjectMapper()`, they come with the defaults of Jackson 3.
  */
 object PfJsonMapper {
+    /** The maximum nesting depth of Jackson 2 (Jackson 3: 500) for reading and writing. */
+    const val MAX_NESTING_DEPTH = 1000
+
     /**
-     * A builder with the defaults of Jackson 2: [JsonMapper.builderWithJackson2Defaults], plus the two mapper
-     * features that one leaves at the Jackson 3 default. No modules, see [kotlinModule].
+     * A builder with the defaults of Jackson 2: [JsonMapper.builderWithJackson2Defaults], plus what that one leaves
+     * at the Jackson 3 default: two mapper features and the maximum nesting depth ([MAX_NESTING_DEPTH]). The maximum
+     * length of a string stays at Jackson 3's (100 MB, Jackson 2: 20 MB). No modules, see [kotlinModule].
      */
     @JvmStatic
     fun builder(): JsonMapper.Builder =
-        JsonMapper.builderWithJackson2Defaults()
+        JsonMapper.builder(
+            JsonFactory.builderWithJackson2Defaults()
+                .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(MAX_NESTING_DEPTH).build())
+                .streamWriteConstraints(StreamWriteConstraints.builder().maxNestingDepth(MAX_NESTING_DEPTH).build())
+                .build()
+        )
+            .configureForJackson2()
             .enable(MapperFeature.DEFAULT_VIEW_INCLUSION)
             .disable(MapperFeature.ALLOW_VOID_VALUED_PROPERTIES)
 

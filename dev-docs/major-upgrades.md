@@ -106,7 +106,7 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
   next/React/the app or of the stored JSON changes: property order, enums by name (not `toString()`, e.g.
   `OperationType`, `ProjectForgeGroup`), dates as timestamps where no serializer of ours applies, `null` for
   primitives, final fields and collection getters as mutators, `FAIL_ON_UNKNOWN_PROPERTIES`, trailing tokens, number
-  parsers. `JsonMapper.builder()`, `ObjectMapper()` and `jacksonObjectMapper()` come with the Jackson 3 defaults:
+  parsers, the maximum nesting depth (1000, Jackson 3: 500). `JsonMapper.builder()`, `ObjectMapper()` and `jacksonObjectMapper()` come with the Jackson 3 defaults:
   don't use them. A mapper without configuration of its own: `PfJsonMapper.plain` / `PfJsonMapper.kotlin`.
 - Pinned by `Jackson2WireFormatTest` (JsonUtils, user prefs, order book snapshots, polls, chat, list filters) and
   `RestJsonWireFormatTest` (REST mapper, passkey options): fixtures written by Jackson 2.21, never regenerate them.
