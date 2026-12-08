@@ -46,11 +46,9 @@ class IdObjectDeserializer<T>
 constructor(private val defaultDeserialize: ValueDeserializer<*>, private var beanCls: Class<T>? = null)
     : DelegatingDeserializer(defaultDeserialize) {
 
-    override fun newDelegatingInstance(newDelegatee: ValueDeserializer<*>): ValueDeserializer<*> {
-        val instance = this::class.java.getDeclaredConstructor(ValueDeserializer::class.java).newInstance(defaultDeserialize)
-        instance.beanCls = beanCls
-        return instance
-    }
+    /** Jackson calls this with the resolved (contextualized) delegatee, which replaces the original one. */
+    override fun newDelegatingInstance(newDelegatee: ValueDeserializer<*>): ValueDeserializer<*> =
+        IdObjectDeserializer(newDelegatee, beanCls)
 
     /**
      * Creation of instance works if:

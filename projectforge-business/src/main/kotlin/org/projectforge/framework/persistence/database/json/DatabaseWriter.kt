@@ -88,25 +88,7 @@ class DatabaseWriter(val emgrFactory: EntityManagerFactory) {
         //createObjectMapper().readValue(in, )
     }
 
-    private fun getObjectMapper(): JsonMapper {
-        if (objectMapper != null) {
-            return objectMapper!!
-        }
-        val module = MyJacksonModule()
-        module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
-        module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
-        module.addSerializer(java.sql.Date::class.java, ToStringUtil.SqlDateSerializer())
-        val mapper = PfJsonMapper.builder()
-            .fieldsOnly()
-            .inclusion(JsonInclude.Include.NON_DEFAULT) // Jackson 2: NON_NULL, then NON_DEFAULT (the last one wins).
-            .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-            .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
-            .addModule(module)
-            .addModule(PfJsonMapper.kotlinModule())
-            .build()
-        objectMapper = mapper
-        return mapper
-    }
+    private fun getObjectMapper(): JsonMapper = objectMapper
 
     private fun dump(entityClass: Class<*>, session: Session, jgen: JsonGenerator) {
         val sql = "select o from ${entityClass.name} o"
@@ -124,6 +106,22 @@ class DatabaseWriter(val emgrFactory: EntityManagerFactory) {
     }
 
     companion object {
-        private var objectMapper: JsonMapper? = null
+        private val objectMapper: JsonMapper by lazy { createObjectMapper() }
+
+        private fun createObjectMapper(): JsonMapper {
+            val module = MyJacksonModule()
+            module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
+            module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
+            module.addSerializer(java.sql.Date::class.java, ToStringUtil.SqlDateSerializer())
+            val mapper = PfJsonMapper.builder()
+                .fieldsOnly()
+                .inclusion(JsonInclude.Include.NON_DEFAULT) // Jackson 2: NON_NULL, then NON_DEFAULT (the last one wins).
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
+                .addModule(module)
+                .addModule(PfJsonMapper.kotlinModule())
+                .build()
+            return mapper
+        }
     }
 }

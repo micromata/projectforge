@@ -110,7 +110,7 @@ class ToStringUtil {
             TaskDO::class.java
         )
 
-        private val mapperMap = mutableMapOf<ObjectMapperKey, JsonMapper>()
+        private val mapperMap = java.util.concurrent.ConcurrentHashMap<ObjectMapperKey, JsonMapper>()
 
 
         /**
@@ -188,10 +188,10 @@ class ToStringUtil {
             } else {
                 ObjectMapperKey(null, configuration)
             }
-            var mapper = mapperMap[key]
-            if (mapper != null) {
-                return mapper
-            }
+            return mapperMap.computeIfAbsent(key) { createObjectMapper(objClass, configuration) }
+        }
+
+        private fun createObjectMapper(objClass: Class<*>?, configuration: Configuration): JsonMapper {
             val module = SimpleModule()
             module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
             module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
@@ -216,15 +216,13 @@ class ToStringUtil {
                 register(module, ProjektDO::class.java, ProjektSerializer(), objClass)
                 register(module, TaskDO::class.java, TaskSerializer(), objClass)
             }
-            mapper = PfJsonMapper.builder()
+            return PfJsonMapper.builder()
                 .fieldsOnly()
                 .inclusion(JsonInclude.Include.NON_NULL)
                 .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
                 .addModule(module)
                 .addModule(PfJsonMapper.kotlinModule())
                 .build()
-            mapperMap[key] = mapper
-            return mapper
         }
     }
 

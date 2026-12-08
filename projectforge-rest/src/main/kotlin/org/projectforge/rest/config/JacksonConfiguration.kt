@@ -215,13 +215,17 @@ open class JacksonConfiguration {
             if (beanOrClass == null)
               return false
             val clazz = if (beanOrClass is Class<*>) beanOrClass else beanOrClass.javaClass
-            if (allowedUnknownGlobalProperties.contains(propertyName)) {
-              return BeanHelper.determineSetter(
-                clazz,
-                propertyName
-              ) == null // Don't ignore global properties if setter is available.
+            val ignore = if (allowedUnknownGlobalProperties.contains(propertyName)) {
+              // Don't ignore global properties if setter is available.
+              BeanHelper.determineSetter(clazz, propertyName) == null
+            } else {
+              allowedUnknownProperties[clazz]?.contains(propertyName) ?: false
             }
-            return allowedUnknownProperties[clazz]?.contains(propertyName) ?: false
+            if (ignore) {
+              // A handled property is not skipped by Jackson: an object or array value would be read as properties.
+              p.skipChildren()
+            }
+            return ignore
           }
         })
       }
