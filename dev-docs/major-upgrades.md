@@ -26,14 +26,14 @@ version exists, it is in parentheses.
 | Hibernate Search | 8.4.1 | 8.x (8.4.1) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
 | Hibernate Validator | 9.1.4 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
 | jakarta.persistence-api | 3.2.0 | 3.2.0 | |
-| Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for flyway, mpxj, mustang and ez-vcard |
+| Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for mpxj, mustang and ez-vcard (Flyway 12 uses Jackson 3) |
 | jackson-datatype-hibernate | hibernate7 3.2.4 | hibernate7 (2.22.x or 3.x) | |
 | webauthn4j | 0.31.11 | 0.31.x | only possible together with Jackson 3 (0.32.x exists) |
-| Flyway | 11.20.3 | 12.4.0 (13.9.0) | 11 works with the Flyway auto-configuration of Boot 4.1 (Phase 3) |
-| HikariCP | 6.3.3 | 7.0.2 (7.1.0) | |
+| Flyway | 12.4.0 | 12.4.0 (13.9.0) | done (Phase 3); 13 later |
+| HikariCP | 7.0.2 | 7.0.2 (7.1.0) | done (Phase 3) |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
 | Kotlin | 2.3.21 | 2.3.21 (2.4.20) | **scripting engine**, see below |
-| Groovy | 4.0.33 | 5.0.8 (5.1.x) | user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`); Boot 4 manages 5.0.8, pinned to 4 via `extra["groovy.version"]` until Phase 3 |
+| Groovy | 5.0.8 | 5.0.8 (5.1.x) | done (Phase 3); user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`), as managed by Boot 4.1 |
 | Gradle | 9.8.0 | 9.x (9.8.0) | Boot 4 supports Gradle 8.14+ and 9 |
 | mockito-kotlin | 6.4.0 | 6.x | |
 | kotlin-logging | `io.github.oshai` 7.0.6 (develop) | – | out of scope, logging is addressed separately |
@@ -88,7 +88,7 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
   without a reindex, but an index written by Phase 1 cannot be opened by a Boot 3 release. A rollback needs
   an index backup or a reindex. Take a database and index backup before the first start.
 - `tomcat-embed-el` is needed by Hibernate Validator 9.
-- The Boot 4 BOM manages Groovy 5; Groovy stays on 4 via `extra["groovy.version"]` until Phase 3.
+- The Boot 4 BOM manages Groovy 5; Groovy stayed on 4 via `extra["groovy.version"]` until Phase 3 (pin removed).
 - Not caused by the upgrade: Hibernate 7 derives `NOT NULL` for primitive booleans (`deleted`); the schema
   comes from Flyway, so nothing changes in existing databases.
 - The gateway answers blocked paths with 403 (Spring Security denies them before `GatewayEndpointFilter`
@@ -125,8 +125,8 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
   `WebAuthnAuthenticatorSelection`) instead. Passkeys registered with 0.30 still authenticate (tested live).
 - Chrome refuses the AppID extensions (`appid`, `appidExclude`) of the passkey options for an http origin ("invalid
   domain"): on a local slot (http://localhost) a passkey can only be registered without them.
-- Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for flyway-core 11, mpxj, mustang and ez-vcard
-  (aligned in `buildlogic.pf-module-conventions`); the annotations (2.22) serve both.
+- Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for mpxj, mustang and ez-vcard (flyway-core 12
+  uses Jackson 3), aligned in `buildlogic.pf-module-conventions`; the annotations (2.22) serve both.
 - **The CVE-Pilot plugin** is adapted on its branch `feature/jackson3` (merged and released together with the core:
   the binary pinned in `plugins-bin/` is built against Jackson 2, a jar with it doesn't start). Besides the renames:
   `textValue()` became `stringValue()`, which throws for anything but a string (use `stringValue(null)`), and Jackson 3
@@ -137,11 +137,20 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
 
 ## Phase 3 – Remaining majors (each on its own)
 
-- [ ] Flyway 12 (13): read the release notes; the migration scripts stay, check configuration/API in the 11
-      files. Test on PostgreSQL **and** HSQLDB with an existing production-like database.
-- [ ] HikariCP 7.
-- [ ] Groovy 5: drop the `extra["groovy.version"]` pin in the application build; user scripts (`ScriptDO` type GROOVY) – run the Groovy test scripts; communicate breaking
-      changes to script authors.
+- [x] Flyway 12 (12.4.0, as managed by Boot 4.1): no change of configuration, scripts or code (`BaseJavaMigration`,
+      `Flyway.configure()` of the plugins, `FlywayNoDataWarningFilter` unchanged). Tested on HSQLDB: a schema history
+      written by Flyway 11 validates (124 migrations) and a new migration is applied; a fresh database runs all
+      migrations incl. the plugins'. Open: start against a production-like PostgreSQL copy.
+- [ ] Flyway 13: later, read the release notes first.
+- [x] HikariCP 7 (7.0.2, as managed by Boot 4.1): no change of configuration or code; `MassIndexingLeakWarningFilter` still matches `ProxyLeakTask`.
+- [x] Groovy 5 (5.0.8, as managed by Boot 4.1), the `extra["groovy.version"]` pin is removed. No change of code; all tests
+      green (mail templates, PDF/business assessment, Groovy engine), `GroovyScriptExecutionTest` compiles and runs scripts
+      with the auto imports of `ScriptExecutor`. For script authors (changelog): `java.time.*` is a default import; a
+      non-existent `File`/`Path` is falsy. Duplicate imports of the same class are still accepted by 5.0.
+      Found on the way (also with Groovy 4, not caused by the upgrade): classes of the star auto imports
+      (`org.projectforge.business.timesheet.*`, …) are not resolved in Groovy scripts (`unable to resolve class
+      TimesheetFilter`); suspected cause the `loadClass` override of `GroovyExecutor`, which answers `null` instead of
+      throwing `ClassNotFoundException`.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 ## Kotlin scripting engine (in every phase)

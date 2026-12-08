@@ -1,0 +1,5 @@
+{
+  "type": "technology",
+  "en": "Database migrations with Flyway 12.4 (was 11.20), the version of Spring Boot 4.1; the migration scripts and the configuration stay the same.",
+  "de": "Datenbank-Migrationen mit Flyway 12.4 (bisher 11.20), der Version von Spring Boot 4.1; die Migrationsskripte und die Konfiguration bleiben gleich."
+}

@@ -2,7 +2,7 @@
 # https://docs.gradle.org/current/userguide/platforms.html#sub::toml-dependencies-format
 
 [versions]
-com-fasterxml-jackson = "2.21.9" # Jackson 2 is no longer used by ProjectForge itself, only by flyway, mpxj, mustang and ez-vcard (aligned in buildlogic.pf-module-conventions).
+com-fasterxml-jackson = "2.21.9" # Jackson 2 is no longer used by ProjectForge itself, only by mpxj, mustang and ez-vcard (aligned in buildlogic.pf-module-conventions).
 com-fasterxml-jackson-annotations = "2.22" # Since 2.20 without patch version. Jackson 3 uses the 2.x annotations (3.2.x: 2.22).
 com-google-zxing-core = "3.5.4"
 com-google-zxing-javase = "3.5.4"
@@ -10,7 +10,7 @@ com-googlecode-ez-vcard = "0.12.2"
 com-thoughtworks-xstream = "1.4.21"
 com-webauthn4j-core = "0.31.11.RELEASE" # 0.31 needs Jackson 3.2.3+
 #com-webauthn4j-spring-security-core = "0.10.0.RELEASE"
-com-zaxxer-hikaricp = "6.3.3"
+com-zaxxer-hikaricp = "7.0.2" # Managed by spring-boot 4.1.
 tools-jackson = "3.2.4" # Boot 4.1 manages 3.1.x; webauthn4j 0.31 needs 3.2.3+.
 commons-beanutils = "1.11.0"
 commons-io = "2.22.0"
@@ -28,7 +28,7 @@ net-sf-mpxj = "16.9.0"
 org-apache-commons-collections4 = "4.6.0"
 org-apache-commons-lang3 = "3.22.0"
 org-apache-commons-text = "1.15.0"
-org-apache-groovy = "4.0.33"
+org-apache-groovy = "5.0.8" # Managed by spring-boot 4.1.
 org-apache-httpcomponents-client5-httpclient5 = "5.6.5"
 org-apache-httpcomponents-core5 = "5.4.4" # Needed by httpclient5
 org-apache-poi = "5.5.1"
@@ -39,7 +39,7 @@ org-apache-xmlgraphics-commons = "2.11"
 org-bouncycastle-bcprov-jdk18on = "1.87"
 org-bouncycastle-bcpkix-jdk18on = "1.87"
 org-dom4j = "2.2.0"
-org-flywaydb = "11.20.3"
+org-flywaydb = "12.4.0" # Managed by spring-boot 4.1.
 org-hibernate-search = "8.4.1.Final"
 org-apache-lucene = "9.12.3" # Must match the Lucene version of hibernate-search-backend-lucene.
 org-hibernate-orm = "7.4.17.Final"

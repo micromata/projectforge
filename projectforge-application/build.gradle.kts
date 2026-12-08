@@ -30,9 +30,6 @@ tasks.withType<KotlinCompile> {
 // JUnit to its own version, which would mix the platform engine of the BOM with the launcher of our
 // version catalog -> NoClassDefFoundError OutputDirectoryCreator. Let the catalog win.
 extra["junit-jupiter.version"] = libs.versions.org.junit.get()
-// Same for Groovy: Boot 4 manages Groovy 5, which would mix the Groovy 5 modules (json, xml, templates, ...) with
-// the Groovy 4 core of our catalog. Groovy 5 is a separate step (major-upgrades.md, Phase 3).
-extra["groovy.version"] = libs.versions.org.apache.groovy.get()
 // Boot 4.1.1 managed freemarker 2.3.34 (CVE-2026-84939); keep the version of the catalog, which may be newer than the BOM.
 extra["freemarker.version"] = libs.versions.org.freemarker.get()
 // Boot 4.1 manages Jackson 3.1.x, webauthn4j 0.31 needs 3.2.3+: the catalog wins (its bom brings the 2.x annotations).
