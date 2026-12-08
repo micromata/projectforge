@@ -47,8 +47,8 @@ tasks.withType<Javadoc>() {
 configurations.all {
     resolutionStrategy {
         preferProjectModules() // Prioritize local modules.
-        // ProjectForge uses Jackson 3 (tools.jackson). Jackson 2 is only pulled in by libraries (flyway, mpxj, mustang,
-        // ez-vcard), each asking for another 2.x version: align them to one. The annotations (2.x) serve both.
+        // ProjectForge uses Jackson 3 (tools.jackson). Jackson 2 is only pulled in by libraries (mpxj, mustang, ez-vcard),
+        // each asking for another 2.x version: align them to one. The annotations (2.x) serve both.
         val jacksonVersion = libs.findVersion("com.fasterxml.jackson").get().requiredVersion
         val tools = libs.findVersion("tools.jackson").get().requiredVersion
         force("tools.jackson:jackson-bom:$tools")

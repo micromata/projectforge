@@ -26,10 +26,10 @@ version exists, it is in parentheses.
 | Hibernate Search | 8.4.1 | 8.x (8.4.1) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
 | Hibernate Validator | 9.1.4 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
 | jakarta.persistence-api | 3.2.0 | 3.2.0 | |
-| Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for flyway, mpxj, mustang and ez-vcard |
+| Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for mpxj, mustang and ez-vcard (Flyway 12 uses Jackson 3) |
 | jackson-datatype-hibernate | hibernate7 3.2.4 | hibernate7 (2.22.x or 3.x) | |
 | webauthn4j | 0.31.11 | 0.31.x | only possible together with Jackson 3 (0.32.x exists) |
-| Flyway | 11.20.3 | 12.4.0 (13.9.0) | 11 works with the Flyway auto-configuration of Boot 4.1 (Phase 3) |
+| Flyway | 12.4.0 | 12.4.0 (13.9.0) | done (Phase 3); 13 later |
 | HikariCP | 7.0.2 | 7.0.2 (7.1.0) | done (Phase 3) |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
 | Kotlin | 2.3.21 | 2.3.21 (2.4.20) | **scripting engine**, see below |
@@ -125,8 +125,8 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
   `WebAuthnAuthenticatorSelection`) instead. Passkeys registered with 0.30 still authenticate (tested live).
 - Chrome refuses the AppID extensions (`appid`, `appidExclude`) of the passkey options for an http origin ("invalid
   domain"): on a local slot (http://localhost) a passkey can only be registered without them.
-- Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for flyway-core 11, mpxj, mustang and ez-vcard
-  (aligned in `buildlogic.pf-module-conventions`); the annotations (2.22) serve both.
+- Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for mpxj, mustang and ez-vcard (flyway-core 12
+  uses Jackson 3), aligned in `buildlogic.pf-module-conventions`; the annotations (2.22) serve both.
 - **The CVE-Pilot plugin** is adapted on its branch `feature/jackson3` (merged and released together with the core:
   the binary pinned in `plugins-bin/` is built against Jackson 2, a jar with it doesn't start). Besides the renames:
   `textValue()` became `stringValue()`, which throws for anything but a string (use `stringValue(null)`), and Jackson 3
@@ -137,8 +137,11 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
 
 ## Phase 3 – Remaining majors (each on its own)
 
-- [ ] Flyway 12 (13): read the release notes; the migration scripts stay, check configuration/API in the 11
-      files. Test on PostgreSQL **and** HSQLDB with an existing production-like database.
+- [x] Flyway 12 (12.4.0, as managed by Boot 4.1): no change of configuration, scripts or code (`BaseJavaMigration`,
+      `Flyway.configure()` of the plugins, `FlywayNoDataWarningFilter` unchanged). Tested on HSQLDB: a schema history
+      written by Flyway 11 validates (124 migrations) and a new migration is applied; a fresh database runs all
+      migrations incl. the plugins'. Open: start against a production-like PostgreSQL copy.
+- [ ] Flyway 13: later, read the release notes first.
 - [x] HikariCP 7 (7.0.2, as managed by Boot 4.1): no change of configuration or code; `MassIndexingLeakWarningFilter` still matches `ProxyLeakTask`.
 - [ ] Groovy 5: drop the `extra["groovy.version"]` pin in the application build; user scripts (`ScriptDO` type GROOVY) – run the Groovy test scripts; communicate breaking
       changes to script authors.
