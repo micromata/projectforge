@@ -6608,7 +6608,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Click anywhere on the statistics line above the list to compare the figures with the previous year.",
+        "text": "Click anywhere on the statistics line above the list to compare the figures with the same period of the previous year. This requires an invoice date with a start and an end in the filter (e.g. this year or a month).",
         "title": "Compare with the previous year"
       },
       "kostCopy": {

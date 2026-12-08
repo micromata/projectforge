@@ -6608,7 +6608,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahr.",
+        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahreszeitraum. Dafür muss im Filter ein Rechnungsdatum mit Anfang und Ende gewählt sein (z. B. dieses Jahr oder ein Monat).",
         "title": "Vergleich mit dem Vorjahr"
       },
       "kostCopy": {
