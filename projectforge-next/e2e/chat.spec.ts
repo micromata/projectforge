@@ -678,13 +678,22 @@ test.describe("chat", { tag: "@parallel" }, () => {
         .getByRole("menuitem", { name: t("richTextEditor.color.red") })
         .click();
       // The menu returns no focus to the editor and the text stays selected: click into the editor once the
-      // menu has closed and collapse the selection to the end, or the next typing replaces the marker.
+      // menu has closed and collapse the selection to the end, or the next typing replaces the marker. Wait for
+      // the editor's own selection (ProseMirror), not the browser's: the editor takes the collapsed browser
+      // selection over only on its next selectionchange, typed at once the text would still replace the marker.
       await expect(page.getByRole("menu")).toBeHidden();
       await expect(async () => {
         await editor.click();
         await page.keyboard.press("ControlOrMeta+End");
         expect(
-          await page.evaluate(() => window.getSelection()?.isCollapsed)
+          await editor.evaluate(
+            (element) =>
+              (
+                element as HTMLElement & {
+                  editor?: { state: { selection: { empty: boolean } } };
+                }
+              ).editor?.state.selection.empty
+          )
         ).toBe(true);
       }).toPass();
       // Inline code by its markdown, then a code block from the toolbar: Enter is a new line there.
