@@ -55,13 +55,13 @@ open class OAuth2UserService(
         if (pfUser == null) {
             log.warn { "OAuth2 login rejected: no local user found for sub=${sub?.logSafe()}, username=${preferredUsername?.logSafe()}" }
             throw OAuth2AuthenticationException(
-                OAuth2Error("user_not_found", "No local user found for this identity.", null)
+                OAuth2Error(ERROR_USER_NOT_FOUND, "No local user found for this identity.", null)
             )
         }
         if (pfUser.deactivated == true || !pfUser.hasSystemAccess()) {
             log.warn { "OAuth2 login rejected: user '${pfUser.username}' is deactivated or has no system access" }
             throw OAuth2AuthenticationException(
-                OAuth2Error("user_deactivated", "User account is deactivated.", null)
+                OAuth2Error(ERROR_USER_DEACTIVATED, "User account is deactivated.", null)
             )
         }
 
@@ -71,5 +71,10 @@ open class OAuth2UserService(
 
     fun resolveUser(sub: String?, preferredUsername: String?): PFUserDO? {
         return OidcUserMatcher.resolve(userDao, sub, preferredUsername)
+    }
+
+    companion object {
+        const val ERROR_USER_NOT_FOUND = "user_not_found"
+        const val ERROR_USER_DEACTIVATED = "user_deactivated"
     }
 }

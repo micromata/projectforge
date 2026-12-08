@@ -1470,9 +1470,41 @@ genügt es, die Issuer-URI des Realms (z. B. `https://auth.acme.com/realms/acme.
 anzugeben. Die beim Provider zu registrierende Redirect-URI lautet
 `https://<your-projectforge-domain>/login/oauth2/code/authentik`.
 
-Die Anmeldeseite von ProjectForge hat keinen Button für den Identity Provider: Benutzer starten die Anmeldung über
-`https://<your-projectforge-domain>/oauth2/authorization/authentik` (z. B. als Link oder Lesezeichen oder aus dem
-Anwendungs-Dashboard des Identity Providers).
+Hinter einem Reverse-Proxy muss ProjectForge dessen `X-Forwarded-*`-Header auswerten, sonst wird `{baseUrl}` zu
+`http://...`, und die Redirect-URI passt nicht zur registrierten (`redirect_uri` mismatch):
+`server.forward-headers-strategy=framework` (der Proxy muss `X-Forwarded-Proto` und `Host` senden).
+
+[[sso_login_page]]
+==== Login-Seite [since]##9.2.23##
+
+Sobald der OAuth2-Client konfiguriert ist, zeigt die Login-Seite die Schaltfläche *Anmeldung über SSO*, über dem
+Login-Formular mit Benutzername und Passwort. Die Anmeldung lässt sich auch direkt über
+`https://<your-projectforge-domain>/oauth2/authorization/authentik` starten (z. B. aus dem Anwendungs-Dashboard des
+Identity Providers). Nach der Anmeldung öffnet sich die aufgerufene Seite.
+
+[source,properties]
+----
+# Zuerst still prüfen (OIDC prompt=none), ob der SSO-Server eine gültige Session hat: dann ist der User ohne Eingabe
+# angemeldet, sonst erscheint die Login-Seite (nicht nach einem Logout).
+projectforge.login.sso.autoLogin=true
+# Nur SSO: Die Anmeldung mit Benutzername und Passwort wird abgelehnt ...
+projectforge.login.sso.passwordLogin=false
+# ... außer für diese User (Notzugang, falls der SSO-Server ausfällt, Login-Formular unter /next/login?local).
+projectforge.login.sso.passwordLoginUsers=admin
+----
+
+* *Stille Prüfung:* Der Identity Provider muss `prompt=none` unterstützen (Authentik und Keycloak tun das). Ohne
+  SSO-Session antwortet er mit `login_required`, und der User bleibt auf der Login-Seite von ProjectForge, ohne die
+  Anmeldung des Identity Providers zu sehen. Die Prüfung läuft einmal pro Browser-Tab.
+* *Logout:* beendet die Session von ProjectForge, nicht die des Identity Providers. Die Login-Seite nach einem Logout
+  prüft nicht still, die Schaltfläche meldet wieder an. An geteilten Rechnern muss man sich deshalb auch beim Identity
+  Provider abmelden; die Dauer seiner Sessions entsprechend begrenzen.
+* *Fehlgeschlagene SSO-Anmeldung* (z. B. kein ProjectForge-User zur Identität, deaktivierter User): Die Login-Seite
+  zeigt den Grund.
+* Die mobile App meldet sich über den Browser an und nutzt die SSO-Anmeldung genauso. Ihr „Anderer Benutzer“ lässt den
+  Identity Provider erneut nach der Anmeldung fragen (`prompt=login`).
+* Passwörter, User und Gruppen kann ProjectForge weiterhin an den Identity Provider liefern (`IdpMasterLoginHandler`,
+  siehe <<identity_provider_sync_idp>>).
 
 [[user_mapping]]
 ==== Benutzerzuordnung

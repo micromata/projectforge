@@ -72,6 +72,9 @@ open class LoginService {
     private lateinit var my2FARequestConfiguration: My2FARequestConfiguration
 
     @Autowired
+    private lateinit var ssoLoginConfig: SsoLoginConfig
+
+    @Autowired
     private lateinit var userPrefCache: UserPrefCache
 
     @Autowired
@@ -288,6 +291,12 @@ open class LoginService {
         if (loginData.username == null || loginData.password == null) {
             return LoginResult().setLoginResultStatus(LoginResultStatus.FAILED)
         }
+        if (!ssoLoginConfig.isPasswordLoginAllowed(loginData.username)) {
+            // Before the password check: refused anyway, so the password isn't checked (and no failed attempt counted).
+            LoginHandler.clearPassword(loginData.password)
+            log.warn { "Password login refused for '${logSafe(loginData.username)}': only SSO logs in (projectforge.login.sso.passwordLogin=false)." }
+            return LoginResult().setLoginResultStatus(LoginResultStatus.PASSWORD_LOGIN_DISABLED)
+        }
         val loginProtection = LoginProtection.instance()
         val clientIpAddress = getClientIp(request)
         // Spraying: one password against many users stays below the thresholds of each user and ip address.
@@ -319,6 +328,9 @@ open class LoginService {
         }
         return result
     }
+
+    /** A login name as typed by anybody: shortened, without control characters (no forged log lines). */
+    private fun logSafe(text: String?): String = (text ?: "").take(100).replace(Regex("\\p{Cntrl}"), "_")
 
     private fun getClientIp(request: ServletRequest): String? {
         return WebUtils.getClientIp(request)

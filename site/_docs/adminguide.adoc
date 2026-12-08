@@ -1431,9 +1431,40 @@ login only if `spring.security.oauth2.client.registration.authentik.client-id` i
 issuer URI of your realm (e.g. `https://auth.acme.com/realms/acme.com`) and the client of ProjectForge. The redirect
 URI to register at the provider is `https://<your-projectforge-domain>/login/oauth2/code/authentik`.
 
-The login page of ProjectForge has no button for the identity provider: users start the login via
-`https://<your-projectforge-domain>/oauth2/authorization/authentik` (e.g. as a link or bookmark, or from the
-application dashboard of your identity provider).
+Behind a reverse proxy, ProjectForge has to evaluate its `X-Forwarded-*` headers, otherwise `{baseUrl}` becomes
+`http://...` and the redirect URI doesn't match the registered one (`redirect_uri` mismatch):
+`server.forward-headers-strategy=framework` (the proxy has to send `X-Forwarded-Proto` and `Host`).
+
+[[sso_login_page]]
+==== Login page [since]##9.2.23##
+
+As soon as the OAuth2 client is configured, the login page shows the button *Login via SSO*, above the login form with
+username and password. The login can also be started directly via
+`https://<your-projectforge-domain>/oauth2/authorization/authentik` (e.g. from the application dashboard of the identity
+provider). After the login, the page asked for is opened.
+
+[source,properties]
+----
+# Check silently first (OIDC prompt=none), whether the SSO server has a valid session: if so, the user is logged in
+# without any input, otherwise the login page is shown (not after a logout).
+projectforge.login.sso.autoLogin=true
+# Only SSO: the login with username and password is refused...
+projectforge.login.sso.passwordLogin=false
+# ...except for these users (emergency access if the SSO server is down, login form on /next/login?local).
+projectforge.login.sso.passwordLoginUsers=admin
+----
+
+* *Silent check:* the identity provider has to support `prompt=none` (Authentik and Keycloak do). Without an SSO session
+  it answers `login_required` and the user stays on the login page of ProjectForge without seeing the login of the identity
+  provider. The check runs once per browser tab.
+* *Logout:* ends the session of ProjectForge, not the one of the identity provider. The login page after a logout doesn't
+  check silently, the button logs in again. On shared computers the user therefore has to log out at the identity provider
+  as well; limit the duration of its sessions accordingly.
+* *Failed SSO login* (e.g. no ProjectForge user for the identity, deactivated user): the login page shows the reason.
+* The mobile app logs in via the browser and uses the SSO login the same way. Its "other user" makes the identity provider
+  ask for the login again (`prompt=login`).
+* Passwords, users and groups can still be provided to the identity provider by ProjectForge (`IdpMasterLoginHandler`, see
+  <<identity_provider_sync_idp>>).
 
 [[user_mapping]]
 ==== User mapping

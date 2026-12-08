@@ -112,6 +112,26 @@ class NextLoginState(
      */
     val setupRedirectUrl: String? = null,
     val methods: TwoFactorMethods? = null,
+    /**
+     * The url starting the login via SSO (OIDC), if an OAuth2 client is configured: the login page shows the button
+     * "Login via SSO" then. See [org.projectforge.login.SsoLoginConfig].
+     */
+    val ssoLoginUrl: String? = null,
+    /**
+     * The login page checks silently first (`ssoLoginUrl?silent`, OIDC prompt=none), whether the SSO server has a valid
+     * session.
+     */
+    val ssoAutoLogin: Boolean = false,
+    /**
+     * False, if the login with username and password is switched off: the login page shows the SSO button only (the
+     * form only on `?local`, for the emergency access).
+     */
+    val passwordLogin: Boolean = true,
+    /**
+     * Localized reason, why the last SSO login of this session failed (e. g. no ProjectForge user for this identity). The
+     * login page shows it only after the SSO server sent the user back with an error (`?ssoError`).
+     */
+    val ssoError: String? = null,
 )
 
 /**

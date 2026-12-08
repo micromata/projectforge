@@ -3677,13 +3677,26 @@
     "adminLoginRequired": "Maintenance mode: Please use ProjectForge only as administrator!",
     "error": {
       "loginExpired": "Login failed. Please contact an administrator because your log-in is expired.",
-      "loginFailed": "Login failed. Please check your login name and password (case sensitive!)."
+      "loginFailed": "Login failed. Please check your login name and password (case sensitive!).",
+      "passwordLoginDisabled": "The login with username and password is switched off. Please use the login via SSO."
     },
     "lastLogin": "Last login",
     "loginFailures": "Login failures",
     "passwordReset": {
       "_": "Reset password",
       "info": "A link for password reset will be sent by mail."
+    },
+    "sso": {
+      "button": "Login via SSO",
+      "checking": "Checking the SSO login...",
+      "error": {
+        "accessDenied": "The SSO server refused the login.",
+        "failed": "The login via SSO failed. Please try again or contact an administrator.",
+        "userDeactivated": "The login via SSO failed: the ProjectForge account is deactivated.",
+        "userNotFound": "The login via SSO failed: there is no ProjectForge account for this SSO user. Please contact an administrator."
+      },
+      "loggedOut": "You are logged out.",
+      "or": "or"
     },
     "stayLoggedIn": {
       "_": "Remember my login on this computer.",

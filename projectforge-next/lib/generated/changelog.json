@@ -7,7 +7,10 @@
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+      "items" : [ {
+        "title" : "Login via SSO (OIDC)",
+        "items" : [ "The login page offers the button \"Login via SSO\", once an OAuth2 client is configured.", "With `projectforge.login.sso.autoLogin` a valid session of the SSO server logs in without any input (silent check with `prompt=none`); without one the login page is shown.", "`projectforge.login.sso.passwordLogin=false` switches the login with username and password off, except for an emergency access (`passwordLoginUsers`).", "After the SSO login the page asked for is opened (also the login of the app); a failed SSO login is reported on the login page; a logout doesn't log in again right away." ]
+      }, "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "improved",
       "items" : [ "Invoice from an order: an invoice number that can't serve as template is reported in a dialog; the form stays as it is." ]

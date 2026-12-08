@@ -109,6 +109,12 @@ object Constants {
    * `/next/login?returnUrl=%2Fwa%2Fscripting`. Read by `app/login/page.tsx` of projectforge-next.
    */
   const val NEXT_LOGIN_RETURN_URL_PARAM = "returnUrl"
+
+  /**
+   * The login page after a logout: `/next/login?loggedOut`. The parameter keeps the login page from checking the SSO
+   * session silently (projectforge.login.sso.autoLogin), which would log the user in again right away.
+   */
+  const val NEXT_LOGIN_AFTER_LOGOUT_URL = "${NEXT_LOGIN_URL}?loggedOut"
   const val WICKET_APPLICATION_PATH = "wa/"
 
   /**

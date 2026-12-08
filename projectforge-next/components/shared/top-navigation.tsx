@@ -26,7 +26,8 @@ export function TopNavigation() {
   async function handleLogout() {
     await logout();
     queryClient.clear();
-    router.push("/login");
+    // ?loggedOut: no silent SSO check, it would log the user in again right away.
+    router.push("/login?loggedOut");
   }
 
   return (
