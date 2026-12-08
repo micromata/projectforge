@@ -127,9 +127,11 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
   domain"): on a local slot (http://localhost) a passkey can only be registered without them.
 - Jackson 2 (`jackson-core`/`-databind` 2.21.9) stays on the class path for flyway-core 11, mpxj, mustang and ez-vcard
   (aligned in `buildlogic.pf-module-conventions`); the annotations (2.22) serve both.
-- **The CVE-Pilot plugin** (pinned binary in `plugins-bin/`) is built against Jackson 2: the release jar doesn't start
-  with it until it is adapted (`@Autowired ObjectMapper` of Jackson 2, `@JsonSerialize(using = IdOnlySerializer::class)`
-  of Jackson 2's annotation). Without the plugin, `bin/pfDev.sh gen` drops its entries of `i18nKeys.json`.
+- **The CVE-Pilot plugin** is adapted on its branch `feature/jackson3` (merged and released together with the core:
+  the binary pinned in `plugins-bin/` is built against Jackson 2, a jar with it doesn't start). Besides the renames:
+  `textValue()` became `stringValue()`, which throws for anything but a string (use `stringValue(null)`), and Jackson 3
+  wraps an `IOException` of the stream in `JacksonIOException` (a `catch (IOException)` behind a
+  `catch (JacksonException)` no longer sees it).
 - Kotlin and Groovy scripts stored in a database that use Jackson themselves must switch to `tools.jackson` (Jackson 2
   is still on the class path, but not ProjectForge's types).
 
