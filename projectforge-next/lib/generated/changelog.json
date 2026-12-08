@@ -3,11 +3,14 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.22",
-    "date" : "2026-11-25",
+    "date" : "2026-12-08",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+    }, {
+      "type" : "fixed",
+      "items" : [ "Data transfer: an area opened again shortly after the last visit no longer marks the files already seen as new." ]
     } ]
   },
   "groups" : [ {

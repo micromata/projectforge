@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   dataTransferViewQueryKey,
   markDataTransferRead,
+  type DataTransferView,
 } from "@/lib/rs/datatransfer";
 import { DATA_TRANSFER_LIST_QUERY_KEY } from "./datatransfer.page";
 
@@ -12,7 +13,10 @@ import { DATA_TRANSFER_LIST_QUERY_KEY } from "./datatransfer.page";
  * The read state of the area for an observer, when its files are shown:
  *
  * 1. the view (its `lastSeen`) and the files are loaded anew first, the cached ones may be older than the last
- *    visit (a return within the stale time) and would mark the wrong files as new;
+ *    visit (a return within the stale time) and would mark the wrong files as new. `lastSeen` is taken from the
+ *    reloaded view itself: the view of the caller may still be the old one in the render the reload ends in
+ *    (TanStack Query notifies its observers in batches), and AttachmentList takes its snapshot of the new files
+ *    in that render;
  * 2. then the files new since the last visit are known (`newSince`, see useNewAttachmentIds);
  * 3. and the area is marked as read: the uploads of others count no more in the menu badge.
  *
@@ -22,11 +26,13 @@ import { DATA_TRANSFER_LIST_QUERY_KEY } from "./datatransfer.page";
  */
 export function useMarkDataTransferRead(
   areaId: number,
-  observer: boolean,
-  lastSeen: string | null | undefined
+  observer: boolean
 ): string | null | undefined {
   const queryClient = useQueryClient();
-  const [freshFor, setFreshFor] = useState<number | null>(null);
+  const [fresh, setFresh] = useState<{
+    areaId: number;
+    lastSeen: string | null;
+  } | null>(null);
   const markedFor = useRef<number | null>(null);
   const { mutate } = useMutation({
     mutationFn: markDataTransferRead,
@@ -54,21 +60,25 @@ export function useMarkDataTransferRead(
         queryKey: ["attachments", "datatransfer", areaId],
       }),
     ]).then(() => {
-      if (!cancelled) setFreshFor(areaId);
+      if (cancelled) return;
+      const view = queryClient.getQueryData<DataTransferView>(
+        dataTransferViewQueryKey(areaId)
+      );
+      setFresh({ areaId, lastSeen: view?.lastSeen ?? null });
     });
     return () => {
       cancelled = true;
     };
   }, [areaId, observer, queryClient]);
 
-  const fresh = freshFor === areaId;
+  const freshView = fresh?.areaId === areaId ? fresh : null;
   useEffect(() => {
     // After the render that took the snapshot of the new files (AttachmentList), once per area.
-    if (!observer || !fresh || markedFor.current === areaId) return;
+    if (!observer || !freshView || markedFor.current === areaId) return;
     markedFor.current = areaId;
     mutate(areaId);
-  }, [areaId, observer, fresh, mutate]);
+  }, [areaId, observer, freshView, mutate]);
 
   if (!observer) return null;
-  return fresh ? (lastSeen ?? null) : undefined;
+  return freshView ? freshView.lastSeen : undefined;
 }
