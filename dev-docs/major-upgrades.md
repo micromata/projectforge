@@ -33,7 +33,7 @@ version exists, it is in parentheses.
 | HikariCP | 7.0.2 | 7.0.2 (7.1.0) | done (Phase 3) |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
 | Kotlin | 2.3.21 | 2.3.21 (2.4.20) | **scripting engine**, see below |
-| Groovy | 4.0.33 | 5.0.8 (5.1.x) | user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`); Boot 4 manages 5.0.8, pinned to 4 via `extra["groovy.version"]` until Phase 3 |
+| Groovy | 5.0.8 | 5.0.8 (5.1.x) | done (Phase 3); user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`), as managed by Boot 4.1 |
 | Gradle | 9.8.0 | 9.x (9.8.0) | Boot 4 supports Gradle 8.14+ and 9 |
 | mockito-kotlin | 6.4.0 | 6.x | |
 | kotlin-logging | `io.github.oshai` 7.0.6 (develop) | – | out of scope, logging is addressed separately |
@@ -88,7 +88,7 @@ Phase 0 (preparations on Boot 3.5: Kotlin 2.3, JUnit 6, Gradle 9, dead code remo
   without a reindex, but an index written by Phase 1 cannot be opened by a Boot 3 release. A rollback needs
   an index backup or a reindex. Take a database and index backup before the first start.
 - `tomcat-embed-el` is needed by Hibernate Validator 9.
-- The Boot 4 BOM manages Groovy 5; Groovy stays on 4 via `extra["groovy.version"]` until Phase 3.
+- The Boot 4 BOM manages Groovy 5; Groovy stayed on 4 via `extra["groovy.version"]` until Phase 3 (pin removed).
 - Not caused by the upgrade: Hibernate 7 derives `NOT NULL` for primitive booleans (`deleted`); the schema
   comes from Flyway, so nothing changes in existing databases.
 - The gateway answers blocked paths with 403 (Spring Security denies them before `GatewayEndpointFilter`
@@ -143,8 +143,14 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
       migrations incl. the plugins'. Open: start against a production-like PostgreSQL copy.
 - [ ] Flyway 13: later, read the release notes first.
 - [x] HikariCP 7 (7.0.2, as managed by Boot 4.1): no change of configuration or code; `MassIndexingLeakWarningFilter` still matches `ProxyLeakTask`.
-- [ ] Groovy 5: drop the `extra["groovy.version"]` pin in the application build; user scripts (`ScriptDO` type GROOVY) – run the Groovy test scripts; communicate breaking
-      changes to script authors.
+- [x] Groovy 5 (5.0.8, as managed by Boot 4.1), the `extra["groovy.version"]` pin is removed. No change of code; all tests
+      green (mail templates, PDF/business assessment, Groovy engine), `GroovyScriptExecutionTest` compiles and runs scripts
+      with the auto imports of `ScriptExecutor`. For script authors (changelog): `java.time.*` is a default import; a
+      non-existent `File`/`Path` is falsy. Duplicate imports of the same class are still accepted by 5.0.
+      Found on the way (also with Groovy 4, not caused by the upgrade): classes of the star auto imports
+      (`org.projectforge.business.timesheet.*`, …) are not resolved in Groovy scripts (`unable to resolve class
+      TimesheetFilter`); suspected cause the `loadClass` override of `GroovyExecutor`, which answers `null` instead of
+      throwing `ClassNotFoundException`.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 ## Kotlin scripting engine (in every phase)
