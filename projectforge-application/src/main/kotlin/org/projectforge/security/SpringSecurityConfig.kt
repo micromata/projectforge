@@ -23,6 +23,7 @@
 
 package org.projectforge.security
 
+import org.projectforge.Constants
 import org.projectforge.framework.utils.NumberHelper
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
@@ -73,6 +74,10 @@ open class SpringSecurityConfig {
                 headers.frameOptions { it.sameOrigin() }
                 headers.httpStrictTransportSecurity { it.includeSubDomains(false) }
             }
+            // No logout filter of Spring: ProjectForge logs out by POST /rs/logout (LogoutRest -> LoginService.logout),
+            // which invalidates the session and with it Spring's security context. Spring's filter would log out on
+            // GET /logout too (CSRF is disabled here), so any foreign link or <img> could log the user out.
+            .logout { it.disable() }
 
         oAuth2UserService?.let { userService ->
             http.oauth2Login { oauth2 ->
@@ -88,7 +93,8 @@ open class SpringSecurityConfig {
                         endpoint.authorizationRequestResolver(SilentSsoAuthorizationRequestResolver(repository))
                     }
                 }
-                // Back to the login page of ProjectForge instead of Spring's generated one (/login?error).
+                // The login page of ProjectForge instead of Spring's generated one (/login), also after a failure.
+                oauth2.loginPage(Constants.NEXT_LOGIN_URL)
                 oauth2.failureHandler(SsoAuthenticationFailureHandler())
             }
         }

@@ -288,14 +288,9 @@ open class LoginService {
     }
 
     private fun authenticate(request: HttpServletRequest, loginData: LoginData): LoginResult {
-        if (loginData.username == null || loginData.password == null) {
+        if (loginData.username.isNullOrBlank() || loginData.password?.isNotEmpty() != true) {
+            // Nothing to check (UserService.authenticateUser would throw on an empty password: a 500 instead of this).
             return LoginResult().setLoginResultStatus(LoginResultStatus.FAILED)
-        }
-        if (!ssoLoginConfig.isPasswordLoginAllowed(loginData.username)) {
-            // Before the password check: refused anyway, so the password isn't checked (and no failed attempt counted).
-            LoginHandler.clearPassword(loginData.password)
-            log.warn { "Password login refused for '${logSafe(loginData.username)}': only SSO logs in (projectforge.login.sso.passwordLogin=false)." }
-            return LoginResult().setLoginResultStatus(LoginResultStatus.PASSWORD_LOGIN_DISABLED)
         }
         val loginProtection = LoginProtection.instance()
         val clientIpAddress = getClientIp(request)
@@ -316,6 +311,17 @@ open class LoginService {
                 seconds,
                 numberOfFailedAttempts.toString()
             )
+        }
+        if (!ssoLoginConfig.isPasswordLoginAllowed(loginData.username)) {
+            // Only SSO logs in (projectforge.login.sso.passwordLogin=false): refused without checking the password, but
+            // answered and counted like a wrong password, so the users of the emergency access (passwordLoginUsers)
+            // can't be told from the others.
+            LoginHandler.clearPassword(loginData.password)
+            log.warn { "Password login refused for '${logSafe(loginData.username)}': only SSO logs in (projectforge.login.sso.passwordLogin=false)." }
+            loginProtection.incrementFailedLoginTimeOffset(
+                loginData.username, clientIpAddress, passwordKey = passwordKey
+            )
+            return LoginResult().setLoginResultStatus(LoginResultStatus.FAILED)
         }
         val result = loginHandler.checkLogin(loginData.username, loginData.password)
         LoginHandler.clearPassword(loginData.password)

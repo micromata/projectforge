@@ -32,15 +32,18 @@ import org.projectforge.framework.persistence.user.entities.PFUserDO
  * The `sub` claim is the identity. `preferred_username` is neither unique nor stable (an IdP may let users choose or
  * change it), so it only finds a user who isn't bound to an IdP identity yet: a user with another `idpExternalId` is
  * never taken over by a name.
+ *
+ * A local user ([PFUserDO.localUser]) is never found: it lives in ProjectForge only, the IdP sync doesn't create it at the
+ * IdP (and disables its account there), so it is never bound and any IdP identity of its name would take it over.
  */
 object OidcUserMatcher {
     fun resolve(userDao: UserDao, sub: String?, preferredUsername: String?): PFUserDO? {
-        sub?.let { id -> userDao.getUserByIdpExternalId(id)?.let { return it } }
+        sub?.let { id -> userDao.getUserByIdpExternalId(id)?.let { return it.takeUnless { user -> user.localUser } } }
         if (preferredUsername.isNullOrBlank()) {
             return null
         }
         val byName = userDao.getInternalByName(preferredUsername) ?: return null
-        return byName.takeIf { it.idpExternalId.isNullOrBlank() }
+        return byName.takeIf { it.idpExternalId.isNullOrBlank() && !it.localUser }
     }
 
     /** Whether a user already stored in a session is the one of the given OIDC identity. */

@@ -33,6 +33,7 @@ import org.projectforge.rest.pub.next.LoginNextRest
 import org.springframework.security.core.AuthenticationException
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException
@@ -49,13 +50,16 @@ private val log = KotlinLogging.logger {}
  *
  * `?login` asks with `prompt=login`: the SSO server asks for the login again although its session is valid, so another
  * user may log in.
+ *
+ * Every request uses PKCE (RFC 7636), also for the confidential client: an intercepted authorization code is useless
+ * without the verifier kept in the session.
  */
 class SilentSsoAuthorizationRequestResolver(clientRegistrationRepository: ClientRegistrationRepository) :
     OAuth2AuthorizationRequestResolver {
     private val delegate = DefaultOAuth2AuthorizationRequestResolver(
         clientRegistrationRepository,
         OAuth2AuthorizationRequestRedirectFilter.DEFAULT_AUTHORIZATION_REQUEST_BASE_URI,
-    )
+    ).also { it.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce()) }
 
     override fun resolve(request: HttpServletRequest): OAuth2AuthorizationRequest? =
         customize(request, delegate.resolve(request))
@@ -98,7 +102,7 @@ class SsoAuthenticationFailureHandler : AuthenticationFailureHandler {
             response.sendRedirect("${Constants.NEXT_LOGIN_URL}?$SSO_SILENT_PARAM")
             return
         }
-        log.warn { "SSO login failed: ${errorCode ?: exception::class.simpleName}" }
+        log.warn { "SSO login failed: ${errorCode?.logSafe() ?: exception::class.simpleName}" }
         request.getSession(true).setAttribute(LoginNextRest.SSO_ERROR_SESSION_KEY, i18nKeyOf(errorCode))
         response.sendRedirect("${Constants.NEXT_LOGIN_URL}?$SSO_ERROR_PARAM")
     }

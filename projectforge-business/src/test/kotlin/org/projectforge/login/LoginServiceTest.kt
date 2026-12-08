@@ -172,10 +172,16 @@ class LoginServiceTest : AbstractTestBase() {
             Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_USER, TEST_USER_PASSWORD))
 
             ssoLoginConfig.clientId = "pf-client"
-            Assertions.assertEquals(LoginResultStatus.PASSWORD_LOGIN_DISABLED, login(TEST_USER, TEST_USER_PASSWORD))
+            // Refused, but answered like a wrong password: the emergency users can't be told from the others.
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(TEST_USER, TEST_USER_PASSWORD))
+            Assertions.assertEquals(1, LoginProtection.instance().getNumberOfFailedLoginAttempts(TEST_USER, null))
             Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_ADMIN_USER, TEST_ADMIN_USER_PASSWORD))
             // The emergency access still checks the password:
             Assertions.assertEquals(LoginResultStatus.FAILED, login(TEST_ADMIN_USER, "wrong".toCharArray()))
+
+            // The failed attempts above delay further logins, as wrong passwords do:
+            Assertions.assertEquals(LoginResultStatus.LOGIN_TIME_OFFSET, login(TEST_USER, TEST_USER_PASSWORD))
+            LoginProtection.instance().clearAll()
 
             ssoLoginConfig.passwordLoginProperty = true
             Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_USER, TEST_USER_PASSWORD))
@@ -183,6 +189,22 @@ class LoginServiceTest : AbstractTestBase() {
             ssoLoginConfig.clientId = saved.first
             ssoLoginConfig.passwordLoginProperty = saved.second
             ssoLoginConfig.passwordLoginUsersProperty = saved.third
+            LoginProtection.instance().clearAll()
+        }
+    }
+
+    /** Empty credentials are a failed login, not an exception (a 500 before). */
+    @Test
+    fun emptyCredentialsTest() {
+        val response = Mockito.mock(HttpServletResponse::class.java)
+        fun login(username: String?, password: CharArray?) =
+            loginService.authenticate(mockRequest(), response, LoginData(username, password))
+        try {
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(TEST_USER, CharArray(0)))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login("", TEST_USER_PASSWORD.copyOf()))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(" ", TEST_USER_PASSWORD.copyOf()))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(null, null))
+        } finally {
             LoginProtection.instance().clearAll()
         }
     }

@@ -36,8 +36,8 @@ import org.springframework.stereotype.Service
 
 private val log = KotlinLogging.logger {}
 
-/** Claims come from the IdP: no line breaks or control characters in the log. */
-private fun String.logSafe(): String = take(200).replace(Regex("\\p{Cntrl}"), "_")
+/** Claims and error codes come from the IdP: no line breaks or control characters in the log. */
+internal fun String.logSafe(): String = take(200).replace(Regex("\\p{Cntrl}"), "_")
 
 @Service
 @ConditionalOnProperty(name = ["spring.security.oauth2.client.registration.authentik.client-id"])

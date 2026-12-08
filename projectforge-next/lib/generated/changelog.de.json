@@ -7,10 +7,16 @@
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
-      "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
+      "items" : [ {
+        "title" : "Anmeldung über SSO (OIDC)",
+        "items" : [ "Die Login-Seite bietet die Schaltfläche „Anmeldung über SSO“, sobald ein OAuth2-Client konfiguriert ist.", "Mit `projectforge.login.sso.autoLogin` meldet eine gültige Session des SSO-Servers ohne Eingabe an (stille Prüfung mit `prompt=none`); ohne sie erscheint die Login-Seite.", "`projectforge.login.sso.passwordLogin=false` schaltet die Anmeldung mit Benutzername und Passwort ab, bis auf einen Notzugang (`passwordLoginUsers`).", "Nach der SSO-Anmeldung öffnet sich die aufgerufene Seite (auch beim Login der App); eine fehlgeschlagene SSO-Anmeldung wird auf der Login-Seite gemeldet; ein Logout meldet nicht sofort wieder an.", "Lokale Benutzer melden sich nie per SSO an; die SSO-Anmeldung nutzt PKCE." ]
+      }, "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
-      "type" : "fixed",
-      "items" : [ "Datentransfer: Ein kurz nach dem letzten Besuch wieder geöffneter Bereich markiert die schon gesehenen Dateien nicht mehr als neu." ]
+      "type" : "improved",
+      "items" : [ "Rechnung aus dem Auftrag: Eine Rechnungsnummer, die nicht als Vorlage taugt, wird in einem Dialog gemeldet; das Formular bleibt erhalten." ]
+    }, {
+      "type" : "technology",
+      "items" : [ "Jackson 3.2 ersetzt Jackson 2 für alles JSON von ProjectForge (REST-API, Benutzereinstellungen, gespeicherte Daten), eingestellt wie zuvor Jackson 2, so dass das JSON gleich bleibt; Passkeys nutzen webauthn4j 0.31. Kotlin- und Groovy-Skripte, die selbst Jackson verwenden, sollten auf Jackson 3 (`tools.jackson`) umgestellt werden." ]
     } ]
   },
   "groups" : [ {

@@ -25,6 +25,7 @@
 package org.projectforge.security
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.projectforge.rest.pub.next.LoginNextRest
@@ -67,6 +68,12 @@ class SsoLoginSupportTest {
         assertNull(normal.additionalParameters["prompt"])
         val login = resolver.resolve(authorizationRequest("login"))!!
         assertEquals("login", login.additionalParameters["prompt"])
+        for (request in listOf(silent, normal, login)) {
+            assertEquals("S256", request.additionalParameters["code_challenge_method"], "PKCE")
+            assertNotNull(request.additionalParameters["code_challenge"], "PKCE")
+            assertNotNull(request.getAttribute<String>("code_verifier"), "PKCE")
+            assertNotNull(request.getAttribute<String>("nonce"), "OIDC nonce kept")
+        }
     }
 
     @Test

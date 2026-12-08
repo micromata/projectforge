@@ -30,9 +30,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.http.HttpMethod
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.firewall.HttpFirewall
 import org.springframework.security.web.firewall.StrictHttpFirewall
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 
 @Configuration
 @ConditionalOnProperty(name = ["projectforge.gateway.enabled"], havingValue = "true")
@@ -83,6 +85,11 @@ open class GatewaySecurityConfig {
                     .anyRequest().denyAll()
             }
             .logout { logout ->
+                // POST only (the page's logout is a form): with CSRF disabled, Spring would accept a GET as well, so any
+                // foreign link or <img> could log the user out.
+                logout.logoutRequestMatcher(
+                    PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, GatewayPageController.LOGOUT_URL)
+                )
                 // Not "/": that would log in again right away, as long as the IdP session is valid.
                 logout.logoutSuccessUrl(GatewayPageController.LOGIN_URL)
                 logout.invalidateHttpSession(true)

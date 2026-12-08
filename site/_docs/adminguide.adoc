@@ -1460,6 +1460,11 @@ projectforge.login.sso.passwordLoginUsers=admin
 * *Logout:* ends the session of ProjectForge, not the one of the identity provider. The login page after a logout doesn't
   check silently, the button logs in again. On shared computers the user therefore has to log out at the identity provider
   as well; limit the duration of its sessions accordingly.
+* *Session timeout:* with `autoLogin`, an expired session of ProjectForge (`server.servlet.session.timeout`) is renewed
+  silently as long as the identity provider has a valid session. Its session duration is the one that counts then.
+* *Emergency access:* a password login of another user is answered like a wrong password (the users of
+  `passwordLoginUsers` can't be told from the others). Make the emergency user a local user (see <<user_mapping>>) with
+  a second factor of its own (authenticator app).
 * *Failed SSO login* (e.g. no ProjectForge user for the identity, deactivated user): the login page shows the reason.
 * The mobile app logs in via the browser and uses the SSO login the same way. Its "other user" makes the identity provider
   ask for the login again (`prompt=login`).
@@ -1475,7 +1480,10 @@ On successful OAuth2 login, ProjectForge resolves the local user account as foll
 . If no match is found, fall back to matching the `preferred_username` claim against the ProjectForge username
 . If still no match: login is rejected
 
-Deactivated users are always rejected regardless of a valid OAuth2 session.
+Deactivated users are always rejected regardless of a valid OAuth2 session. Local users (_local user_ in the user
+settings) never log in via SSO: they live in ProjectForge only and aren't created at the identity provider, an identity of
+the same name would otherwise take them over. For the same reason, users of the identity provider shouldn't be able to
+change their username, and the ProjectForge application shouldn't offer an enrollment.
 
 *Second factor after an SSO login:* if ProjectForge is responsible for users, passwords and groups itself but accepts the
 login of the SSO server, `projectforge.2fa.ssoAmrValues` names the values of the `amr` claim of the ID token (e.g.

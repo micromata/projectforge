@@ -3677,8 +3677,7 @@
     "adminLoginRequired": "Maintenance mode: Please use ProjectForge only as administrator!",
     "error": {
       "loginExpired": "Login failed. Please contact an administrator because your log-in is expired.",
-      "loginFailed": "Login failed. Please check your login name and password (case sensitive!).",
-      "passwordLoginDisabled": "The login with username and password is switched off. Please use the login via SSO."
+      "loginFailed": "Login failed. Please check your login name and password (case sensitive!)."
     },
     "lastLogin": "Last login",
     "loginFailures": "Login failures",
