@@ -57,8 +57,8 @@ set (`components/data-table/table-types.ts`). The pinning state keeps the sides 
 - A plugin is trusted code of the same origin: it runs with the privileges of the page. Only first-party plugins for now.
 - No `unsafe-eval`, no external hosts: the bundle comes from `/next/plugins-assets/`, nothing else is loaded.
 - Plugin REST endpoints check access themselves (`@AccessChecked`); hiding a page protects nothing.
-- Tests: `lib/plugin-runtime/plugin-runtime.test.ts` (route matching, manifest checks), `e2e/plugin-poc.spec.ts` (needs a plugin
-  jar with a bundle; the CVE-Pilot repository's PoC bundle serves it), `FeaturePathIndexTest`, `PluginFrontendRestTest`.
+- Tests: `lib/plugin-runtime/plugin-runtime.test.ts` (route matching, manifest checks), `FeaturePathIndexTest`,
+  `PluginFrontendRestTest`, `NextCacheControlFilterTest`; the e2e specs of a plugin are in its own repository (see above).
 
 ## What a plugin imports
 

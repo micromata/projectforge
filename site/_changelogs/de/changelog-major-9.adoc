@@ -1,13 +1,80 @@
 ---
 title: "ProjectForge 9"
-date: 2026-12-07
-sort_key: "2026-12-07 0070"
+date: 2026-12-08
+sort_key: "2026-12-08 0071"
 ---
 :page-liquid:
 // Generated from changelog/changelog.json and changelog/changelog.de.json by GenerateChangelogMain — do not edit.
 
 [.changelog-major-link]
 Neu in ProjectForge 9: <<release-9-0-0,ProjectForge 9.0.0>> ↓
+
+[discrete#release-9-2-22.changelog-release]
+=== ProjectForge 9.2.22 veröffentlicht
+
+[.changelog-source]
+__2026-12-08, Tag https://github.com/micromata/projectforge/tree/9.2.22-RELEASE[9.2.22-RELEASE]__ +++{% include release-pills.html tag="9.2.22-RELEASE" docker="9.2.22" %}+++
+
+[.changelog-checksum]
+SHA-256 von projectforge-application-9.2.22.jar: `+b9631eb7883598134f8dee81933e485d6bd4fc4fa05ed399df0abe995c4e2604+`
+
+- **Rechnung aus einem Auftrag** im Auftragsbuch
+- **Kost2-Reallokation** (experimentell)
+- **CVE-Pilot:** KEV-Katalog der CISA und weitere OSV-Ökosysteme
+- Weniger Bibliotheken
+- Menü-Sichtbarkeit ohne Neustart
+
+.Überblick
+[%collapsible]
+====
+- **Rechnung aus einem Auftrag:** „Rechnung anlegen“ für den ganzen Auftrag oder eine Position öffnet eine neue Rechnung, vorbelegt mit Kunde, Projekt, Positionen, Bestellnummer und Ansprechpartner; Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts als Vorlage.
+- **Kost2-Reallokation (experimentell):** Buchungssätze, auch Gehälter, lassen sich rückwirkend von einer Sammel-Kost2 auf ein Projekt umbuchen, die Zeitberichte ziehen mit um; Deckungsbeitrag, Reporting und Skripte rechnen mit den reallokierten Anteilen, die einen erneuten DATEV-Import überstehen und sich zurücknehmen lassen.
+- **CVE-Pilot:** der Katalog bekannter ausgenutzter Schwachstellen (KEV) der CISA als eigene Quelle, mit der Nutzung in Ransomware-Kampagnen in der vorgeschlagenen Priorität; die Advisories von OSV.dev auch für RubyGems, Pub, Hex, Swift-Pakete und GitHub Actions.
+- **Weniger Bibliotheken:** Joda-Time, Spring WebFlux mit Reactor und Netty, Gson und alphanumeric-comparator entfernt; Kalenderfilter, die ProjectForge 6 und älter gespeichert hat, werden nicht mehr übernommen.
+- **Verbesserungen und Fehlerbehebungen:** Eine Benachrichtigung verschwindet beim Öffnen, sobald ihr Anlass erledigt ist; das Urlaubsformular weist auf einen halben Tag hin, der nicht gezählt wird; eine für die Menü-Sichtbarkeit konfigurierte Gruppe wirkt ohne Neustart; die nächtliche Prüfung kennzeichnet verschlüsselte Zip-Dateien wieder.
+====
+
+.Alle Änderungen
+[%collapsible]
+====
+
+++++
+{% include tag.html tag="added" %}
+++++
+- Kost2-Reallokation (experimentell): Buchungssätze, auch Gehälter, lassen sich rückwirkend von einer Sammel-Kost2 auf ein Projekt umbuchen, die Zeitberichte ziehen mit um. Die ursprüngliche Buchung bleibt erhalten; Deckungsbeitrag, Reporting und Skripte rechnen mit den reallokierten Anteilen, die beim erneuten DATEV-Import erhalten bleiben und sich zurücknehmen lassen.
+- **CVE-Pilot: der Katalog bekannter ausgenutzter Schwachstellen (KEV) der CISA als eigene Quelle**
+  * Markiert die gelisteten Schwachstellen, auch ohne NVD-Import, und nimmt die Markierung bei den aus dem Katalog entfernten wieder weg.
+  * Gelistete Schwachstellen, die noch fehlen, werden unabhängig vom CVSS-Score importiert; mit NVD-Import werden sie von der NVD geholt.
+  * Zeigt die Nutzung in Ransomware-Kampagnen, die Frist und die von der CISA geforderte Maßnahme; die Nutzung in Ransomware-Kampagnen hebt die vorgeschlagene Priorität um eine weitere Stufe.
+  * Einstellungen projectforge.plugin.cveradar.kev.* (standardmäßig aus).
+- **CVE-Pilot: die Advisories von OSV.dev auch für RubyGems, Pub (Dart/Flutter), Hex (Erlang/Elixir), Swift-Pakete und GitHub Actions**
+  * Die Bibliotheken dieser Ökosysteme aus SBOMs werden wie die übrigen über purl und Versionsbereich abgeglichen; der Katalog erhält je einen Ökosystem-Knoten.
+  * Eine GitHub Action, die über einen mitwandernden Tag (v4) oder einen Commit eingebunden ist, ergibt einen möglichen Fund, wenn das Advisory ihre Release-Linie betrifft; ein exakter Tag wird wie üblich verglichen.
+  * Versionen mit weniger Stellen werden wie mit Nullen aufgefüllt verglichen (6.0.0 gleich 6.0.0.0): GitHub schreibt die Bereiche von Rails vierstellig, solche Schwachstellen wurden bisher übersehen.
+  * Teil des Standards von projectforge.plugin.cveradar.osv.ecosystems; eine Installation mit eigener Liste ergänzt sie dort (RubyGems, Pub, Hex, SwiftURL, GitHub Actions).
+- Auftragsbuch: „Rechnung anlegen“ für den ganzen Auftrag und je Position öffnet eine neue Rechnung, vorbelegt mit Kunde, Projekt, Betreff, Positionen (Text, offener Betrag oder erreichte Zahlplanraten), Bestellnummer (BT-13) und Ansprechpartner. Zahlungsziel, Konto und Kostenzuweisungen kommen aus der neuesten Rechnung des Projekts als Vorlage, die sich durch eine andere ersetzen lässt.
+
+++++
+{% include tag.html tag="improved" %}
+++++
+- Beim Öffnen oder Bestätigen einer Benachrichtigung wird erneut geprüft, ob ihr Anlass erledigt ist (z. B. die fehlenden Zeitbuchungen inzwischen nachgetragen): Sie verschwindet dann sofort statt erst bei der nächsten stündlichen Prüfung.
+- Urlaub: Ein halber Tag am ersten oder letzten Tag, der kein voller Arbeitstag ist (Wochenende, Feiertag, Heiligabend), wird nicht als halber Tag gezählt; das Formular weist jetzt darauf hin, statt das Häkchen stillschweigend zu übergehen.
+
+++++
+{% include tag.html tag="changed" %}
+++++
+- Weniger Bibliotheken: Joda-Time, Spring WebFlux mit Reactor und Netty, Gson und alphanumeric-comparator werden nicht mehr gebraucht und wurden entfernt; die Sipgate-Anbindung und die Übertragung zum Gateway nutzen jetzt den gepoolten HTTP-Client mit den konfigurierten Timeouts. Kalenderfilter, die ProjectForge 6 und älter gespeichert hat, werden nicht mehr übernommen (Betroffene starten mit dem Standardfilter).
+
+++++
+{% include tag.html tag="fixed" %}
+++++
+- Menü-Sichtbarkeit: Eine für ein Menü konfigurierte Gruppe (projectforge.menu.visibility.*) wirkt, sobald sie existiert, ohne Neustart. Direkt nach der Ersteinrichtung waren z. B. die Lizenzen bis zum nächsten Neustart für alle gesperrt.
+- Dateiablage: Die nächtliche Prüfung setzt bei Zip-Dateien wieder den fehlenden Verschlüsselungsmodus (wie vor 9.2), sodass verschlüsselte Zip-Dateien als solche gekennzeichnet sind.
+
+++++
+{% include download-link.html %}
+++++
+====
 
 [discrete#release-9-2-21.changelog-release]
 === ProjectForge 9.2.21 veröffentlicht

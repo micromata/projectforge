@@ -1,0 +1,5 @@
+{
+  "type": "improved",
+  "en": "Invoice from an order: an invoice number that can't serve as template is reported in a dialog; the form stays as it is.",
+  "de": "Rechnung aus dem Auftrag: Eine Rechnungsnummer, die nicht als Vorlage taugt, wird in einem Dialog gemeldet; das Formular bleibt erhalten."
+}

@@ -174,7 +174,8 @@ direkte Unterhaltung mit der Besitzerin oder dem Besitzer.
 Summe.
 * Die Kopier-Schaltfläche neben einem Kostenträger kopiert ihn nur als Ziffern, ohne Punkte, wie andere
 Buchhaltungssysteme ihn erwarten.
-* Ein Klick irgendwo auf die Statistikzeile über der Rechnungsliste vergleicht die Zahlen mit dem Vorjahr.
+* Ein Klick irgendwo auf die Statistikzeile über der Rechnungsliste vergleicht die Zahlen mit dem Vorjahreszeitraum.
+Dafür muss im Filter ein Rechnungsdatum mit Anfang und Ende gewählt sein (z. B. dieses Jahr oder ein Monat).
 
 [[tips_my_account]]
 === Mein Zugang

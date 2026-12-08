@@ -2972,6 +2972,7 @@
       "template": {
         "apply": "Use as template",
         "info": "Payment terms, account and cost assignments taken from invoice {arg0} of {arg1}.",
+        "invalid": "Template not usable",
         "none": "No template",
         "noneFound": "No template: the newest invoice of the project with matching cost units is proposed, there is none here.",
         "number": "Number of another invoice as template"
@@ -4194,6 +4195,7 @@
       "title": "Available variables"
     }
   },
+  "ok": "OK",
   "operation": {
     "deleted": "deleted",
     "inserted": "inserted",
@@ -6608,7 +6610,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Click anywhere on the statistics line above the list to compare the figures with the previous year.",
+        "text": "Click anywhere on the statistics line above the list to compare the figures with the same period of the previous year. This requires an invoice date with a start and an end in the filter (e.g. this year or a month).",
         "title": "Compare with the previous year"
       },
       "kostCopy": {

@@ -167,7 +167,8 @@ owner.
 * The calculator beside the net sum of an order position adds up daily rate × person days per role and takes the sum
 over.
 * The copy button beside a cost unit copies it as digits only, without dots, as other accounting systems expect.
-* A click anywhere on the statistics line above the invoice list compares the figures with the previous year.
+* A click anywhere on the statistics line above the invoice list compares the figures with the same period of the
+previous year. This requires an invoice date with a start and an end in the filter (e.g. this year or a month).
 
 [[tips_my_account]]
 === My account

@@ -2972,6 +2972,7 @@
       "template": {
         "apply": "Als Vorlage nehmen",
         "info": "Zahlungsziel, Konto und Kostenzuweisungen aus Rechnung {arg0} vom {arg1} übernommen.",
+        "invalid": "Vorlage nicht verwendbar",
         "none": "Ohne Vorlage",
         "noneFound": "Keine Vorlage: Vorgeschlagen wird die neueste Rechnung des Projekts mit passenden Kostenträgern, hier gibt es keine.",
         "number": "Nummer einer anderen Rechnung als Vorlage"
@@ -4194,6 +4195,7 @@
       "title": "Verfügbare Variablen"
     }
   },
+  "ok": "OK",
   "operation": {
     "deleted": "gelöscht",
     "inserted": "angelegt",
@@ -6608,7 +6610,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahr.",
+        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahreszeitraum. Dafür muss im Filter ein Rechnungsdatum mit Anfang und Ende gewählt sein (z. B. dieses Jahr oder ein Monat).",
         "title": "Vergleich mit dem Vorjahr"
       },
       "kostCopy": {
