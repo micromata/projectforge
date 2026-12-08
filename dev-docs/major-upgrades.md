@@ -147,10 +147,6 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
       green (mail templates, PDF/business assessment, Groovy engine), `GroovyScriptExecutionTest` compiles and runs scripts
       with the auto imports of `ScriptExecutor`. For script authors (changelog): `java.time.*` is a default import; a
       non-existent `File`/`Path` is falsy. Duplicate imports of the same class are still accepted by 5.0.
-      Found on the way (also with Groovy 4, not caused by the upgrade): classes of the star auto imports
-      (`org.projectforge.business.timesheet.*`, …) are not resolved in Groovy scripts (`unable to resolve class
-      TimesheetFilter`); suspected cause the `loadClass` override of `GroovyExecutor`, which answers `null` instead of
-      throwing `ClassNotFoundException`.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 ## Kotlin scripting engine (in every phase)

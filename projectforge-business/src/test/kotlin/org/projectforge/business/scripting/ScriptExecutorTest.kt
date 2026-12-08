@@ -40,6 +40,16 @@ class ScriptExecutorTest {
     }
 
     @Test
+    fun normalizeImportTest() {
+        Assertions.assertEquals("import java.math.BigDecimal", ScriptExecutor.normalizeImport("import java.math.BigDecimal"))
+        Assertions.assertEquals("import java.math.BigDecimal", ScriptExecutor.normalizeImport("  import   java.math.BigDecimal ; "))
+        Assertions.assertEquals("import static a.B.c", ScriptExecutor.normalizeImport("import static\ta.B.c"))
+        Assertions.assertNull(ScriptExecutor.normalizeImport("// import java.math.BigDecimal"))
+        Assertions.assertNull(ScriptExecutor.normalizeImport("println(\"import java.math.BigDecimal\")"))
+        Assertions.assertNull(ScriptExecutor.normalizeImport("importantValue = 1"))
+    }
+
+    @Test
     fun createScriptExecutorTest() {
         val script = ScriptDO()
         script.scriptAsString = SCRIPT1

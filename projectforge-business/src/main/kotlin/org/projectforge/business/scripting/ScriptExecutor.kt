@@ -212,6 +212,8 @@ abstract class ScriptExecutor(
     private fun buildEffectiveScript() {
         val sb = StringBuilder()
         (resolvedScript ?: source).let { src ->
+            // Only real import lines of the script count, not a commented out import or one in a string:
+            val ownImports = src.lines().mapNotNull { normalizeImport(it) }.toSet()
             var importBlock = true
             src.lines().forEach { line ->
                 if (importBlock) {
@@ -222,8 +224,8 @@ abstract class ScriptExecutor(
                         importBlock = false // End of import block.
                         sb.appendLine("// Auto generated imports:")
                         imports.sorted().forEach { importLine ->
-                            if (!src.contains(importLine)) { // Don't add import twice
-                              sb.appendLine(importLine)
+                            if (normalizeImport(importLine) !in ownImports) { // Don't add import twice
+                                sb.appendLine(importLine)
                             }
                         }
                         sb.appendLine()
@@ -252,6 +254,20 @@ abstract class ScriptExecutor(
         private val KOTLIN_REGEX = """^\s*(val|var|fun) """.toRegex(RegexOption.MULTILINE)
 
         private val INCLUDE_REGEX = """#INCLUDE\s*"(.+)"""".toRegex() // #INCLUDE "<Name of Snippet or DB-ID>"
+
+        private val WHITESPACE_REGEX = """\s+""".toRegex()
+
+        /**
+         * An import line in a comparable form (white space collapsed, without a trailing ';'), or null if [line] is no
+         * import (e.g. a commented out one).
+         */
+        internal fun normalizeImport(line: String): String? {
+            val trimmed = line.trim()
+            if (!trimmed.startsWith("import ")) {
+                return null
+            }
+            return trimmed.removeSuffix(";").trim().replace(WHITESPACE_REGEX, " ")
+        }
 
         /**
          * Create a valid Java identifier name of given parameterName, with first char in lowercase.

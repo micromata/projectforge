@@ -44,7 +44,7 @@ class GroovyScriptExecutionTest : AbstractTestBase() {
             """
             import java.math.RoundingMode
 
-            def filter = new org.projectforge.business.timesheet.TimesheetFilter()
+            def filter = new TimesheetFilter() // Auto import of org.projectforge.business.timesheet
             def status = EmployeeStatus.FEST_ANGESTELLTER
             def date = LocalDate.of(2026, Month.DECEMBER, 9)
             def duration = Duration.ofMinutes(90) // java.time.Duration: a default import since Groovy 5
@@ -74,6 +74,21 @@ class GroovyScriptExecutionTest : AbstractTestBase() {
         )
         assertSuccess("duplicate imports", result)
         Assertions.assertEquals(121L, (result.result as Number).toLong())
+    }
+
+    @Test
+    fun `commented out import doesn't suppress the auto import`() {
+        logon(TEST_FINANCE_USER)
+        // The auto import was skipped before if the script contained its text anywhere, e.g. in a comment.
+        val result = execute(
+            """
+            // import org.projectforge.business.timesheet.*
+
+            new TimesheetFilter().getClass().simpleName
+            """.trimIndent()
+        )
+        assertSuccess("commented out import", result)
+        Assertions.assertEquals("TimesheetFilter", result.result)
     }
 
     @Test

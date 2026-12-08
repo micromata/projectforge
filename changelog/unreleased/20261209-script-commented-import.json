@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Scripts: a commented out import (e.g. `// import org.projectforge.business.timesheet.*`) no longer suppresses the automatic import of the same package or class.",
+  "de": "Skripte: Ein auskommentierter Import (z. B. `// import org.projectforge.business.timesheet.*`) unterdrückt nicht mehr den automatischen Import desselben Pakets oder derselben Klasse."
+}

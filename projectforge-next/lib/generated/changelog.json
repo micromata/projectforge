@@ -16,7 +16,7 @@
       "items" : [ "Invoice from an order: an invoice number that can't serve as template is reported in a dialog; the form stays as it is." ]
     }, {
       "type" : "fixed",
-      "items" : [ "Data transfer: an area opened again shortly after the last visit no longer marks the files already seen as new." ]
+      "items" : [ "Data transfer: an area opened again shortly after the last visit no longer marks the files already seen as new.", "Scripts: a commented out import (e.g. `// import org.projectforge.business.timesheet.*`) no longer suppresses the automatic import of the same package or class." ]
     }, {
       "type" : "technology",
       "items" : [ "Jackson 3.2 replaces Jackson 2 for all JSON of ProjectForge (REST api, user settings, stored data), configured like Jackson 2 before, so the JSON stays the same; passkeys use webauthn4j 0.31. Kotlin and Groovy scripts that use Jackson themselves should switch to Jackson 3 (`tools.jackson`).", "Database migrations with Flyway 12.4 (was 11.20), the version of Spring Boot 4.1; the migration scripts and the configuration stay the same.", "Database connection pool HikariCP 7.0 (was 6.3), the version of Spring Boot 4.1; the configuration stays the same.", "Groovy 5.0 (was 4.0) for Groovy scripts and the mail and PDF templates. Notes for script authors: `java.time.*` is imported by default; a `File` or `Path` that doesn't exist is now `false` in a condition (before: `true` if not null)." ]
