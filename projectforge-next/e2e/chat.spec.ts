@@ -431,6 +431,7 @@ test.describe("chat", { tag: "@parallel" }, () => {
     const other = await browser.newPage({
       baseURL: test.info().project.use.baseURL,
     });
+    let sessionId: string | undefined;
     try {
       await loginWithOwnSession(other, "normalo-user");
       const opened = await page.request.post("/rs/chatDirect/open", {
@@ -463,8 +464,12 @@ test.describe("chat", { tag: "@parallel" }, () => {
       await sendDialog
         .getByRole("button", { name: t("chat.secret.start") })
         .click();
-      const sessionId = ((await (await offered).json()) as { id: string }).id;
-      const offer = other.getByTestId("chat-secret-offer");
+      sessionId = ((await (await offered).json()) as { id: string }).id;
+      // The direct conversation of the two users is the same in every run: an offer a failed run left open is
+      // shown as well, only this run's one counts.
+      const offer = other.locator(
+        `[data-testid="chat-secret-offer"][data-session-id="${sessionId}"]`
+      );
       await expect(offer).toBeVisible({ timeout: 10_000 });
       await seen;
       await offer
@@ -527,6 +532,13 @@ test.describe("chat", { tag: "@parallel" }, () => {
         timeout: 10_000,
       });
     } finally {
+      // A failed run leaves no open offer behind (an ended session answers an error, that's fine).
+      if (sessionId) {
+        await page.request.post(
+          `/rs/chatSecret/${encodeURIComponent(sessionId)}/cancel`,
+          { headers: await writeHeaders(page.request), data: {} }
+        );
+      }
       await other.close();
     }
   });
