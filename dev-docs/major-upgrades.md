@@ -149,6 +149,11 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
       non-existent `File`/`Path` is falsy. Duplicate imports of the same class are still accepted by 5.0.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
+Verified together (HikariCP 7, Flyway 12, Groovy 5): the dependency tree differs only in these three; fat jar on a
+slot (HSQLDB) starts, Groovy 5.0.8 scripts (auto imports, `java.time` default import), the Kotlin examples and compile
+errors of both run through `/rs/scriptExecute/execute`; e2e suite green against the fat jar (one flaky chat test,
+green on rerun). Open: PostgreSQL copy, passkey and OAuth2 login live.
+
 ## Kotlin scripting engine (in every phase)
 
 Phase 2 (fat jar on a slot): `helloWorld`, `simpleExcelExport`, `advancedExcelExport` and a compile error as

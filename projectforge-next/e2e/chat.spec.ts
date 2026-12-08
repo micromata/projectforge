@@ -162,7 +162,10 @@ test.describe("chat", { tag: "@parallel" }, () => {
       await dialog
         .getByRole("button", { name: t("chat.message.report._") })
         .click();
-      await expect(page.getByText(t("chat.message.report.done"))).toBeVisible();
+      // Exact: the notification of the report ("Chat message reported by …") may show at the same time.
+      await expect(
+        page.getByText(t("chat.message.report.done"), { exact: true })
+      ).toBeVisible();
 
       // The author is blocked with the report: the message is folded for the reporter, the author sees it as before.
       await expect(page.getByText(t("chat.block.folded"))).toBeVisible();
