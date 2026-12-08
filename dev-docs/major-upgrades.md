@@ -32,7 +32,7 @@ version exists, it is in parentheses.
 | Flyway | 12.4.0 | 12.4.0 (13.9.0) | done (Phase 3); 13 later |
 | HikariCP | 7.0.2 | 7.0.2 (7.1.0) | done (Phase 3) |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
-| Kotlin | 2.3.21 | 2.3.21 (2.4.20) | **scripting engine**, see below |
+| Kotlin | 2.4.21 | 2.3.21 (2.4.21) | done (Phase 3), above the Boot BOM (the Boot plugin follows the Kotlin plugin's version); **scripting engine**, see below |
 | Groovy | 5.0.8 | 5.0.8 (5.1.x) | done (Phase 3); user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`), as managed by Boot 4.1 |
 | Gradle | 9.8.0 | 9.x (9.8.0) | Boot 4 supports Gradle 8.14+ and 9 |
 | mockito-kotlin | 6.4.0 | 6.x | |
@@ -147,6 +147,10 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
       green (mail templates, PDF/business assessment, Groovy engine), `GroovyScriptExecutionTest` compiles and runs scripts
       with the auto imports of `ScriptExecutor`. For script authors (changelog): `java.time.*` is a default import; a
       non-existent `File`/`Path` is falsy. Duplicate imports of the same class are still accepted by 5.0.
+- [x] Kotlin 2.4 (2.4.21, the Boot BOM still has 2.3.21; all Kotlin artifacts of the runtime class path follow the
+      catalog, `kotlin-build-tools-api` is a new dependency of the compiler and extracted into the fat jar with it).
+      No change of code. The new default of annotation use-site targets (`param` + property/field) changes nothing
+      here: a compile with `-Xannotation-default-target=first-only-warn` reports no site. Coroutines stay on 1.10.2.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 Verified together (HikariCP 7, Flyway 12, Groovy 5): the dependency tree differs only in these three; fat jar on a
@@ -158,6 +162,11 @@ green on rerun). Open: PostgreSQL copy, passkey and OAuth2 login live.
 
 Phase 2 (fat jar on a slot): `helloWorld`, `simpleExcelExport`, `advancedExcelExport` and a compile error as
 expected; no change of `JarExtractor.copyJars` (no Jackson in the example scripts, as before).
+Kotlin 2.4 (fat jar on a slot): the examples, a `when` guard (2.4) and a compile error as expected.
+
+Build the fat jar for a slot with `bin/pfDev.sh bootjar`: it builds the external plugins against the checkout. A plain
+`./gradlew build` packs the pinned plugin binaries of `plugins-bin/`, and one built against an older core (e.g. the
+CVE-Pilot 9.2.22, still Jackson 2) stops the start.
 
 
 The embedded Kotlin compiler (`kotlin-compiler-embeddable`, `KotlinScriptExecutor`, `JarExtractor`) is the

@@ -1,0 +1,5 @@
+{
+  "type": "technology",
+  "en": "Kotlin 2.4 (was 2.3), also for Kotlin scripts: existing scripts keep working, new language features such as guards in `when` (`is Int if x > 0 ->`) can be used.",
+  "de": "Kotlin 2.4 (bisher 2.3), auch für Kotlin-Skripte: bestehende Skripte laufen unverändert, neue Sprachmittel wie Bedingungen in `when` (`is Int if x > 0 ->`) können genutzt werden."
+}
