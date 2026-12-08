@@ -55,6 +55,20 @@ class OidcUserMatcherTest {
         assertNull(OidcUserMatcher.resolve(dao, "sub-x", " "))
     }
 
+    /** A local user lives in ProjectForge only: an IdP identity of its name (or with a stale id) never logs in as it. */
+    @Test
+    fun `a local user is never found`() {
+        val local = user("emergency").also { it.localUser = true }
+        val localWithStaleId = user("former", "sub-former").also { it.localUser = true }
+        val dao = mock<UserDao>()
+        whenever(dao.getInternalByName("emergency")).thenReturn(local)
+        whenever(dao.getUserByIdpExternalId("sub-former")).thenReturn(localWithStaleId)
+        whenever(dao.getInternalByName("former")).thenReturn(localWithStaleId)
+
+        assertNull(OidcUserMatcher.resolve(dao, "sub-other", "emergency"))
+        assertNull(OidcUserMatcher.resolve(dao, "sub-former", "former"))
+    }
+
     @Test
     fun `a session belongs to one identity`() {
         assertTrue(OidcUserMatcher.isSameIdentity(user("a", "sub-a"), "sub-a", "x"))

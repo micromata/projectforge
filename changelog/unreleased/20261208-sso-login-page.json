@@ -18,6 +18,10 @@
     {
       "en": "After the SSO login the page asked for is opened (also the login of the app); a failed SSO login is reported on the login page; a logout doesn't log in again right away.",
       "de": "Nach der SSO-Anmeldung öffnet sich die aufgerufene Seite (auch beim Login der App); eine fehlgeschlagene SSO-Anmeldung wird auf der Login-Seite gemeldet; ein Logout meldet nicht sofort wieder an."
+    },
+    {
+      "en": "Local users never log in via SSO; the SSO login uses PKCE.",
+      "de": "Lokale Benutzer melden sich nie per SSO an; die SSO-Anmeldung nutzt PKCE."
     }
   ]
 }

@@ -1499,6 +1499,11 @@ projectforge.login.sso.passwordLoginUsers=admin
 * *Logout:* beendet die Session von ProjectForge, nicht die des Identity Providers. Die Login-Seite nach einem Logout
   prüft nicht still, die Schaltfläche meldet wieder an. An geteilten Rechnern muss man sich deshalb auch beim Identity
   Provider abmelden; die Dauer seiner Sessions entsprechend begrenzen.
+* *Session-Timeout:* Mit `autoLogin` wird eine abgelaufene Session von ProjectForge (`server.servlet.session.timeout`)
+  still erneuert, solange der Identity Provider eine gültige Session hat. Maßgeblich ist dann dessen Session-Dauer.
+* *Notzugang:* Ein Passwort-Login eines anderen Users wird wie ein falsches Passwort beantwortet (die User aus
+  `passwordLoginUsers` sind von den anderen nicht zu unterscheiden). Den Notzugang als lokalen User anlegen (siehe
+  <<user_mapping>>), mit einem eigenen zweiten Faktor (Authenticator-App).
 * *Fehlgeschlagene SSO-Anmeldung* (z. B. kein ProjectForge-User zur Identität, deaktivierter User): Die Login-Seite
   zeigt den Grund.
 * Die mobile App meldet sich über den Browser an und nutzt die SSO-Anmeldung genauso. Ihr „Anderer Benutzer“ lässt den
@@ -1515,7 +1520,11 @@ Nach einer erfolgreichen OAuth2-Anmeldung ermittelt ProjectForge das lokale Benu
 . Gibt es keinen Treffer, wird ersatzweise der Claim `preferred_username` mit dem ProjectForge-Benutzernamen verglichen.
 . Gibt es weiterhin keinen Treffer, wird die Anmeldung abgelehnt.
 
-Deaktivierte Benutzer werden unabhängig von einer gültigen OAuth2-Session immer abgelehnt.
+Deaktivierte Benutzer werden unabhängig von einer gültigen OAuth2-Session immer abgelehnt. Lokale Benutzer (_Lokale:r
+Benutzer:in_ in den Benutzereinstellungen) melden sich nie per SSO an: Sie gibt es nur in ProjectForge, beim Identity
+Provider werden sie nicht angelegt, und eine Identität gleichen Namens würde sie sonst übernehmen. Aus demselben Grund
+sollten Benutzer des Identity Providers ihren Benutzernamen nicht ändern können, und die ProjectForge-Anwendung sollte
+keine Registrierung anbieten.
 
 *Zweiter Faktor nach einem SSO-Login:* Ist ProjectForge selbst für Benutzer, Passwörter und Gruppen zuständig, akzeptiert
 aber den Login des SSO-Servers, nennt `projectforge.2fa.ssoAmrValues` die Werte des `amr`-Claims des ID-Tokens (z. B.

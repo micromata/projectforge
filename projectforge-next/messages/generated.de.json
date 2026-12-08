@@ -3677,8 +3677,7 @@
     "adminLoginRequired": "Wartungsmodus: Bitte als Administrator:in anmelden!",
     "error": {
       "loginExpired": "Die Anmeldung war nicht erfolgreich. Bitte Administrator:in kontaktieren, da der Zugang abgelaufen ist.",
-      "loginFailed": "Die Anmeldung war nicht erfolgreich. Bitte Eingabe nochmals prüfen (Groß-/Kleinschreibung bitte beachten).",
-      "passwordLoginDisabled": "Die Anmeldung mit Benutzername und Passwort ist abgeschaltet. Bitte die Anmeldung über SSO verwenden."
+      "loginFailed": "Die Anmeldung war nicht erfolgreich. Bitte Eingabe nochmals prüfen (Groß-/Kleinschreibung bitte beachten)."
     },
     "lastLogin": "Letze Anmeldung",
     "loginFailures": "Anmeldefehlversuche",
