@@ -387,12 +387,15 @@ run_external_plugins() {
 }
 
 # Builds the jars of the external plugins against this checkout; prints them comma separated (pf.extraPlugins).
+# With <release> "release", the plugins get -Ppf.release=true: a plugin refuses to build an incomplete release jar then
+# (e.g. the CVE-Pilot without its service binaries, which need Go), where a development build only warns.
 build_external_plugins() {
-  local version="$1" dir jars=() found
+  local version="$1" release="${2:-}" dir jars=() found args=()
+  [[ "$release" == release ]] && args=(-Ppf.release=true)
   while read -r dir; do
     # Explicit exit: called as "$(…) || exit 1", where set -e is off, so a failed build would go on with an old jar.
     echo "External plugin $dir: building :plugin:jar against $ROOT ..." >&2
-    if ! (cd "$dir" && ./gradlew -PpfCoreDir="$ROOT" :plugin:jar) >&2; then
+    if ! (cd "$dir" && ./gradlew -PpfCoreDir="$ROOT" ${args[@]+"${args[@]}"} :plugin:jar) >&2; then
       echo "External plugin $dir: the build failed." >&2
       exit 1
     fi
@@ -604,7 +607,7 @@ release() {
   # With the external plugins on the class path, as "pfDev.sh gen" has them: otherwise the scan of i18nKeys.json
   # misses their classes, and every release would commit an i18nKeys.json without their usages.
   local gen_jars
-  gen_jars="$(build_external_plugins "$(sed -n 's/^version=//p' "$ROOT/gradle.properties")")" || exit 1
+  gen_jars="$(build_external_plugins "$(sed -n 's/^version=//p' "$ROOT/gradle.properties")" release)" || exit 1
   "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
     ${gen_jars:+"-Ppf.extraPlugins=$gen_jars"}
   if [[ -n "$(git status --porcelain)" ]]; then
@@ -672,7 +675,7 @@ release() {
   # of this checkout) to pin their jars in plugins-bin/, which belongs to the commit the tag points to. Built before
   # the generators, which scan them for i18nKeys.json (see above).
   local extra_jars
-  extra_jars="$(build_external_plugins "$version")"
+  extra_jars="$(build_external_plugins "$version" release)"
   "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease --rerun \
     ${extra_jars:+"-Ppf.extraPlugins=$extra_jars"}
   [[ "$is_published" == true ]] && pin_external_plugins "$version" "$extra_jars"
