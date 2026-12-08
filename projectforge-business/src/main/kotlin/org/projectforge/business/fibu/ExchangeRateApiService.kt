@@ -137,7 +137,7 @@ class ExchangeRateApiService {
         return try {
             val root: JsonNode = objectMapper.readTree(jsonResponse)
             val rate = root.takeIf { it.isArray }
-                ?.firstOrNull { it.get("quote")?.asString() == targetCurrency }
+                ?.firstOrNull { it.get("quote")?.asString("") == targetCurrency }
                 ?.get("rate")
                 ?.takeIf { it.isNumber }
             if (rate != null) {

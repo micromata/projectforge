@@ -85,6 +85,11 @@ class FcmPushSenderTest {
         Assertions.assertEquals(PushResult.ERROR, sender.result(401, error("UNAUTHENTICATED", "expired"), device))
         Assertions.assertEquals(PushResult.ERROR, sender.result(429, null, device))
         Assertions.assertEquals(PushResult.ERROR, sender.result(503, "not json", device))
+        // Unexpected types in the error (Jackson 3: asString() of an object throws, asString("") doesn't):
+        Assertions.assertEquals(
+            PushResult.ERROR,
+            sender.result(400, """{"error":{"status":{"x":1},"message":[1],"details":[{"errorCode":{}}]}}""", device),
+        )
     }
 
     @Test

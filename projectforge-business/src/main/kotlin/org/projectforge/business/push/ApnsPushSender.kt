@@ -116,7 +116,7 @@ open class ApnsPushSender : PushSender {
         if (status == 200) {
             return PushResult.OK
         }
-        val reason = body?.let { runCatching { mapper.readTree(it).path("reason").asString() }.getOrNull() }
+        val reason = body?.let { runCatching { mapper.readTree(it).path("reason").asString("") }.getOrNull() }
         log.warn { "Push to app device #${device.id} refused: $status $reason" }
         if (status == 403) {
             synchronized(this) { jwt = null } // ExpiredProviderToken or a wrong key: sign anew next time.

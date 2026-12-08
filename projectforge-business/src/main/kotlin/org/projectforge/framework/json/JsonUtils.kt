@@ -36,7 +36,6 @@ import org.projectforge.common.json.PfJsonMapper
 import org.projectforge.common.json.inclusion
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.time.PFDay
-import java.io.IOException
 import java.sql.Timestamp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -91,7 +90,7 @@ object JsonUtils {
 
     @JvmStatic
     @JvmOverloads
-    @Throws(IOException::class)
+    @Throws(JacksonException::class) // Unchecked (Jackson 2: an IOException).
     fun <T> fromJson(json: String?, classOfT: Class<T>?, failOnUnknownProps: Boolean = true): T? {
         return if (failOnUnknownProps) {
             objectMapper.readValue(json, classOfT)
@@ -102,7 +101,7 @@ object JsonUtils {
 
     @JvmStatic
     @JvmOverloads
-    @Throws(IOException::class)
+    @Throws(JacksonException::class) // Unchecked (Jackson 2: an IOException).
     fun <T> fromJson(json: String?, typeReference: TypeReference<T>?, failOnUnknownProps: Boolean = true): T? {
         return if (failOnUnknownProps) {
             objectMapper.readValue(json, typeReference)
@@ -163,7 +162,7 @@ object JsonUtils {
     }
 
     /**
-     * Writes the id by using methods [JsonGenerator.writeNullField], [JsonGenerator.writeNumberField] or
+     * Writes the id by using methods [JsonGenerator.writeNullProperty], [JsonGenerator.writeNumberProperty] or
      * [JsonGenerator.writeString] dependent on type of id.
      * @param gen the json generator
      * @param field the field name.

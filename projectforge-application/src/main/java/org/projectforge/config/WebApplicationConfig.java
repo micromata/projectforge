@@ -223,9 +223,9 @@ public class WebApplicationConfig implements WebMvcConfigurer {
                 }
                 try (java.io.InputStream in = resource.getInputStream()) {
                     for (tools.jackson.databind.JsonNode node : org.projectforge.common.json.PfJsonMapper.getPlain().readTree(in).path("routes")) {
-                        routes.add(new DynamicRoute(node.path("page").asString(),
-                                Pattern.compile(node.path("regex").asString()),
-                                node.path("shellDir").asString()));
+                        routes.add(new DynamicRoute(node.path("page").asString(""),
+                                Pattern.compile(node.path("regex").asString("")),
+                                node.path("shellDir").asString("")));
                     }
                 }
                 log.info("Next.js dynamic routes served from their prerendered shell: {}",
