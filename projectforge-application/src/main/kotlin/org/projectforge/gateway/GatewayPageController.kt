@@ -133,8 +133,12 @@ class GatewayPageController(
             } else {
                 loginUrl?.let { links.add(it to translate("gateway.page.login")) }
             }
-            if (pfUser != null || oidcUser != null) {
-                links.add(LOGOUT_URL to translate("gateway.page.logout"))
+            // A form, not a link: Spring's logout accepts POST only (GatewaySecurityConfig), so no foreign link or <img>
+            // logs the user out.
+            val logoutForm = if (pfUser != null || oidcUser != null) {
+                "<form method=\"post\" action=\"${esc(LOGOUT_URL)}\"><button type=\"submit\" class=\"button${if (links.isNotEmpty()) " secondary" else ""}\">${esc(translate("gateway.page.logout"))}</button></form>"
+            } else {
+                ""
             }
             val html = """
                 |<!DOCTYPE html>
@@ -148,8 +152,10 @@ class GatewayPageController(
                 |main { max-width: 32rem; margin: 10vh auto; background: #fff; border-radius: 8px; padding: 2rem; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
                 |h1 { font-size: 1.4rem; margin-top: 0; }
                 |.state { color: #555; }
-                |a.button { display: inline-block; margin: .5rem .5rem 0 0; padding: .5rem 1rem; border-radius: 4px; background: #1d63b8; color: #fff; text-decoration: none; }
-                |a.button.secondary { background: #6c757d; }
+                |.button { display: inline-block; margin: .5rem .5rem 0 0; padding: .5rem 1rem; border-radius: 4px; background: #1d63b8; color: #fff; text-decoration: none; }
+                |.button.secondary { background: #6c757d; }
+                |button.button { border: 0; font: inherit; cursor: pointer; }
+                |form { display: inline; }
                 |</style>
                 |</head>
                 |<body>
@@ -157,7 +163,7 @@ class GatewayPageController(
                 |<h1>${esc(title)}</h1>
                 |${message?.let { "<p>${esc(it)}</p>" } ?: ""}
                 |<p class="state">${esc(loginState)}</p>
-                |<p>${links.mapIndexed { i, (url, label) -> "<a class=\"button${if (i > 0) " secondary" else ""}\" href=\"${esc(url)}\">${esc(label)}</a>" }.joinToString(" ")}</p>
+                |<p>${links.mapIndexed { i, (url, label) -> "<a class=\"button${if (i > 0) " secondary" else ""}\" href=\"${esc(url)}\">${esc(label)}</a>" }.joinToString(" ")} $logoutForm</p>
                 |</main>
                 |</body>
                 |</html>

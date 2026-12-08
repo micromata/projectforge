@@ -22,6 +22,10 @@
     {
       "en": "Local users never log in via SSO; the SSO login uses PKCE.",
       "de": "Lokale Benutzer melden sich nie per SSO an; die SSO-Anmeldung nutzt PKCE."
+    },
+    {
+      "en": "Logging out needs a POST request (also on the gateway): a foreign link can't log out any more; an empty password is a failed login instead of an error.",
+      "de": "Abmelden geht nur noch per POST (auch im Gateway): ein fremder Link meldet nicht mehr ab; ein leeres Passwort ist eine fehlgeschlagene Anmeldung statt eines Fehlers."
     }
   ]
 }

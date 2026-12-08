@@ -193,6 +193,22 @@ class LoginServiceTest : AbstractTestBase() {
         }
     }
 
+    /** Empty credentials are a failed login, not an exception (a 500 before). */
+    @Test
+    fun emptyCredentialsTest() {
+        val response = Mockito.mock(HttpServletResponse::class.java)
+        fun login(username: String?, password: CharArray?) =
+            loginService.authenticate(mockRequest(), response, LoginData(username, password))
+        try {
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(TEST_USER, CharArray(0)))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login("", TEST_USER_PASSWORD.copyOf()))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(" ", TEST_USER_PASSWORD.copyOf()))
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(null, null))
+        } finally {
+            LoginProtection.instance().clearAll()
+        }
+    }
+
     private fun stayLoggedInCookie(response: HttpServletResponse): Cookie? {
         val captor = ArgumentCaptor.forClass(Cookie::class.java)
         Mockito.verify(response, Mockito.atLeast(0)).addCookie(captor.capture())

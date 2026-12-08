@@ -288,7 +288,8 @@ open class LoginService {
     }
 
     private fun authenticate(request: HttpServletRequest, loginData: LoginData): LoginResult {
-        if (loginData.username == null || loginData.password == null) {
+        if (loginData.username.isNullOrBlank() || loginData.password?.isNotEmpty() != true) {
+            // Nothing to check (UserService.authenticateUser would throw on an empty password: a 500 instead of this).
             return LoginResult().setLoginResultStatus(LoginResultStatus.FAILED)
         }
         val loginProtection = LoginProtection.instance()
