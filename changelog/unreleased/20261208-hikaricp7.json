@@ -1,0 +1,5 @@
+{
+  "type": "technology",
+  "en": "Database connection pool HikariCP 7.0 (was 6.3), the version of Spring Boot 4.1; the configuration stays the same.",
+  "de": "Datenbank-Verbindungspool HikariCP 7.0 (bisher 6.3), die Version von Spring Boot 4.1; die Konfiguration bleibt gleich."
+}

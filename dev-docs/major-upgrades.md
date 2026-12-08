@@ -30,7 +30,7 @@ version exists, it is in parentheses.
 | jackson-datatype-hibernate | hibernate7 3.2.4 | hibernate7 (2.22.x or 3.x) | |
 | webauthn4j | 0.31.11 | 0.31.x | only possible together with Jackson 3 (0.32.x exists) |
 | Flyway | 11.20.3 | 12.4.0 (13.9.0) | 11 works with the Flyway auto-configuration of Boot 4.1 (Phase 3) |
-| HikariCP | 6.3.3 | 7.0.2 (7.1.0) | |
+| HikariCP | 7.0.2 | 7.0.2 (7.1.0) | done (Phase 3) |
 | JUnit Jupiter / Platform | 6.0.3 | 6.0.3 (6.1.3) | Jupiter and Platform share one version from 6.0 on |
 | Kotlin | 2.3.21 | 2.3.21 (2.4.20) | **scripting engine**, see below |
 | Groovy | 4.0.33 | 5.0.8 (5.1.x) | user scripts, mail and PDF templates (core + datetime, dateutil, json, templates, xml; no `groovy-all`); Boot 4 manages 5.0.8, pinned to 4 via `extra["groovy.version"]` until Phase 3 |
@@ -139,7 +139,7 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
 
 - [ ] Flyway 12 (13): read the release notes; the migration scripts stay, check configuration/API in the 11
       files. Test on PostgreSQL **and** HSQLDB with an existing production-like database.
-- [ ] HikariCP 7.
+- [x] HikariCP 7 (7.0.2, as managed by Boot 4.1): no change of configuration or code; `MassIndexingLeakWarningFilter` still matches `ProxyLeakTask`.
 - [ ] Groovy 5: drop the `extra["groovy.version"]` pin in the application build; user scripts (`ScriptDO` type GROOVY) – run the Groovy test scripts; communicate breaking
       changes to script authors.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
