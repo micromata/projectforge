@@ -8,6 +8,7 @@ import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MessageDialog } from "@/components/shared/message-dialog";
 import { useEntityData } from "@/components/shared/form/form-context";
 import { useFormatContext } from "@/hooks/use-format";
 import {
@@ -15,6 +16,7 @@ import {
   hasUnsavedChanges,
 } from "@/hooks/use-unsaved-changes-warning";
 import { formatDate } from "@/lib/format";
+import { fetchTemplateCheck } from "@/lib/rs/invoice";
 import { cn } from "@/lib/utils";
 import type { InvoiceDetail } from "../types";
 
@@ -29,7 +31,9 @@ const TEMPLATE_NONE = "none";
  * `?template=<number>`), with a box for the number of another one and a way to do without.
  *
  * Choosing one replaces the parameter in the url, so the backend builds the preset anew (and a reload keeps
- * the choice); what was typed in the form so far is replaced by the new preset, after asking.
+ * the choice); what was typed in the form so far is replaced by the new preset, after asking. A number is
+ * checked first (`outgoingInvoice/templateCheck`): an unusable one is told in a dialog and the form stays, where
+ * the url would get the 406 of `newEntry` and the message instead of the form.
  */
 export function InvoiceTemplateNotice({ className }: { className?: string }) {
   const t = useTranslations();
@@ -39,12 +43,29 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [number, setNumber] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
 
   if (data?.id != null || !search.has(ORDER_PARAM)) return null;
   const template = data?.presetTemplate;
   const without = search.get(TEMPLATE_PARAM) === TEMPLATE_NONE;
 
   const choose = async (value: string) => {
+    if (value !== TEMPLATE_NONE) {
+      setChecking(true);
+      try {
+        const check = await fetchTemplateCheck(
+          search.get(ORDER_PARAM) ?? "",
+          value
+        );
+        if (!check.valid) {
+          setRefusal(check.message ?? t("fibu.rechnung.template.invalid"));
+          return;
+        }
+      } finally {
+        setChecking(false);
+      }
+    }
     // The new preset replaces the form: ask first if something was typed, as every way out of the form does.
     if (hasUnsavedChanges() && !(await confirmLeaveUnsavedChanges())) return;
     const params = new URLSearchParams(search);
@@ -52,7 +73,7 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
     router.replace(`${pathname}?${params}`, { scroll: false });
   };
   const trimmed = number.trim();
-  const valid = /^\d+$/.test(trimmed);
+  const valid = /^\d+$/.test(trimmed) && !checking;
 
   return (
     <Alert
@@ -110,6 +131,11 @@ export function InvoiceTemplateNotice({ className }: { className?: string }) {
           )}
         </div>
       </AlertDescription>
+      <MessageDialog
+        message={refusal}
+        title={t("fibu.rechnung.template.invalid")}
+        onClose={() => setRefusal(null)}
+      />
     </Alert>
   );
 }

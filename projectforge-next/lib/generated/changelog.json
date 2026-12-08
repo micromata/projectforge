@@ -3,11 +3,14 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.22",
-    "date" : "2026-11-25",
+    "date" : "2026-12-08",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
+    }, {
+      "type" : "improved",
+      "items" : [ "Invoice from an order: an invoice number that can't serve as template is reported in a dialog; the form stays as it is." ]
     } ]
   },
   "groups" : [ {

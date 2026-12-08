@@ -49,6 +49,7 @@ import org.projectforge.business.fibu.kost.KundeCache
 import org.projectforge.business.fibu.kost.ProjektCache
 import org.projectforge.business.test.AbstractTestBase
 import org.projectforge.framework.access.AccessException
+import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.rest.dto.Rechnung
 import org.projectforge.ui.ResponseAction
 import org.springframework.beans.factory.annotation.Autowired
@@ -152,6 +153,32 @@ class InvoiceFromOrderAccessTest : AbstractTestBase() {
             ),
             OutgoingInvoiceEntityRest.ERROR_TEMPLATE_MISMATCH,
         )
+    }
+
+    @Test
+    fun `the template check answers instead of refusing the preset`() {
+        val fixture = createFixture(85L, 75)
+        val other = createFixture(86L, 76)
+        logon(TEST_USER)
+        assertThrows<AccessException> {
+            outgoingInvoiceEntityRest.checkTemplate(fixture.order.id.toString(), fixture.template.nummer.toString())
+        }
+        logon(TEST_FINANCE_USER)
+        val orderId = fixture.order.id.toString()
+        val valid = outgoingInvoiceEntityRest.checkTemplate(orderId, fixture.template.nummer.toString())
+        assertTrue(valid.valid)
+        assertEquals(null, valid.message)
+        // An invoice of another customer and project.
+        val mismatch = outgoingInvoiceEntityRest.checkTemplate(orderId, other.template.nummer.toString())
+        assertFalse(mismatch.valid)
+        assertEquals(
+            translateMsg(OutgoingInvoiceEntityRest.ERROR_TEMPLATE_MISMATCH, other.template.nummer.toString()),
+            mismatch.message,
+        )
+        // No invoice of this number.
+        val unknown = outgoingInvoiceEntityRest.checkTemplate(orderId, "2147480000")
+        assertFalse(unknown.valid)
+        assertEquals(translateMsg(OutgoingInvoiceEntityRest.ERROR_TEMPLATE_NOT_FOUND, "2147480000"), unknown.message)
     }
 
     private fun preset(request: MockHttpServletRequest): Rechnung {
