@@ -23,14 +23,12 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
-import java.io.IOException
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -42,8 +40,7 @@ internal val jsonTimeFormatter = DateTimeFormatter.ofPattern("hh:mm:ss")
  */
 class LocalTimeSerializer : StdSerializer<LocalTime>(LocalTime::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: LocalTime?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: LocalTime?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -60,7 +57,7 @@ class LocalTimeSerializer : StdSerializer<LocalTime>(LocalTime::class.java) {
 class LocalTimeDeserializer : StdDeserializer<LocalTime>(LocalTime::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): LocalTime? {
-        return LocalTime.parse(p.text)
+        return LocalTime.parse(p.string)
     }
 }
 

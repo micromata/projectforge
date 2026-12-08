@@ -34,7 +34,11 @@ public enum LoginResultStatus implements I18nEnum {
   /**
    * This account is locked for x seconds due to failed login attempts.
    */
-  LOGIN_TIME_OFFSET("timeOffset"), FAILED("error.loginFailed"), LOGIN_EXPIRED("error.loginExpired"), SUCCESS("success");
+  LOGIN_TIME_OFFSET("timeOffset"), FAILED("error.loginFailed"), LOGIN_EXPIRED("error.loginExpired"),
+  /**
+   * The login with username and password is switched off, only SSO logs in (projectforge.login.sso.passwordLogin).
+   */
+  PASSWORD_LOGIN_DISABLED("error.passwordLoginDisabled"), SUCCESS("success");
 
   private String key;
 

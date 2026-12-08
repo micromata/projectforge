@@ -25,7 +25,7 @@ package org.projectforge.business.fibu
 
 import com.fasterxml.jackson.annotation.JsonIdentityReference
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.Constants

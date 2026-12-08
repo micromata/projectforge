@@ -24,6 +24,7 @@
 package org.projectforge.security
 
 import org.projectforge.framework.utils.NumberHelper
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
@@ -31,6 +32,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.core.userdetails.User
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -49,6 +51,9 @@ open class SpringSecurityConfig {
 
     @Autowired(required = false)
     private var oAuth2LoginSuccessHandler: OAuth2LoginSuccessHandler? = null
+
+    @Autowired
+    private lateinit var clientRegistrationRepository: ObjectProvider<ClientRegistrationRepository>
 
     @Bean
     @Throws(Exception::class)
@@ -77,6 +82,14 @@ open class SpringSecurityConfig {
                 oAuth2LoginSuccessHandler?.let { successHandler ->
                     oauth2.successHandler(successHandler)
                 }
+                // ?silent: prompt=none, the silent check of the SSO session by the login page (SsoLoginConfig.autoLogin).
+                clientRegistrationRepository.ifAvailable?.let { repository ->
+                    oauth2.authorizationEndpoint { endpoint ->
+                        endpoint.authorizationRequestResolver(SilentSsoAuthorizationRequestResolver(repository))
+                    }
+                }
+                // Back to the login page of ProjectForge instead of Spring's generated one (/login?error).
+                oauth2.failureHandler(SsoAuthenticationFailureHandler())
             }
         }
 

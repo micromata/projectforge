@@ -23,9 +23,9 @@
 
 package org.projectforge.framework.configuration
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.core.type.TypeReference
 import org.projectforge.framework.i18n.translate
 import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.json.JsonUtils
@@ -44,7 +44,7 @@ object ConfigurationJsonValidators {
 
   private val validators = ConcurrentHashMap<String, Validator>()
 
-  private val objectMapper = ObjectMapper()
+  private val objectMapper = PfJsonMapper.plain
 
   fun register(param: IConfigurationParam, validator: Validator) {
     validators[param.key] = validator
@@ -64,7 +64,7 @@ object ConfigurationJsonValidators {
         val value = JsonUtils.fromJson(json, typeReference)
         if (value != null && check != null) check(value) else emptyList()
       } catch (ex: Exception) {
-        val message = (ex as? JsonProcessingException)?.originalMessage ?: ex.message ?: ex::class.java.simpleName
+        val message = (ex as? JacksonException)?.originalMessage ?: ex.message ?: ex::class.java.simpleName
         listOf(translateMsg("administration.configuration.json.notReadable", message))
       }
     }

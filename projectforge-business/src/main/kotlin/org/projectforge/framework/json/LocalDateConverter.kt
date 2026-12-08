@@ -23,15 +23,13 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.framework.time.PFDayUtils
-import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -43,8 +41,7 @@ internal val jsonDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
  */
 class LocalDateSerializer : StdSerializer<LocalDate>(LocalDate::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: LocalDate?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: LocalDate?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -61,7 +58,7 @@ class LocalDateSerializer : StdSerializer<LocalDate>(LocalDate::class.java) {
 class LocalDateDeserializer : StdDeserializer<LocalDate>(LocalDate::class.java) {
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): LocalDate? {
-        return PFDayUtils.parseDate(p.text)
+        return PFDayUtils.parseDate(p.string)
     }
 }
 

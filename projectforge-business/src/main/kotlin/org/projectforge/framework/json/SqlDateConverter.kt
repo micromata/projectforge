@@ -23,17 +23,15 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParseException
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.exc.StreamReadException
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.framework.time.PFDay
 import org.projectforge.framework.time.PFDayUtils
-import java.io.IOException
 import java.text.ParseException
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -45,8 +43,7 @@ import java.time.format.DateTimeFormatter
  */
 class SqlDateSerializer : StdSerializer<java.sql.Date>(java.sql.Date::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: java.sql.Date?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: java.sql.Date?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
@@ -65,9 +62,9 @@ class SqlDateDeserializer : StdDeserializer<java.sql.Date>(java.sql.Date::class.
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext?): java.sql.Date? {
         try {
-            return PFDay.fromOrNull(PFDayUtils.parseDate(p.text))?.sqlDate
+            return PFDay.fromOrNull(PFDayUtils.parseDate(p.string))?.sqlDate
         } catch (e: ParseException) {
-            throw JsonParseException(p, p.text, e);
+            throw StreamReadException(p, p.string, e);
         }
     }
 }

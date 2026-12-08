@@ -27,7 +27,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.commons.io.IOUtils
 import org.apache.commons.lang3.StringUtils
 import org.projectforge.ProjectForgeApp
-import com.fasterxml.jackson.core.type.TypeReference
+import tools.jackson.core.type.TypeReference
 import org.projectforge.business.fibu.kost.AccountingConfig
 import org.projectforge.business.fibu.kost.AccountingConfigValidator
 import org.projectforge.business.orga.ContractType

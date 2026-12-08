@@ -23,22 +23,21 @@
 
 package org.projectforge.model.rest;
 
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  * Created by blumenstein on 05.11.16.
  */
-public class CustomerDateAndTimeDeserialize extends JsonDeserializer<Date>
+public class CustomerDateAndTimeDeserialize extends ValueDeserializer<Date>
 {
   private static Logger log = LoggerFactory.getLogger(CustomerDateAndTimeDeserialize.class);
 
@@ -48,9 +47,8 @@ public class CustomerDateAndTimeDeserialize extends JsonDeserializer<Date>
   @Override
   public Date deserialize(JsonParser paramJsonParser,
       DeserializationContext paramDeserializationContext)
-      throws IOException, JsonProcessingException
   {
-    String str = paramJsonParser.getText().trim();
+    String str = paramJsonParser.getString().trim();
     try {
       return dateFormat.parse(str);
     } catch (Exception e) {

@@ -23,7 +23,7 @@
 
 package org.projectforge.business.teamcal.event.model
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import io.github.oshai.kotlinlogging.KotlinLogging
 import net.fortuna.ical4j.model.Month

@@ -23,25 +23,23 @@
 
 package org.projectforge.rest.calendar
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.business.teamcal.admin.model.TeamCalDO
-import java.io.IOException
 
 class EventDateSerializer : StdSerializer<FullCalendarEvent.EventDate>(FullCalendarEvent.EventDate::class.java) {
-  override fun serialize(value: FullCalendarEvent.EventDate?, jgen: JsonGenerator, provider: SerializerProvider) {
+  override fun serialize(value: FullCalendarEvent.EventDate?, jgen: JsonGenerator, provider: SerializationContext) {
     if (value == null) {
       jgen.writeNull()
       return
     }
     value.day?.let { day ->
-      jgen.writeObject(day)
+      jgen.writePOJO(day)
       return
     }
     value.date?.let { date ->
-      jgen.writeObject(date)
+      jgen.writePOJO(date)
       return
     }
     jgen.writeNull()
@@ -55,13 +53,12 @@ class EventDateSerializer : StdSerializer<FullCalendarEvent.EventDate>(FullCalen
 class TeamCalDOSerializer : StdSerializer<TeamCalDO>(TeamCalDO::class.java) {
   private class TeamCal(val id: Long?, val title: String?)
 
-  @Throws(IOException::class, JsonProcessingException::class)
-  override fun serialize(value: TeamCalDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+  override fun serialize(value: TeamCalDO?, jgen: JsonGenerator, provider: SerializationContext) {
     if (value == null) {
       jgen.writeNull()
       return
     }
     val teamCal = TeamCal(value.id, value.title)
-    jgen.writeObject(teamCal)
+    jgen.writePOJO(teamCal)
   }
 }

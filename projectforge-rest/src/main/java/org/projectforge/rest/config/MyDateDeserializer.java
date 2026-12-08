@@ -23,17 +23,16 @@
 
 package org.projectforge.rest.config;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 import org.apache.commons.lang3.StringUtils;
 
-import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class MyDateDeserializer extends JsonDeserializer<Date> {
+public class MyDateDeserializer extends ValueDeserializer<Date> {
   private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(MyDateDeserializer.class);
 
   private static final String ISO_DATE_PATTERN = "[0-9]{4}-[0-9]{2}-[0-9]{2}";
@@ -46,8 +45,8 @@ public class MyDateDeserializer extends JsonDeserializer<Date> {
   };
 
   @Override
-  public Date deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException {
-    String date = jsonParser.getText();
+  public Date deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
+    String date = jsonParser.getString();
     if (StringUtils.isBlank(date)) {
       return null;
     }

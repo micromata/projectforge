@@ -1,0 +1,111 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// Project ProjectForge Community Edition
+//         www.projectforge.org
+//
+// Copyright (C) 2001-2026 Micromata GmbH, Germany (www.micromata.com)
+//
+// ProjectForge is dual-licensed.
+//
+// This community edition is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License as published
+// by the Free Software Foundation; version 3 of the License.
+//
+// This community edition is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along
+// with this program; if not, see http://www.gnu.org/licenses/.
+//
+/////////////////////////////////////////////////////////////////////////////
+
+
+package org.projectforge.login
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.annotation.PostConstruct
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Service
+
+private val log = KotlinLogging.logger {}
+
+/**
+ * The login via SSO (OIDC) on the login page of ProjectForge (`projectforge.login.sso.*`).
+ *
+ * The OAuth2 client itself is configured by `spring.security.oauth2.client.registration.authentik.*` (SpringSecurityConfig,
+ * OAuth2UserService). Without its client id there is no SSO login, and the properties here have no effect: the login page
+ * shows the password form only.
+ */
+@Service
+open class SsoLoginConfig {
+    @Value("\${spring.security.oauth2.client.registration.authentik.client-id:}")
+    internal var clientId: String = ""
+
+    /** The login page checks silently (OIDC prompt=none), whether the SSO server has a valid session. */
+    @Value("\${projectforge.login.sso.autoLogin:false}")
+    internal var autoLoginProperty: Boolean = false
+
+    /** false: the login with username and password is refused (only SSO), except for [passwordLoginUsers]. */
+    @Value("\${projectforge.login.sso.passwordLogin:true}")
+    internal var passwordLoginProperty: Boolean = true
+
+    @Value("\${projectforge.login.sso.passwordLoginUsers:}")
+    internal var passwordLoginUsersProperty: String = ""
+
+    /** True, if the OAuth2 client is configured. */
+    open val ssoEnabled: Boolean
+        get() = clientId.isNotBlank()
+
+    /** The url starting the SSO login, or null without OAuth2 client. */
+    open val ssoLoginUrl: String?
+        get() = if (ssoEnabled) SSO_LOGIN_URL else null
+
+    open val autoLogin: Boolean
+        get() = ssoEnabled && autoLoginProperty
+
+    /** Whether the login form (username and password) is offered at all. */
+    open val passwordLogin: Boolean
+        get() = !ssoEnabled || passwordLoginProperty
+
+    /**
+     * Whether the given user may log in with username and password. Always, unless SSO is configured and the password
+     * login is switched off; then only the users of `projectforge.login.sso.passwordLoginUsers` (emergency access).
+     */
+    open fun isPasswordLoginAllowed(username: String?): Boolean {
+        if (passwordLogin) {
+            return true
+        }
+        username ?: return false
+        return passwordLoginUsersProperty.split(',').map { it.trim() }.any { it.isNotEmpty() && it == username }
+    }
+
+    @PostConstruct
+    private fun postConstruct() {
+        if (!ssoEnabled) {
+            if (autoLoginProperty || !passwordLoginProperty) {
+                log.warn { "projectforge.login.sso.* ignored: no OAuth2 client configured (spring.security.oauth2.client.registration.authentik.client-id)." }
+            }
+            return
+        }
+        log.info { "SSO login enabled (autoLogin=$autoLoginProperty, passwordLogin=$passwordLoginProperty)." }
+        if (!passwordLoginProperty && passwordLoginUsersProperty.isBlank()) {
+            log.warn { "Password login switched off without projectforge.login.sso.passwordLoginUsers: no emergency access, if the SSO server is down." }
+        }
+    }
+
+    companion object {
+        /** Spring's authorization endpoint of the OAuth2 client registration `authentik`. */
+        const val SSO_LOGIN_URL = "/oauth2/authorization/authentik"
+
+        /** Query parameter of [SSO_LOGIN_URL]: check the SSO session silently (OIDC prompt=none). */
+        const val SILENT_PARAM = "silent"
+
+        /**
+         * Query parameter of [SSO_LOGIN_URL]: the SSO server asks for the login again, even with a valid session (OIDC
+         * prompt=login), so another user may log in (e. g. "other user" in the login of the app).
+         */
+        const val LOGIN_PARAM = "login"
+    }
+}

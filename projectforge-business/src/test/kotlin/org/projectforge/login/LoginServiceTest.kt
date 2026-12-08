@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito
+import org.projectforge.business.login.LoginProtection
 import org.projectforge.business.login.LoginResultStatus
 import org.projectforge.business.test.AbstractTestBase
 import org.projectforge.business.user.StayLoggedInTokenDao
@@ -42,6 +43,9 @@ import java.util.Date
 class LoginServiceTest : AbstractTestBase() {
     @Autowired
     private lateinit var loginService: LoginService
+
+    @Autowired
+    private lateinit var ssoLoginConfig: SsoLoginConfig
 
     @Autowired
     private lateinit var stayLoggedInTokenDao: StayLoggedInTokenDao
@@ -147,6 +151,39 @@ class LoginServiceTest : AbstractTestBase() {
             Assertions.assertNull(loginService.checkLogin(otherRequest, response))
         } finally {
             userGroupCache.setExpired() // Drops the faked password change.
+        }
+    }
+
+    /**
+     * SSO only (projectforge.login.sso.passwordLogin=false): the password login is refused for an ordinary user, and
+     * allowed for the users of the emergency access (passwordLoginUsers). Without OAuth2 client the switch has no effect.
+     */
+    @Test
+    fun passwordLoginDisabledBySsoTest() {
+        val response = Mockito.mock(HttpServletResponse::class.java)
+        fun login(username: String, password: CharArray) =
+            loginService.authenticate(mockRequest(), response, LoginData(username, password.copyOf()))
+        val saved = Triple(ssoLoginConfig.clientId, ssoLoginConfig.passwordLoginProperty, ssoLoginConfig.passwordLoginUsersProperty)
+        try {
+            ssoLoginConfig.passwordLoginProperty = false
+            ssoLoginConfig.passwordLoginUsersProperty = " $TEST_ADMIN_USER , other"
+            // No OAuth2 client: the password login can't be switched off (nobody could log in).
+            ssoLoginConfig.clientId = ""
+            Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_USER, TEST_USER_PASSWORD))
+
+            ssoLoginConfig.clientId = "pf-client"
+            Assertions.assertEquals(LoginResultStatus.PASSWORD_LOGIN_DISABLED, login(TEST_USER, TEST_USER_PASSWORD))
+            Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_ADMIN_USER, TEST_ADMIN_USER_PASSWORD))
+            // The emergency access still checks the password:
+            Assertions.assertEquals(LoginResultStatus.FAILED, login(TEST_ADMIN_USER, "wrong".toCharArray()))
+
+            ssoLoginConfig.passwordLoginProperty = true
+            Assertions.assertEquals(LoginResultStatus.SUCCESS, login(TEST_USER, TEST_USER_PASSWORD))
+        } finally {
+            ssoLoginConfig.clientId = saved.first
+            ssoLoginConfig.passwordLoginProperty = saved.second
+            ssoLoginConfig.passwordLoginUsersProperty = saved.third
+            LoginProtection.instance().clearAll()
         }
     }
 

@@ -26,6 +26,7 @@ package org.projectforge.security
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.projectforge.Constants
 import org.projectforge.framework.persistence.user.api.UserContext
 import org.projectforge.login.LoginService
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -52,7 +53,7 @@ open class OAuth2LoginSuccessHandler(
         val pfUser = oAuth2UserService.resolveUser(oidcUser.subject, oidcUser.preferredUsername)
         if (pfUser == null) {
             log.error { "OAuth2 success handler: user not found (should not happen after UserService validation)" }
-            response.sendRedirect("/")
+            response.sendRedirect("${Constants.NEXT_LOGIN_URL}?${SsoAuthenticationFailureHandler.SSO_ERROR_PARAM}")
             return
         }
         val userContext = UserContext(pfUser)
@@ -64,6 +65,13 @@ open class OAuth2LoginSuccessHandler(
         }
         LoginService.internalLogin(request, userContext)
         log.info { "OAuth2 session established for user '${pfUser.username}'" }
-        response.sendRedirect("/")
+        // To the login page, which is logged in now: it continues with the page the user asked for (kept by the browser,
+        // the session was rotated by internalLogin) or with the start page.
+        response.sendRedirect(SUCCESS_URL)
+    }
+
+    companion object {
+        /** `/next/login?sso`: the login page knows that it comes back from the SSO login. */
+        const val SUCCESS_URL = "${Constants.NEXT_LOGIN_URL}?sso"
     }
 }

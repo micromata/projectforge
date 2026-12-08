@@ -23,7 +23,7 @@
 
 package org.projectforge.ui
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.common.i18n.I18nEnum
 import org.projectforge.framework.i18n.translate

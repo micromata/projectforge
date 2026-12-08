@@ -23,9 +23,6 @@
 
 package org.projectforge.security.dto
 
-import com.webauthn4j.data.AuthenticatorSelectionCriteria
-import com.webauthn4j.data.PublicKeyCredentialParameters
-
 /**
  * Doc, please refer [Yubico developer guide](https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/WebAuthn_Client_Registration.html)
  */
@@ -50,7 +47,7 @@ class WebAuthnPublicKeyCredentialCreationOptions(
    * cryptographic signature algorithm preference specified by COSE Algorithms registry. If you use a library to
    * validate authenticator responses, pubKeyCredParams is probably determined by what the library supports.*
    */
-  var pubKeyCredParams: Array<PublicKeyCredentialParameters>,
+  var pubKeyCredParams: Array<WebAuthnCredentialParameters>,
   /**
    *  Yubico: *specify authenticator requirements. The optional authenticatorAttachment attribute filters eligible
    *  authenticator by type. The value “platform” indicates a platform authenticator, such as Windows Hello. The value
@@ -58,7 +55,7 @@ class WebAuthnPublicKeyCredentialCreationOptions(
    *  attribute is true, the authenticator must create a discoverable credential (a.k.a. resident key). The
    *  userVerification attribute can be set to a value of “preferred”, “required”, or “discouraged”.*
    */
-  var authenticatorSelection: AuthenticatorSelectionCriteria,
+  var authenticatorSelection: WebAuthnAuthenticatorSelection,
   /**
    * Yubico: *The default value is “none” which means the RP is not interested in authenticator attestation.
    * “indirect” indicates the RP prefers a verifiable attestation statement but allows the client to decide
@@ -76,6 +73,29 @@ class WebAuthnPublicKeyCredentialCreationOptions(
    */
   var excludeCredentials: Array<WebAuthnCredential>? = null
 }
+
+/**
+ * `{"type": "public-key", "alg": -7}`. Not webauthn4j's PublicKeyCredentialParameters: since webauthn4j 0.31 (Jackson
+ * 3) its types are only serialized by a mapper with its WebAuthnJSONModule, which would also change the
+ * (base64) format of all byte arrays of the REST api.
+ */
+class WebAuthnCredentialParameters(
+  /** "public-key", the only type. */
+  val type: String,
+  /** The COSE algorithm, e.g. -7 (ES256) or -257 (RS256). */
+  val alg: Long,
+)
+
+/** The authenticatorSelection of the creation options (see [WebAuthnCredentialParameters] why not webauthn4j's). */
+class WebAuthnAuthenticatorSelection(
+  /** "platform" or "cross-platform", null for both. */
+  val authenticatorAttachment: String? = null,
+  val requireResidentKey: Boolean? = null,
+  /** "discouraged", "preferred" or "required". */
+  val residentKey: String? = null,
+  /** "discouraged", "preferred" or "required". */
+  val userVerification: String? = null,
+)
 
 /*
 {

@@ -52,6 +52,14 @@ export interface LoginState {
   messageOfTheDay?: string | null;
   setupRedirectUrl?: string | null;
   methods?: TwoFactorMethods | null;
+  /** The url starting the login via SSO, if the server has an OAuth2 client (see lib/sso-login.ts). */
+  ssoLoginUrl?: string | null;
+  /** Check silently first, whether the SSO server has a valid session. */
+  ssoAutoLogin?: boolean;
+  /** False: only SSO logs in, the form only on `?local` (emergency access). */
+  passwordLogin?: boolean;
+  /** Localized reason of the SSO login that failed just before. */
+  ssoError?: string | null;
 }
 
 export interface TwoFactorResult {

@@ -23,7 +23,7 @@
 
 package org.projectforge.business.push
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.projectforge.business.user.AppDeviceDO
@@ -110,10 +110,10 @@ open class FcmPushSender : PushSender {
             return PushResult.OK
         }
         val error = body?.let { runCatching { mapper.readTree(it).path("error") }.getOrNull() }
-        val code = error?.path("status")?.asText() ?: ""
-        val text = error?.path("message")?.asText() ?: ""
+        val code = error?.path("status")?.asString("") ?: ""
+        val text = error?.path("message")?.asString("") ?: ""
         val detail = error?.path("details")?.firstNotNullOfOrNull {
-            it.path("errorCode").asText().takeIf { value -> value.isNotEmpty() }
+            it.path("errorCode").asString("").takeIf { value -> value.isNotEmpty() }
         } ?: ""
         log.warn { "Push to app device #${device.id} refused: $status $code $detail $text" }
         if (status == 401 || status == 403 && detail != "SENDER_ID_MISMATCH") {
@@ -143,7 +143,7 @@ open class FcmPushSender : PushSender {
         val response = client.send(request, HttpResponse.BodyHandlers.ofString())
         require(response.statusCode() == 200) { "access token refused: ${response.statusCode()}" }
         val json = mapper.readTree(response.body())
-        val token = json.path("access_token").asText()
+        val token = json.path("access_token").asString("")
         require(token.isNotEmpty()) { "no access token in the answer" }
         // A minute early, so a token never expires on the way.
         accessTokenExpires = now + (json.path("expires_in").asLong(3600) - 60) * 1000
@@ -165,14 +165,14 @@ open class FcmPushSender : PushSender {
 
         private const val SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
         private const val DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"
-        private val mapper = ObjectMapper()
+        private val mapper = PfJsonMapper.plain
         private val base64 = Base64.getUrlEncoder().withoutPadding()
 
         private fun encode(value: String) = URLEncoder.encode(value, Charsets.UTF_8)
 
         internal fun parseAccount(json: String, projectIdOverride: String = ""): ServiceAccount {
             val tree = mapper.readTree(json)
-            fun text(field: String) = tree.path(field).asText().also { require(it.isNotBlank()) { "'$field' is missing" } }
+            fun text(field: String) = tree.path(field).asString("").also { require(it.isNotBlank()) { "'$field' is missing" } }
             val der = Base64.getMimeDecoder().decode(
                 text("private_key").lines().filterNot { it.startsWith("-----") }.joinToString(""),
             )
@@ -180,7 +180,7 @@ open class FcmPushSender : PushSender {
                 projectId = projectIdOverride.ifBlank { text("project_id") },
                 clientEmail = text("client_email"),
                 privateKey = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(der)),
-                tokenUri = tree.path("token_uri").asText().ifBlank { DEFAULT_TOKEN_URI },
+                tokenUri = tree.path("token_uri").asString("").ifBlank { DEFAULT_TOKEN_URI },
             )
         }
 

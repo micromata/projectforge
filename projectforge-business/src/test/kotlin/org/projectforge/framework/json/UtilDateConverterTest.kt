@@ -23,8 +23,9 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.module.SimpleModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -50,11 +51,10 @@ class UtilDateConverterTest {
     }
 
     fun createMapper(format : UtilDateFormat): ObjectMapper {
-        val mapper = ObjectMapper()
         val module = SimpleModule()
         module.addSerializer(java.util.Date::class.java, UtilDateSerializer(format))
         module.addDeserializer(java.util.Date::class.java, UtilDateDeserializer(format))
-        mapper.registerModule(module)
+        val mapper = PfJsonMapper.builder().addModule(module).build()
         return mapper
     }
 

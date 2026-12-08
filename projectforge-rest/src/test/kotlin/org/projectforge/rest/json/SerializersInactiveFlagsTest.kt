@@ -23,8 +23,8 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.module.SimpleModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.projectforge.business.fibu.EmployeeDO
@@ -38,13 +38,11 @@ import java.time.LocalDate
  * strikes a no longer active one through wherever it is shown.
  */
 class SerializersInactiveFlagsTest : AbstractTestBase() {
-    private val mapper = ObjectMapper().also { mapper ->
-        mapper.registerModule(SimpleModule().also {
+    private val mapper = PfJsonMapper.builder().addModule(SimpleModule().also {
             it.addSerializer(PFUserDO::class.java, PFUserDOSerializer())
             it.addSerializer(GroupDO::class.java, GroupDOSerializer())
             it.addSerializer(EmployeeDO::class.java, EmployeeDOSerializer())
-        })
-    }
+    }).build()
 
     @Test
     fun `a deactivated or deleted user is serialized with its flags`() {
@@ -56,7 +54,7 @@ class SerializersInactiveFlagsTest : AbstractTestBase() {
         mapper.readTree(mapper.writeValueAsString(user)).let {
             assertEquals(true, it["deactivated"].asBoolean())
             assertEquals(false, it["deleted"].asBoolean())
-            assertEquals("inactive", it["username"].asText())
+            assertEquals("inactive", it["username"].asString())
         }
         user.deactivated = false
         user.deleted = true
@@ -75,7 +73,7 @@ class SerializersInactiveFlagsTest : AbstractTestBase() {
         }
         mapper.readTree(mapper.writeValueAsString(group)).let {
             assertEquals(true, it["deleted"].asBoolean())
-            assertEquals("deleted group", it["name"].asText())
+            assertEquals("deleted group", it["name"].asString())
         }
     }
 

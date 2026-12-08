@@ -33,8 +33,9 @@ Rechnung, `OutgoingInvoiceEntityRest.hasInvoiceInsertAccess`). Der Server prüft
 - Vorlage (Finance, Punkte 4 und 5): Zahlungsziel und Skonto in Tagen, Konto (Debitor) und Kostenzuweisungen kommen aus
   einer früheren Rechnung (`applyInvoiceTemplate`). Vorgeschlagen wird die neueste Rechnung (Typ Rechnung) des Projekts
   und Kunden, deren Kost2 alle zum Projekt des Auftrags gehören (`RechnungDao.selectLatestIdsOfProjekt`). Die Maske
-  nennt sie (`InvoiceTemplateNotice`); eine andere lässt sich per Rechnungsnummer wählen (406, wenn sie nicht passt), oder
-  keine (`template=none`). Kostenzuweisungen: die Anteile der Vorlagenposition zur selben Auftragsposition, sonst das
+  nennt sie (`InvoiceTemplateNotice`); eine andere lässt sich per Rechnungsnummer wählen, oder keine (`template=none`).
+  Die Maske prüft die Nummer vorher (`templateCheck`, dieselbe Prüfung wie `newEntry`): Passt sie nicht, meldet ein
+  Dialog den Grund, Formular und URL bleiben; nur ein direkter Link mit unpassender Vorlage bekommt die 406. Kostenzuweisungen: die Anteile der Vorlagenposition zur selben Auftragsposition, sonst das
   eine Kost1/Kost2-Paar der Vorlage mit dem ganzen Betrag, sonst keine; auf den neuen Betrag skaliert. Ohne Projekt am
   Auftrag keine Kostenzuweisungen. Ein Auftrag ohne Kunde und ohne Projekt (nur Freitext-Kunde) nimmt keine Vorlage an:
   Nichts sagt dann, ob deren Konto (Debitor) passt (`templateMatchesOrder`). Der Wechsel der Vorlage fragt vorher, wenn

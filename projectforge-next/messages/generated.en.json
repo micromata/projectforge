@@ -2972,6 +2972,7 @@
       "template": {
         "apply": "Use as template",
         "info": "Payment terms, account and cost assignments taken from invoice {arg0} of {arg1}.",
+        "invalid": "Template not usable",
         "none": "No template",
         "noneFound": "No template: the newest invoice of the project with matching cost units is proposed, there is none here.",
         "number": "Number of another invoice as template"
@@ -3676,13 +3677,26 @@
     "adminLoginRequired": "Maintenance mode: Please use ProjectForge only as administrator!",
     "error": {
       "loginExpired": "Login failed. Please contact an administrator because your log-in is expired.",
-      "loginFailed": "Login failed. Please check your login name and password (case sensitive!)."
+      "loginFailed": "Login failed. Please check your login name and password (case sensitive!).",
+      "passwordLoginDisabled": "The login with username and password is switched off. Please use the login via SSO."
     },
     "lastLogin": "Last login",
     "loginFailures": "Login failures",
     "passwordReset": {
       "_": "Reset password",
       "info": "A link for password reset will be sent by mail."
+    },
+    "sso": {
+      "button": "Login via SSO",
+      "checking": "Checking the SSO login...",
+      "error": {
+        "accessDenied": "The SSO server refused the login.",
+        "failed": "The login via SSO failed. Please try again or contact an administrator.",
+        "userDeactivated": "The login via SSO failed: the ProjectForge account is deactivated.",
+        "userNotFound": "The login via SSO failed: there is no ProjectForge account for this SSO user. Please contact an administrator."
+      },
+      "loggedOut": "You are logged out.",
+      "or": "or"
     },
     "stayLoggedIn": {
       "_": "Remember my login on this computer.",
@@ -4194,6 +4208,7 @@
       "title": "Available variables"
     }
   },
+  "ok": "OK",
   "operation": {
     "deleted": "deleted",
     "inserted": "inserted",
@@ -6608,7 +6623,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Click anywhere on the statistics line above the list to compare the figures with the previous year.",
+        "text": "Click anywhere on the statistics line above the list to compare the figures with the same period of the previous year. This requires an invoice date with a start and an end in the filter (e.g. this year or a month).",
         "title": "Compare with the previous year"
       },
       "kostCopy": {

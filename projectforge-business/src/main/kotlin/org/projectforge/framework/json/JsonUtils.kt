@@ -24,18 +24,18 @@
 package org.projectforge.framework.json
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.datatype.hibernate7.Hibernate7Module
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JacksonException
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.datatype.hibernate7.Hibernate7Module
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.inclusion
 import org.projectforge.framework.time.PFDateTime
 import org.projectforge.framework.time.PFDay
-import java.io.IOException
 import java.sql.Timestamp
 import java.time.LocalDate
 import java.time.LocalTime
@@ -49,22 +49,25 @@ private val log = KotlinLogging.logger {}
  */
 object JsonUtils {
     private val typeAdapterMap: MutableMap<Class<*>, Any> = HashMap()
-    private val objectMapper: ObjectMapper = ObjectMapper()
-    private val objectMapperIgnoreNullableProps: ObjectMapper = ObjectMapper()
-    private val objectMapperIgnoreUnknownProps: ObjectMapper = ObjectMapper()
+    private val module = SimpleModule().also { initializeMapper(it) }
 
-    init {
-        objectMapper.registerModule(KotlinModule.Builder().build())
-        objectMapper.registerModule(Hibernate7Module())
-        objectMapperIgnoreNullableProps.registerModule(KotlinModule.Builder().build())
-        val module = SimpleModule()
-        initializeMapper(module)
-        objectMapper.registerModule(module)
-        objectMapperIgnoreNullableProps.registerModule(module)
-        objectMapperIgnoreNullableProps.registerModule(Hibernate7Module())
-        objectMapperIgnoreNullableProps.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-        objectMapperIgnoreUnknownProps.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-    }
+    // The modules in the order of Jackson 2's registerModule calls (a later one wins).
+    private val objectMapper: JsonMapper = PfJsonMapper.builder()
+        .addModule(PfJsonMapper.kotlinModule())
+        .addModule(Hibernate7Module())
+        .addModule(module)
+        .build()
+    private val objectMapperIgnoreNullableProps: JsonMapper = PfJsonMapper.builder()
+        .addModule(PfJsonMapper.kotlinModule())
+        .addModule(module)
+        .addModule(Hibernate7Module())
+        .inclusion(JsonInclude.Include.NON_NULL)
+        .build()
+
+    /** Without any module (as before): only for reading. */
+    private val objectMapperIgnoreUnknownProps: JsonMapper = PfJsonMapper.builder()
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build()
 
     fun add(cls: Class<*>, typeAdapter: Any) {
         typeAdapterMap[cls] = typeAdapter
@@ -79,7 +82,7 @@ object JsonUtils {
             } else {
                 objectMapper.writeValueAsString(obj)
             }
-        } catch (ex: JsonProcessingException) {
+        } catch (ex: JacksonException) {
             log.error(ex) { ex.message }
             ""
         }
@@ -87,7 +90,7 @@ object JsonUtils {
 
     @JvmStatic
     @JvmOverloads
-    @Throws(IOException::class)
+    @Throws(JacksonException::class) // Unchecked (Jackson 2: an IOException).
     fun <T> fromJson(json: String?, classOfT: Class<T>?, failOnUnknownProps: Boolean = true): T? {
         return if (failOnUnknownProps) {
             objectMapper.readValue(json, classOfT)
@@ -98,7 +101,7 @@ object JsonUtils {
 
     @JvmStatic
     @JvmOverloads
-    @Throws(IOException::class)
+    @Throws(JacksonException::class) // Unchecked (Jackson 2: an IOException).
     fun <T> fromJson(json: String?, typeReference: TypeReference<T>?, failOnUnknownProps: Boolean = true): T? {
         return if (failOnUnknownProps) {
             objectMapper.readValue(json, typeReference)
@@ -159,7 +162,7 @@ object JsonUtils {
     }
 
     /**
-     * Writes the id by using methods [JsonGenerator.writeNullField], [JsonGenerator.writeNumberField] or
+     * Writes the id by using methods [JsonGenerator.writeNullProperty], [JsonGenerator.writeNumberProperty] or
      * [JsonGenerator.writeString] dependent on type of id.
      * @param gen the json generator
      * @param field the field name.
@@ -167,15 +170,15 @@ object JsonUtils {
      */
     fun writeField(gen: JsonGenerator, field: String, value: Any?) {
         if (value == null) {
-            gen.writeNullField(field)
+            gen.writeNullProperty(field)
         } else if (value is Long) {
-            gen.writeNumberField(field, value)
+            gen.writeNumberProperty(field, value)
         } else if (value is Int) {
-            gen.writeNumberField(field, value)
+            gen.writeNumberProperty(field, value)
         } else if (value is String) {
-            gen.writeStringField(field, value)
+            gen.writeStringProperty(field, value)
         } else {
-            gen.writeStringField(field, "$value")
+            gen.writeStringProperty(field, "$value")
         }
     }
 }

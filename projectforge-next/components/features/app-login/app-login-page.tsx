@@ -52,7 +52,9 @@ export function AppLoginPage({
     onSuccess: () => {
       queryClient.clear();
       const returnUrl = encodeURIComponent(pathname + window.location.search);
-      router.replace(`/login?returnUrl=${returnUrl}`);
+      // ?loggedOut: no silent SSO check, it would log the same user in again; ?switchUser: the SSO button asks the SSO
+      // server for the login again (prompt=login).
+      router.replace(`/login?returnUrl=${returnUrl}&loggedOut&switchUser`);
     },
     onError: (error) =>
       toast.error(error instanceof Error ? error.message : String(error)),

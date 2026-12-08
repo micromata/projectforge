@@ -160,6 +160,56 @@ test.describe("invoice from order", { tag: "@lane-order" }, () => {
     }
   });
 
+  test("an unusable template is told in a dialog, the form stays", async ({
+    loggedInPage: page,
+  }) => {
+    const format = await userFormat(page);
+    const order = await createOrder(page.request);
+    // No invoice has this number; the order (free-text customer only) would refuse any other one too.
+    const number = "2147480000";
+    try {
+      const check = (await (
+        await page.request.get(
+          `/rs/outgoingInvoice/templateCheck?order=${order.id}&template=${number}`,
+          { headers: { "X-PF-Frontend": "next" } }
+        )
+      ).json()) as { valid: boolean; message?: string };
+      expect(check.valid).toBe(false);
+
+      await goto(page, `/invoice/new?order=${order.id}`);
+      const input = page.getByLabel(format.t("fibu.rechnung.template.number"), {
+        exact: true,
+      });
+      await input.fill(number);
+      await page
+        .getByRole("button", {
+          name: format.t("fibu.rechnung.template.apply"),
+          exact: true,
+        })
+        .click();
+      const dialog = page.getByRole("alertdialog");
+      await expect(
+        dialog.getByText(check.message!, { exact: true })
+      ).toBeVisible();
+      await dialog
+        .getByRole("button", { name: format.t("ok"), exact: true })
+        .click();
+      await expect(dialog).toBeHidden();
+      // Neither url nor form changed.
+      await expect(page).toHaveURL(
+        new RegExp(`/invoice/new\\?order=${order.id}$`)
+      );
+      await expect(
+        page.getByLabel(label(format, "fibu.rechnung.betreff"), {
+          exact: true,
+        })
+      ).toHaveValue(order.title);
+      await expect(input).toHaveValue(number);
+    } finally {
+      await markAsDeleted(page.request, "order", order.id);
+    }
+  });
+
   test("a user without the invoice right gets no preset", async ({
     loggedInPage: page,
     browser,

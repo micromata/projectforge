@@ -23,9 +23,9 @@
 
 package org.projectforge.rest.calendar
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
 import org.projectforge.business.calendar.event.model.ICalendarEvent
 import org.projectforge.framework.time.PFDateTimeUtils
 import org.projectforge.framework.time.PFDayUtils

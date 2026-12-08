@@ -2972,6 +2972,7 @@
       "template": {
         "apply": "Als Vorlage nehmen",
         "info": "Zahlungsziel, Konto und Kostenzuweisungen aus Rechnung {arg0} vom {arg1} übernommen.",
+        "invalid": "Vorlage nicht verwendbar",
         "none": "Ohne Vorlage",
         "noneFound": "Keine Vorlage: Vorgeschlagen wird die neueste Rechnung des Projekts mit passenden Kostenträgern, hier gibt es keine.",
         "number": "Nummer einer anderen Rechnung als Vorlage"
@@ -3676,13 +3677,26 @@
     "adminLoginRequired": "Wartungsmodus: Bitte als Administrator:in anmelden!",
     "error": {
       "loginExpired": "Die Anmeldung war nicht erfolgreich. Bitte Administrator:in kontaktieren, da der Zugang abgelaufen ist.",
-      "loginFailed": "Die Anmeldung war nicht erfolgreich. Bitte Eingabe nochmals prüfen (Groß-/Kleinschreibung bitte beachten)."
+      "loginFailed": "Die Anmeldung war nicht erfolgreich. Bitte Eingabe nochmals prüfen (Groß-/Kleinschreibung bitte beachten).",
+      "passwordLoginDisabled": "Die Anmeldung mit Benutzername und Passwort ist abgeschaltet. Bitte die Anmeldung über SSO verwenden."
     },
     "lastLogin": "Letze Anmeldung",
     "loginFailures": "Anmeldefehlversuche",
     "passwordReset": {
       "_": "Passwort zurücksetzen",
       "info": "Ein Link zum Passwortrücksetzen wird per E-Mail gesendet (ein 2. Faktor wird benötigt)."
+    },
+    "sso": {
+      "button": "Anmeldung über SSO",
+      "checking": "SSO-Anmeldung wird geprüft...",
+      "error": {
+        "accessDenied": "Der SSO-Server hat die Anmeldung abgelehnt.",
+        "failed": "Die Anmeldung über SSO war nicht erfolgreich. Bitte erneut versuchen oder Administrator:in kontaktieren.",
+        "userDeactivated": "Die Anmeldung über SSO war nicht erfolgreich: Der ProjectForge-Zugang ist deaktiviert.",
+        "userNotFound": "Die Anmeldung über SSO war nicht erfolgreich: Zu diesem SSO-Benutzer gibt es keinen ProjectForge-Zugang. Bitte Administrator:in kontaktieren."
+      },
+      "loggedOut": "Abgemeldet.",
+      "or": "oder"
     },
     "stayLoggedIn": {
       "_": "An diesem Browser angemeldet bleiben.",
@@ -4194,6 +4208,7 @@
       "title": "Verfügbare Variablen"
     }
   },
+  "ok": "OK",
   "operation": {
     "deleted": "gelöscht",
     "inserted": "angelegt",
@@ -6608,7 +6623,7 @@
     },
     "invoice": {
       "comparison": {
-        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahr.",
+        "text": "Ein Klick irgendwo auf die Statistikzeile über der Liste vergleicht die Zahlen mit dem Vorjahreszeitraum. Dafür muss im Filter ein Rechnungsdatum mit Anfang und Ende gewählt sein (z. B. dieses Jahr oder ein Monat).",
         "title": "Vergleich mit dem Vorjahr"
       },
       "kostCopy": {

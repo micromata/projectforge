@@ -23,16 +23,14 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.SerializationContext
 import org.projectforge.framework.persistence.api.HibernateUtils
 import org.projectforge.framework.persistence.api.IdObject
-import java.io.IOException
 
-class IdsOnlySerializer : JsonSerializer<Collection<*>>() {
-    @Throws(IOException::class)
-    override fun serialize(value: Collection<*>?, gen: JsonGenerator, serializers: SerializerProvider) {
+class IdsOnlySerializer : ValueSerializer<Collection<*>>() {
+    override fun serialize(value: Collection<*>?, gen: JsonGenerator, serializers: SerializationContext) {
         if (value == null) {
             gen.writeNull()
         } else if (HibernateUtils.isFullyInitialized(value)) {
@@ -42,7 +40,7 @@ class IdsOnlySerializer : JsonSerializer<Collection<*>>() {
                     IdOnlySerializer.writeObject(item, gen, serializers)
                 } else {
                     // Serialize individual items explicitly:
-                    serializers.defaultSerializeValue(item, gen)
+                    serializers.writeValue(gen, item)
                 }
             }
             gen.writeEndArray()

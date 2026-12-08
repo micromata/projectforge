@@ -1,0 +1,1 @@
+^JSON:{"entries":[{"field":"status","value":{"values":["OPEN","CLOSED"]}},{"field":"date","value":{"from":"2026-01-01","to":"2026-12-31"}}],"sortAndLimitMaxRowsWhileSelect":true,"maxRows":100000,"searchString":"hurzel","extended":{"showOnlyMine":true},"sortProperties":[{"property":"date","sortOrder":"DESCENDING"}]}

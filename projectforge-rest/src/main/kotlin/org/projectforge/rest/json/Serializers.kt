@@ -23,10 +23,9 @@
 
 package org.projectforge.rest.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ser.std.StdSerializer
 import org.projectforge.business.PfCaches
 import org.projectforge.business.address.AddressbookDO
 import org.projectforge.business.fibu.EmployeeDO
@@ -37,7 +36,6 @@ import org.projectforge.business.task.TaskDO
 import org.projectforge.framework.persistence.user.entities.GroupDO
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.projectforge.rest.dto.*
-import java.io.IOException
 
 
 /**
@@ -45,8 +43,7 @@ import java.io.IOException
  */
 class PFUserDOSerializer : StdSerializer<PFUserDO>(PFUserDO::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: PFUserDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: PFUserDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val userDO = PfCaches.instance.getUserIfNotInitialized(value)
         if (userDO == null) {
             jgen.writeNull()
@@ -54,7 +51,7 @@ class PFUserDOSerializer : StdSerializer<PFUserDO>(PFUserDO::class.java) {
         }
         // id, display name, username and whether it is still active (deleted, deactivated): a no longer active
         // user is struck through wherever shown as a reference.
-        jgen.writeObject(User(userDO))
+        jgen.writePOJO(User(userDO))
     }
 }
 
@@ -62,15 +59,14 @@ class PFUserDOSerializer : StdSerializer<PFUserDO>(PFUserDO::class.java) {
  * Serialization for GroupDO.
  */
 class GroupDOSerializer : StdSerializer<GroupDO>(GroupDO::class.java) {
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: GroupDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: GroupDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val groupDO = PfCaches.instance.getGroupIfNotInitialized(value)
         if (groupDO == null) {
             jgen.writeNull()
             return
         }
         // Including the deleted flag, a deleted group is struck through wherever shown as a reference.
-        jgen.writeObject(Group().also { it.copyFromMinimal(groupDO) })
+        jgen.writePOJO(Group().also { it.copyFromMinimal(groupDO) })
     }
 }
 
@@ -78,15 +74,14 @@ class GroupDOSerializer : StdSerializer<GroupDO>(GroupDO::class.java) {
  * Serialization for TaskDO.
  */
 class TaskDOSerializer : StdSerializer<TaskDO>(TaskDO::class.java) {
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: TaskDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: TaskDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val taskDO = PfCaches.instance.getTaskIfNotInitialized(value)
         if (taskDO == null) {
             jgen.writeNull()
             return
         }
         val task = Task(taskDO.id, displayName = taskDO.displayName, title = taskDO.title)
-        jgen.writeObject(task)
+        jgen.writePOJO(task)
     }
 }
 
@@ -98,8 +93,7 @@ class Kost2DOSerializer : StdSerializer<Kost2DO>(Kost2DO::class.java) {
     //private class Projekt(val id: Int?, val name: String?, var kunde: Kunde? = null)
     //private class Kost2(val id: Int?, val description: String?, var projekt: Projekt? = null)
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: Kost2DO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: Kost2DO?, jgen: JsonGenerator, provider: SerializationContext) {
         val kost2DO = PfCaches.instance.getKost2IfNotInitialized(value)
         if (kost2DO == null) {
             jgen.writeNull()
@@ -116,7 +110,7 @@ class Kost2DOSerializer : StdSerializer<Kost2DO>(Kost2DO::class.java) {
             }
             kost2.project = projekt
         }
-        jgen.writeObject(kost2)
+        jgen.writePOJO(kost2)
     }
 }
 
@@ -124,8 +118,7 @@ class Kost2DOSerializer : StdSerializer<Kost2DO>(Kost2DO::class.java) {
  * Serialization for Kost1DO.
  */
 class Kost1DOSerializer : StdSerializer<Kost1DO>(Kost1DO::class.java) {
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: Kost1DO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: Kost1DO?, jgen: JsonGenerator, provider: SerializationContext) {
         val kost1DO = PfCaches.instance.getKost1IfNotInitialized(value)
         if (kost1DO == null) {
             jgen.writeNull()
@@ -139,7 +132,7 @@ class Kost1DOSerializer : StdSerializer<Kost1DO>(Kost1DO::class.java) {
             endziffer = kost1DO.endziffer,
             description = kost1DO.description
         )
-        jgen.writeObject(kost1)
+        jgen.writePOJO(kost1)
     }
 }
 
@@ -148,15 +141,14 @@ class Kost1DOSerializer : StdSerializer<Kost1DO>(Kost1DO::class.java) {
  */
 class KundeDOSerializer : StdSerializer<KundeDO>(KundeDO::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: KundeDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: KundeDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val kundeDO = PfCaches.instance.getKundeIfNotInitialized(value)
         if (kundeDO == null) {
             jgen.writeNull()
             return
         }
         val kunde = Customer(kundeDO.nummer, displayName = kundeDO.displayName)
-        jgen.writeObject(kunde)
+        jgen.writePOJO(kunde)
     }
 }
 
@@ -165,15 +157,14 @@ class KundeDOSerializer : StdSerializer<KundeDO>(KundeDO::class.java) {
  */
 class AddressbookDOSerializer : StdSerializer<AddressbookDO>(AddressbookDO::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: AddressbookDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: AddressbookDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val ab = PfCaches.instance.getAddressbookIfNotInitialized(value)
         if (ab == null) {
             jgen.writeNull()
             return
         }
         val addressbook = Addressbook(ab.id, displayName = ab.displayName)
-        jgen.writeObject(addressbook)
+        jgen.writePOJO(addressbook)
     }
 }
 
@@ -182,14 +173,13 @@ class AddressbookDOSerializer : StdSerializer<AddressbookDO>(AddressbookDO::clas
  */
 class EmployeeDOSerializer : StdSerializer<EmployeeDO>(EmployeeDO::class.java) {
 
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: EmployeeDO?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: EmployeeDO?, jgen: JsonGenerator, provider: SerializationContext) {
         val employeeDO = PfCaches.instance.getEmployeeIfNotInitialized(value)
         if (employeeDO == null) {
             jgen.writeNull()
             return
         }
         // Including deleted and deactivated (left), a no longer active employee is struck through wherever shown.
-        jgen.writeObject(Employee().also { it.copyFromMinimal(employeeDO) })
+        jgen.writePOJO(Employee().also { it.copyFromMinimal(employeeDO) })
     }
 }

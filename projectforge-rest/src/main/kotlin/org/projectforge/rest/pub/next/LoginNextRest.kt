@@ -28,8 +28,10 @@ import jakarta.servlet.http.HttpServletResponse
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.Constants
 import org.projectforge.business.login.LoginResultStatus
+import org.projectforge.framework.i18n.translate
 import org.projectforge.login.LoginData
 import org.projectforge.login.LoginService
+import org.projectforge.login.SsoLoginConfig
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
 import org.projectforge.rest.core.RestCsrfProtection
@@ -67,6 +69,9 @@ open class LoginNextRest {
 
     @Autowired
     private lateinit var twoFactorMethodsService: NextTwoFactorMethodsService
+
+    @Autowired
+    private lateinit var ssoLoginConfig: SsoLoginConfig
 
     /**
      * State of the login page. Has to be called before showing the login form: the user might already be logged-in,
@@ -108,7 +113,24 @@ open class LoginNextRest {
             messageOfTheDay = systemData.messageOfTheDay,
             setupRedirectUrl = systemData.setupRedirectUrl,
             methods = if (twoFactorRequired) twoFactorMethodsService.getMethods(userContext) else null,
+            ssoLoginUrl = ssoLoginConfig.ssoLoginUrl,
+            ssoAutoLogin = ssoLoginConfig.autoLogin,
+            passwordLogin = ssoLoginConfig.passwordLogin,
+            ssoError = ssoErrorOf(request),
         )
+    }
+
+    /**
+     * The message of the failed SSO login: its i18n key was left in the session by the failure handler of the OAuth2 login
+     * (SsoAuthenticationFailureHandler), translated here (this public endpoint has the locale of the browser, see
+     * LocaleFilter).
+     *
+     * Not removed on reading: a GET without side effects, called twice in a row by React's StrictMode (dev). The login page
+     * shows it only on `?ssoError`; it is overwritten by the next failure and gone with the session rotated at the login.
+     */
+    private fun ssoErrorOf(request: HttpServletRequest): String? {
+        val i18nKey = request.getSession(false)?.getAttribute(SSO_ERROR_SESSION_KEY) as? String ?: return null
+        return translate(i18nKey)
     }
 
     @AccessChecked("PUBLIC: login, throttled by LoginProtection")
@@ -156,5 +178,8 @@ open class LoginNextRest {
 
     companion object {
         const val REST_PATH = "nextLogin"
+
+        /** Session attribute with the i18n key of the message of a failed SSO login, see [ssoErrorOf]. */
+        const val SSO_ERROR_SESSION_KEY = "org.projectforge.login.ssoError"
     }
 }

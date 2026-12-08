@@ -205,18 +205,17 @@ class WebAuthnServicesRest {
   private val requestId: String
     get() = NumberHelper.getSecureRandomAlphanumeric(20)
 
-  private val publicKeyCredentialParameters: Array<PublicKeyCredentialParameters>
-    get() = arrayOf(
-      PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.ES256),
-      PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.RS256),
-    )
+  private val publicKeyCredentialParameters: Array<WebAuthnCredentialParameters>
+    get() = arrayOf(COSEAlgorithmIdentifier.ES256, COSEAlgorithmIdentifier.RS256).map {
+      WebAuthnCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY.value, it.value)
+    }.toTypedArray()
 
   // Allow both platform (Touch ID, Windows Hello) and cross-platform (USB keys) authenticators
-  private val authenticatorSelectionCriteria: AuthenticatorSelectionCriteria
-    get() = AuthenticatorSelectionCriteria(
-      null, // null allows both PLATFORM and CROSS_PLATFORM authenticators
-      false,
-      UserVerificationRequirement.PREFERRED
+  private val authenticatorSelectionCriteria: WebAuthnAuthenticatorSelection
+    get() = WebAuthnAuthenticatorSelection(
+      authenticatorAttachment = null, // null allows both PLATFORM and CROSS_PLATFORM authenticators
+      requireResidentKey = false,
+      userVerification = UserVerificationRequirement.PREFERRED.value,
     )
 
   private val extensions: WebAuthnExtensions

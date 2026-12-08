@@ -55,7 +55,7 @@ open class LogoutRest {
   fun logout(request: HttpServletRequest, response: HttpServletResponse): ResponseAction {
     loginService.logout(request, response)
     return ResponseAction(
-      url = Constants.NEXT_LOGIN_URL,
+      url = Constants.NEXT_LOGIN_AFTER_LOGOUT_URL,
       targetType = TargetType.CHECK_AUTHENTICATION
     )
   }

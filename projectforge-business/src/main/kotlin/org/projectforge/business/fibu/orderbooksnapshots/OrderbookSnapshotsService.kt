@@ -23,7 +23,7 @@
 
 package org.projectforge.business.fibu.orderbooksnapshots
 
-import com.fasterxml.jackson.core.type.TypeReference
+import tools.jackson.core.type.TypeReference
 import jakarta.annotation.PostConstruct
 import jakarta.persistence.Tuple
 import io.github.oshai.kotlinlogging.KotlinLogging

@@ -23,6 +23,7 @@
 
 package org.projectforge.rest.sipgate
 
+import org.projectforge.framework.integration.HttpClientJson
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
 import org.apache.commons.codec.binary.Base64
@@ -117,7 +118,7 @@ class SipgateClient {
      * Without the request factory, so tests can bind a mock server.
      */
     internal fun createBuilder(baseUri: String, base64Credentials: String): RestClient.Builder {
-      return RestClient.builder()
+      return HttpClientJson.restClientBuilder()
         .baseUrl(baseUri)
         .defaultHeader(HttpHeaders.AUTHORIZATION, "Basic $base64Credentials")
         .requestInterceptor(logRequest)

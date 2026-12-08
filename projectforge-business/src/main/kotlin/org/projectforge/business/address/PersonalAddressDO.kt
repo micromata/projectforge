@@ -23,7 +23,7 @@
 
 package org.projectforge.business.address
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed
 import org.projectforge.business.address.PersonalAddressDO.Companion.DELETE_ALL_BY_ADDRESS_ID
 import org.projectforge.business.address.PersonalAddressDO.Companion.FIND_BY_OWNER

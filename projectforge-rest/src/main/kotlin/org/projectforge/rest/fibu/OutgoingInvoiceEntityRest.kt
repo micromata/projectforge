@@ -663,6 +663,34 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
     class Kost2Check(val matchesInvoice: Boolean)
 
     /**
+     * Whether the invoice number [template] may serve as template of a new invoice built from [orderId], asked
+     * by the form before it puts the number into its url (`InvoiceTemplateNotice`): `newEntry` refuses an
+     * unusable one with 406, which replaces the whole form by the message. Here the client gets the same
+     * message ([resolveInvoiceTemplate]) and shows it in a dialog, the form stays as it is.
+     *
+     * The access checks are the ones of `newEntry` with an order: insert right of invoices, the single invoice
+     * detail access and the read access of the order ([loadOrderForInvoice]); the template is read with the
+     * access check of the user.
+     */
+    @AccessChecked("insert access + checkSingleInvoiceDetailAccess + AuftragDao.find (loadOrderForInvoice)")
+    @GetMapping("templateCheck")
+    fun checkTemplate(
+        @RequestParam(PARAM_ORDER) orderId: String,
+        @RequestParam(PARAM_TEMPLATE) template: String,
+    ): TemplateCheck {
+        checkLoggedInUserInsertAccess()
+        return try {
+            resolveInvoiceTemplate(loadOrderForInvoice(orderId), template)
+            TemplateCheck(valid = true)
+        } catch (ex: NewEntryPresetException) {
+            TemplateCheck(valid = false, message = translateMsg(ex.i18nKey, *ex.params))
+        }
+    }
+
+    /** The answer of [checkTemplate]: if not [valid], the [message] why. */
+    class TemplateCheck(val valid: Boolean, val message: String? = null)
+
+    /**
      * The invoice as the Word document of the configured template — Wicket's "Export invoice" menu
      * (`RechnungEditPage.addExportMenu`, one entry per variant of [InvoiceService.getTemplateVariants]).
      *

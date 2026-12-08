@@ -23,25 +23,22 @@
 
 package org.projectforge.framework.json
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.ser.std.StdSerializer
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ser.std.StdSerializer
 import org.hibernate.proxy.AbstractLazyInitializer
-import java.io.IOException
 
 class HibernateProxySerializer : StdSerializer<AbstractLazyInitializer>(AbstractLazyInitializer::class.java) {
-    @Throws(IOException::class, JsonProcessingException::class)
-    override fun serialize(value: AbstractLazyInitializer?, jgen: JsonGenerator, provider: SerializerProvider) {
+    override fun serialize(value: AbstractLazyInitializer?, jgen: JsonGenerator, provider: SerializationContext) {
         if (value == null) {
             jgen.writeNull()
             return
         }
         jgen.writeStartObject()
         if (value.identifier == null) {
-            jgen.writeNullField("id")
+            jgen.writeNullProperty("id")
         } else {
-            jgen.writeStringField("id", "${value.identifier}")
+            jgen.writeStringProperty("id", "${value.identifier}")
         }
         jgen.writeEndObject()
     }

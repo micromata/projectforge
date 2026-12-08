@@ -23,7 +23,7 @@
 
 package org.projectforge.plugins.banking
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import jakarta.persistence.*
 import org.apache.commons.codec.digest.DigestUtils
 import org.hibernate.search.mapper.pojo.automaticindexing.ReindexOnUpdate

@@ -345,3 +345,19 @@ export function fetchKost2Check(
     signal
   );
 }
+
+/**
+ * Whether the invoice number `template` may serve as template of a new invoice built from order `orderId`
+ * (`outgoingInvoice/templateCheck`), with the reason if not — asked before the number goes into the url,
+ * where `newEntry` would refuse it with 406 instead of the form.
+ */
+export function fetchTemplateCheck(
+  orderId: string,
+  template: string
+): Promise<{ valid: boolean; message?: string | null }> {
+  const params = new URLSearchParams({ order: orderId, template });
+  return request<{ valid: boolean; message?: string | null }>(
+    `/rs/outgoingInvoice/templateCheck?${params.toString()}`,
+    { method: "GET" }
+  );
+}

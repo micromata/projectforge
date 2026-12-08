@@ -24,7 +24,7 @@
 package org.projectforge.business.sipgate
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import tools.jackson.databind.annotation.JsonSerialize
 import org.projectforge.business.address.AddressDO
 import org.projectforge.framework.json.JsonUtils
 import java.util.*

@@ -23,6 +23,7 @@
 
 package org.projectforge.idp.keycloak
 
+import org.projectforge.framework.integration.HttpClientJson
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.framework.integration.IntegrationConfig
 import org.projectforge.framework.integration.PooledHttpClients
@@ -57,7 +58,7 @@ open class KeycloakAdminClient(
 ) : IdpAdminClient {
 
     // Pooled client with timeouts (IntegrationConfig "idp"), created on first use after the configuration is read.
-    private val restTemplate by lazy { RestTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP)) }
+    private val restTemplate by lazy { HttpClientJson.restTemplate(PooledHttpClients.requestFactory(IntegrationConfig.IDP)) }
 
     private val adminBaseUrl: String
         get() = "${keycloakConfig.serverUrl}/admin/realms/${keycloakConfig.realm}"

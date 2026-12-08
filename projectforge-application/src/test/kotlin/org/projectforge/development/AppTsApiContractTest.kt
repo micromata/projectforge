@@ -23,9 +23,8 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.registerKotlinModule
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.databind.JsonNode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -47,7 +46,7 @@ import java.io.File
 class AppTsApiContractTest {
     private val rootDir = GenerateChangelogMain.resolveRootDir()
     private val rsDir = File(rootDir, "projectforge-shared/src/rs")
-    private val mapper = ObjectMapper().registerKotlinModule()
+    private val mapper = PfJsonMapper.kotlin
     private val checks = ApiContractChecks(mapper)
     private val contracts = mapper.readTree(File(rootDir, CONTRACT_FILE))["contracts"]
     private val interfaces = parseInterfaces()
@@ -104,8 +103,8 @@ class AppTsApiContractTest {
     @Test
     fun `the server has every endpoint the app calls`() {
         val missing = contracts.flatMap { contract -> contract["endpoints"]?.toList() ?: emptyList() }
-            .filter { !checks.hasEndpoint(checks.classOf(it["controller"].asText()), it["call"].asText()) }
-            .map { "${it["call"].asText()} (${it["controller"].asText()})" }
+            .filter { !checks.hasEndpoint(checks.classOf(it["controller"].asString()), it["call"].asString()) }
+            .map { "${it["call"].asString()} (${it["controller"].asString()})" }
         assertEquals(emptyList<String>(), missing, "The app calls endpoints the server doesn't have.")
     }
 

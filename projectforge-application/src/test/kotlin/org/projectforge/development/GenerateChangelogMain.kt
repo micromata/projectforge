@@ -23,16 +23,17 @@
 
 package org.projectforge.development
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.core.util.DefaultIndenter
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter
-import com.fasterxml.jackson.core.util.Separators
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.fasterxml.jackson.databind.node.TextNode
+import org.projectforge.common.json.PfJsonMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.core.util.DefaultIndenter
+import tools.jackson.core.util.DefaultPrettyPrinter
+import tools.jackson.core.util.Separators
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.StringNode
 import org.projectforge.framework.utils.SourcesUtils
 import java.io.File
 import java.nio.charset.StandardCharsets
@@ -252,8 +253,8 @@ object GenerateChangelogMain {
 
   /** Writes the GitHub release notes of the tagged release [version] (`bin/pfDev.sh github-release`), 1 if there is none. */
   private fun releaseNotesMain(rootDir: File, version: String): Int {
-    val root = ObjectMapper().readTree(File(rootDir, SOURCE).readText(ENCODING))
-    if (root["releases"].none { it["version"]?.asText() == version && it["tag"] != null }) {
+    val root = PfJsonMapper.plain.readTree(File(rootDir, SOURCE).readText(ENCODING))
+    if (root["releases"].none { it["version"]?.asString("") == version && it["tag"] != null }) {
       System.err.println("The changelog has no tagged release $version.")
       return 1
     }
@@ -271,8 +272,8 @@ object GenerateChangelogMain {
    * that isn't the one of [version], [checkRelease] says so).
    */
   private fun checkReleaseMain(rootDir: File, version: String, published: Boolean?): Int {
-    var root = ObjectMapper().readTree(File(rootDir, SOURCE).readText(ENCODING))
-    var translation = ObjectMapper().readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
+    var root = PfJsonMapper.plain.readTree(File(rootDir, SOURCE).readText(ENCODING))
+    var translation = PfJsonMapper.plain.readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
     if (published != null && RELEASE_VERSION_REGEX.matches(version)) {
       withRelease(root, translation, version, published).let { (added, addedTranslation) ->
         root = added
@@ -281,7 +282,7 @@ object GenerateChangelogMain {
     }
     val fragments = readFragments(rootDir)
     val summary = readReleaseSummary(rootDir)
-    val releaseId = root["releases"]?.get(0)?.get("id")?.asText()
+    val releaseId = root["releases"]?.get(0)?.get("id")?.asString("")
     if ((fragments.isNotEmpty() || summary != null) && releaseId != null && translation["releases"]?.get(releaseId) != null) {
       fold(root, translation, releaseId, fragments, summary).let { (folded, foldedTranslation) ->
         root = folded
@@ -305,8 +306,8 @@ object GenerateChangelogMain {
    * added first if missing, [published] or not (see [withRelease]), and the fragments are folded into it.
    */
   private fun foldMain(rootDir: File, releaseId: String?, published: Boolean?) {
-    var root = ObjectMapper().readTree(File(rootDir, SOURCE).readText(ENCODING))
-    var translation = ObjectMapper().readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
+    var root = PfJsonMapper.plain.readTree(File(rootDir, SOURCE).readText(ENCODING))
+    var translation = PfJsonMapper.plain.readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
     if (published != null) {
       val version = requireNotNull(releaseId) { "--add-release needs the version of the release: --fold X.Y.Z." }
       val (added, addedTranslation) = withRelease(root, translation, version, published)
@@ -324,9 +325,9 @@ object GenerateChangelogMain {
       return
     }
     val id = if (published != null) {
-      root["releases"].first { it["version"]?.asText() == releaseId }["id"].asText()
+      root["releases"].first { it["version"]?.asString("") == releaseId }["id"].asString("")
     } else {
-      releaseId ?: root["releases"][0]["id"].asText()
+      releaseId ?: root["releases"][0]["id"].asString("")
     }
     val (folded, foldedTranslation) = fold(root, translation, id, readFragments(rootDir), readReleaseSummary(rootDir))
     val errors = validate(folded) + validateTranslation(folded, foldedTranslation)
@@ -341,7 +342,7 @@ object GenerateChangelogMain {
   private fun sha256Main(rootDir: File, version: String) {
     val jar = File(rootDir, "projectforge-application/build/libs/${jarName(version)}")
     require(jar.isFile) { "${jar.path} is missing, it's built by pfDev.sh release $version." }
-    val root = ObjectMapper().readTree(File(rootDir, SOURCE).readText(ENCODING))
+    val root = PfJsonMapper.plain.readTree(File(rootDir, SOURCE).readText(ENCODING))
     val sha256 = sha256(jar)
     File(rootDir, SOURCE).writeText(sourceJson(withSha256(root, version, sha256)), ENCODING)
     println("Added the SHA-256 $sha256 of ${jar.name} to $SOURCE.")
@@ -367,8 +368,8 @@ object GenerateChangelogMain {
   /** The source [root] with [sha256] as checksum of the jar of the (published) release [version]. */
   internal fun withSha256(root: JsonNode, version: String, sha256: String): JsonNode {
     require(SHA256_REGEX.matches(sha256)) { "'$sha256' is no SHA-256 checksum." }
-    val copy = root.deepCopy<JsonNode>()
-    val release = requireNotNull(copy["releases"].firstOrNull { it["version"]?.asText() == version } as? ObjectNode) {
+    val copy = root.deepCopy()
+    val release = requireNotNull(copy["releases"].firstOrNull { it["version"]?.asString("") == version } as? ObjectNode) {
       "No release of version $version."
     }
     require(release["tag"] != null && isPublished(release)) { "The release $version isn't published, it has no jar." }
@@ -400,10 +401,10 @@ object GenerateChangelogMain {
     today: LocalDate = LocalDate.now(),
   ): Pair<JsonNode, JsonNode> {
     require(RELEASE_VERSION_REGEX.matches(version)) { "'$version' is no release version, expected X.Y.Z (e.g. 8.2.37)." }
-    if (root["releases"].any { it["version"]?.asText() == version }) return root to translation
+    if (root["releases"].any { it["version"]?.asString("") == version }) return root to translation
     val id = releaseId(version)
-    val copy = root.deepCopy<JsonNode>()
-    val translationCopy = translation.deepCopy<ObjectNode>()
+    val copy = root.deepCopy()
+    val translationCopy = translation.deepCopy() as ObjectNode
     (copy["releases"] as ArrayNode).insertObject(0)
       .put("id", id)
       .put("version", version)
@@ -412,10 +413,10 @@ object GenerateChangelogMain {
       .put("tag", releaseTag(version))
       .also { if (published) it.put("downloadLink", true) else it.put("published", false) }
     // An object keeps the order of its fields: the new release on top, as in the source.
-    val translatedReleases = translationCopy.objectNode()
+    val translatedReleases = JsonNodeFactory.instance.objectNode()
     translatedReleases.putObject(id).put("title", "ProjectForge $version veröffentlicht")
-    translationCopy["releases"]?.let { translatedReleases.setAll<ObjectNode>(it as ObjectNode) }
-    translationCopy.set<ObjectNode>("releases", translatedReleases)
+    translationCopy["releases"]?.let { translatedReleases.setAll(it as ObjectNode) }
+    translationCopy.set("releases", translatedReleases)
     return copy to translationCopy
   }
 
@@ -437,14 +438,14 @@ object GenerateChangelogMain {
     val tag = releaseTag(version)
     val releases = root["releases"]
     val release = releases[0]
-    val where = "releases[0] (${release["id"]?.asText()})"
-    if (release["version"]?.asText() != version) {
+    val where = "releases[0] (${release["id"]?.asString("")})"
+    if (release["version"]?.asString("") != version) {
       errors.add("$where: the newest release must be the one of version $version, add its entry on top of 'releases'.")
     }
-    if (release["tag"]?.asText() != tag) errors.add("$where: 'tag' must be '$tag'.")
-    if (LocalDate.parse(release["date"].asText()).isAfter(today)) errors.add("$where: the date is in the future.")
-    releases.drop(1).filter { it["version"]?.asText() == version || it["tag"]?.asText() == tag }.forEach {
-      errors.add("releases (${it["id"]?.asText()}): version $version is released already.")
+    if (release["tag"]?.asString("") != tag) errors.add("$where: 'tag' must be '$tag'.")
+    if (LocalDate.parse(release["date"].asString("")).isAfter(today)) errors.add("$where: the date is in the future.")
+    releases.drop(1).filter { it["version"]?.asString("") == version || it["tag"]?.asString("") == tag }.forEach {
+      errors.add("releases (${it["id"]?.asString("")}): version $version is released already.")
     }
     if (release["summary"] == null || release["overview"] == null) {
       errors.add("$where: 'summary' and 'overview' are missing, write them in $FRAGMENTS_DIR/$RELEASE_SUMMARY_FILE.")
@@ -471,15 +472,15 @@ object GenerateChangelogMain {
     }
     majorReleaseOf(root, releases.first())?.let { head ->
       sb.appendLine()
-      val headVersion = head["version"].asText()
+      val headVersion = head["version"].asString("")
       sb.appendLine(
         "Update of ProjectForge $headVersion, what's new in ProjectForge ${majorOf(headVersion)}: " +
-          "$REPO_URL/releases/tag/${head["tag"].asText()}"
+          "$REPO_URL/releases/tag/${head["tag"].asString("")}"
       )
     }
     if (releases.size > 1) {
       sb.appendLine()
-      val versions = releases.drop(1).map { it["version"].asText() }
+      val versions = releases.drop(1).map { it["version"].asString("") }
       val list = if (versions.size == 1) versions[0] else "${versions.dropLast(1).joinToString(", ")} and ${versions.last()}"
       sb.appendLine("Also includes the changes of $list, released without downloads.")
     }
@@ -487,12 +488,12 @@ object GenerateChangelogMain {
       val texts = releases.flatMap { it[field]?.toList().orEmpty() }
       if (texts.isEmpty()) return
       sb.appendLine()
-      texts.forEach { appendMarkdownItem(sb, it.asText()) }
+      texts.forEach { appendMarkdownItem(sb, it.asString("")) }
     }
     bullets("summary")
     releases.flatMap { it["intro"]?.toList().orEmpty() }.forEach {
       sb.appendLine()
-      sb.appendLine(textToMarkdown(it.asText()))
+      sb.appendLine(textToMarkdown(it.asString("")))
     }
     if (releases.any { it["overview"] != null }) {
       sb.appendLine()
@@ -502,7 +503,7 @@ object GenerateChangelogMain {
     // The order of the types is the one of their first appearance, items of newer releases first.
     val sections = linkedMapOf<String, MutableList<JsonNode>>()
     releases.forEach { release ->
-      release["sections"].forEach { sections.getOrPut(it["type"].asText()) { mutableListOf() }.addAll(it["items"]) }
+      release["sections"].forEach { sections.getOrPut(it["type"].asString("")) { mutableListOf() }.addAll(it["items"]) }
     }
     sb.appendLine()
     sb.appendLine("<details>")
@@ -512,11 +513,11 @@ object GenerateChangelogMain {
       sb.appendLine("## ${type.replaceFirstChar { it.uppercase() }}")
       sb.appendLine()
       items.forEach { item ->
-        if (item.isTextual) {
-          appendMarkdownItem(sb, item.asText())
+        if (item.isString) {
+          appendMarkdownItem(sb, item.asString(""))
         } else {
-          sb.appendLine("- **${item["title"].asText()}**")
-          item["items"].forEach { sb.appendLine("  - ${textToMarkdown(it.asText())}") }
+          sb.appendLine("- **${item["title"].asString("")}**")
+          item["items"].forEach { sb.appendLine("  - ${textToMarkdown(it.asString(""))}") }
         }
       }
     }
@@ -530,7 +531,7 @@ object GenerateChangelogMain {
    * only, the jars (GitHub, SourceForge) and docker image if published by then, or snapshot.
    */
   private fun pills(release: JsonNode): String {
-    val tag = release["tag"]?.asText() ?: return "{% include release-pills.html %}"
+    val tag = release["tag"]?.asString("") ?: return "{% include release-pills.html %}"
     val mini = if (isPublished(release)) "" else " mini=true"
     return "{% include release-pills.html tag=\"$tag\" docker=\"${dockerTag(tag)}\"$mini %}"
   }
@@ -552,7 +553,7 @@ object GenerateChangelogMain {
    */
   internal fun aggregatedReleases(root: JsonNode, version: String): List<JsonNode> {
     val releases = root["releases"].toList()
-    val index = releases.indexOfFirst { it["version"]?.asText() == version }
+    val index = releases.indexOfFirst { it["version"]?.asString("") == version }
     require(index >= 0) { "No release of version $version." }
     if (!isPublished(releases[index])) return listOf(releases[index])
     val older = releases.drop(index + 1).filter { it["tag"] != null }.takeWhile { !isPublished(it) }
@@ -585,10 +586,10 @@ object GenerateChangelogMain {
    * problem found in the source.
    */
   internal fun generate(rootDir: File): Map<String, String> {
-    val root = ObjectMapper().readTree(File(rootDir, SOURCE).readText(ENCODING))
+    val root = PfJsonMapper.plain.readTree(File(rootDir, SOURCE).readText(ENCODING))
     val errors = validate(root)
     require(errors.isEmpty()) { "$SOURCE is invalid:\n${errors.joinToString("\n")}" }
-    val translation = ObjectMapper().readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
+    val translation = PfJsonMapper.plain.readTree(File(rootDir, SOURCE_DE).readText(ENCODING))
     val translationErrors = validateTranslation(root, translation)
     require(translationErrors.isEmpty()) { "$SOURCE_DE is invalid:\n${translationErrors.joinToString("\n")}" }
     val (nextRoot, nextTranslation) =
@@ -647,8 +648,8 @@ object GenerateChangelogMain {
     val where = "$FRAGMENTS_DIR/$RELEASE_SUMMARY_FILE"
     val errorCount = errors.size
     val node = try {
-      ObjectMapper().readTree(content)
-    } catch (ex: JsonProcessingException) {
+      PfJsonMapper.plain.readTree(content)
+    } catch (ex: JacksonException) {
       errors.add("$where: invalid JSON, ${ex.originalMessage}")
       return null
     }
@@ -656,17 +657,17 @@ object GenerateChangelogMain {
       errors.add("$where: must be an object.")
       return null
     }
-    node.fieldNames().asSequence().filter { it !in RELEASE_SUMMARY_FIELDS }.forEach {
+    node.propertyNames().asSequence().filter { it !in RELEASE_SUMMARY_FIELDS }.forEach {
       errors.add("$where: unknown field '$it', expected $RELEASE_SUMMARY_FIELDS.")
     }
     listOf("summary", "overview").filter { node[it] == null }.forEach { errors.add("$where: '$it' is missing.") }
-    val mapper = ObjectMapper()
+    val mapper = PfJsonMapper.plain
     val en = mapper.createObjectNode()
     val de = mapper.createObjectNode()
     RELEASE_SUMMARY_FIELDS.forEach { field ->
       val value = node[field] ?: return@forEach
       val fieldWhere = "$where.$field"
-      if (!value.isObject || value.fieldNames().asSequence().toSet() != setOf("en", "de")) {
+      if (!value.isObject || value.propertyNames().asSequence().toSet() != setOf("en", "de")) {
         errors.add("$fieldWhere: must be {\"en\", \"de\"}.")
         return@forEach
       }
@@ -678,8 +679,8 @@ object GenerateChangelogMain {
         }
         if (value["en"].size() != value["de"].size()) errors.add("$fieldWhere: 'en' and 'de' must have the same number of entries.")
       }
-      en.set<JsonNode>(field, value["en"])
-      de.set<JsonNode>(field, value["de"])
+      en.set(field, value["en"])
+      de.set(field, value["de"])
     }
     if (errors.size > errorCount) return null
     return ReleaseSummary(en, de)
@@ -731,8 +732,8 @@ object GenerateChangelogMain {
     }
     if (date == null) errors.add("$where: the name must be yyyyMMdd-<slug>.json, the slug lower case words joined by '-'.")
     val node = try {
-      ObjectMapper().readTree(content)
-    } catch (ex: JsonProcessingException) {
+      PfJsonMapper.plain.readTree(content)
+    } catch (ex: JacksonException) {
       errors.add("$where: invalid JSON, ${ex.originalMessage}")
       return null
     }
@@ -740,10 +741,10 @@ object GenerateChangelogMain {
       errors.add("$where: must be an object.")
       return null
     }
-    node.fieldNames().asSequence().filter { it !in FRAGMENT_FIELDS }.forEach {
+    node.propertyNames().asSequence().filter { it !in FRAGMENT_FIELDS }.forEach {
       errors.add("$where: unknown field '$it', expected $FRAGMENT_FIELDS.")
     }
-    val type = node["type"]?.asText()
+    val type = node["type"]?.asString("")
     if (type !in TYPES) errors.add("$where: unknown type '$type', expected one of $TYPES.")
     val en = requireText(node, "en", where, errors)
     val de = requireText(node, "de", where, errors)
@@ -756,12 +757,12 @@ object GenerateChangelogMain {
       if (en != null && de != null && en.split('\n').size != de.split('\n').size) {
         errors.add("$where: 'en' and 'de' must have the same number of sub list lines.")
       }
-      enItem = TextNode(en.orEmpty())
-      deItem = TextNode(de.orEmpty())
+      enItem = StringNode(en.orEmpty())
+      deItem = StringNode(de.orEmpty())
     } else {
       en?.let { validateTitle(it, "$where.en", errors) }
       de?.let { validateTitle(it, "$where.de", errors) }
-      val mapper = ObjectMapper()
+      val mapper = PfJsonMapper.plain
       val enGroup = mapper.createObjectNode().put("title", en)
       val deGroup = mapper.createObjectNode().put("title", de)
       val enChildren = enGroup.putArray("items")
@@ -771,7 +772,7 @@ object GenerateChangelogMain {
       } else {
         children.forEachIndexed { c, child ->
           val childWhere = "$where.items[$c]"
-          if (!child.isObject || child.fieldNames().asSequence().any { it != "en" && it != "de" }) {
+          if (!child.isObject || child.propertyNames().asSequence().any { it != "en" && it != "de" }) {
             errors.add("$childWhere: must be {\"en\", \"de\"}.")
             return@forEachIndexed
           }
@@ -807,9 +808,9 @@ object GenerateChangelogMain {
     fragments: List<Fragment>,
     summary: ReleaseSummary? = null,
   ): Pair<JsonNode, JsonNode> {
-    val folded = root.deepCopy<JsonNode>()
-    val foldedTranslation = translation.deepCopy<JsonNode>()
-    val release = folded["releases"].firstOrNull { it["id"]?.asText() == releaseId } as? ObjectNode
+    val folded = root.deepCopy()
+    val foldedTranslation = translation.deepCopy()
+    val release = folded["releases"].firstOrNull { it["id"]?.asString("") == releaseId } as? ObjectNode
       ?: throw IllegalArgumentException("$SOURCE: there is no release with id '$releaseId'.")
     val translatedRelease = foldedTranslation["releases"]?.get(releaseId) as? ObjectNode
       ?: throw IllegalArgumentException("$SOURCE_DE: the release '$releaseId' isn't translated.")
@@ -818,8 +819,8 @@ object GenerateChangelogMain {
       addItem(translatedRelease, fragment.type, fragment.de)
     }
     summary?.let {
-      release.setAll<JsonNode>(it.en.deepCopy())
-      translatedRelease.setAll<JsonNode>(it.de.deepCopy())
+      release.setAll(it.en.deepCopy())
+      translatedRelease.setAll(it.de.deepCopy())
     }
     orderFields(release)
     orderFields(translatedRelease)
@@ -828,17 +829,17 @@ object GenerateChangelogMain {
 
   /** Sorts the fields of [release] (of the source or of the translation) by [RELEASE_FIELD_ORDER]. */
   private fun orderFields(release: ObjectNode) {
-    val fields = release.fields().asSequence().map { it.key to it.value }.toList()
+    val fields = release.properties().asSequence().map { it.key to it.value }.toList()
     release.removeAll()
     fields.sortedBy { (name, _) -> RELEASE_FIELD_ORDER.indexOf(name).takeIf { it >= 0 } ?: RELEASE_FIELD_ORDER.size }
-      .forEach { (name, value) -> release.set<JsonNode>(name, value) }
+      .forEach { (name, value) -> release.set(name, value) }
   }
 
   private fun addItem(release: ObjectNode, type: String, item: JsonNode) {
     val sections = release["sections"] as? ArrayNode ?: release.putArray("sections")
-    val section = sections.firstOrNull { it["type"]?.asText() == type } as? ObjectNode
-      ?: release.objectNode().put("type", type).also { section ->
-        val index = sections.indexOfFirst { TYPES.indexOf(it["type"]?.asText()) > TYPES.indexOf(type) }
+    val section = sections.firstOrNull { it["type"]?.asString("") == type } as? ObjectNode
+      ?: JsonNodeFactory.instance.objectNode().put("type", type).also { section ->
+        val index = sections.indexOfFirst { TYPES.indexOf(it["type"]?.asString("")) > TYPES.indexOf(type) }
         sections.insert(if (index >= 0) index else sections.size(), section)
       }
     (section["items"] as? ArrayNode ?: section.putArray("items")).add(item)
@@ -855,11 +856,11 @@ object GenerateChangelogMain {
     summary: ReleaseSummary? = null,
   ): Pair<JsonNode, JsonNode> {
     if (fragments.isEmpty() && summary == null) return root to translation
-    val copy = root.deepCopy<JsonNode>()
-    val translationCopy = translation.deepCopy<JsonNode>()
+    val copy = root.deepCopy()
+    val translationCopy = translation.deepCopy()
     (copy["releases"] as ArrayNode).insertObject(0)
       .put("id", UNRELEASED_ID)
-      .put("version", copy["releases"][1]["version"].asText())
+      .put("version", copy["releases"][1]["version"].asString(""))
       .put("date", (fragments.maxOfOrNull { it.date } ?: LocalDate.now()).toString())
       .put("title", UNRELEASED_TITLE)
       .putArray("sections")
@@ -870,12 +871,12 @@ object GenerateChangelogMain {
   /** The sources as they are written by hand: two spaces, `"key": value`, one array element per line. */
   internal fun sourceJson(node: JsonNode): String {
     val separators = Separators.createDefaultInstance()
-      .withObjectFieldValueSpacing(Separators.Spacing.AFTER)
+      .withObjectNameValueSpacing(Separators.Spacing.AFTER)
       .withObjectEmptySeparator("")
       .withArrayEmptySeparator("")
     val indenter = DefaultIndenter("  ", "\n")
     val printer = DefaultPrettyPrinter(separators).withObjectIndenter(indenter).withArrayIndenter(indenter)
-    return ObjectMapper().writer(printer).writeValueAsString(node) + "\n"
+    return PfJsonMapper.plain.writer().with(printer).writeValueAsString(node) + "\n"
   }
 
   /** Files in the changelog directories not produced by the current source (renamed or removed releases). */
@@ -894,7 +895,7 @@ object GenerateChangelogMain {
    */
   internal class Group(val major: String, val head: JsonNode?, val updates: List<JsonNode>, val snapshots: List<JsonNode>) {
     /** The newest release of the major, the source is sorted newest first. */
-    val newest: JsonNode get() = (updates + listOfNotNull(head) + snapshots).maxBy { it["date"].asText() }
+    val newest: JsonNode get() = (updates + listOfNotNull(head) + snapshots).maxBy { it["date"].asString("") }
   }
 
   /** The major version of [version]: `9` of `9.0.3` or `8.2-SNAPSHOT`. */
@@ -910,7 +911,7 @@ object GenerateChangelogMain {
     val releases = root["releases"].toList()
     return releases.withIndex().groupBy({ (index, release) ->
       val target = if (release["tag"] != null || snapshotsOfOwnMajor) release else releases.take(index).lastOrNull { it["tag"] != null }
-      majorOf((target ?: release)["version"].asText())
+      majorOf((target ?: release)["version"].asString(""))
     }, { it.value }).map { (major, members) ->
       val (tagged, snapshots) = members.partition { it["tag"] != null }
       val head = tagged.firstOrNull { isOpening(it) } ?: tagged.lastOrNull()
@@ -920,12 +921,12 @@ object GenerateChangelogMain {
 
   /** Whether [release] opens its major version: `9.0.0` or `7.0`. */
   private fun isOpening(release: JsonNode): Boolean =
-    release["version"].asText().substringBefore('-').split('.').drop(1).all { it == "0" }
+    release["version"].asString("").substringBefore('-').split('.').drop(1).all { it == "0" }
 
   internal fun validate(root: JsonNode): List<String> {
     val errors = mutableListOf<String>()
     val releases = root["releases"]
-    root.fieldNames().asSequence().filter { it != "releases" }.forEach {
+    root.propertyNames().asSequence().filter { it != "releases" }.forEach {
       errors.add("'$it' is not supported, only 'releases' (the summary and overview of a release are its 'summary' and 'overview').")
     }
     if (releases == null || !releases.isArray || releases.isEmpty) {
@@ -935,7 +936,7 @@ object GenerateChangelogMain {
     val ids = mutableSetOf<String>()
     var previousDate: LocalDate? = null
     releases.forEachIndexed { index, release ->
-      val id = release["id"]?.asText()
+      val id = release["id"]?.asString("")
       val where = "releases[$index] ($id)"
       when {
         id == null || !ID_REGEX.matches(id) -> errors.add("$where: 'id' must be lower case words joined by '-'.")
@@ -960,13 +961,13 @@ object GenerateChangelogMain {
       }
       release["sha256"]?.let { sha256 ->
         when {
-          !sha256.isTextual || !SHA256_REGEX.matches(sha256.asText()) ->
+          !sha256.isString || !SHA256_REGEX.matches(sha256.asString("")) ->
             errors.add("$where: 'sha256' must be the SHA-256 checksum of the jar, 64 lower case hex digits.")
           release["tag"] == null || !isPublished(release) -> errors.add("$where: only a published release has a jar checksum.")
         }
       }
-      val from = release["fromCommit"]?.asText()
-      val to = release["toCommit"]?.asText()
+      val from = release["fromCommit"]?.asString("")
+      val to = release["toCommit"]?.asString("")
       if (release["tag"] == null && (from == null || to == null)) {
         errors.add("$where: a release without 'tag' (snapshot) needs 'fromCommit' and 'toCommit'.")
       }
@@ -974,11 +975,11 @@ object GenerateChangelogMain {
         errors.add("$where: '$it' is no commit hash.")
       }
       // Snapshots are contiguous: each one starts where the previous (older) one ended.
-      val older = releases[index + 1]?.get("toCommit")?.asText()
+      val older = releases[index + 1]?.get("toCommit")?.asString("")
       if (from != null && older != null && from != older) {
         errors.add("$where: 'fromCommit' $from must be the 'toCommit' $older of the next older release.")
       }
-      release["intro"]?.forEachIndexed { i, text -> validateText(text.asText(), "$where.intro[$i]", errors) }
+      release["intro"]?.forEachIndexed { i, text -> validateText(text.asString(""), "$where.intro[$i]", errors) }
       release["summary"]?.let { validateTexts(it, "$where.summary", errors, inline = true) }
       release["overview"]?.let { validateTexts(it, "$where.overview", errors, item = true) }
       val sections = release["sections"]
@@ -987,7 +988,7 @@ object GenerateChangelogMain {
         return@forEachIndexed
       }
       sections.forEachIndexed { s, section ->
-        val type = section["type"]?.asText()
+        val type = section["type"]?.asString("")
         if (type !in TYPES) errors.add("$where.sections[$s]: unknown type '$type', expected one of $TYPES.")
         val items = section["items"]
         if (items == null || !items.isArray || items.isEmpty) {
@@ -996,16 +997,16 @@ object GenerateChangelogMain {
         }
         items.forEachIndexed { i, item ->
           val itemWhere = "$where.sections[$s].items[$i]"
-          if (item.isTextual) {
-            validateText(item.asText(), itemWhere, errors, item = true)
+          if (item.isString) {
+            validateText(item.asString(""), itemWhere, errors, item = true)
           } else {
             requireText(item, "title", itemWhere, errors)?.let { validateTitle(it, "$itemWhere.title", errors) }
             val children = item["items"]
-            if (children == null || !children.isArray || children.isEmpty || children.any { !it.isTextual }) {
+            if (children == null || !children.isArray || children.isEmpty || children.any { !it.isString }) {
               errors.add("$itemWhere: a group needs 'items', a non-empty array of strings (one level only).")
             } else {
               children.forEachIndexed { c, child ->
-                validateText(child.asText(), "$itemWhere.items[$c]", errors, inline = true)
+                validateText(child.asString(""), "$itemWhere.items[$c]", errors, inline = true)
               }
             }
           }
@@ -1025,15 +1026,15 @@ object GenerateChangelogMain {
   internal fun validateTranslation(root: JsonNode, translation: JsonNode): List<String> {
     val errors = mutableListOf<String>()
     val releases = translation["releases"]
-    translation.fieldNames().asSequence().filter { it != "releases" }.forEach {
+    translation.propertyNames().asSequence().filter { it != "releases" }.forEach {
       errors.add("'$it' is not supported, only 'releases'.")
     }
     if (releases == null || !releases.isObject) {
       errors.add("'releases' must be an object, the releases by id.")
       return errors
     }
-    val sourceReleases = root["releases"].associateBy { it["id"].asText() }
-    releases.fieldNames().asSequence().filter { it !in sourceReleases }.forEach {
+    val sourceReleases = root["releases"].associateBy { it["id"].asString("") }
+    releases.propertyNames().asSequence().filter { it !in sourceReleases }.forEach {
       errors.add("releases $it: there is no release with this id in $SOURCE.")
     }
     sourceReleases.forEach { (id, original) ->
@@ -1046,7 +1047,7 @@ object GenerateChangelogMain {
       validateFields(release, TRANSLATED_RELEASE_FIELDS, where, errors)
       requireText(release, "title", where, errors)?.let { validateTitle(it, "$where.title", errors) }
       requireSameSize(original["intro"], release["intro"], "$where.intro", errors)
-      release["intro"]?.forEachIndexed { i, text -> validateText(text.asText(), "$where.intro[$i]", errors) }
+      release["intro"]?.forEachIndexed { i, text -> validateText(text.asString(""), "$where.intro[$i]", errors) }
       if (requireSameSize(original["summary"], release["summary"], "$where.summary", errors)) {
         release["summary"]?.let { validateTexts(it, "$where.summary", errors, inline = true) }
       }
@@ -1058,34 +1059,34 @@ object GenerateChangelogMain {
       original["sections"].forEachIndexed { s, originalSection ->
         val section = sections[s]
         val sectionWhere = "$where.sections[$s]"
-        val type = originalSection["type"].asText()
-        if (section["type"]?.asText() != type) errors.add("$sectionWhere: the type must be '$type', as in $SOURCE.")
+        val type = originalSection["type"].asString("")
+        if (section["type"]?.asString("") != type) errors.add("$sectionWhere: the type must be '$type', as in $SOURCE.")
         val items = section["items"]
         if (!requireSameSize(originalSection["items"], items, "$sectionWhere.items", errors)) return@forEachIndexed
         originalSection["items"].forEachIndexed { i, originalItem ->
           val item = items[i]
           val itemWhere = "$sectionWhere.items[$i]"
           when {
-            originalItem.isTextual && item.isTextual -> {
-              if (item.asText().split('\n').size != originalItem.asText().split('\n').size) {
+            originalItem.isString && item.isString -> {
+              if (item.asString("").split('\n').size != originalItem.asString("").split('\n').size) {
                 errors.add("$itemWhere: the number of sub list lines differs from $SOURCE.")
               }
               requireSameApp(originalItem, item, itemWhere, errors)
-              validateText(item.asText(), itemWhere, errors, item = true)
+              validateText(item.asString(""), itemWhere, errors, item = true)
             }
 
-            !originalItem.isTextual && item.isObject -> {
+            !originalItem.isString && item.isObject -> {
               requireText(item, "title", itemWhere, errors)?.let { validateTitle(it, "$itemWhere.title", errors) }
               if (requireSameSize(originalItem["items"], item["items"], "$itemWhere.items", errors)) {
                 item["items"].forEachIndexed { c, child ->
-                  if (!child.isTextual) errors.add("$itemWhere.items[$c]: must be a string.")
+                  if (!child.isString) errors.add("$itemWhere.items[$c]: must be a string.")
                   requireSameApp(originalItem["items"][c], child, "$itemWhere.items[$c]", errors)
-                  validateText(child.asText(), "$itemWhere.items[$c]", errors, inline = true)
+                  validateText(child.asString(""), "$itemWhere.items[$c]", errors, inline = true)
                 }
               }
             }
 
-            else -> errors.add("$itemWhere: must be a ${if (originalItem.isTextual) "string" else "group"}, as in $SOURCE.")
+            else -> errors.add("$itemWhere: must be a ${if (originalItem.isString) "string" else "group"}, as in $SOURCE.")
           }
         }
       }
@@ -1095,22 +1096,22 @@ object GenerateChangelogMain {
 
   /** The source [root] with the texts of the (valid) [translation] in place of its own. */
   internal fun translate(root: JsonNode, translation: JsonNode): JsonNode {
-    val copy = root.deepCopy<JsonNode>()
+    val copy = root.deepCopy()
     copy["releases"].forEach {
-      (it as ObjectNode).setAll<JsonNode>(translation["releases"][it["id"].asText()] as ObjectNode)
+      (it as ObjectNode).setAll(translation["releases"][it["id"].asString("")] as ObjectNode)
     }
     return copy
   }
 
   /** The badge "App" of a change is the same in both languages: [translated] starts with {app} if [original] does. */
   private fun requireSameApp(original: JsonNode, translated: JsonNode, where: String, errors: MutableList<String>) {
-    if (original.asText().startsWith(APP_MARKER) != translated.asText().startsWith(APP_MARKER)) {
+    if (original.asString("").startsWith(APP_MARKER) != translated.asString("").startsWith(APP_MARKER)) {
       errors.add("$where: starts with {app} in only one of $SOURCE and $SOURCE_DE.")
     }
   }
 
   private fun validateFields(node: JsonNode, allowed: Set<String>, where: String, errors: MutableList<String>) {
-    node.fieldNames().asSequence().filter { it !in allowed }.forEach {
+    node.propertyNames().asSequence().filter { it !in allowed }.forEach {
       errors.add("$where: '$it' can't be translated, only $allowed.")
     }
   }
@@ -1133,11 +1134,11 @@ object GenerateChangelogMain {
     inline: Boolean = false,
     item: Boolean = false,
   ) {
-    if (texts == null || !texts.isArray || texts.isEmpty || texts.any { !it.isTextual }) {
+    if (texts == null || !texts.isArray || texts.isEmpty || texts.any { !it.isString }) {
       errors.add("$where: must be a non-empty array of strings.")
       return
     }
-    texts.forEachIndexed { i, text -> validateText(text.asText(), "$where[$i]", errors, inline = inline, item = item) }
+    texts.forEachIndexed { i, text -> validateText(text.asString(""), "$where[$i]", errors, inline = inline, item = item) }
   }
 
   /** Titles are plain text: the app renders them in headings and buttons, where no markup belongs. */
@@ -1204,7 +1205,7 @@ object GenerateChangelogMain {
    * release of the major and its [rank] (the position in the source, counted from the oldest) for majors whose
    * newest releases share a date.
    */
-  private fun sortKey(newest: JsonNode, rank: Int): String = "\"${newest["date"].asText()} ${"%04d".format(rank)}\""
+  private fun sortKey(newest: JsonNode, rank: Int): String = "\"${newest["date"].asString("")} ${"%04d".format(rank)}\""
 
   /**
    * The page of a major version: its releases newest first, snapshots included (the opening release last), each
@@ -1215,7 +1216,7 @@ object GenerateChangelogMain {
     val sb = StringBuilder()
     sb.appendLine("---")
     sb.appendLine("title: ${yamlString("ProjectForge ${group.major}")}")
-    sb.appendLine("date: ${group.newest["date"].asText()}")
+    sb.appendLine("date: ${group.newest["date"].asString("")}")
     sb.appendLine("sort_key: ${sortKey(group.newest, rank)}")
     sb.appendLine("---")
     sb.appendLine(":page-liquid:")
@@ -1223,10 +1224,10 @@ object GenerateChangelogMain {
     group.head?.takeIf { group.updates.isNotEmpty() }?.let { head ->
       sb.appendLine()
       sb.appendLine("[.changelog-major-link]")
-      sb.appendLine("${language.whatsNew} ${group.major}: <<${releaseAnchor(head)},ProjectForge ${head["version"].asText()}>> ↓")
+      sb.appendLine("${language.whatsNew} ${group.major}: <<${releaseAnchor(head)},ProjectForge ${head["version"].asString("")}>> ↓")
     }
     // Snapshots are listed like the other releases, by date (the source is sorted newest first), the opening release last.
-    (group.updates + group.snapshots).sortedByDescending { it["date"].asText() }.plus(listOfNotNull(group.head))
+    (group.updates + group.snapshots).sortedByDescending { it["date"].asString("") }.plus(listOfNotNull(group.head))
       .forEach { releaseToAdoc(it, sb, "====", language) }
     return sb.toString()
   }
@@ -1238,11 +1239,11 @@ object GenerateChangelogMain {
   internal fun releaseToAdoc(release: JsonNode, sb: StringBuilder, delimiter: String, language: SiteLanguage = SITE_EN) {
     sb.appendLine()
     sb.appendLine("[discrete#${releaseAnchor(release)}.changelog-release]")
-    sb.appendLine("=== ${release["title"].asText()}")
+    sb.appendLine("=== ${release["title"].asString("")}")
     sb.appendLine()
-    val tag = release["tag"]?.asText()
-    val from = release["fromCommit"]?.asText()
-    val to = release["toCommit"]?.asText()
+    val tag = release["tag"]?.asString("")
+    val from = release["fromCommit"]?.asString("")
+    val to = release["toCommit"]?.asString("")
     val source = when {
       tag != null -> "${language.tag} $REPO_URL/tree/$tag[$tag]"
       from != null && to != null ->
@@ -1250,22 +1251,22 @@ object GenerateChangelogMain {
       else -> null
     }
     sb.appendLine("[.changelog-source]")
-    sb.appendLine("__${listOfNotNull(release["date"].asText(), source).joinToString(", ")}__ +++${pills(release)}+++")
+    sb.appendLine("__${listOfNotNull(release["date"].asString(""), source).joinToString(", ")}__ +++${pills(release)}+++")
     release["sha256"]?.let { sha256 ->
       sb.appendLine()
       sb.appendLine("[.changelog-checksum]")
-      sb.appendLine("${language.sha256Of} ${jarName(release["version"].asText())}: `+${sha256.asText()}+`")
+      sb.appendLine("${language.sha256Of} ${jarName(release["version"].asString(""))}: `+${sha256.asString("")}+`")
     }
     release["summary"]?.let { summary ->
       sb.appendLine()
-      summary.forEach { sb.appendLine("- ${inlineToAdoc(it.asText())}") }
+      summary.forEach { sb.appendLine("- ${inlineToAdoc(it.asString(""))}") }
     }
     release["overview"]?.let { overview ->
       sb.appendLine()
       sb.appendLine(".${language.overview}")
       sb.appendLine("[%collapsible]")
       sb.appendLine(delimiter)
-      overview.forEach { appendAdocItem(sb, it.asText()) }
+      overview.forEach { appendAdocItem(sb, it.asString("")) }
       sb.appendLine(delimiter)
     }
     sb.appendLine()
@@ -1274,19 +1275,19 @@ object GenerateChangelogMain {
     sb.appendLine(delimiter)
     release["intro"]?.forEachIndexed { index, intro ->
       if (index > 0) sb.appendLine()
-      sb.appendLine(blockToAdoc(intro.asText()))
+      sb.appendLine(blockToAdoc(intro.asString("")))
     }
     release["sections"].forEach { section ->
       sb.appendLine()
       sb.appendLine("++++")
-      sb.appendLine("{% include tag.html tag=\"${section["type"].asText()}\" %}")
+      sb.appendLine("{% include tag.html tag=\"${section["type"].asString("")}\" %}")
       sb.appendLine("++++")
       section["items"].forEach { item ->
-        if (item.isTextual) {
-          appendAdocItem(sb, item.asText())
+        if (item.isString) {
+          appendAdocItem(sb, item.asString(""))
         } else {
-          sb.appendLine("- ${groupTitleToAdoc(item["title"].asText())}")
-          item["items"].forEach { sb.appendLine("  * ${inlineToAdoc(it.asText())}") }
+          sb.appendLine("- ${groupTitleToAdoc(item["title"].asString(""))}")
+          item["items"].forEach { sb.appendLine("  * ${inlineToAdoc(it.asString(""))}") }
         }
       }
     }
@@ -1300,7 +1301,7 @@ object GenerateChangelogMain {
   }
 
   /** The anchor of a release on the website and in the app: `release-9-0-0`. */
-  internal fun releaseAnchor(release: JsonNode): String = "release-${release["id"].asText()}"
+  internal fun releaseAnchor(release: JsonNode): String = "release-${release["id"].asString("")}"
 
   /** A list item, its `- ` continuation lines as its sub list. */
   private fun appendAdocItem(sb: StringBuilder, text: String) {
@@ -1324,16 +1325,16 @@ object GenerateChangelogMain {
     sb.appendLine(":page-liquid:")
     sb.appendLine("// ${language.generatedNote}")
     tagged.firstOrNull()?.let {
-      val tag = it["tag"].asText()
+      val tag = it["tag"].asString("")
       sb.appendLine()
       sb.appendLine("[.changelog-latest]")
       sb.appendLine("--")
       sb.appendLine(
-        "${language.latestRelease}: **ProjectForge ${it["version"].asText()}** (${it["date"].asText()}, ${language.tag} $REPO_URL/tree/$tag[$tag])"
+        "${language.latestRelease}: **ProjectForge ${it["version"].asString("")}** (${it["date"].asString("")}, ${language.tag} $REPO_URL/tree/$tag[$tag])"
       )
       sb.appendLine()
       sb.appendLine("++++")
-      val tags = tagged.joinToString(",") { release -> release["tag"].asText().let { "$it ${dockerTag(it)}" } }
+      val tags = tagged.joinToString(",") { release -> release["tag"].asString("").let { "$it ${dockerTag(it)}" } }
       sb.appendLine("{% include latest-binaries.html tags=\"$tags\" %}")
       sb.appendLine("++++")
       sb.appendLine("--")
@@ -1347,16 +1348,16 @@ object GenerateChangelogMain {
    * [withUnreleased]) only if there are entries in `changelog/unreleased/`.
    */
   internal fun nextJson(root: JsonNode): String {
-    val mapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
+    val mapper = PfJsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build()
     val result = mapper.createObjectNode().put("_generated", GENERATED_NOTE)
-    val copy = root.deepCopy<JsonNode>() as ObjectNode
+    val copy = root.deepCopy() as ObjectNode
     val releases = copy["releases"] as ArrayNode
-    if (releases[0]["id"]?.asText() == UNRELEASED_ID) result.set<JsonNode>("unreleased", releases.remove(0))
+    if (releases[0]["id"]?.asString("") == UNRELEASED_ID) result.set("unreleased", releases.remove(0))
     val groups = result.putArray("groups")
     groups(copy).forEach { group ->
       groups.addObject().also { node ->
         node.put("major", group.major)
-        group.head?.let { node.set<JsonNode>("head", it) }
+        group.head?.let { node.set("head", it) }
         node.putArray("updates").addAll(group.updates)
         node.putArray("snapshots").addAll(group.snapshots)
       }
@@ -1402,11 +1403,11 @@ object GenerateChangelogMain {
 
   private fun requireText(node: JsonNode, field: String, where: String, errors: MutableList<String>): String? {
     val value = node[field]
-    if (value == null || !value.isTextual || value.asText().isBlank()) {
+    if (value == null || !value.isString || value.asString("").isBlank()) {
       errors.add("$where: '$field' is missing.")
       return null
     }
-    return value.asText()
+    return value.asString("")
   }
 
   private fun requireDate(node: JsonNode, where: String, errors: MutableList<String>): LocalDate? {

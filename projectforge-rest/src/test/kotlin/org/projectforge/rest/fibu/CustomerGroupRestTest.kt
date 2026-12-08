@@ -24,8 +24,8 @@
 
 package org.projectforge.rest.fibu
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -50,7 +50,7 @@ class CustomerGroupRestTest : AbstractTestBase() {
     private lateinit var kundeDao: KundeDao
 
     @Autowired
-    private lateinit var objectMapper: ObjectMapper
+    private lateinit var objectMapper: JsonMapper
 
     @Autowired
     private lateinit var sessionCsrfService: SessionCsrfService
@@ -174,7 +174,7 @@ class CustomerGroupRestTest : AbstractTestBase() {
 
     /** As the frontend posts it: the references carry flags of their own, which must not fail the request. */
     private fun read(json: String): CustomerGroupRest.CustomerGroupsData {
-        val strict = objectMapper.copy().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true)
+        val strict = objectMapper.rebuild().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true).build()
         return strict.readValue(json, CustomerGroupRest.CustomerGroupsData::class.java).also {
             assertTrue(it.orderAccess.single().users.size == 2)
         }

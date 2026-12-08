@@ -23,18 +23,17 @@
 
 package org.projectforge.framework.persistence.database.json
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.PropertyAccessor
-import com.fasterxml.jackson.core.JsonEncoding
-import com.fasterxml.jackson.core.JsonFactory
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.module.kotlin.KotlinModule
+import tools.jackson.core.JsonEncoding
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.databind.json.JsonMapper
 import jakarta.persistence.EntityManagerFactory
 import org.hibernate.Session
 import org.projectforge.ProjectForgeVersion
+import org.projectforge.common.json.PfJsonMapper
+import org.projectforge.common.json.fieldsOnly
+import org.projectforge.common.json.inclusion
 import org.projectforge.framework.ToStringUtil
 import org.projectforge.framework.json.TimestampSerializer
 import org.projectforge.framework.json.UtilDateFormat
@@ -61,15 +60,13 @@ class DatabaseWriter(val emgrFactory: EntityManagerFactory) {
      * @param out
      */
     fun dump(out: OutputStream?) {
-        val jfactory = JsonFactory()
-        val jgen = jfactory.createGenerator(out, JsonEncoding.UTF8)
-        jgen.codec = getObjectMapper()
+        val jgen = getObjectMapper().createGenerator(out, JsonEncoding.UTF8)
         jgen.writeStartObject();
-        jgen.writeStringField("date", PFDateTime.now().isoString)
-        jgen.writeStringField("app", ProjectForgeVersion.APP_ID)
-        jgen.writeStringField("version", ProjectForgeVersion.VERSION_STRING)
-        jgen.writeStringField("user", ThreadLocalUserContext.loggedInUser!!.username)
-        jgen.writeArrayFieldStart("database")
+        jgen.writeStringProperty("date", PFDateTime.now().isoString)
+        jgen.writeStringProperty("app", ProjectForgeVersion.APP_ID)
+        jgen.writeStringProperty("version", ProjectForgeVersion.VERSION_STRING)
+        jgen.writeStringProperty("user", ThreadLocalUserContext.loggedInUser!!.username)
+        jgen.writeArrayPropertyStart("database")
        /* val session = sessionFactory.openSession()
         session.use {
             dump(PFUserDO::class.java, session, jgen)
@@ -91,43 +88,40 @@ class DatabaseWriter(val emgrFactory: EntityManagerFactory) {
         //createObjectMapper().readValue(in, )
     }
 
-    private fun getObjectMapper(): ObjectMapper {
-        if (objectMapper != null) {
-            return objectMapper!!
-        }
-        val mapper = ObjectMapper()
-        mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE)
-        mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY)
-        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-        mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_DEFAULT)
-        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
-        mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false)
-        val module = MyJacksonModule()
-        module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
-        module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
-        module.addSerializer(java.sql.Date::class.java, ToStringUtil.SqlDateSerializer())
-        mapper.registerModule(module)
-        mapper.registerModule(KotlinModule.Builder().build())
-        objectMapper = mapper
-        return mapper
-    }
+    private fun getObjectMapper(): JsonMapper = objectMapper
 
     private fun dump(entityClass: Class<*>, session: Session, jgen: JsonGenerator) {
         val sql = "select o from ${entityClass.name} o"
         val list = session.createQuery(sql, Any::class.java).setReadOnly(true).list()
         if (list.isEmpty()) return
         jgen.writeStartObject();
-        jgen.writeArrayFieldStart("${entityClass.simpleName}")
+        jgen.writeArrayPropertyStart("${entityClass.simpleName}")
         list.forEach {
             var obj = it!!
             //var type = it::class.java
-            jgen.writeObject(obj)
+            jgen.writePOJO(obj)
         }
         jgen.writeEndArray()
         jgen.writeEndObject()
     }
 
     companion object {
-        private var objectMapper: ObjectMapper? = null
+        private val objectMapper: JsonMapper by lazy { createObjectMapper() }
+
+        private fun createObjectMapper(): JsonMapper {
+            val module = MyJacksonModule()
+            module.addSerializer(java.util.Date::class.java, UtilDateSerializer(UtilDateFormat.ISO_DATE_TIME_SECONDS))
+            module.addSerializer(Timestamp::class.java, TimestampSerializer(UtilDateFormat.ISO_DATE_TIME_MILLIS))
+            module.addSerializer(java.sql.Date::class.java, ToStringUtil.SqlDateSerializer())
+            val mapper = PfJsonMapper.builder()
+                .fieldsOnly()
+                .inclusion(JsonInclude.Include.NON_DEFAULT) // Jackson 2: NON_NULL, then NON_DEFAULT (the last one wins).
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .disable(SerializationFeature.FAIL_ON_SELF_REFERENCES)
+                .addModule(module)
+                .addModule(PfJsonMapper.kotlinModule())
+                .build()
+            return mapper
+        }
     }
 }

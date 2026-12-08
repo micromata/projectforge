@@ -24,7 +24,7 @@
 
 package org.projectforge.rest.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import jakarta.servlet.ReadListener
 import jakarta.servlet.ServletInputStream
 import jakarta.servlet.http.HttpServletRequest
@@ -54,7 +54,7 @@ object AttachmentCategoryRequests {
      */
     const val MAX_BODY_SIZE = 1024 * 1024
 
-    private val objectMapper = ObjectMapper()
+    private val objectMapper = PfJsonMapper.plain
 
     private val urlPathHelper = UrlPathHelper().also {
         it.setUrlDecode(true)
@@ -81,7 +81,7 @@ object AttachmentCategoryRequests {
 
     /** `PostData<AttachmentData>` and `PostData<FileListData>` both carry it as `data.category`. */
     fun categoryOf(body: ByteArray): String? =
-        runCatching { objectMapper.readTree(body)?.path("data")?.path("category")?.asText(null) }.getOrNull()
+        runCatching { objectMapper.readTree(body)?.path("data")?.path("category")?.asString(null) }.getOrNull()
 
     /** A request whose body was read already: hands it on to the controller. */
     class CachedBodyRequest(request: HttpServletRequest, private val body: ByteArray) :

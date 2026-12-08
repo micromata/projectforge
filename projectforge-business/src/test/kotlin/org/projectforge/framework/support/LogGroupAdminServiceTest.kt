@@ -23,7 +23,7 @@
 
 package org.projectforge.framework.support
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import org.projectforge.common.json.PfJsonMapper
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -267,12 +267,12 @@ class LogGroupAdminServiceTest : AbstractTestBase() {
         Assertions.assertTrue(problem.dashboardUrl!!.endsWith("next/systemDashboard?id=${problem.id}"))
 
         val json = export.toJson()
-        val tree = ObjectMapper().readTree(json)
-        Assertions.assertEquals(LogAnalysisExport.FORMAT, tree["format"].asText())
+        val tree = PfJsonMapper.plain.readTree(json)
+        Assertions.assertEquals(LogAnalysisExport.FORMAT, tree["format"].asString())
         Assertions.assertEquals(LogAnalysisExport.VERSION, tree["version"].asInt())
         Assertions.assertEquals(LogCategory.entries.size, tree["guide"]["categories"].size())
-        Assertions.assertEquals(event.code, tree["problems"][0]["code"].asText())
-        Assertions.assertTrue(tree["problems"][0]["firstSeen"].asText().endsWith("Z"), "ISO-8601, UTC.")
+        Assertions.assertEquals(event.code, tree["problems"][0]["code"].asString())
+        Assertions.assertTrue(tree["problems"][0]["firstSeen"].asString().endsWith("Z"), "ISO-8601, UTC.")
         Assertions.assertFalse(json.contains("secret.user"), "No user names.")
 
         Assertions.assertEquals(listOf(problem), logGroupAdminService.analysisProblems(listOf(problem.id!!, -1), now))
