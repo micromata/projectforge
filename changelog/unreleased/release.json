@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "en": [
+      "**Login via SSO** (OIDC)",
+      "**Incoming invoices** can be cloned again",
+      "**CVE-Pilot:** protection against mass removal of findings",
+      "**Jackson 3**, Kotlin 2.4, Groovy 5"
+    ],
+    "de": [
+      "**Anmeldung über SSO** (OIDC)",
+      "**Eingangsrechnungen** wieder klonbar",
+      "**CVE-Pilot:** Schutz vor massenhaftem Entfernen von Findings",
+      "**Jackson 3**, Kotlin 2.4, Groovy 5"
+    ]
+  },
+  "overview": {
+    "en": [
+      "**Login via SSO (OIDC):** the login page offers \"Login via SSO\" once an OAuth2 client is configured; optionally a valid session of the SSO server logs in without any input, and the login with username and password can be switched off except for an emergency access; logging out needs a POST request.",
+      "**Incoming invoices:** the edit page can clone an invoice again; the copy is dated today, due date and discount maturity are derived from the payment terms anew, reference and payment are not taken over.",
+      "**CVE-Pilot:** a matching run no longer closes findings in bulk because their source is missing (setting matching.maxVanishingPercent); an ecosystem added to the OSV import also completes the advisories stored already.",
+      "**Technology:** Jackson 3.2 (the JSON stays the same), Kotlin 2.4, Groovy 5.0, Flyway 12.4 and HikariCP 7.0; scripts that use Jackson themselves, or constructs checked more strictly by Kotlin 2.4 and Groovy 5, may need an adaptation.",
+      "**Improvements and fixes:** an invoice number that can't serve as template for an invoice from an order is reported in a dialog; the data transfer no longer marks files already seen as new; a commented out import in a script no longer suppresses the automatic import."
+    ],
+    "de": [
+      "**Anmeldung über SSO (OIDC):** Die Login-Seite bietet „Anmeldung über SSO“, sobald ein OAuth2-Client konfiguriert ist; wahlweise meldet eine gültige Session des SSO-Servers ohne Eingabe an, und die Anmeldung mit Benutzername und Passwort lässt sich bis auf einen Notzugang abschalten; Abmelden geht nur noch per POST.",
+      "**Eingangsrechnungen:** Auf der Bearbeitungsseite kann eine Rechnung wieder geklont werden; die Kopie trägt das heutige Datum, Fälligkeit und Skontofrist werden aus den Zahlungszielen neu berechnet, Referenz und Bezahltes werden nicht übernommen.",
+      "**CVE-Pilot:** Ein Abgleich entfernt Findings nicht mehr massenhaft, weil ihre Quelle fehlt (Einstellung matching.maxVanishingPercent); ein zum OSV-Import hinzukommendes Ökosystem ergänzt auch die schon gespeicherten Advisories.",
+      "**Technik:** Jackson 3.2 (das JSON bleibt gleich), Kotlin 2.4, Groovy 5.0, Flyway 12.4 und HikariCP 7.0; Skripte, die selbst Jackson verwenden, oder Konstrukte, die Kotlin 2.4 und Groovy 5 strenger prüfen, müssen eventuell angepasst werden.",
+      "**Verbesserungen und Fehlerbehebungen:** Eine Rechnungsnummer, die für eine Rechnung aus dem Auftrag nicht als Vorlage taugt, wird in einem Dialog gemeldet; der Datentransfer markiert schon gesehene Dateien nicht mehr als neu; ein auskommentierter Import in einem Skript unterdrückt den automatischen Import nicht mehr."
+    ]
+  }
+}
