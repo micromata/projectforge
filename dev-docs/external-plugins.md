@@ -73,7 +73,8 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
 - `bin/pfDev.sh release` needs the checkouts of the external plugins for a published release: comma separated in
   `PF_EXTERNAL_PLUGINS`, or one per line in `~/.config/projectforge/external-plugins`. It checks them first (clean,
   not behind, tag free), runs their tests with the ones here, builds them against the release sources into the
-  jar (refused if one is missing in it), writes the pin `plugins-bin/<name>.properties` into the release commit,
+  jar (with `-Ppf.release=true`: a plugin refuses to build an incomplete jar then, e.g. the CVE-Pilot without its
+  service binaries, which need Go on the release machine; refused if one is missing in it), writes the pin `plugins-bin/<name>.properties` into the release commit,
   pins their submodule to the tag and tags them as well. `publish` pushes this repository, then the plugins, creates
   the GitHub release `plugin-<name>-X.Y.Z` with the jar (the hash must be the pinned one) and then the release itself.
   Docker (`docker/push-release.sh`) and the GitHub release take the jar, unchanged. A mini release keeps the pin, and so does a release in which the plugin jar is byte-identical to the pinned one
