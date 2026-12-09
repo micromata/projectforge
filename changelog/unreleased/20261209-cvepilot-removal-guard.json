@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "CVE-Pilot: a matching run no longer closes findings in bulk because their source is missing, e.g. after a backup restored without the OSV data or a broken import. A finding of an OSV advisory stays as long as no advisory of its vulnerability is stored. A run that would remove more than half (and more than 20) of the affected findings of one source while their libraries are unchanged keeps them and logs an error; the rematch job shows them as held back. Setting matching.maxVanishingPercent (default 50, 100 switches the check off).",
-  "de": "CVE-Pilot: Ein Abgleich entfernt Findings nicht mehr massenhaft, weil ihre Quelle fehlt, z. B. nach einem Backup ohne die OSV-Daten oder einem fehlerhaften Import. Ein Finding aus einem OSV-Advisory bleibt, solange zu seiner Schwachstelle kein Advisory gespeichert ist. Ein Lauf, der mehr als die Hälfte (und mehr als 20) der betroffenen Findings einer Quelle bei unveränderten Bibliotheken entfernen würde, behält sie und meldet einen Fehler im Systemlog; der Abgleich-Job zeigt sie als zurückgehalten. Einstellung matching.maxVanishingPercent (Standard 50, 100 schaltet die Prüfung ab)."
-}

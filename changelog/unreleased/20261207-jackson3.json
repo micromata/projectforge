@@ -1,5 +1,0 @@
-{
-  "type": "technology",
-  "en": "Jackson 3.2 replaces Jackson 2 for all JSON of ProjectForge (REST api, user settings, stored data), configured like Jackson 2 before, so the JSON stays the same; passkeys use webauthn4j 0.31. Kotlin and Groovy scripts that use Jackson themselves should switch to Jackson 3 (`tools.jackson`).",
-  "de": "Jackson 3.2 ersetzt Jackson 2 für alles JSON von ProjectForge (REST-API, Benutzereinstellungen, gespeicherte Daten), eingestellt wie zuvor Jackson 2, so dass das JSON gleich bleibt; Passkeys nutzen webauthn4j 0.31. Kotlin- und Groovy-Skripte, die selbst Jackson verwenden, sollten auf Jackson 3 (`tools.jackson`) umgestellt werden."
-}

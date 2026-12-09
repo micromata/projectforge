@@ -1,5 +1,0 @@
-{
-  "type": "technology",
-  "en": "Groovy 5.0 (was 4.0) for Groovy scripts and the mail and PDF templates. Notes for script authors: `java.time.*` is imported by default; a `File` or `Path` that doesn't exist is now `false` in a condition (before: `true` if not null).",
-  "de": "Groovy 5.0 (bisher 4.0) für Groovy-Skripte und die Mail- und PDF-Vorlagen. Hinweise für Skript-Autoren: `java.time.*` wird automatisch importiert; ein `File` oder `Path`, das nicht existiert, ist in einer Bedingung jetzt `false` (bisher: `true`, wenn nicht null)."
-}

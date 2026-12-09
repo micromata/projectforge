@@ -1,5 +1,0 @@
-{
-  "type": "technology",
-  "en": "Kotlin 2.4 (was 2.3), also for Kotlin scripts: new language features such as guards in `when` (`is Int if x > 0 ->`) can be used. Kotlin 2.4 checks more strictly: a few constructs (e.g. an `is` check that can never be true) are now compile errors and have to be corrected in the script.",
-  "de": "Kotlin 2.4 (bisher 2.3), auch für Kotlin-Skripte: Neue Sprachmittel wie Bedingungen in `when` (`is Int if x > 0 ->`) können genutzt werden. Kotlin 2.4 prüft strenger: Einige Konstrukte (z. B. eine `is`-Prüfung, die nie zutreffen kann) sind jetzt Compile-Fehler und müssen im Skript korrigiert werden."
-}
