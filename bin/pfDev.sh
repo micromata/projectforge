@@ -464,6 +464,7 @@ run_with_plugins() {
     if [[ -f "$dir/service/Makefile" ]]; then
       echo "External plugin $dir: building its service (make in service/)" >&2
       make -C "$dir/service" >&2 || exit 1
+      check_service_config "$dir"
     fi
     PF_EXTERNAL_PLUGINS="${PF_EXTERNAL_PLUGINS:+$PF_EXTERNAL_PLUGINS,}$dir"
   done
@@ -471,6 +472,57 @@ run_with_plugins() {
   export PF_EXTERNAL_PLUGINS
   unset PF_EXTRA_PLUGINS PF_NO_EXTERNAL_PLUGINS
   use_external_plugins
+}
+
+# The value of the property <key> for the instance: its environment variable (PROJECTFORGE_PLUGIN_…, as Spring reads
+# it), otherwise the last line of the projectforge.properties of the instance ($PF_HOME).
+instance_property() {
+  local key="$1" env file="$PF_HOME/projectforge.properties"
+  env="$(tr 'a-z.' 'A-Z_' <<<"$key")"
+  if [[ -n "${!env:-}" ]]; then
+    echo "${!env}"
+  elif [[ -f "$file" ]]; then
+    grep -E "^[[:space:]]*${key//./\\.}[[:space:]]*[=:]" "$file" | tail -1 | sed -E 's/^[^=:]*[=:][[:space:]]*//; s/[[:space:]]+$//' || true
+  fi
+}
+
+# run-with, a checkout with a service (CVE-Pilot): warns in red if the instance won't start the service just built in
+# shadow mode, i.e. if its settings in projectforge.properties are missing or point elsewhere; asks whether to go on.
+check_service_config() {
+  local dir="$1" binary="$1/service/bin/cvepilot" p="projectforge.plugin.cveradar" value problems=()
+  [[ -d "$dir/plugin/src/main/kotlin/org/projectforge/plugins/cveradar" ]] || return 0
+  value="$(instance_property "$p.service.binary")"
+  if [[ -z "$value" ]]; then
+    problems+=("$p.service.binary is not set: the service of this checkout isn't started.")
+  elif [[ "$value" != "$binary" ]]; then
+    problems+=("$p.service.binary is $value, not the binary of this checkout ($binary).")
+  elif [[ ! -x "$binary" ]]; then
+    problems+=("$binary doesn't exist or isn't executable (make in service/).")
+  fi
+  [[ -z "$(instance_property "$p.service.url")" ]] ||
+    problems+=("$p.service.url is set: external mode, the binary isn't started.")
+  [[ "$(instance_property "$p.service.shadowMatching")" != "false" ]] ||
+    problems+=("$p.service.shadowMatching is false: the service compares nothing.")
+  [[ "$(instance_property "$p.service.embeddedDatabase")" == "true" || -n "$(instance_property "$p.service.databaseUrl")" ]] ||
+    problems+=("Neither $p.service.embeddedDatabase=true nor $p.service.databaseUrl: the service runs without a database.")
+  [[ "$(instance_property "$p.osv.enabled")" == "true" ]] ||
+    problems+=("$p.osv.enabled isn't true: the matching differs from an instance with OSV (the rule of the vendors).")
+  ((${#problems[@]} > 0)) || { echo "CVE-Pilot service: settings of $PF_HOME/projectforge.properties ok." >&2; return 0; }
+  local red="" reset=""
+  if [[ -t 2 ]]; then red=$'\033[1;31m'; reset=$'\033[0m'; fi
+  {
+    echo "${red}WARNING: the CVE-Pilot service of $dir won't run as expected ($PF_HOME/projectforge.properties):"
+    printf '  - %s\n' "${problems[@]}"
+    echo "Expected settings:"
+    echo "  $p.service.binary=$binary"
+    echo "  $p.service.embeddedDatabase=true"
+    echo "  $p.service.startTimeoutSeconds=120"
+    echo "  $p.service.shadowMatching=true"
+    echo "  $p.osv.enabled=true${reset}"
+  } >&2
+  if [[ -t 0 ]]; then
+    confirm_yes "Start anyway?" || exit 1
+  fi
 }
 
 # Fails, if the release jar lacks one of the jars <jars> (comma separated).
