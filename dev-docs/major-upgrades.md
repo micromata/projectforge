@@ -1,8 +1,9 @@
 # Major library upgrades (Spring Boot 4, Hibernate 7, Jackson 3, …)
 
-> Plan for the major upgrades. Phase 0, Phase 1 (Spring Boot 4, Spring 7, Hibernate 7, Tomcat 11) and Phase 2
-> (Jackson 3) are done; Phase 3 (remaining majors) is open.
-> Versions researched on Maven Central, as of 2026-10-05; "Current" as of 2026-12-08.
+> Plan for the major upgrades. Phase 0, Phase 1 (Spring Boot 4, Spring 7, Hibernate 7, Tomcat 11), Phase 2
+> (Jackson 3) and Phase 3 (Flyway 12, HikariCP 7, Groovy 5, Kotlin 2.4) are done; open are Flyway 13 and the
+> optional upgrades.
+> Versions researched on Maven Central, as of 2026-10-05; "Current" as of 2026-12-09.
 
 ## Why
 
@@ -151,6 +152,8 @@ Jackson 3.2.4 (`tools.jackson`) with the defaults of Jackson 2, webauthn4j 0.31.
       catalog, `kotlin-build-tools-api` is a new dependency of the compiler and extracted into the fat jar with it).
       No change of code. The new default of annotation use-site targets (`param` + property/field) changes nothing
       here: a compile with `-Xannotation-default-target=first-only-warn` reports no site. Coroutines stay on 1.10.2.
+      For script authors (changelog): 2.4 turns some warnings into errors (e.g. an `is` check that can never be true,
+      see the compatibility guide for Kotlin 2.4); a stored script hitting one shows a compile error.
 - [ ] Optional: logback 1.6, log4j 2.26, mockserver 6+, apacheds 2.0.
 
 Verified together (HikariCP 7, Flyway 12, Groovy 5): the dependency tree differs only in these three; fat jar on a

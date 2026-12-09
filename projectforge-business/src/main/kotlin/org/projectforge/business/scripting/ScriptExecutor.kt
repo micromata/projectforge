@@ -212,7 +212,7 @@ abstract class ScriptExecutor(
     private fun buildEffectiveScript() {
         val sb = StringBuilder()
         (resolvedScript ?: source).let { src ->
-            // Only real import lines of the script count, not a commented out import or one in a string:
+            // Only import lines of the script count (not a commented out import or an import in the middle of a line):
             val ownImports = src.lines().mapNotNull { normalizeImport(it) }.toSet()
             var importBlock = true
             src.lines().forEach { line ->
