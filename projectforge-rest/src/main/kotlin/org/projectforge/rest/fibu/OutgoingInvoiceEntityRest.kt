@@ -1735,6 +1735,10 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
          *
          * No cost assignments here, they come from the template ([applyInvoiceTemplate]).
          *
+         * The positions are numbered 1..n in the order returned. The save numbers new rows anyway
+         * ([assignNumbersAndIndicesToNewRows]), but until then the form and [recalculate] tell the positions
+         * apart by their number: with all of them at 0, every position showed the sums of the last one.
+         *
          * `internal` and in the companion object for the reason [prepareInvoiceClone] is: testable without a
          * Spring context (`InvoiceFromOrderTest`).
          *
@@ -1796,7 +1800,7 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
                 if (!isCandidate(pos)) {
                     throw NewEntryPresetException(ERROR_POSITION_NOT_OPEN, pos.number)
                 }
-                return listOf(invoicePosition(pos))
+                return numbered(listOf(invoicePosition(pos)))
             }
             val candidates = orderPositions.filter { isCandidate(it) }.map { invoicePosition(it) }
             val withoutPosition = schedules.filter { it.positionNumber == null }.map { schedule ->
@@ -1809,13 +1813,16 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             }
             val result = candidates.filter { it.einzelNetto != null } + withoutPosition
             if (result.isNotEmpty()) {
-                return result
+                return numbered(result)
             }
             if (candidates.isEmpty()) {
                 throw NewEntryPresetException(ERROR_NOTHING_TO_INVOICE)
             }
-            return candidates
+            return numbered(candidates)
         }
+
+        private fun numbered(positions: List<RechnungsPosition>): List<RechnungsPosition> =
+            positions.onEachIndexed { index, position -> position.number = (index + 1).toShort() }
 
         /**
          * Whether an invoice of the customer [templateKundeId], whose cost assignments name cost units (Kost2) of the

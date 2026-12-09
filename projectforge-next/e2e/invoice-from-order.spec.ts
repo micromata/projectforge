@@ -1,6 +1,8 @@
 import { test, expect, goto, loginWithOwnSession } from "./fixtures/auth";
 import { hasRole } from "./fixtures/credentials";
+import { typeNumber } from "./fixtures/form";
 import { label, userFormat } from "./fixtures/format";
+import { formatCurrency } from "../lib/format";
 import { insert, markAsDeleted, MARKER, uniqueSuffix } from "./fixtures/seed";
 import type { APIRequestContext } from "@playwright/test";
 
@@ -60,6 +62,7 @@ interface InvoicePreset {
   betreff?: string;
   customerOrderNumber?: string;
   positionen?: {
+    number?: number;
     text?: string;
     einzelNetto?: number;
     auftragsPosition?: { id?: number };
@@ -134,6 +137,54 @@ test.describe("invoice from order", { tag: "@lane-order" }, () => {
         `${order.title} operations`,
       ]);
       expect(single.positionen?.[0].einzelNetto).toBe(500);
+    } finally {
+      await markAsDeleted(page.request, "order", order.id);
+    }
+  });
+
+  test("an amount changed in one position stays with that position", async ({
+    loggedInPage: page,
+  }) => {
+    const format = await userFormat(page);
+    const currency = (value: number) => formatCurrency(value, format.context);
+    const order = await createOrder(page.request);
+    try {
+      // Numbered by the backend: the form tells the unsaved positions apart by their number, and with all
+      // of them at 0 every position showed the sums of the last one.
+      const preset = (await (
+        await page.request.get(
+          `/rs/outgoingInvoice/newEntry?order=${order.id}&template=none`,
+          { headers: { "X-PF-Frontend": "next" } }
+        )
+      ).json()) as InvoicePreset;
+      expect(preset.positionen?.map((p) => p.number)).toEqual([1, 2]);
+
+      await goto(page, `/invoice/new?order=${order.id}`);
+      const rows = page.locator('[data-slot="collapsible"]');
+      const development = rows
+        .filter({ hasText: `${order.title} development` })
+        .first();
+      const operations = rows
+        .filter({ hasText: `${order.title} operations` })
+        .first();
+      const header = (row: typeof development) =>
+        row.locator('[data-slot="collapsible-trigger"]').first();
+      await expect(header(development)).toContainText(currency(1000), {
+        timeout: 60_000,
+      });
+      await expect(header(operations)).toContainText(currency(500));
+
+      await typeNumber(
+        development.getByLabel(
+          label(format, "fibu.rechnung.position.einzelNetto"),
+          {
+            exact: true,
+          }
+        ),
+        "700"
+      );
+      await expect(header(development)).toContainText(currency(700));
+      await expect(header(operations)).toContainText(currency(500));
     } finally {
       await markAsDeleted(page.request, "order", order.id);
     }

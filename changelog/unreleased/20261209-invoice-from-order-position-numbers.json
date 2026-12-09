@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.",
+  "de": "Rechnung aus einem Auftrag mit mehreren Positionen: Ein geänderter Betrag wird wieder bei seiner Position angezeigt, bis zum Speichern zeigten alle Positionen die Summen der letzten."
+}
