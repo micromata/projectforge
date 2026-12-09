@@ -154,28 +154,31 @@ export function PageTipsCarousel({
         />
       </div>
       <div className="grid justify-items-center gap-3">
-        <div className="flex flex-wrap justify-center gap-1.5">
-          {tips.map((each, at) => (
-            <button
-              key={each.id}
-              type="button"
-              aria-label={t("tips.counter", {
-                arg0: at + 1,
-                arg1: tips.length,
-              })}
-              aria-current={at === index ? "step" : undefined}
-              onClick={() => goTo(at)}
-              className={cn(
-                "size-2 rounded-full transition-colors",
-                at === index
-                  ? "bg-primary"
-                  : seen?.has(each.id)
-                    ? "bg-muted-foreground/30"
-                    : "bg-primary/40"
-              )}
-            />
-          ))}
-        </div>
+        {/* Only with something to page through: a single dot would look like an empty bullet of the links below. */}
+        {tips.length > 1 && (
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {tips.map((each, at) => (
+              <button
+                key={each.id}
+                type="button"
+                aria-label={t("tips.counter", {
+                  arg0: at + 1,
+                  arg1: tips.length,
+                })}
+                aria-current={at === index ? "step" : undefined}
+                onClick={() => goTo(at)}
+                className={cn(
+                  "size-2 rounded-full transition-colors",
+                  at === index
+                    ? "bg-primary"
+                    : seen?.has(each.id)
+                      ? "bg-muted-foreground/30"
+                      : "bg-primary/40"
+                )}
+              />
+            ))}
+          </div>
+        )}
         {switchLink}
       </div>
       <DialogFooter className="items-center sm:justify-between">

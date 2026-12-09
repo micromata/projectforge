@@ -389,6 +389,7 @@ function Row({
           </Text>
           <Badge counter={row.badgeCounter} />
           <Ionicons
+            style={styles.end}
             name={row.open ? "chevron-up" : "chevron-down"}
             size={16}
             color={colors.textMuted}
@@ -409,7 +410,7 @@ function Row({
         >
           <Ionicons name="search" size={18} color={colors.primary} />
           <Text
-            style={[styles.title, { color: colors.primary }]}
+            style={[styles.title, styles.fill, { color: colors.primary }]}
             numberOfLines={2}
           >
             {t("menu.quickAccess.searchAllData", row.term)}
@@ -449,7 +450,10 @@ function ThemeRow() {
       .catch((e: unknown) => Alert.alert(errorText(e)));
   return (
     <View style={[styles.row, styles.themeRow, { borderColor: colors.border }]}>
-      <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
+      <Text
+        style={[styles.title, styles.fill, { color: colors.text }]}
+        numberOfLines={1}
+      >
         {t("app.theme")}
       </Text>
       <View
@@ -586,7 +590,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   indent: { paddingLeft: 26 },
-  title: { flex: 1, fontSize: 15 },
+  // Only as wide as its text, so a badge follows the title instead of sitting at the end of the row (far away on a
+  // tablet).
+  title: { flexShrink: 1, fontSize: 15 },
+  // At the end of the row, after the title and its badge (one gap only, unlike a spacer).
+  end: { marginLeft: "auto" },
   groupTitle: { fontWeight: "500" },
   noMatch: { paddingHorizontal: 16, paddingVertical: 12 },
   badge: {
