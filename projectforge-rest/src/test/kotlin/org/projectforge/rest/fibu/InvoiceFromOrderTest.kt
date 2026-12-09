@@ -115,6 +115,26 @@ class InvoiceFromOrderTest {
     }
 
     @Test
+    fun `the positions are numbered 1 to n, not all left at 0`() {
+        // The form and the recalculation tell the positions of an unsaved invoice apart by their number:
+        // with all of them at 0, every position showed the sums of the last one.
+        val order = order(position(1, "A"), position(2, "B"), position(3, "C"), position(4, "D"))
+        val infos = listOf(
+            info(1, notYetInvoiced = "0"),
+            info(2, notYetInvoiced = "200"),
+            info(3, notYetInvoiced = "300"),
+            info(4, notYetInvoiced = "400"),
+        )
+        val all = build(order, infos, listOf(schedule(null, "50", reached = true, comment = "Old entry")))
+        assertEquals(listOf("B", "C", "D", "Old entry"), all.map { it.text })
+        assertEquals(listOf<Short>(1, 2, 3, 4), all.map { it.number })
+        val none = build(order, infos.map { info(it.number!!, notYetInvoiced = "0") })
+        assertEquals(listOf<Short>(1, 2, 3, 4), none.map { it.number })
+        // A single position is the first of its invoice, whatever its number in the order.
+        assertEquals(listOf<Short>(1), build(order, infos, positionId = 103L).map { it.number })
+    }
+
+    @Test
     fun `fully invoiced, lost and deleted positions are no candidates`() {
         val order = order(
             position(1, "Done"),
