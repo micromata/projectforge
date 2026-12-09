@@ -18,7 +18,7 @@ import type { Page } from "@playwright/test";
  * The edit form of an incoming (creditor) invoice against the live backend — the incoming sibling of
  * `invoice-edit.spec.ts`, and a leaner one throughout. A creditor invoice has no number, status, type,
  * customer, project or period of performance ProjectForge assigns, and none of the outgoing form's
- * document machinery (e-invoice, Word template, invoice PDF, clone). What identifies it is its
+ * document machinery (e-invoice, Word template, invoice PDF). What identifies it is its
  * *creditor* and *reference*, free text, beside the DATEV account.
  *
  * Every case works on an invoice it created itself and marks as deleted afterwards, whatever happened
@@ -203,6 +203,67 @@ test.describe("creditor invoice edit", { tag: "@lane-creditor" }, () => {
       await expect(sumValue(page, format, "fibu.common.brutto")).toHaveText(
         currency(format, 2380)
       );
+    } finally {
+      await removeCreditorInvoice(page, id);
+    }
+  });
+
+  test("opens a clone as a new invoice, dated today, positions and unsaved edits included", async ({
+    page,
+  }) => {
+    const format = await userFormat(page);
+    const referenz = `${MARKER}-ref-${uniqueSuffix()}`;
+    let id: number | null = null;
+    try {
+      id = await createInvoice(
+        page,
+        [
+          { number: 1, text: `${SUBJECT} 1`, menge: 2, einzelNetto: 1000 },
+          { number: 2, text: `${SUBJECT} 2`, menge: 1, einzelNetto: 500 },
+        ],
+        { referenz }
+      );
+      await goto(page, `${ROUTE}/${id}`);
+
+      const subject = page.getByLabel(label(format, "fibu.rechnung.betreff"), {
+        exact: true,
+      });
+      await expect(subject).toHaveValue(SUBJECT, { timeout: 60_000 });
+      await expect(positionRows(page, format)).toHaveCount(2);
+      const reference = page.getByLabel(
+        label(format, "fibu.common.reference"),
+        { exact: true }
+      );
+      // Stated on the original, so its absence on the clone says something.
+      await expect(reference).toHaveValue(referenz);
+      // Not saved: the clone is built from the form's current values, so this edit has to travel.
+      await subject.fill(`${SUBJECT} edited`);
+      await subject.blur();
+
+      // Awaited before anything is asserted: the add page is the same route, and until its preset has
+      // arrived the fields still hold the old form's values (see invoice-edit.spec.ts).
+      const preset = page.waitForResponse(
+        (response) =>
+          response.url().includes(`/rs/${ENTITY}/newEntry`) && response.ok()
+      );
+      await page
+        .getByRole("button", { name: format.t("clone"), exact: true })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`${ROUTE}/new\\?clone=1$`));
+      await preset;
+      // The clone button needs a stored entry, so its disappearance says the page has become the add page.
+      await expect(
+        page.getByRole("button", { name: format.t("clone"), exact: true })
+      ).toHaveCount(0);
+
+      await expect(subject).toHaveValue(`${SUBJECT} edited`);
+      await expect(positionRows(page, format)).toHaveCount(2);
+      // The creditor's number of the original belongs to it alone (prepareIncomingInvoiceClone).
+      await expect(reference).toHaveValue("");
+      // Dated today, not the seed's 2026-03-02 (IncomingInvoiceEntityRest.prepareIncomingInvoiceClone).
+      await expect(
+        page.getByLabel(label(format, "fibu.rechnung.datum"), { exact: true })
+      ).toHaveValue(dateInput(format, new Date().toLocaleDateString("sv")));
     } finally {
       await removeCreditorInvoice(page, id);
     }

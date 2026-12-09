@@ -290,8 +290,9 @@ class RechnungDtoTest : AbstractTestBase() {
                 assertNull(assignment.id, "A cost assignment of ${position.text} kept its id.")
             }
         }
-        // The split itself travels — that is content, unlike the ids above.
-        assertEquals(2, dto.positionen?.first()?.kostZuweisungen?.size)
+        // The split itself travels — that is content, unlike the ids above. The deleted assignment doesn't:
+        // RechnungCalculator would sum it otherwise.
+        assertEquals(listOf("Development"), dto.positionen?.first()?.kostZuweisungen?.map { it.comment })
         assertEquals(BigDecimal("600.00"), dto.positionen?.first()?.kostZuweisungen?.first()?.netto)
     }
 
@@ -416,6 +417,8 @@ class RechnungDtoTest : AbstractTestBase() {
         invoice.zahlBetrag = BigDecimal("2380.00")
         invoice.attachmentsCounter = 2
         invoice.attachmentsSize = 4096L
+        // Removed in the form, still in the list with its flag (see KostZuweisung).
+        invoice.positionen!!.first().kostZuweisungen!![1].deleted = true
         val dto = Rechnung()
         dto.copyFromWithCollections(invoice)
         // Both steps the endpoint runs: the generic stripping of AbstractEntityRest.prepareClone, then the

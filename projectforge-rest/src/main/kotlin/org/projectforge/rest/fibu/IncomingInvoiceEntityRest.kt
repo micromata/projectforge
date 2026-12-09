@@ -37,6 +37,7 @@ import org.projectforge.business.fibu.RechnungInfo
 import org.projectforge.business.fibu.SEPATransferGenerator
 import org.projectforge.business.fibu.SEPATransferResult
 import org.projectforge.business.fibu.kost.KostZuweisungExport
+import org.projectforge.common.extensions.isZeroOrNull
 import org.projectforge.excel.ExcelUtils
 import org.projectforge.framework.configuration.Configuration
 import org.projectforge.framework.configuration.ConfigurationParam
@@ -71,6 +72,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Date
 
 private val log = KotlinLogging.logger {}
@@ -98,6 +100,8 @@ open class IncomingInvoiceEntityRest : // open: autowired by the mass-select pag
     AbstractDTOEntityRest<EingangsrechnungDO, Eingangsrechnung, EingangsrechnungDao>(
         EingangsrechnungDao::class.java,
         "fibu.eingangsrechnung.title",
+        // The recurring invoice (rent, licences, …): the next one is the last one with a new date.
+        cloneSupport = CloneSupport.CLONE,
     ) {
 
     @Autowired
@@ -174,6 +178,15 @@ open class IncomingInvoiceEntityRest : // open: autowired by the mass-select pag
         val eingangsrechnung = super.newBaseDTO(request)
         eingangsrechnung.datum = LocalDate.now()
         return eingangsrechnung
+    }
+
+    /**
+     * A new invoice built from this one, as the former Wicket edit page built it.
+     *
+     * @see prepareIncomingInvoiceClone for what a clone keeps and what it drops.
+     */
+    override fun prepareClone(dto: Eingangsrechnung): Eingangsrechnung {
+        return prepareIncomingInvoiceClone(super.prepareClone(dto), LocalDate.now())
     }
 
     /**
@@ -560,6 +573,59 @@ open class IncomingInvoiceEntityRest : // open: autowired by the mass-select pag
     }
 
     companion object {
+        /**
+         * Turns [dto] (already without id, see `AbstractEntityRest.prepareClone`) into a new invoice: dated
+         * [today], with the due date and the discount maturity derived from the payment terms again (the
+         * original's lie in the past, a copy would be overdue the day it is written), and nothing paid on it.
+         *
+         * The reference is emptied, unlike in Wicket: it is the creditor's number of exactly one invoice, and a
+         * copy kept by oversight would make two invoices of one (the CSV import matches by reference, too).
+         *
+         * The content is what a clone is for and stays: creditor, customer number, account, payment type, bank
+         * details, texts, and every live position with its cost assignments. Positions
+         * and assignments lose their ids, so they are written as new rows and numbered by
+         * [assignNumbersAndIndicesToNewRows] on the save; deleted positions are left behind.
+         *
+         * `internal` and in the companion object, as [OutgoingInvoiceEntityRest.prepareInvoiceClone]:
+         * testable without a Spring context.
+         */
+        internal fun prepareIncomingInvoiceClone(dto: Eingangsrechnung, today: LocalDate): Eingangsrechnung {
+            // Both terms are `@Transient` on the DO, so a client may well post the dates only: then the terms are
+            // read off the original's dates, before its date is replaced. No term (and no date to read one off)
+            // stays no term — not a due date or a discount maturing on the day the clone is written.
+            val paymentTerm = dto.zahlungsZielInTagen ?: daysBetween(dto.datum, dto.faelligkeit)
+            val discountTerm = dto.discountZahlungsZielInTagen ?: daysBetween(dto.datum, dto.discountMaturity)
+            dto.datum = today
+            dto.zahlungsZielInTagen = paymentTerm
+            dto.faelligkeit = paymentTerm?.let { today.plusDays(it.toLong()) }
+            dto.discountZahlungsZielInTagen = discountTerm
+            // No discount, no maturity, as AuftragAndRechnungDaoHelper.checkAndCalculateDiscountMaturity has it.
+            dto.discountMaturity = if (dto.discountPercent.isZeroOrNull()) {
+                null
+            } else {
+                discountTerm?.let { today.plusDays(it.toLong()) }
+            }
+            dto.faelligkeitOrDiscountMaturity = null
+            dto.referenz = null
+            dto.zahlBetrag = null
+            dto.bezahlDatum = null
+            dto.ueberfaellig = null
+            dto.markedOverdue = null
+            dto.positionen = dto.positionen?.filter { !it.deleted }?.onEach { position ->
+                position.id = null
+                // Deleted assignments too: RechnungCalculator sums every assignment, deleted or not.
+                position.kostZuweisungen = position.kostZuweisungen?.filter { !it.deleted }
+                    ?.onEach { it.id = null }?.toMutableList()
+            }?.toMutableList()
+            return dto
+        }
+
+        private fun daysBetween(from: LocalDate?, to: LocalDate?): Int? {
+            from ?: return null
+            to ?: return null
+            return ChronoUnit.DAYS.between(from, to).toInt()
+        }
+
         /**
          * Gives every posted row that has no id yet its number: the positions of the invoice, and the cost
          * assignments of each position. See [OutgoingInvoiceEntityRest.assignNumbersAndIndicesToNewRows].

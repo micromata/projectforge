@@ -1,0 +1,5 @@
+{
+  "type": "added",
+  "en": "Incoming invoices: the edit page can clone an invoice again, e.g. for a recurring one. The copy is dated today, its due date and discount maturity are derived from the payment terms anew, and neither the reference nor anything paid is taken over.",
+  "de": "Eingangsrechnungen: Auf der Bearbeitungsseite kann eine Rechnung wieder geklont werden, z. B. für eine wiederkehrende. Die Kopie trägt das heutige Datum, Fälligkeit und Skontofrist werden aus den Zahlungszielen neu berechnet, Referenz und Bezahltes werden nicht übernommen."
+}
