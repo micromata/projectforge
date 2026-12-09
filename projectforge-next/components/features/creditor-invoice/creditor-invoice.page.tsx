@@ -34,7 +34,7 @@ export const CREDITOR_INVOICE_ROUTE = "/creditor-invoice";
  *
  * The counterpart of the outgoing invoice (invoice.page.tsx), and a leaner one throughout: a creditor
  * invoice has no number, status or type ProjectForge assigns, no customer or project of its own, no period
- * of performance, and none of the document machinery (e-invoice, Word template, attachments, clone) the
+ * of performance, and none of the document machinery (e-invoice, Word template, attachments) the
  * outgoing invoice carries. What identifies it is its creditor and reference — free text, not references —
  * beside the DATEV account.
  *
@@ -197,6 +197,10 @@ export const CREDITOR_INVOICE_PAGE = definePage<
     savedMessageKey: "message.successfullChanged",
     // The first thing a creditor invoice is written by — who it is from.
     autoFocus: "kreditor",
+    // The recurring invoice (rent, licences, …): the next one is the last one with a new date, so it is
+    // written by cloning it (see IncomingInvoiceEntityRest.prepareIncomingInvoiceClone for what a clone
+    // keeps and what it drops).
+    clone: true,
     // The SEPA bank transfer of this invoice, as Wicket's edit page offers it beside the heading.
     headerTrailing: (invoice) => (
       <CreditorInvoiceTransferButton invoiceId={invoice?.id} />

@@ -205,6 +205,138 @@ class EingangsrechnungDtoTest : AbstractTestBase() {
         assertEquals(listOf<Short>(0), invoice.positionen?.last()?.kostZuweisungen?.map { it.index })
     }
 
+    @Test
+    fun `a clone keeps the content of an invoice, but neither its reference nor anything paid on it`() {
+        val dto = clonedInvoice()
+
+        assertNull(dto.id, "A clone is a new invoice.")
+        assertNull(dto.zahlBetrag)
+        assertNull(dto.bezahlDatum)
+        // The creditor's number of exactly one invoice: the new one has a number of its own.
+        assertNull(dto.referenz)
+        // The content is what a clone is for.
+        assertEquals("Test creditor", dto.kreditor)
+        assertEquals("Test invoice", dto.betreff)
+    }
+
+    @Test
+    fun `a clone is dated today, with both payment targets derived again`() {
+        val dto = clonedInvoice()
+
+        assertEquals(TODAY, dto.datum)
+        // Derived, not copied: the original's dates lie in the past, a copy would be overdue on the day it
+        // is written.
+        assertEquals(TODAY.plusDays(30), dto.faelligkeit)
+        assertEquals(TODAY.plusDays(14), dto.discountMaturity)
+    }
+
+    @Test
+    fun `a clone of an invoice without a discount keeps the discount empty`() {
+        val invoice = createInvoice()
+        invoice.zahlungsZielInTagen = 30
+        invoice.discountZahlungsZielInTagen = null
+        invoice.discountMaturity = null
+        val dto = Eingangsrechnung()
+        dto.copyFromWithCollections(invoice)
+        dto.id = null
+
+        IncomingInvoiceEntityRest.prepareIncomingInvoiceClone(dto, TODAY)
+
+        // Not TODAY: a maturity of today would read as a discount expiring the day the clone is written.
+        assertNull(dto.discountMaturity)
+    }
+
+    @Test
+    fun `a clone posted without the payment terms reads them off the original's dates`() {
+        val dto = Eingangsrechnung()
+        dto.copyFromWithCollections(createInvoice())
+        dto.id = null
+        dto.discountPercent = BigDecimal("2")
+        // Only the dates, as a client may post them: the day counts are @Transient on the DO.
+        dto.faelligkeit = LocalDate.of(2026, 3, 31)
+        dto.discountMaturity = LocalDate.of(2026, 3, 11)
+        dto.zahlungsZielInTagen = null
+        dto.discountZahlungsZielInTagen = null
+
+        IncomingInvoiceEntityRest.prepareIncomingInvoiceClone(dto, TODAY)
+
+        // 30 and 10 days after 2026-03-01, not today: a due date of today would make the copy due at once.
+        assertEquals(TODAY.plusDays(30), dto.faelligkeit)
+        assertEquals(TODAY.plusDays(10), dto.discountMaturity)
+    }
+
+    @Test
+    fun `a clone of an invoice without a discount rate gets no discount maturity`() {
+        val dto = Eingangsrechnung()
+        dto.copyFromWithCollections(createInvoice())
+        dto.id = null
+        // A term and a stale maturity, but no rate: there is no discount to mature.
+        dto.discountPercent = null
+        dto.discountZahlungsZielInTagen = 10
+        dto.discountMaturity = LocalDate.of(2026, 3, 11)
+
+        IncomingInvoiceEntityRest.prepareIncomingInvoiceClone(dto, TODAY)
+
+        assertNull(dto.discountMaturity)
+    }
+
+    @Test
+    fun `a clone of an invoice without any due date gets none`() {
+        val dto = Eingangsrechnung()
+        dto.copyFromWithCollections(createInvoice())
+        dto.id = null
+        dto.faelligkeit = null
+        dto.zahlungsZielInTagen = null
+
+        IncomingInvoiceEntityRest.prepareIncomingInvoiceClone(dto, TODAY)
+
+        assertNull(dto.faelligkeit)
+    }
+
+    @Test
+    fun `a clone carries every live position and cost assignment, none of them with an id`() {
+        val dto = clonedInvoice()
+
+        // The deleted position is left out: it is on its way out of the *old* invoice.
+        assertEquals(listOf("Position 1", "Position 3"), dto.positionen?.map { it.text })
+        dto.positionen?.forEach { position ->
+            assertNull(position.id, "Position ${position.text} would be merged into the original's row.")
+            position.kostZuweisungen?.forEach { assignment ->
+                assertNull(assignment.id, "A cost assignment of ${position.text} kept its id.")
+            }
+        }
+        // The deleted assignment is left out as well: RechnungCalculator would sum it otherwise.
+        assertEquals(listOf("Development"), dto.positionen?.first()?.kostZuweisungen?.map { it.comment })
+        assertEquals(BigDecimal("600.00"), dto.positionen?.first()?.kostZuweisungen?.first()?.netto)
+
+        // Saved, the rows are numbered from 1 on, without the gap the deleted position left.
+        val dest = EingangsrechnungDO()
+        dto.copyTo(dest)
+        IncomingInvoiceEntityRest.assignNumbersAndIndicesToNewRows(dest)
+        assertEquals(listOf<Short>(1, 2), dest.positionen?.map { it.number })
+        assertEquals(listOf<Short>(0), dest.positionen?.first()?.kostZuweisungen?.map { it.index })
+    }
+
+    private fun clonedInvoice(): Eingangsrechnung {
+        val invoice = createInvoice()
+        invoice.faelligkeit = LocalDate.of(2026, 3, 15)
+        invoice.zahlungsZielInTagen = 30
+        invoice.discountPercent = BigDecimal("2")
+        invoice.discountZahlungsZielInTagen = 14
+        invoice.discountMaturity = LocalDate.of(2026, 3, 8)
+        // Removed in the form, still in the list with its flag (see KostZuweisung).
+        invoice.positionen!!.first().kostZuweisungen!![1].deleted = true
+        invoice.bezahlDatum = LocalDate.of(2026, 3, 10)
+        invoice.zahlBetrag = BigDecimal("2380.00")
+        val dto = Eingangsrechnung()
+        dto.copyFromWithCollections(invoice)
+        // Both steps the endpoint runs: the generic stripping of AbstractEntityRest.prepareClone, then the
+        // invoice's own rules.
+        dto.id = null
+        dto.deleted = false
+        return IncomingInvoiceEntityRest.prepareIncomingInvoiceClone(dto, TODAY)
+    }
+
     private fun createInvoice(): EingangsrechnungDO {
         val invoice = EingangsrechnungDO()
         invoice.id = 4711L
@@ -260,5 +392,10 @@ class EingangsrechnungDtoTest : AbstractTestBase() {
             it.kost1 = Kost1DO().also { kost -> kost.id = 21L }
             it.kost2 = Kost2DO().also { kost -> kost.id = 22L }
         }
+    }
+
+    companion object {
+        /** Passed in rather than read from the clock, so the derived dates are assertable at all. */
+        private val TODAY = LocalDate.of(2026, 6, 15)
     }
 }

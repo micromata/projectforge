@@ -1996,7 +1996,9 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             dto.attachmentsSize = null
             dto.positionen = dto.positionen?.filter { !it.deleted }?.onEach { position ->
                 position.id = null
-                position.kostZuweisungen?.forEach { it.id = null }
+                // Deleted assignments too: RechnungCalculator sums every assignment, deleted or not.
+                position.kostZuweisungen = position.kostZuweisungen?.filter { !it.deleted }
+                    ?.onEach { it.id = null }?.toMutableList()
             }?.toMutableList()
             // A clone is a new document: it neither has the number of the cloned one, nor is it cancelled by the
             // cancellation of that one. A cloned cancellation keeps no reference either, the invoice it cancels
