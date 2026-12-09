@@ -103,6 +103,13 @@ database.
                    :8080+slot); the first run after setup initializes the
                    database with test data and prints the admin login. With
                    PF_HOTSWAP_AGENT set: hot code replacement (see Env)
+  run-with <plugin checkout>[,…] [slot] [args…]
+                   Like run, but with the external plugins of these checkouts instead of
+                   the configured ones (e.g. a feature branch of a plugin in a worktree of
+                   its own). A checkout with a service of its own (service/Makefile, e.g.
+                   the Go service of CVE-Pilot) gets it built by make first; whether and
+                   which binary the plugin starts is its configuration
+                   (projectforge.properties of the instance)
   reload [slot]    Hot code replacement (PF_HOTSWAP_AGENT): compiles the
                    worktree (classes only) and reloads the classes changed since
                    the last reload into the running instance (jdb, debug port
@@ -435,6 +442,35 @@ use_external_plugins() {
   PF_EXTRA_PLUGINS="$(IFS=,; echo "${copies[*]+"${copies[*]}"}")"
   export PF_EXTRA_PLUGINS
   echo "External plugins: $PF_EXTRA_PLUGINS" >&2
+}
+
+# run-with: the external plugins are the checkouts <dirs> (comma separated) instead of the configured ones, e.g. a
+# feature branch of a plugin in a worktree of its own. A checkout with a service of its own (service/Makefile, e.g.
+# the Go service of CVE-Pilot) gets it built by make first; the plugin finds the binary by its configuration.
+run_with_plugins() {
+  local dirs=() dir
+  IFS=',' read -r -a dirs <<< "$1"
+  PF_EXTERNAL_PLUGINS=""
+  for dir in "${dirs[@]}"; do
+    dir="$(echo "$dir" | xargs)"
+    dir="${dir/#\~/$HOME}"
+    [[ -n "$dir" ]] || continue
+    if [[ ! -x "$dir/gradlew" ]]; then
+      echo "External plugin: no gradle project at $dir." >&2
+      exit 1
+    fi
+    dir="$(cd "$dir" && pwd)"
+    echo "External plugin: $dir (branch $(git -C "$dir" branch --show-current 2>/dev/null || echo '?'))" >&2
+    if [[ -f "$dir/service/Makefile" ]]; then
+      echo "External plugin $dir: building its service (make in service/)" >&2
+      make -C "$dir/service" >&2 || exit 1
+    fi
+    PF_EXTERNAL_PLUGINS="${PF_EXTERNAL_PLUGINS:+$PF_EXTERNAL_PLUGINS,}$dir"
+  done
+  [[ -n "$PF_EXTERNAL_PLUGINS" ]] || { echo "run-with: no plugin checkout given." >&2; exit 1; }
+  export PF_EXTERNAL_PLUGINS
+  unset PF_EXTRA_PLUGINS PF_NO_EXTERNAL_PLUGINS
+  use_external_plugins
 }
 
 # Fails, if the release jar lacks one of the jars <jars> (comma separated).
@@ -1058,6 +1094,15 @@ case "$cmd" in
     ;;
   run)
     use_external_plugins
+    slot_run "$@"
+    ;;
+  run-with)
+    plugins="${1:-}"
+    [[ -n "$plugins" ]] || { echo "Usage: pfDev.sh run-with <plugin checkout>[,…] [slot] [args…]" >&2; exit 1; }
+    shift
+    parse_slot "${1:-}"
+    ((SLOT == 0)) || shift
+    run_with_plugins "$plugins"
     slot_run "$@"
     ;;
   reload)
