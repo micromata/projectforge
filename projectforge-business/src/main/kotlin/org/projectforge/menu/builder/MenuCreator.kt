@@ -82,7 +82,15 @@ open class MenuCreator {
         }
     }
 
-    private data class PluginMenuRegistration(val parentId: String, val menuItemDef: MenuItemDef)
+    /**
+     * @param parentId Null for a top-level group (see [registerTopLevel]).
+     * @param after See [registerTopLevel], only for top-level groups.
+     */
+    private data class PluginMenuRegistration(
+        val parentId: String?,
+        val menuItemDef: MenuItemDef,
+        val after: String? = null,
+    )
 
     @Autowired
     private lateinit var auftragsCache: AuftragsCache
@@ -162,6 +170,12 @@ open class MenuCreator {
         menuItemDefHolder = MenuItemDefHolder()
         initialize()
         pluginMenuRegistrations.forEach { registration ->
+            if (registration.parentId == null) {
+                if (menuItemDefHolder.menuItems.none { it.id == registration.menuItemDef.id }) {
+                    insertTopLevel(registration.menuItemDef, registration.after)
+                }
+                return@forEach
+            }
             findById(registration.parentId)?.let {
                 if (it.children?.any { child -> child.id == registration.menuItemDef.id } != true) {
                     it.add(registration.menuItemDef)
@@ -257,6 +271,72 @@ open class MenuCreator {
      */
     fun register(parentId: MenuItemDefId, menuItemDef: MenuItemDef) {
         register(parentId.id, menuItemDef)
+    }
+
+    /**
+     * Registers a group of its own in the main menu (on the top level, next to [MenuItemDefId.COMMON],
+     * [MenuItemDefId.MISC] etc.), e.g. for a plugin with several pages. Its entries are registered afterwards with
+     * [register] (parent id: the id of the group).
+     *
+     * Called inside [registeringPlugin] (as [org.projectforge.plugins.core.AbstractPlugin.initialize] is), the group and
+     * its entries belong to the plugin: switched off with it (plugin not active, `projectforge.features.disabled=<plugin
+     * id>` or `=<group id>`, see [FeatureService]).
+     *
+     * A group without url is shown only if one of its entries is visible for the user (see [Menu.postProcess]), so
+     * the access checks stay at the entries. [MenuItemDef.checkAccess], [MenuItemDef.requiredGroups] etc. of the group
+     * itself hide the whole group.
+     *
+     * @param menuItemDef The group, with a unique id (e.g. `CVE_PILOT`) and the i18n key of its title.
+     * @param after Id of the top-level group to place it behind (e.g. [MenuItemDefId.REPORTING]'s id). Null (or an
+     * unknown id) places it at the end, but before [MenuItemDefId.MISC], which stays the last group of the core. Several
+     * groups placed at the same position keep the order of their registration.
+     * @return The registered group, or the already registered menu entry with the same id (logged as error).
+     */
+    @JvmOverloads
+    fun registerTopLevel(menuItemDef: MenuItemDef, after: String? = null): MenuItemDef {
+        initialize()
+        synchronized(menuItemDefHolder) {
+            findById(menuItemDef.id)?.let { existing ->
+                log.error { "Can't add top-level menu '${menuItemDef.id}': a menu entry with this id is already registered." }
+                return existing
+            }
+            insertTopLevel(menuItemDef, after)
+            pluginMenuRegistrations.add(PluginMenuRegistration(null, menuItemDef, after))
+            rememberPlugin(menuItemDef.id)
+            return menuItemDef
+        }
+    }
+
+    /**
+     * See [registerTopLevel].
+     */
+    fun registerTopLevel(menuItemDef: MenuItemDef, after: MenuItemDefId): MenuItemDef {
+        return registerTopLevel(menuItemDef, after.id)
+    }
+
+    private fun insertTopLevel(menuItemDef: MenuItemDef, after: String?) {
+        val menuItems = menuItemDefHolder.menuItems
+        var index = -1
+        if (after != null) {
+            index = menuItems.indexOfFirst { it.id == after }
+            if (index < 0) {
+                log.warn { "Top-level menu '$after' not found for placing '${menuItemDef.id}' behind it, placing it at the end." }
+            } else {
+                index++
+                // Behind the groups placed there before, so the order of registration is kept.
+                while (index < menuItems.size && isTopLevelRegistration(menuItems[index].id, after)) {
+                    index++
+                }
+            }
+        }
+        if (index < 0) {
+            index = menuItems.indexOfFirst { it.id == MenuItemDefId.MISC.id }.takeIf { it >= 0 } ?: menuItems.size
+        }
+        menuItems.add(index, menuItemDef)
+    }
+
+    private fun isTopLevelRegistration(id: String, after: String): Boolean {
+        return pluginMenuRegistrations.any { it.parentId == null && it.after == after && it.menuItemDef.id == id }
     }
 
     /**

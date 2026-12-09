@@ -32,6 +32,13 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
 - **Without the plugin** (no pin, e.g. before the first release with one):
   - `FeaturePathIndex` blocks its next routes: 404 on loading, `FeatureGuard` while navigating, no menu entry anyway.
   - `GenerateNextFieldMetadataTest` keeps its `lib/metadata/<prefix>*.generated.ts`, no orphans.
+- **Menu:** entries go below a core group (`menuCreator.register(MenuItemDefId.MISC, …)`), or into a top-level group of
+  the plugin's own: `menuCreator.registerTopLevel(MenuItemDef("CVE_PILOT", "<i18n key>"), after = null)` returns the
+  group, its entries follow with `register("CVE_PILOT", …)` (each with its own access check). Without `after` (or with
+  an unknown id) the group goes to the end, before `MISC`; `after = "REPORTING"` places it behind that group. Everything
+  registered in `initialize()` belongs to the plugin (`PluginAdminService` runs it inside `MenuCreator.registeringPlugin`):
+  hidden while the plugin isn't active and by `projectforge.features.disabled=<plugin id>` (or `=<group id>`). A group
+  without visible entries isn't shown (`Menu.postProcess`), the next menu renders any group the backend sends.
 - **Texts** stay in this repository (resource bundle of the plugin module), so `gen` exports them to next as before.
 - **Integration settings** (timeouts, size limits) of the plugin: `IntegrationConfig.registerBuiltin`, called by the
   plugin; the `projectforge.plugin.<id>.*` keys are documented by the plugin itself, in

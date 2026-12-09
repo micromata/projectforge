@@ -47,7 +47,8 @@ private val log = KotlinLogging.logger {}
  * Configured by `projectforge.features.enabled` (allowlist, `all` by default) and `projectforge.features.disabled`
  * (denylist, always wins). Ids are the [MenuItemDefId] names (`ADDRESS_LIST`), the ids of the plugins'
  * menu entries (`toDo`, `DataTransferPersonalBox`) and the plugin ids (`datatransfer`). A main menu group
- * (`MISC`) or a plugin id stands for all of its entries. A plugin which isn't active is switched off as well.
+ * (`MISC`, or one of a plugin, see [MenuCreator.registerTopLevel]) or a plugin id stands for all of its entries. A plugin
+ * which isn't active is switched off as well.
  *
  * On the gateway (`projectforge.gateway.enabled`) only the data transfer is enabled by default (without the
  * personal boxes, the areas are administered on the main instance).
