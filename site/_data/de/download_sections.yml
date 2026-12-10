@@ -11,7 +11,7 @@ next_steps:
 
 app:
   title: Die App für die Benutzer
-  subtitle: ProjectForge für iPhone und iPad, kostenlos im App Store.
+  subtitle: ProjectForge für iPhone, iPad und Android, kostenlos im App Store und bei Google Play.
   text: >-
     Die Benutzer installieren die App und geben die Adresse des Servers ein – das ist alles. Die Anmeldung läuft im
     Browser mit dem zweiten Faktor, und die App verbindet sich nur mit diesem Server. Mehr zu den

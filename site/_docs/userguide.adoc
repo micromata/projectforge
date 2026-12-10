@@ -62,8 +62,8 @@ budget of your project is used, see <<consumption>>.
 <<application_for_leave>>. Your remaining days are shown in your *Leave account*.
 . *Talk to your team.* The address book has your colleagues' phone numbers and e-mail addresses, the chat their
 messages and the rooms of your projects, see <<address_book>> and <<chat>>.
-. *On the go.* The ProjectForge app for iPhone and iPad books time sheets, shows the chat with push notifications and
-the addresses, see the link:/features/#mobile_app[features of the app].
+. *On the go.* The ProjectForge app for iPhone, iPad and Android books time sheets, shows the chat with push notifications
+(on Android coming soon) and the addresses, see the link:/features/#mobile_app[features of the app].
 
 image::/uploads/screenshots/2026-TimesheetNew.png[image]
 

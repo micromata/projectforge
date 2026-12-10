@@ -11,7 +11,7 @@ next_steps:
 
 app:
   title: The app for your users
-  subtitle: ProjectForge for iPhone and iPad, free in the App Store.
+  subtitle: ProjectForge for iPhone, iPad and Android, free in the App Store and on Google Play.
   text: >-
     Your users install the app and enter the address of your server – that's all. It logs in in the browser with the
     second factor and connects only to your server. See the [features of the app](/features/#mobile_app) and the

@@ -330,7 +330,8 @@ eigenen Sitzungs-Cookie durch. Der Browser hat dieses Cookie, die App nicht. So 
 Eine neue Benachrichtigung kann die App mit einer Push-Nachricht wecken, auf dem iPhone über den Push-Dienst von Apple
 (APNs), auf einem Android-Gerät über Firebase Cloud Messaging (FCM). Der Server sendet sie selbst und wählt den Dienst
 nach der Plattform der App. Jeder Dienst wird für sich konfiguriert; was nicht konfiguriert ist, sendet nichts, und die
-App fragt wie bisher gelegentlich nach neuen Benachrichtigungen.
+App fragt wie bisher gelegentlich nach neuen Benachrichtigungen. Die Android-App empfängt noch keine Push-Nachrichten
+(folgt): Sie fragt gelegentlich nach neuen Benachrichtigungen.
 
 * *iPhone:* ein APNs-Authentifizierungsschlüssel (`AuthKey_<keyId>.p8`) des Apple-Entwicklerkontos, zu dem die App
   gehört (`keyFile`, `keyId`, `teamId` und die Bundle-ID der App als `topic`).

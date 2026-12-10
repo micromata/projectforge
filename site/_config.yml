@@ -136,6 +136,8 @@ uploads:            /uploads/
 
 # The ProjectForge app in Apple's App Store (_includes/app-store-badge.html)
 app_store_url:      https://apps.apple.com/de/app/projectforge-app/id1536572990
+# The ProjectForge app on Google Play (_includes/app-store-badge.html)
+play_store_url:     https://play.google.com/store/apps/details?id=org.projectforge.mobileapp
 
 # Build settings
 markdown:           kramdown

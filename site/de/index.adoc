@@ -6,7 +6,7 @@ description: "Das Open-Source-Backoffice für projektgetriebene Unternehmen: Pro
 hero:
     announcement:
       label: "Neu"
-      text: "Die ProjectForge-App für iPhone und iPad – jetzt im App Store"
+      text: "Die ProjectForge-App für iPhone, iPad und Android – jetzt im App Store und bei Google Play"
       url: /de/#app
     title: Vom Auftrag bis zur Rechnung – ein Ort für Projekte, Zeit, Personal und Geld.
     subtitle: ProjectForge ist das Open-Source-Backoffice für projektgetriebene Unternehmen. Selbst gehostet, gemacht für DACH und die EU, kostenlos und ohne Einschränkungen.

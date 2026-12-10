@@ -1082,6 +1082,12 @@ a.changelog-pill-docker:hover {
   width: auto;
   height: 48px;
 }
+/* Google's badge (646 x 250) has a transparent margin of its own (about 16 % of the height on each side): taller
+   image, negative margin, so the visible badge is as high as Apple's. */
+.pf-play-store-badge img {
+  height: 71px;
+  margin: -11.5px -11px;
+}
 /* An odd number of screenshots: the first one takes the whole width, the grid has no gap at the end. */
 .pf-gallery:not(.pf-gallery-phone, .pf-gallery-tablet) > figure:first-child:nth-last-child(odd) {
   grid-column: 1 / -1;

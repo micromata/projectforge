@@ -1,13 +1,16 @@
 {%- comment -%}
-    The official badge of Apple's App Store, linked to the ProjectForge app (site.app_store_url), in the language of
-    the page (assets/img/app-store-badge-<lang>.svg, from Apple's marketing guidelines, never altered).
-    Parameters: note (true: "Android version coming soon" beside the badge).
+    The official badges of Apple's App Store and Google Play, linked to the ProjectForge app (site.app_store_url,
+    site.play_store_url), in the language of the page (assets/img/app-store-badge-<lang>.svg and
+    assets/img/google-play-badge-<lang>.png, from the marketing guidelines of Apple and Google, never altered; the
+    Google badge has a transparent margin of its own, compensated in _css/site.css).
+    Parameters: note (true: "Push notifications on Android coming soon" beside the badges).
 {%- endcomment -%}
 {%- assign badge_lang = page.lang | default: site.lang -%}
 {%- assign t = site.data.translation[badge_lang] -%}
 <span class="inline-flex flex-wrap items-center gap-x-4 gap-y-2">
     <a class="pf-app-store-badge" href="{{ site.app_store_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/img/app-store-badge-' | append: badge_lang | append: '.svg' | relative_url }}" alt="{{ t.app_store_badge | escape }}" width="162" height="48"></a>
+    <a class="pf-app-store-badge pf-play-store-badge" href="{{ site.play_store_url }}" target="_blank" rel="noopener"><img src="{{ '/assets/img/google-play-badge-' | append: badge_lang | append: '.png' | relative_url }}" alt="{{ t.play_store_badge | escape }}" width="184" height="71"></a>
     {%- if include.note %}
-    <span class="text-[13px] leading-5 text-muted-foreground">{{ t.app_android_soon }}</span>
+    <span class="text-[13px] leading-5 text-muted-foreground">{{ t.app_android_push_soon }}</span>
     {%- endif %}
 </span>

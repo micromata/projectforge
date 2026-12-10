@@ -63,8 +63,8 @@ zeigt, wie viel vom Budget des Projekts verbraucht ist, siehe <<consumption>>.
 Vertretungen wählen, siehe <<application_for_leave>>. Die verbleibenden Tage zeigt das *Urlaubskonto*.
 . *Mit dem Team reden.* Das Adressbuch hat Telefonnummern und E-Mail-Adressen der Kolleg:innen, der Chat ihre
 Nachrichten und die Räume der Projekte, siehe <<address_book>> und <<chat>>.
-. *Unterwegs.* Die ProjectForge-App für iPhone und iPad bucht Zeitberichte, zeigt den Chat mit Push-Benachrichtigungen
-und die Adressen, siehe link:/de/features/#mobile_app[Funktionen der App].
+. *Unterwegs.* Die ProjectForge-App für iPhone, iPad und Android bucht Zeitberichte, zeigt den Chat mit Push-Benachrichtigungen
+(unter Android folgen sie noch) und die Adressen, siehe link:/de/features/#mobile_app[Funktionen der App].
 
 image::/uploads/screenshots/2026-TimesheetNew-de.png[Bild]
 

@@ -318,7 +318,8 @@ its own session cookie through. The browser has this cookie, the app doesn't. Ho
 A new notification can wake the app with a push message, through Apple's push service (APNs) on an iPhone and through
 Firebase Cloud Messaging (FCM) on an Android phone. The server sends it itself and picks the service by the platform
 of the app. Each service is configured on its own; what isn't configured sends nothing, and the app asks for new
-notifications from time to time as before.
+notifications from time to time as before. The Android app doesn't receive push messages yet (coming soon): it asks
+for new notifications from time to time.
 
 * *iPhone:* an APNs authentication key (`AuthKey_<keyId>.p8`) of the Apple developer account the app belongs to
   (`keyFile`, `keyId`, `teamId`, and the bundle id of the app as `topic`).

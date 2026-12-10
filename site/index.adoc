@@ -5,7 +5,7 @@ permalink: /
 hero:
     announcement:
       label: "New"
-      text: "The ProjectForge app for iPhone and iPad – now in the App Store"
+      text: "The ProjectForge app for iPhone, iPad and Android – now in the App Store and on Google Play"
       url: /#app
     title: From order to invoice – one place for projects, time, people and money.
     subtitle: ProjectForge is the open-source back office for project-driven companies. Self-hosted, made for DACH and the EU, free without limits.

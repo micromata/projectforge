@@ -452,7 +452,7 @@ und 2FA-Codes senden kann, siehe link:/de/docs/adminguide/#sending_e_mails[Admin
 link:/de/docs/adminguide/#2fa_two_factor_authentication[Administrationshandbuch – 2FA].
 * *Backups:* regelmäßige Backups der Datenbank und des Home-Verzeichnisses einrichten, siehe
 link:/de/docs/adminguide/#backup[Administrationshandbuch – Backup].
-* *App:* Die App für iPhone und iPad bucht Zeitberichte und zeigt den Chat unterwegs, siehe
+* *App:* Die App für iPhone, iPad und Android bucht Zeitberichte und zeigt den Chat unterwegs, siehe
 link:/de/docs/adminguide/#mobile_app[Administrationshandbuch – Mobile App].
 * *Plugins:* die benötigten Plugins unter _Administration_ -> _Plugins_ aktivieren, z. B. _Datentransfer_.
 * *Rollen:* Administration, Finanzen und Projektleitung aufteilen, siehe <<best_practices>>.

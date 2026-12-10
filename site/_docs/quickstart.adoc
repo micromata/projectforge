@@ -442,7 +442,7 @@ see link:/docs/adminguide/#sending_e_mails[Admin guide – Sending e-mails].
 link:/docs/adminguide/#2fa_two_factor_authentication[Admin guide – 2FA].
 * *Backups:* set up regular backups of the database and the home directory, see
 link:/docs/adminguide/#backup[Admin guide – Backup].
-* *App:* the app for iPhone and iPad books time sheets and shows the chat on the go, see
+* *App:* the app for iPhone, iPad and Android books time sheets and shows the chat on the go, see
 link:/docs/adminguide/#mobile_app[Admin guide – Mobile app].
 * *Plugins:* activate the plugins you need, e.g. _Data transfer_, under _Administration_ -> _Plugins_.
 * *Roles:* split up administration, finance and project management, see <<best_practices>>.
