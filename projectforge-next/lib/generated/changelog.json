@@ -9,8 +9,11 @@
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
+      "type" : "improved",
+      "items" : [ "Administration guide: the backup script dumps the CVE-Pilot separately (the contents of its sources are left out of the main dump) together with its histories, and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot." ]
+    }, {
       "type" : "fixed",
-      "items" : [ "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
+      "items" : [ "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.", "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
     } ]
   },
   "groups" : [ {

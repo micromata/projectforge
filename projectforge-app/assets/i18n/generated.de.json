@@ -119,7 +119,7 @@
   "notification.markDone" : "Als erledigt markieren",
   "notification.open" : "Öffnen",
   "notification.push.content" : "Inhalt in Push-Nachrichten anzeigen",
-  "notification.push.contentInfo" : "Titel und Textanfang einer Benachrichtigung erscheinen auf dem Sperrbildschirm. Die Push-Nachricht wird über den Push-Dienst von Apple zugestellt.",
+  "notification.push.contentInfo" : "Titel und Textanfang einer Benachrichtigung erscheinen auf dem Sperrbildschirm. Die Push-Nachricht wird über den Push-Dienst von Apple (iPhone, iPad) bzw. Google (Android) zugestellt; dieser muss vom Betreiber des ProjectForge-Servers eingerichtet sein.",
   "ok" : "OK",
   "refresh" : "Neu laden",
   "save" : "Speichern",

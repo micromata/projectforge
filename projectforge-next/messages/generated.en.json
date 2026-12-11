@@ -4042,7 +4042,7 @@
         "title": "New chat message"
       },
       "content": "Show the content in push messages",
-      "contentInfo": "The title and the beginning of a notification appear on the lock screen. The push message is delivered by the push service of Apple.",
+      "contentInfo": "The title and the beginning of a notification appear on the lock screen. The push message is delivered by the push service of Apple (iPhone, iPad) or Google (Android) and has to be set up by the operator of the ProjectForge server.",
       "text": "Open the app to see it.",
       "title": "New notification"
     },

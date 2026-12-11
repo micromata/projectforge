@@ -4042,7 +4042,7 @@
         "title": "Neue Chat-Nachricht"
       },
       "content": "Inhalt in Push-Nachrichten anzeigen",
-      "contentInfo": "Titel und Textanfang einer Benachrichtigung erscheinen auf dem Sperrbildschirm. Die Push-Nachricht wird über den Push-Dienst von Apple zugestellt.",
+      "contentInfo": "Titel und Textanfang einer Benachrichtigung erscheinen auf dem Sperrbildschirm. Die Push-Nachricht wird über den Push-Dienst von Apple (iPhone, iPad) bzw. Google (Android) zugestellt; dieser muss vom Betreiber des ProjectForge-Servers eingerichtet sein.",
       "text": "Zum Ansehen die App öffnen.",
       "title": "Neue Benachrichtigung"
     },

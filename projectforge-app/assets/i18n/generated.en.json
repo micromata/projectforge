@@ -119,7 +119,7 @@
   "notification.markDone" : "Mark as done",
   "notification.open" : "Open",
   "notification.push.content" : "Show the content in push messages",
-  "notification.push.contentInfo" : "The title and the beginning of a notification appear on the lock screen. The push message is delivered by the push service of Apple.",
+  "notification.push.contentInfo" : "The title and the beginning of a notification appear on the lock screen. The push message is delivered by the push service of Apple (iPhone, iPad) or Google (Android) and has to be set up by the operator of the ProjectForge server.",
   "ok" : "OK",
   "refresh" : "refresh",
   "save" : "Save",
