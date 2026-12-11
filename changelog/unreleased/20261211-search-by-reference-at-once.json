@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Search: a new or changed entry is found at once again by the fields of its references, e.g. leave and timesheets by the name of the employee or user, projects by their customer, timesheets by their project; before it was found only after the next re-index of the search.",
+  "de": "Suche: Ein neuer oder geänderter Eintrag wird wieder sofort über die Felder seiner Verweise gefunden, z. B. Urlaub und Zeitberichte über den Namen des Mitarbeiters oder Benutzers, Projekte über ihren Kunden, Zeitberichte über ihr Projekt; vorher erst nach der nächsten Neuindizierung der Suche."
+}

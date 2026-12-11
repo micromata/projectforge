@@ -37,6 +37,7 @@ import org.projectforge.framework.persistence.history.HistoryBaseDaoAdapter
 import org.projectforge.framework.persistence.history.HistoryService
 import org.projectforge.framework.persistence.jpa.PfPersistenceContext
 import org.projectforge.framework.persistence.jpa.PfPersistenceService
+import org.projectforge.framework.persistence.search.StubIndexGuard
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
@@ -63,6 +64,9 @@ class BaseDOPersistenceService {
 
     @Autowired
     private lateinit var persistenceService: PfPersistenceService
+
+    @Autowired
+    private lateinit var stubIndexGuard: StubIndexGuard
 
     /**
      * Inserts the object.
@@ -105,6 +109,8 @@ class BaseDOPersistenceService {
             obj.setLastUpdate()
             val useClass = baseDao?.doClass ?: obj.javaClass
             context.insert(obj) // Don't use em.persist directly, due to PersistenceCallsStats.
+            // Before the merge: references posted as id-only stubs (REST) are indexed without their fields.
+            val reindex = stubIndexGuard.hasUnmanagedReferences(em, obj)
             baseDao?.prepareHibernateSearch(obj, OperationType.INSERT)
             context.update(obj) // Don't use em.merge directly, due to PersistenceCallsStats.
             HistoryBaseDaoAdapter.inserted(obj, context)
@@ -118,6 +124,9 @@ class BaseDOPersistenceService {
                 // org.postgresql.util.PSQLException: FEHLER: ungültige Byte-Sequenz für Kodierung »UTF8«: 0x00
                 log.error(ex) { "${ex.message} while saving object: ${ToStringUtil.toJsonString(obj)}" }
                 throw ex
+            }
+            if (reindex) {
+                stubIndexGuard.reindexAfterCompletion(em, obj)
             }
         }
         baseDao?.changedRegistry?.afterInsert(obj)
@@ -191,6 +200,8 @@ class BaseDOPersistenceService {
             res.modStatus = modStatus
             if (modStatus != EntityCopyStatus.NONE) {
                 useDbObj.setLastUpdate()
+                // A reference changed by the update is copied as posted, as an id-only stub from the REST layer.
+                val reindex = stubIndexGuard.hasUnmanagedReferences(em, useDbObj)
                 baseDao?.prepareHibernateSearch(obj, OperationType.UPDATE)
                 val merged = context.update(useDbObj) // Don't use em.merge directly, due to PersistenceCallsStats.
                 try {
@@ -206,6 +217,9 @@ class BaseDOPersistenceService {
                 em.flush()
                 if (logMessage) {
                     log.info { "${useClass.simpleName} updated: $merged" }
+                }
+                if (reindex) {
+                    stubIndexGuard.reindexAfterCompletion(em, useDbObj)
                 }
                 flushSearchSession(em)
             }
