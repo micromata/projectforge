@@ -153,6 +153,7 @@ function MenuEntryLink({
   return (
     <MenuLink
       url={item.url}
+      newWindow={item.newWindow}
       onClick={() => {
         report(item.key);
         onNavigate();

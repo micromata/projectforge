@@ -115,6 +115,7 @@ export function UserMenu({
           <MenubarItem key={item.key ?? item.url ?? item.title} asChild>
             <MenuLink
               url={item.url}
+              newWindow={item.newWindow}
               onClick={() => report(item.key)}
               className={MENU_HOVER_CLASS}
             >

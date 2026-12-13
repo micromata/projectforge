@@ -1,5 +1,5 @@
 import { GuardedLink } from "@/components/shared/guarded-link";
-import { resolveMenuUrl } from "@/lib/menu-url";
+import { newWindowUrl, resolveMenuUrl } from "@/lib/menu-url";
 import {
   opensCostSearchPanel,
   useCostSearchPanelStore,
@@ -14,7 +14,9 @@ export const MENU_HOVER_CLASS =
 
 /**
  * Renders a menu entry as a client-side link when it belongs to this app, and as a plain anchor
- * (full page load) when it points at the legacy React app or Wicket.
+ * (full page load) when it points at the legacy React app, Wicket or the frontend of a plugin served
+ * by the server. An entry with `newWindow` (MenuItemDef.newWindow) opens in a new window, by a full
+ * page load wherever it points (`noopener`: the page opened gets no handle on this one).
  *
  * Deliberately free of state and side effects, so it stays usable from a Server Component and costs
  * nothing per instance — it is rendered per table row in places like OrdersCell. Reporting an opened
@@ -30,12 +32,15 @@ export const MENU_HOVER_CLASS =
  */
 export function MenuLink({
   url,
+  newWindow,
   children,
   className,
   onClick,
   "aria-label": ariaLabel,
 }: {
   url: string | undefined;
+  /** Opens the url in a new window by a full page load (MenuItem.newWindow). */
+  newWindow?: boolean;
   children: React.ReactNode;
   className?: string;
   /** The event is passed on, so a link inside a clickable row can stop propagation. */
@@ -44,6 +49,21 @@ export function MenuLink({
   "aria-label"?: string;
 }) {
   const target = resolveMenuUrl(url);
+  const windowUrl = newWindow ? newWindowUrl(url) : null;
+  if (windowUrl) {
+    return (
+      <a
+        href={windowUrl}
+        target="_blank"
+        rel="noopener"
+        className={className}
+        onClick={onClick}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </a>
+    );
+  }
   if (target.kind === "external") {
     return (
       <a

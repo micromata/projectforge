@@ -108,6 +108,7 @@ function FavoriteEntry({ item }: { item: MenuItem }) {
     return (
       <MenuLink
         url={item.url}
+        newWindow={item.newWindow}
         onClick={() => report(item.key)}
         className={ENTRY_CLASS}
       >
@@ -141,6 +142,7 @@ function MenuEntry({ item }: { item: MenuItem }) {
       <MenubarItem asChild>
         <MenuLink
           url={item.url}
+          newWindow={item.newWindow}
           onClick={() => report(item.key)}
           className={MENU_HOVER_CLASS}
         >

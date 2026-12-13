@@ -9,6 +9,11 @@ export type MenuTarget =
 const NEXT_PREFIX = "next/";
 const REACT_PREFIX = "react/";
 const WICKET_PREFIX = "wa/";
+/**
+ * Frontends of plugins the server serves below a path of their own, next to this app (a full page load, as
+ * another frontend): the CVE-Pilot's (its service, passed through by the plugin).
+ */
+const SERVER_PREFIXES = ["cvepilot/"];
 
 /**
  * Maps a backend menu url (see MenuItemDefId in projectforge-business) onto a navigation target.
@@ -37,7 +42,13 @@ export function resolveMenuUrl(url: string | undefined | null): MenuTarget {
     return { kind: "internal", href: `/${rest}` };
   }
 
-  if (path.startsWith(REACT_PREFIX) || path.startsWith(WICKET_PREFIX)) {
+  if (
+    path.startsWith(REACT_PREFIX) ||
+    path.startsWith(WICKET_PREFIX) ||
+    SERVER_PREFIXES.some(
+      (prefix) => path === prefix.slice(0, -1) || path.startsWith(prefix)
+    )
+  ) {
     return { kind: "external", href: `/${path}` };
   }
 
@@ -71,6 +82,15 @@ export function sanitizeRedirectUrl(
   const path = trimmed.split(/[?#]/, 1)[0];
   if (/(^|[/\\])\.\.([/\\]|$)/.test(path)) return null;
   return trimmed;
+}
+
+/**
+ * The url of a menu entry opened in a new window (MenuItem.newWindow): a full page load wherever it points, so the
+ * base path of this app before one of its routes; null without a target.
+ */
+export function newWindowUrl(url: string | undefined | null): string | null {
+  const target = resolveMenuUrl(url);
+  return target.href.startsWith("#") ? null : toAbsoluteUrl(target);
 }
 
 /** Absolute url for a full page load, including this app's base path when it targets Next. */
