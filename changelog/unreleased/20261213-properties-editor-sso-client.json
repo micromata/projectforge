@@ -1,0 +1,5 @@
+{
+  "type": "improved",
+  "en": "Properties editor: offers the OAuth2 client of the login via SSO (spring.security.oauth2.client.*) and server.forward-headers-strategy for a reverse proxy.",
+  "de": "Properties-Editor: bietet den OAuth2-Client der Anmeldung über SSO (spring.security.oauth2.client.*) und server.forward-headers-strategy für einen Reverse-Proxy an."
+}

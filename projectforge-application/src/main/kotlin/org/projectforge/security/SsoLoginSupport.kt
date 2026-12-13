@@ -102,7 +102,12 @@ class SsoAuthenticationFailureHandler : AuthenticationFailureHandler {
             response.sendRedirect("${Constants.NEXT_LOGIN_URL}?$SSO_SILENT_PARAM")
             return
         }
-        log.warn { "SSO login failed: ${errorCode?.logSafe() ?: exception::class.simpleName}" }
+        // The description tells the cause (e.g. of invalid_id_token: wrong signing algorithm, issuer, audience, clock).
+        val description = (exception as? OAuth2AuthenticationException)?.error?.description ?: exception.message
+        log.warn {
+            "SSO login failed: ${errorCode?.logSafe() ?: exception::class.simpleName}" +
+                (description?.let { " (${it.logSafe()})" } ?: "")
+        }
         request.getSession(true).setAttribute(LoginNextRest.SSO_ERROR_SESSION_KEY, i18nKeyOf(errorCode))
         response.sendRedirect("${Constants.NEXT_LOGIN_URL}?$SSO_ERROR_PARAM")
     }
