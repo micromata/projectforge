@@ -1110,7 +1110,6 @@ ____
 Please use _Administration_ -> _System_ -> _Export 2FA configuration_ for verifying your configuration.
 ____
 
-
 [[ldap]]
 === LDAP
 
@@ -1807,7 +1806,15 @@ Data transfer files (`<home>/datatransfer`) are not part of the dumps: their met
 
 The CVE-Pilot stores its data in the PostgreSQL database of its service (`projectforge.plugin.cveradar.service.databaseUrl`, see link:/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Service and database]), not in the database of ProjectForge. The backup script dumps this database as a whole as `projectforge_cvepilot_...dump` (custom format), with the imported contents of the sources (NVD, EUVD, KEV, OSV), which are by far its largest part. Without the CVE-Pilot (`CVEPILOT_DATABASE` empty), the script skips it. Restoring: see <<restoring_the_cve_pilot>>.
 
-The tables of the former plugin (`t_plugin_cveradar_*`, up to 9.2.23) are part of the main dump until they are dropped, see link:/docs/cve-pilot/#cve_pilot_update[CVE-Pilot: Update from an earlier version].
+The tables of the service are protected by row level security, for their owner too (`FORCE ROW LEVEL SECURITY`): dumped as the user of the service, `pg_dump` aborts ("query would be affected by row-level security policy"). The script therefore dumps as a read-only backup user with `BYPASSRLS`, which the service itself never uses (it refuses such a user). Create it once as superuser:
+
+[source,sql,linenums]
+----
+CREATE ROLE cvepilot_backup LOGIN BYPASSRLS PASSWORD '<password>';
+GRANT pg_read_all_data TO cvepilot_backup;
+----
+
+`pg_read_all_data` (PostgreSQL 14+) reads all tables, also those of later migrations of the service. It reads all databases of the server; to restrict the user to the database of the CVE-Pilot, allow it only for this database in `pg_hba.conf`. Its password is stored in `~/.pgpass`, see <<backup_script>>.
 
 [[restoring_a_backup]]
 === Restoring a backup
@@ -1858,7 +1865,7 @@ createdb -U postgres -O cvepilot cvepilot
 pg_restore -U postgres -d cvepilot -j 4 projectforge_cvepilot_2026-10-06_02-00.dump
 ----
 
-If the database already exists, drop it first (`dropdb -U postgres cvepilot`) or use `pg_restore --clean --if-exists`. Without this dump the service starts with an empty database: the imports fetch the sources anew, but the inventory, the cases and the team checks are lost.
+Restore it as superuser (`postgres`): as the owner of the tables, `pg_restore` fails because of their row level security. If the database already exists, drop it first (`dropdb -U postgres cvepilot`) or use `pg_restore --clean --if-exists`. Without this dump the service starts with an empty database: the imports fetch the sources anew, but the inventory, the cases and the team checks are lost.
 
 [[moving_the_files_out_of_the_jcr]]
 ==== Updating from an installation with JCR
@@ -1951,8 +1958,10 @@ FILES_BACKUPFILE=$BACKUPDIR/${BASENAME}_files_${TIMESTAMP}.dump
 DATATRANSFER_BACKUPFILE=$BACKUPDIR/${BASENAME}_datatransfer_${TIMESTAMP}.tar
 # CVE-Pilot: the database of its service (projectforge.plugin.cveradar.service.databaseUrl), dumped as a whole
 # (inventory, cases, team checks ... and the contents of the sources NVD, EUVD, KEV and OSV); empty: no CVE-Pilot.
+# Dumped as a read-only backup user with BYPASSRLS (the tables are protected by row level security, for their owner
+# too), see "CVE-Pilot" above; its password in ~/.pgpass.
 CVEPILOT_DATABASE=cvepilot
-CVEPILOT_DATABASE_USER=cvepilot
+CVEPILOT_DATABASE_USER=cvepilot_backup
 CVEPILOT_BACKUPFILE=$BACKUPDIR/${BASENAME}_cvepilot_${TIMESTAMP}.dump
 
 echo Using filenames $BACKUPFILE, $FILES_BACKUPFILE, $DATATRANSFER_BACKUPFILE and $CVEPILOT_BACKUPFILE ...
@@ -1978,9 +1987,9 @@ fi
 
 if [ -n "$CVEPILOT_DATABASE" ]; then
   echo Exporting CVE-Pilot data ...
-  # The whole database of the service, as its own user (password in ~/.pgpass, see below). Custom format (pg_restore),
-  # compressed.
-  $PGSQL_DIR/pg_dump -h localhost -U $CVEPILOT_DATABASE_USER -Fc -Z 1 -f $CVEPILOT_BACKUPFILE $CVEPILOT_DATABASE \
+  # The whole database of the service, as the backup user (password in ~/.pgpass, see below; -h localhost, so that its
+  # line applies). Custom format (pg_restore), compressed. Restoring as superuser only, see "Restoring the CVE-Pilot".
+  $PGSQL_DIR/pg_dump -h localhost -U $CVEPILOT_DATABASE_USER -d $CVEPILOT_DATABASE -Fc -Z 1 -f $CVEPILOT_BACKUPFILE \
     || { echo "Error: export of CVE-Pilot data failed."; exit 1; }
 fi
 
@@ -2024,7 +2033,7 @@ local projectforge projectforge peer
 ----
 
 Alternatively, store the password in `~/.pgpass` of the user running the script (`chmod 600 ~/.pgpass`):
-`localhost:5432:projectforge:projectforge:<password>` (then add `-h localhost` to the `pg_dump` calls). The dump of the CVE-Pilot connects as the user of its service and needs such a line as well, e.g. `localhost:5432:cvepilot:cvepilot:<password>`.
+`localhost:5432:projectforge:projectforge:<password>` (then add `-h localhost` to the `pg_dump` calls). The dump of the CVE-Pilot connects as its backup user (see <<cve_pilot_dumps>>) and needs such a line as well: `localhost:5432:cvepilot:cvepilot_backup:<password>`.
 
 [[backup_retention]]
 ==== Retention of files, data transfer and CVE-Pilot [since]##9.2.24##
