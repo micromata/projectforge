@@ -21,7 +21,6 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-import { appLog } from '../log/appLog';
 import { Session, sessionFromJson } from './session';
 
 /** The secure storage behind the store: the key chain/keystore in the app (expo-secure-store), a map in the tests. */
@@ -31,58 +30,21 @@ export interface KeyValueStore {
   delete(key: string): Promise<void>;
 }
 
-/** The key chain of the Flutter app (flutter_secure_storage), read once on the update to this app. */
-export interface LegacyKeychain {
-  read(key: string): string | null;
-  delete(key: string): void;
-}
-
 /** The active login. */
 const SESSION_KEY = 'session';
 /** All logins, one per server, most recent first: the active one and those to switch to. */
 const SESSIONS_KEY = 'sessions';
 /** The servers of the last logins, most recent first (urls only). */
 const SERVERS_KEY = 'servers';
-/** Set once the key chain of the Flutter app was looked at. */
-const MIGRATED_KEY = 'flutterMigrated';
-/** The keys of the Flutter app's SessionStore (session), with the same json. */
-const LEGACY_KEYS = [SESSION_KEY, SESSIONS_KEY, SERVERS_KEY];
 
 export const MAX_SERVERS = 10;
 
 /**
  * Keeps the [Session] in the key chain (iOS) or the keystore (Android), the logins at the other servers (to switch to
- * them without logging in again), and the servers of the last logins for the next one. Port of the Flutter app's
- * SessionStore; on the first start after the update of the Flutter app its logins are taken over ([migrate]).
+ * them without logging in again), and the servers of the last logins for the next one.
  */
 export class SessionStore {
-  constructor(
-    private readonly store: KeyValueStore,
-    private readonly legacy?: LegacyKeychain,
-  ) {}
-
-  /**
-   * Takes over the logins of the Flutter app (same keys, same json) once: copied, then deleted there. A failure is no
-   * harm, the app then asks for a new login.
-   */
-  async migrate(): Promise<void> {
-    if (this.legacy == null || (await this.store.get(MIGRATED_KEY)) != null) return;
-    try {
-      let taken = 0;
-      for (const key of LEGACY_KEYS) {
-        const value = this.legacy.read(key);
-        if (value != null && (await this.store.get(key)) == null) {
-          await this.store.set(key, value);
-          taken++;
-        }
-      }
-      for (const key of LEGACY_KEYS) this.legacy.delete(key);
-      if (taken) appLog.info('auth', `Logins of the Flutter app taken over (${taken} entries)`);
-    } catch (e) {
-      appLog.warn('auth', `Logins of the Flutter app not taken over: ${String(e)}`);
-    }
-    await this.store.set(MIGRATED_KEY, '1');
-  }
+  constructor(private readonly store: KeyValueStore) {}
 
   async load(): Promise<Session | null> {
     const json = await this.store.get(SESSION_KEY);
