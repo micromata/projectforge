@@ -1,0 +1,976 @@
+{
+  "description": "Tokens of a platform for the API of the CVE-Pilot, profiles access and system (docs/platform-contract.md, sections 3.1 to 3.3, 3.7). Each case: the header and the claims, how it is signed (key of keys, alg; 'other' is a key not in the JWKS), the token (written by the Go writer: CVEPILOT_GOLDEN_WRITE=1 go test ./internal/auth -run TestGoldenWrite, in service/; it writes the keys once and signs every token that is null), and either the identity expected or the class of the refusal. Checked at the clock now, for the issuer and the JWKS of this file. The private keys are for this file only. A platform uses the cases as fixtures for its own minting: its token of the same header and claims must give the same outcome.",
+  "contractVersion": "1.0",
+  "issuer": "https://platform.example",
+  "now": 1798761630,
+  "refusals": {
+    "malformed": "not a JWS of three parts, too long (4096 bytes), or not JSON",
+    "algorithm": "alg not ES256 or RS256, or not the one of the key",
+    "type": "typ not the one of the profile expected",
+    "key": "no kid, or a kid not in the JWKS",
+    "signature": "the signature doesn't verify",
+    "issuer": "iss not the configured one",
+    "audience": "aud without cvepilot",
+    "time": "exp missing or passed, iat missing or in the future, exp - iat longer than the profile allows (30 s leeway)",
+    "contract_version": "contract_version missing, malformed or of a major version not accepted",
+    "claims": "a required claim missing; an id or a text not by the rules of section 3.1; more than 200 groups or one twice",
+    "roles": "roles or cvepilot_roles in the token of a platform",
+    "scope": "no known scope (unknown ones are ignored); cvepilot.provision with a tenant or with another scope, another scope without a tenant",
+    "tenant": "the tenant binding (iss, tenant.id) not provisioned, purged, or not in a state the token is accepted in (section 4.1); every tenant of the cases is provisioned and active"
+  },
+  "keys": {
+    "ec-1": {
+      "crv": "P-256",
+      "d": "zYRsC-iXx6W8vUCGX2ZaqBZrcnW8kkTMpvVA3C4eXkQ",
+      "kty": "EC",
+      "x": "unr3Pdl50Nokx3g49QM5taiBiqVVtLeVmg4JuDxt05w",
+      "y": "JFhnj3GADkLXLXU10eRsEcvBd77-4cffqrqrwksdh4M"
+    },
+    "rsa-1": {
+      "d": "JUQq_BI_I1tiKp0xmHYn4pQwjWVvalfGqvwXv1vXDi0yUyDnLRQ3aTNDPFYAomZvwoP-Q3mfXS4Ercj7dR4Av535ohMo55vfzffVPvT2Fy3T1aIFoIT3ADbnXwTXpxwnDMCND0zheIz69RhoMWutGKxtBG6U8SOHyzLy5fRnhjCpu0VK1lqNtJ3K_d1lrOHZ1eHr6Z2wdCGGbQW0-MPCzuj7MMSiakmcQMXGd0YMfatdxOFPw3bu_oKm3jp9sUobNE0EFNhjKaI3iYlE-PuKFWgQGPsYjtKQkSqbLnTKkvD09pWimgIaY_aJubv23QCqeziN4qm7AY-nOqq1Pzjw2w",
+      "dp": "maM8dizFQWqveixcOL2b-MZ6vrv_p1pjLXkSkCW0Db1rzJcK0MbOdykqu5Nr2Daep8ZgqgMQQw08M2B7oroqYRVMi-A-qzzcCaq1Wzwat_aaijlxPJikvYc8KXj_rsDq8rI0gj25J_ChNMxWabXqbsUxBYeHfTWBLjFArtWixLE",
+      "dq": "nEafzNhPX-IIua45dxKJzF2KjIfZW0bo6SUjPEYZ026QFxkmfuU_tyfZiMtiHvpgyH5stD9-rfHR7X3ZbN4dQLl7hYYQJcohTU3pFJ1_OYtSdM33SmjtoRNsVvBRhgUVOWrNYmZ7w3-bH-dFEudGfJYIDMKyNj_YOU1X9_ApDp8",
+      "e": "AQAB",
+      "kty": "RSA",
+      "n": "v5O6ud9aU1NgPLYjEwBg4m66ZtVf7nkq8B8PQquEtEpZYtovFs9Dgox5UfHIPmR3qRXaf5x0zlZ8Mh1nNQ17R0VvMspLIz9VRRnMTs0bLqLQuqDFpWMjqDRxVZ5ml4F0PFrXe-hHrVD8asbizyF5mzR0chdNHVuJdSf-K7OuuZO_mbe-Y-v1hLCNhtFz9fdDIBtH91O9tTgFPFYYVualBIoCIRZ7wO5LWp_o1ikfnuT7NVJehVRA6n7EgiUEXWJXBvFEfcspBd4rtHZTRXnDZhIy0HNnC82aIhjvXLYET7HFqrgCRe4ibUfwSCyTHj8RMSzwkiatn-hVHjbZ-CgeaQ",
+      "p": "6WFM0CibNnJPfekQH0r7PlddHhZ9n2muThyTlpK0Nmh8_2ZW6iBei8s5zD92aLspz4RARndNjZXClC2oxWkIFsh-p3ON8-qWU0zw_NQIGAbyAGdD9sE03pr_AeHE5lKnTU9dBJ4joqOh2pR0VbUGDm2m6ry4BIoHtj9pbdVJlzc",
+      "q": "0iUzLJHQzOdvt8J0gDUepMXvt5FN60DYaStiR6SipvFbtx7LWkQZV1Ak0G5n26IPTOZ-d5VoLGtX2PX86knKUm3QWlq-XfDAf1ImEv8p-srOW4kUa02OWly3oAwliZYyTWSmnxUBn3vglhz9S7ghLNr6KG22b5aaJrhzCl09h18",
+      "qi": "1lOjw7kGjdU7rV3m74OgwwtnRZj6k9gYp71hFQzz4hwPLQc0Rkv3AfFR3pgwI2STtAI-OxqoPD41IdO0E1n944opk1li7K1QfFoW67akQGsp4Sz-yvhxdm8TDy02f5UXxAAQQDzKuRx3eTlXJUgNLyoQkBDRrypGaXlT3HmyL58"
+    },
+    "other": {
+      "crv": "P-256",
+      "d": "3vnezPAtyU7PXv8AyCyPh-R9Hr1GK3T3IBSgGwM2e7I",
+      "kty": "EC",
+      "x": "d6NjTRyTFkSjI1lAbikgG8MqWZ28rDohJazP-ziD4o8",
+      "y": "GhtcdSJ_VtF6_xGBMYF5NIApjnpu2S2YIJ3rtiCUWCA"
+    }
+  },
+  "jwks": {
+    "keys": [
+      {
+        "alg": "ES256",
+        "crv": "P-256",
+        "kid": "ec-1",
+        "kty": "EC",
+        "use": "sig",
+        "x": "unr3Pdl50Nokx3g49QM5taiBiqVVtLeVmg4JuDxt05w",
+        "y": "JFhnj3GADkLXLXU10eRsEcvBd77-4cffqrqrwksdh4M"
+      },
+      {
+        "alg": "RS256",
+        "e": "AQAB",
+        "kid": "rsa-1",
+        "kty": "RSA",
+        "n": "v5O6ud9aU1NgPLYjEwBg4m66ZtVf7nkq8B8PQquEtEpZYtovFs9Dgox5UfHIPmR3qRXaf5x0zlZ8Mh1nNQ17R0VvMspLIz9VRRnMTs0bLqLQuqDFpWMjqDRxVZ5ml4F0PFrXe-hHrVD8asbizyF5mzR0chdNHVuJdSf-K7OuuZO_mbe-Y-v1hLCNhtFz9fdDIBtH91O9tTgFPFYYVualBIoCIRZ7wO5LWp_o1ikfnuT7NVJehVRA6n7EgiUEXWJXBvFEfcspBd4rtHZTRXnDZhIy0HNnC82aIhjvXLYET7HFqrgCRe4ibUfwSCyTHj8RMSzwkiatn-hVHjbZ-CgeaQ",
+        "use": "sig"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "access, minimal, tenant id an integer",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "a-1",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": 42,
+          "name": "Example Org"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJhLTEiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjo0MiwibmFtZSI6IkV4YW1wbGUgT3JnIn19.-v8ou_BwJyBhd0vR1sVrvjN46X-B9_NemnHYVMx60Xs5PZQCoPGTM3ZOeAwhiywYiqodBTbunfYi3KKJ6whSbg",
+      "identity": {
+        "profile": "access",
+        "issuer": "https://platform.example",
+        "subject": "u-4711",
+        "tokenId": "a-1",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "42",
+          "name": "Example Org"
+        },
+        "groups": [],
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "access, all optional claims, aud an array, RS256",
+      "expect": "access",
+      "sign": {
+        "key": "rsa-1",
+        "alg": "RS256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": [
+          "platform-bff",
+          "cvepilot"
+        ],
+        "iat": 1798761600,
+        "exp": 1798761900,
+        "jti": "a-2",
+        "contract_version": "1.3",
+        "sub": 1001,
+        "tenant": {
+          "id": "t-7",
+          "name": "Seven"
+        },
+        "name": "Erika Mustermann",
+        "email": "erika@example.org",
+        "groups": [
+          {
+            "id": "g-1",
+            "name": "Team A"
+          },
+          {
+            "id": 2,
+            "name": "Team B"
+          }
+        ],
+        "sid": "sess-99",
+        "act": {
+          "sub": "platform-bff"
+        },
+        "tenant_admin": true,
+        "locale": "de-DE",
+        "tz": "Europe/Berlin",
+        "unknown_claim": {
+          "ignored": true
+        }
+      },
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoiY3ZlcGlsb3QtYWNjZXNzK2p3dCJ9.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOlsicGxhdGZvcm0tYmZmIiwiY3ZlcGlsb3QiXSwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE5MDAsImp0aSI6ImEtMiIsImNvbnRyYWN0X3ZlcnNpb24iOiIxLjMiLCJzdWIiOjEwMDEsInRlbmFudCI6eyJpZCI6InQtNyIsIm5hbWUiOiJTZXZlbiJ9LCJuYW1lIjoiRXJpa2EgTXVzdGVybWFubiIsImVtYWlsIjoiZXJpa2FAZXhhbXBsZS5vcmciLCJncm91cHMiOlt7ImlkIjoiZy0xIiwibmFtZSI6IlRlYW0gQSJ9LHsiaWQiOjIsIm5hbWUiOiJUZWFtIEIifV0sInNpZCI6InNlc3MtOTkiLCJhY3QiOnsic3ViIjoicGxhdGZvcm0tYmZmIn0sInRlbmFudF9hZG1pbiI6dHJ1ZSwibG9jYWxlIjoiZGUtREUiLCJ0eiI6IkV1cm9wZS9CZXJsaW4iLCJ1bmtub3duX2NsYWltIjp7Imlnbm9yZWQiOnRydWV9fQ.XMSnDeFN4gbRNR62YaA1lwCCzpaGOrzN8vUetsyJStXauitercj6SlOHHMghJ68ZKogV6DpLHkD8kZenVfMuGgVW7nFjFH5lh0kdF0aBRRju8MRPYl-6RILfN1AidFS6BLpyr4mvg2EdOXWvGA8anhv9N2lvU4ByLOtB8kgn_M6Sa3x4yMi83nHP9IrY5w1jCpvBNTKNHRH37aGF73cMgQhgH72D-Igdp66kj992xgnhS3gDKi-8h3LSAXKsjyEidBDCnRzaWbtorcIBJoDHcRreEJGwSn1xqMDx5pj5dMKt7jydWgoVb_8rKkAPbg-D46LIIb8_-kCwxF4LX7EoNg",
+      "identity": {
+        "profile": "access",
+        "issuer": "https://platform.example",
+        "subject": "1001",
+        "tokenId": "a-2",
+        "contractVersion": "1.3",
+        "tenant": {
+          "id": "t-7",
+          "name": "Seven"
+        },
+        "name": "Erika Mustermann",
+        "email": "erika@example.org",
+        "groups": [
+          {
+            "id": "g-1",
+            "name": "Team A"
+          },
+          {
+            "id": "2",
+            "name": "Team B"
+          }
+        ],
+        "sessionId": "sess-99",
+        "actor": "platform-bff",
+        "tenantAdmin": true,
+        "locale": "de-DE",
+        "tz": "Europe/Berlin"
+      }
+    },
+    {
+      "name": "system, provisioning, no tenant",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "s-1",
+        "contract_version": "1.0",
+        "sub": "svc-provisioner",
+        "scope": "cvepilot.provision"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJzLTEiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoic3ZjLXByb3Zpc2lvbmVyIiwic2NvcGUiOiJjdmVwaWxvdC5wcm92aXNpb24ifQ.xidYgFGFCJHXieLAP9QAo-w2ylCzfdpg8dP7k2YNjlW8jJLvUQ-U_BwE7KOTxoF63Na89PAvy6Nz1iqngHdmrw",
+      "identity": {
+        "profile": "system",
+        "issuer": "https://platform.example",
+        "subject": "svc-provisioner",
+        "tokenId": "s-1",
+        "contractVersion": "1.0",
+        "scopes": [
+          "cvepilot.provision"
+        ],
+        "groups": [],
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "system, outbox and read for one tenant",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "s-2",
+        "contract_version": "1.0",
+        "sub": "svc-notify",
+        "scope": "cvepilot.outbox cvepilot.read",
+        "tenant": {
+          "id": "t-7",
+          "name": "Seven"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJzLTIiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoic3ZjLW5vdGlmeSIsInNjb3BlIjoiY3ZlcGlsb3Qub3V0Ym94IGN2ZXBpbG90LnJlYWQiLCJ0ZW5hbnQiOnsiaWQiOiJ0LTciLCJuYW1lIjoiU2V2ZW4ifX0.X8qM-jqNZ01KtBT89-IKrS72lvAvQVTWT4eP34ef7oVQHRtGzvXJM8NCpD6ZQvu1jEoxEhjeghBcArz3w11xQg",
+      "identity": {
+        "profile": "system",
+        "issuer": "https://platform.example",
+        "subject": "svc-notify",
+        "tokenId": "s-2",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "t-7",
+          "name": "Seven"
+        },
+        "scopes": [
+          "cvepilot.outbox",
+          "cvepilot.read"
+        ],
+        "groups": [],
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "a system token where an access token is expected",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-1",
+        "contract_version": "1.0",
+        "sub": "svc-notify",
+        "scope": "cvepilot.outbox",
+        "tenant": {
+          "id": "t-7"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTEiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoic3ZjLW5vdGlmeSIsInNjb3BlIjoiY3ZlcGlsb3Qub3V0Ym94IiwidGVuYW50Ijp7ImlkIjoidC03In19.UBhlD3hHMHjGjP5GsFKBkq_X4aZka3CuTEyjgngT7etSUsUoYdX_-_W1isrijEfeRUBSLt7S_qB6QS4_aZtiqw",
+      "refused": "type"
+    },
+    {
+      "name": "a launch token used as access token",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-launch+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761650,
+        "jti": "x-2",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1sYXVuY2grand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUwLCJqdGkiOiJ4LTIiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.M-q_kxB-p4Z9gRl6PoaS50YxeBhqPv17xtiGiwPYHUj5zcFFcBVY9d6qCGWX7PGmg7iw8ccFkuiY5b_86Uw7zQ",
+      "refused": "type"
+    },
+    {
+      "name": "typ JWT",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-3",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTMiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.bgR8NKfWg3RyAUyPZWVCNQRmVqPoTDFjI-GQsVsdBEGRKl37UWJOh6TK2urzJAplbkDsem7OG4BDWvenBVjQ7Q",
+      "refused": "type"
+    },
+    {
+      "name": "signed by a key not in the JWKS, with the kid of one that is",
+      "expect": "access",
+      "sign": {
+        "key": "other",
+        "alg": "ES256",
+        "kid": "ec-1"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-4",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTQiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.sO90AdxcvteadECS-jSwzUlbezmJk-Cw502-jMOXw_TCFQTv94FJnaHY7ea1veoAzicp5HpI3mUYfjVxNAsFeg",
+      "refused": "signature"
+    },
+    {
+      "name": "unknown kid",
+      "expect": "access",
+      "sign": {
+        "key": "other",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-5",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6Im90aGVyIiwidHlwIjoiY3ZlcGlsb3QtYWNjZXNzK2p3dCJ9.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTUiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.yjor_aPFSXwl_mz_zPXH9y5cILIij9JwQw9LzEYi315tb5AEUwWYlFBcYNSNeHc-q99_XN1mnTGmPVOgJ4PPNg",
+      "refused": "key"
+    },
+    {
+      "name": "HS256 with the public key as secret",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "HS256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-6",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTYiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.H7KEEsP8XMynxlVHeotc86vBxJaB0VP6uuXulTethPg",
+      "refused": "algorithm"
+    },
+    {
+      "name": "alg none",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "none"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-7",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJub25lIiwia2lkIjoiZWMtMSIsInR5cCI6ImN2ZXBpbG90LWFjY2Vzcytqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTciLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.",
+      "refused": "algorithm"
+    },
+    {
+      "name": "another issuer",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example/",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-8",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUvIiwiYXVkIjoiY3ZlcGlsb3QiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTY2MCwianRpIjoieC04IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn19.7EY2qZfIKaZg3iT-AUdGgk-9i__PeTL3DijZRH9fsbvUqk5R2WS-jbKGmFmHfdWjYKJjAKOfA9WoRlh3yEG2iQ",
+      "refused": "issuer"
+    },
+    {
+      "name": "audience of another service",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "billing",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-9",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJiaWxsaW5nIiwiaWF0IjoxNzk4NzYxNjAwLCJleHAiOjE3OTg3NjE2NjAsImp0aSI6IngtOSIsImNvbnRyYWN0X3ZlcnNpb24iOiIxLjAiLCJzdWIiOiJ1LTQ3MTEiLCJ0ZW5hbnQiOnsiaWQiOiI0MiJ9fQ.Xezy8ogV5Gg3YWZmkrMv3OSOv6VzJN168syylvzuhUUdjw7NjhJbOhy7RcE8nNH4iVn8pSDENpCF75_ry5BS-A",
+      "refused": "audience"
+    },
+    {
+      "name": "expired more than the leeway ago",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761500,
+        "exp": 1798761560,
+        "jti": "x-10",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTUwMCwiZXhwIjoxNzk4NzYxNTYwLCJqdGkiOiJ4LTEwIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn19.YS_HE6ih1cHNRqWVDeGS6iG6DsrQl_Xem2XRj4-k_oJdDgz9AOWeCljuwjV4WRINvrHBoG4wCZOvWp0cEynqcg",
+      "refused": "time"
+    },
+    {
+      "name": "valid longer than 300 s",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761901,
+        "jti": "x-11",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxOTAxLCJqdGkiOiJ4LTExIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn19.QfXOcnzg6YXKS184zhIEVlljXC7Z7Mtt1oTpqqnXPYWsynRCTR1nQ91yFb_Bzl2y0eT9zag8EfGmxMEhlYBJ-w",
+      "refused": "time"
+    },
+    {
+      "name": "no contract_version",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-12",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTEyIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.VEg27U9Wwpb0A3IZF8bc6wweP50hkkdIeGZJK8bAPCN2XFRqVoU62fUm1vUdOM_Ec5VCcBlRnvVHxUx7oeSU7A",
+      "refused": "contract_version"
+    },
+    {
+      "name": "major version 2",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-13",
+        "contract_version": "2.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTEzIiwiY29udHJhY3RfdmVyc2lvbiI6IjIuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn19.n22bKu6eCH5JI3LdPgpjUcfRgW5RydlGpc7zFruTIhS4fh73xOgmnkIODByiZbYeZPR_wjmyosKzyRt1VxHXiw",
+      "refused": "contract_version"
+    },
+    {
+      "name": "no jti",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.U8Xd1t_Gkk9PnBX11LwT67w8gOziSKfK_WRNzaEKLGEN_PZT-chEXcpMrupQNPwzf48sM278f5ltboZkZNEpxg",
+      "refused": "claims"
+    },
+    {
+      "name": "no tenant",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-14",
+        "contract_version": "1.0",
+        "sub": "u-4711"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE0IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSJ9.nHUZWDFl4W6heifZX1kyTKlyhW2oQ_6zfvetxDpW1TnBp6_ojzP1bAOy5mu7iR8Ulz32gBSFsXSvKO72lcgd8g",
+      "refused": "claims"
+    },
+    {
+      "name": "a subject with white space",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-15",
+        "contract_version": "1.0",
+        "sub": "u 4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE1IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUgNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn19.qwudunx3LtAeLiR4C4jH1dUodnRnOF4Hthfvar-a-HHj0BWGBLTD8vH4bmoSqOHpY8Yw_aKHlg8EN8VJGtUcTQ",
+      "refused": "claims"
+    },
+    {
+      "name": "a group twice (once as integer, once as string)",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-16",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        },
+        "groups": [
+          {
+            "id": 7,
+            "name": "a"
+          },
+          {
+            "id": "7",
+            "name": "b"
+          }
+        ]
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE2IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn0sImdyb3VwcyI6W3siaWQiOjcsIm5hbWUiOiJhIn0seyJpZCI6IjciLCJuYW1lIjoiYiJ9XX0.uOKMg7-V65ybBMHvMKm2uw4svrAYfPXEjkerbWKR2lbeOQLDR5BltYZce2tRWh9gRGBgrCjDaRiNnbcP-8avcg",
+      "refused": "claims"
+    },
+    {
+      "name": "a subject as a decimal number",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-24",
+        "contract_version": "1.0",
+        "sub": 1.0,
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTI0IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6MS4wLCJ0ZW5hbnQiOnsiaWQiOiI0MiJ9fQ.U_uHOsGL41BNlJftisufnST8uoaTHAWH6gFSK2A8wZvujMDo8Q44mpYoRAW_G2fu_x8ytAfZbJ-m0B6GsCdnZg",
+      "refused": "claims"
+    },
+    {
+      "name": "a name with a control character",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-17",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        },
+        "name": "Erika\nAdmin"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE3IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn0sIm5hbWUiOiJFcmlrYVxuQWRtaW4ifQ.PKGa8qG-BOgOOoGHdV9Rn7x5WTpBWZmjUh2aHcPZSSkoDEQeZjViJo7oXzZaSumB8I9V7bmoJeRAxX6uIZSBlw",
+      "refused": "claims"
+    },
+    {
+      "name": "roles in a platform token",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-18",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        },
+        "roles": [
+          "SECURITY_OFFICER"
+        ]
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE4IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn0sInJvbGVzIjpbIlNFQ1VSSVRZX09GRklDRVIiXX0.__b0229e36PM7TWBt2Co650qJJn5zbYueMs-n6KioVUvwSsOCUT8-XtXBzJWuzj8aCQ5Uav_yx299l8ggIri6g",
+      "refused": "roles"
+    },
+    {
+      "name": "cvepilot_roles in a platform token",
+      "expect": "access",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-19",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        },
+        "cvepilot_roles": [
+          "READER"
+        ]
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTE5IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtNDcxMSIsInRlbmFudCI6eyJpZCI6IjQyIn0sImN2ZXBpbG90X3JvbGVzIjpbIlJFQURFUiJdfQ.kM9QkIj7j8qa6wEvxrkEYYPpt10ztvY4eEyvXjuat6sX06LAfFGlwtzVSCm4rAcHDvtcibbhYdT3ZTaCT4uLSw",
+      "refused": "roles"
+    },
+    {
+      "name": "an unknown scope next to a known one is ignored",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "s-3",
+        "contract_version": "1.1",
+        "sub": "svc",
+        "scope": "cvepilot.read cvepilot.future",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJzLTMiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4xIiwic3ViIjoic3ZjIiwic2NvcGUiOiJjdmVwaWxvdC5yZWFkIGN2ZXBpbG90LmZ1dHVyZSIsInRlbmFudCI6eyJpZCI6IjQyIn19.giuMZSwR3jwyxOG9Jx771zNXNT4qvrmeO0kHenR3MpezIA6Kvyd0JURdcygSpWFzHZWXq-OcsWGTp7bpjxIDsA",
+      "identity": {
+        "profile": "system",
+        "issuer": "https://platform.example",
+        "subject": "svc",
+        "tokenId": "s-3",
+        "contractVersion": "1.1",
+        "tenant": {
+          "id": "42",
+          "name": ""
+        },
+        "scopes": [
+          "cvepilot.read"
+        ],
+        "groups": [],
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "provisioning with an unknown scope too",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "s-4",
+        "contract_version": "1.2",
+        "sub": "svc",
+        "scope": "cvepilot.provision vendor:billing"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJzLTQiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4yIiwic3ViIjoic3ZjIiwic2NvcGUiOiJjdmVwaWxvdC5wcm92aXNpb24gdmVuZG9yOmJpbGxpbmcifQ.6ZjQpbRF7kBwPXYrSJB10e1Uybxflhh2-6CGP3fjqA_IOgKbz8iT3rRpZIfqvn4_bzvx1XjNpenBxBqSVPKB1Q",
+      "identity": {
+        "profile": "system",
+        "issuer": "https://platform.example",
+        "subject": "svc",
+        "tokenId": "s-4",
+        "contractVersion": "1.2",
+        "scopes": [
+          "cvepilot.provision"
+        ],
+        "groups": [],
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "provisioning together with another scope",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-23",
+        "contract_version": "1.0",
+        "sub": "svc",
+        "scope": "cvepilot.provision cvepilot.read"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTIzIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InN2YyIsInNjb3BlIjoiY3ZlcGlsb3QucHJvdmlzaW9uIGN2ZXBpbG90LnJlYWQifQ.C2a_OE5kvsieU-yvwFYLxQ0I9euq5aQ_hIWDXNgy1jDhZofjBzdRA6muyxy11VI-Cdd1clyzh2E_YNSIe-NiSA",
+      "refused": "scope"
+    },
+    {
+      "name": "provisioning with a tenant",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-20",
+        "contract_version": "1.0",
+        "sub": "svc",
+        "scope": "cvepilot.provision",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTIwIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InN2YyIsInNjb3BlIjoiY3ZlcGlsb3QucHJvdmlzaW9uIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.D4_yic6tmm2bb8Djtd53_yD4pCVHwunZn9eDO0K6qcoHlfJ4SNvca2tl8qpbwoMTaziZGmUoszflimduEFsshA",
+      "refused": "scope"
+    },
+    {
+      "name": "outbox without a tenant",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-21",
+        "contract_version": "1.0",
+        "sub": "svc",
+        "scope": "cvepilot.outbox"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTIxIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InN2YyIsInNjb3BlIjoiY3ZlcGlsb3Qub3V0Ym94In0.yCYBupJOIK0xnr9jYYCZv2JEMjCTf-dYD9yHcFcIPNkjiQyPZGvsQ5aSUWbi6texyqLt1YLjyF0snCJQYAyZNw",
+      "refused": "scope"
+    },
+    {
+      "name": "only an unknown scope",
+      "expect": "system",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-system+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "x-22",
+        "contract_version": "1.0",
+        "sub": "svc",
+        "scope": "cvepilot.admin",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1zeXN0ZW0rand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJ4LTIyIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InN2YyIsInNjb3BlIjoiY3ZlcGlsb3QuYWRtaW4iLCJ0ZW5hbnQiOnsiaWQiOiI0MiJ9fQ.KyvQGgttlDA2eDO00ZgSqEH-NAESIEKYGL7Rm4Yfny3UKMfX1a-X4BwArWx3DT3vSsJFHvWZJuY1k4foPXz8zA",
+      "refused": "scope"
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "description": "The login handover by a launch token (docs/platform-contract.md, sections 3.4 and 6.1). cases: as in platform-token.json (same issuer, keys of platform-token.json, written by the same Go writer), profile launch. sequence: tokens submitted one after another at the clock of each step, with the outcome of each (the jti once per issuer). targets: the target of the form, with the base path /cvepilot, and the Location of the answer. origins: the headers Origin and Sec-Fetch-Site of the form post, for the configured platformOrigins, and whether the launch is checked further.",
+  "contractVersion": "1.0",
+  "issuer": "https://platform.example",
+  "keysFrom": "platform-token.json",
+  "now": 1798761630,
+  "basePath": "/cvepilot",
+  "cases": [
+    {
+      "name": "launch, with groups and sid",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-launch+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761650,
+        "jti": "l-1",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42",
+          "name": "Example Org"
+        },
+        "name": "Erika Mustermann",
+        "groups": [
+          {
+            "id": "g-1",
+            "name": "Team A"
+          }
+        ],
+        "sid": "sess-1"
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1sYXVuY2grand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUwLCJqdGkiOiJsLTEiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIiLCJuYW1lIjoiRXhhbXBsZSBPcmcifSwibmFtZSI6IkVyaWthIE11c3Rlcm1hbm4iLCJncm91cHMiOlt7ImlkIjoiZy0xIiwibmFtZSI6IlRlYW0gQSJ9XSwic2lkIjoic2Vzcy0xIn0.8LqOuYu2w-1aYd1ga7AEdLSnDSnHWmt7ieSh3KryuFLn3mgXS11b03dhjLuiHEHhz5C6M-zOhfH0cqIEDFhUnQ",
+      "identity": {
+        "profile": "launch",
+        "issuer": "https://platform.example",
+        "subject": "u-4711",
+        "tokenId": "l-1",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "42",
+          "name": "Example Org"
+        },
+        "name": "Erika Mustermann",
+        "groups": [
+          {
+            "id": "g-1",
+            "name": "Team A"
+          }
+        ],
+        "sessionId": "sess-1",
+        "tenantAdmin": false
+      }
+    },
+    {
+      "name": "valid longer than 30 s",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-launch+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761651,
+        "jti": "l-2",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1sYXVuY2grand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUxLCJqdGkiOiJsLTIiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.2LtrCaS8ZZJ8uGeZN5-VgHc98mEKVQI1JHWvvvPw_D7wGAFHEq4E7zi31YqVlMhxz1IvmZpi74TIreEroLad6w",
+      "refused": "time"
+    },
+    {
+      "name": "an access token submitted as launch token",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761650,
+        "jti": "l-3",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUwLCJqdGkiOiJsLTMiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0.N_8VwfBvKKX7vuxluWc83t0hnLRpvDc3-mQvYCPqvO1WDsKcinhuaxlJc2L0ehFSuaS-cmJqAoNfgZFEqgf9VQ",
+      "refused": "type"
+    },
+    {
+      "name": "no jti",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-launch+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761650,
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1sYXVuY2grand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUwLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifX0._ils2gtu_tP-fWp96ylmybja1-6rZMPpHGKKxkx5BRxD9gy4d_UxdLv9_44j7rDr5AwQTv1LxsFe4j4rYTCixg",
+      "refused": "claims"
+    },
+    {
+      "name": "act in a launch token",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-launch+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761620,
+        "exp": 1798761650,
+        "jti": "l-4",
+        "contract_version": "1.0",
+        "sub": "u-4711",
+        "tenant": {
+          "id": "42"
+        },
+        "act": {
+          "sub": "bff"
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1sYXVuY2grand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYyMCwiZXhwIjoxNzk4NzYxNjUwLCJqdGkiOiJsLTQiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwic3ViIjoidS00NzExIiwidGVuYW50Ijp7ImlkIjoiNDIifSwiYWN0Ijp7InN1YiI6ImJmZiJ9fQ.I5F8-P7gD9MuNB_HDxUo9-XcKz-FOWNQh2fav7LJSEzNhpEnuGq_iWJWBydc42ZCpshnhruuXVb0yQNGBNwdEw",
+      "refused": "claims"
+    }
+  ],
+  "sequence": [
+    {
+      "now": 1798761630,
+      "case": "launch, with groups and sid",
+      "outcome": "accepted"
+    },
+    {
+      "now": 1798761635,
+      "case": "launch, with groups and sid",
+      "outcome": "replay"
+    }
+  ],
+  "targets": [
+    {
+      "target": null,
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/systems/17?tab=findings#top",
+      "location": "/cvepilot/systems/17?tab=findings#top"
+    },
+    {
+      "target": "/cvepilot/vulnerabilities/CVE-2026-1234",
+      "location": "/cvepilot/vulnerabilities/CVE-2026-1234"
+    },
+    {
+      "target": "/cvepilot",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilotx/evil",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/other/",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "cvepilot/systems",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "https://evil.example/cvepilot/",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "//evil.example/cvepilot/",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot//evil.example",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/\\evil.example",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/\\evil.example",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/../admin",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/%2e%2e/admin",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/%2F%2Fevil.example",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/%5Cevil.example",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/\tx",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/\r\nSet-Cookie: x=y",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "javascript:alert(1)",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/caf\u00e9",
+      "location": "/cvepilot/"
+    },
+    {
+      "target": "/cvepilot/caf%C3%A9",
+      "location": "/cvepilot/caf%C3%A9"
+    },
+    {
+      "target": "/cvepilot/@evil.example",
+      "location": "/cvepilot/@evil.example"
+    }
+  ],
+  "platformOrigins": [
+    "https://platform.example"
+  ],
+  "origins": [
+    {
+      "origin": "https://platform.example",
+      "secFetchSite": null,
+      "outcome": "accepted"
+    },
+    {
+      "origin": "https://platform.example",
+      "secFetchSite": "same-site",
+      "outcome": "accepted"
+    },
+    {
+      "origin": null,
+      "secFetchSite": "same-site",
+      "outcome": "refused",
+      "note": "without Origin, Sec-Fetch-Site can't tell which site of the same site; only same-origin passes"
+    },
+    {
+      "origin": null,
+      "secFetchSite": "same-origin",
+      "outcome": "accepted"
+    },
+    {
+      "origin": "https://evil.example",
+      "secFetchSite": "cross-site",
+      "outcome": "refused"
+    },
+    {
+      "origin": "https://platform.example.evil.example",
+      "secFetchSite": "cross-site",
+      "outcome": "refused"
+    },
+    {
+      "origin": "http://platform.example",
+      "secFetchSite": "cross-site",
+      "outcome": "refused"
+    },
+    {
+      "origin": "null",
+      "secFetchSite": "cross-site",
+      "outcome": "refused"
+    },
+    {
+      "origin": null,
+      "secFetchSite": null,
+      "outcome": "refused"
+    }
+  ]
+}

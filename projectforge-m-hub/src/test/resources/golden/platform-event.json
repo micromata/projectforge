@@ -1,0 +1,381 @@
+{
+  "description": "Events of a platform (docs/platform-contract.md, sections 3.5 and 8): Security Event Tokens, signed with the keys of platform-token.json (written by the same Go writer). cases: checked at now (of the case, else of the file); the event expected (its type and payload, ids as text; an unknown type is accepted and ignored) or the class of the refusal (classes of platform-token.json; the answer 400 with the err of RFC 8935: malformed, type, claims, time, contract_version, roles → invalid_request; key → invalid_key; signature, issuer, audience, algorithm → authentication_failed; tenant → access_denied). sequence: deliveries one after another at the clock of each step, the jti processed once (kept 7 days), a retry signed again with the same jti included. The effect of an event (at once, or a hint to fetch the state) is in the contract, section 8.2.",
+  "contractVersion": "1.0",
+  "issuer": "https://platform.example",
+  "keysFrom": "platform-token.json",
+  "now": 1798761630,
+  "cases": [
+    {
+      "name": "user deactivated, user id an integer",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-1",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.deactivated": {
+            "user": 4711
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS0xIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7InVzZXIiOjQ3MTF9fX0._DVUrL9GZLa91qVjl6f2Tkqo4z4isp62NGzT6UUjbrZhZO3_JDSWLTZbRcOuTPf2gsxY1BjysPmK2IPY2M1buA",
+      "event": {
+        "type": "user.deactivated",
+        "tenant": "42",
+        "user": "4711",
+        "effect": "at once"
+      }
+    },
+    {
+      "name": "the same event, signed again for a retry after 300 s",
+      "now": 1798762010,
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798762000,
+        "jti": "e-1",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.deactivated": {
+            "user": 4711
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MjAwMCwianRpIjoiZS0xIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7InVzZXIiOjQ3MTF9fX0.2_Dy49a_uLy_dF8j1Qxb7RR72zw2UtauUmMliznHJGOKxAlqoJCVlE62EHlqC5aXKuxyY_0KK88EfRYuLDQCOA",
+      "event": {
+        "type": "user.deactivated",
+        "tenant": "42",
+        "user": "4711",
+        "effect": "at once"
+      }
+    },
+    {
+      "name": "group renamed",
+      "sign": {
+        "key": "rsa-1",
+        "alg": "RS256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-2",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "group.renamed": {
+            "group": "g-1",
+            "name": "Team Alpha"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIiwidHlwIjoic2VjZXZlbnQrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS0yIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJncm91cC5yZW5hbWVkIjp7Imdyb3VwIjoiZy0xIiwibmFtZSI6IlRlYW0gQWxwaGEifX19.UJHO4_B-mAtaalYJsSB8yh878Gz4QQpcK3GxmGEoAEOLIzEsCSN6bIPuwkJNt75lo68j17gJaAD81miCIcf8sYc_Ml3KxBtsk7iL3KftVWhW82XqFjAAJyl1StS5B0r9X43ow7hJbVzAwACMVhv2JuX0dOocqQexQ14xhiEDazr5boXz6N060wpZGjF3kA6700QHHxGv0KesAuNriczyN_nNr5vJ7J-ECOyDier0NhXN7RbPvjs3mtR2BkfMceB--0THyIzKI-89mr233gVrCMNgOKYvCG3LmeVQI5bNAuaW0DXOTab3N8_KfQ0312pT4e139GmvV2hXuApjtYWQog",
+      "event": {
+        "type": "group.renamed",
+        "tenant": "42",
+        "group": "g-1",
+        "name": "Team Alpha",
+        "effect": "hint"
+      }
+    },
+    {
+      "name": "logout of a platform session",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-3",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "session.logout": {
+            "sid": "sess-1"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS0zIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJzZXNzaW9uLmxvZ291dCI6eyJzaWQiOiJzZXNzLTEifX19.FFbs4hyRqFbXqzM_8OH5cPfbb6El9eeWHF4qI4ynoZH5nuTOAandrznBo1OgfbE7TNaISKUqRlNZq-e3mtrOPg",
+      "event": {
+        "type": "session.logout",
+        "tenant": "42",
+        "sid": "sess-1",
+        "effect": "at once"
+      }
+    },
+    {
+      "name": "tenant deleted",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-4",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "tenant.deleted": {}
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS00IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ0ZW5hbnQuZGVsZXRlZCI6e319fQ.NF5Ay8P888Z66lpGJCb1YxGr_HfmFsu6RBYxbJH6g2bmu5nGBhd7aq_q6fmDAk7oIiRUfbvQKocPqfOtP20phA",
+      "event": {
+        "type": "tenant.deleted",
+        "tenant": "42",
+        "effect": "at once"
+      }
+    },
+    {
+      "name": "an unknown event type of a later minor version",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-5",
+        "contract_version": "1.4",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.promoted": {
+            "user": "u-1"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS01IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuNCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLnByb21vdGVkIjp7InVzZXIiOiJ1LTEifX19.7lMvxe2Eu6XjuiLtIsRTZKMGvZ4kOijeWwcu7xCEbQOuEKJ8b9SKn8Lus6illK9baf6q9mBo316zRwb4uVwpFw",
+      "event": {
+        "type": "user.promoted",
+        "tenant": "42",
+        "ignored": true
+      }
+    },
+    {
+      "name": "two events in one token",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-6",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.deactivated": {
+            "user": "u-1"
+          },
+          "user.deleted": {
+            "user": "u-1"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS02IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7InVzZXIiOiJ1LTEifSwidXNlci5kZWxldGVkIjp7InVzZXIiOiJ1LTEifX19.QmvQOypUrgi-rwimprqj-tqMBEqCPm-lrfZobt-jUr9rRB7E6HljEzug-IewP88-U7TkOS00pUbJCtz5kA5cCQ",
+      "refused": "claims"
+    },
+    {
+      "name": "a known type with its payload missing",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-7",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.deactivated": {}
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS03IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7fX19.bxA2dcm5vh1C5oASV3cVsk1-ZKd_A_hg1smNNYaKMUQO-tfH3iwSMAZTBirHJvb4Zfu28_C6aKhFMhgxDz7DTg",
+      "refused": "claims"
+    },
+    {
+      "name": "no tenant",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-8",
+        "contract_version": "1.0",
+        "events": {
+          "user.deactivated": {
+            "user": "u-1"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS04IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7InVzZXIiOiJ1LTEifX19.ndVC7qqOFM913_Ph6i5XuFV3xEQDoSQaaLuXgyJIDjenRq1ivxR99N8n3cYFxK410e-PlFKfoRYn9tUVNfRUVQ",
+      "refused": "claims"
+    },
+    {
+      "name": "issued more than 300 s ago",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761299,
+        "jti": "e-9",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "user.deactivated": {
+            "user": "u-1"
+          }
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTI5OSwianRpIjoiZS05IiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ1c2VyLmRlYWN0aXZhdGVkIjp7InVzZXIiOiJ1LTEifX19.AZBYlgu9ju2zqE8PGyj91Qqdz4VzqBP791YtrJZXZYCZi6CkQOQpciZIBgSPetBKBXdzh5XA4T4usAB5d8qChQ",
+      "refused": "time"
+    },
+    {
+      "name": "an access token posted as event",
+      "sign": {
+        "key": "ec-1",
+        "alg": "ES256"
+      },
+      "header": {
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "jti": "e-10",
+        "contract_version": "1.0",
+        "sub": "u-1",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "tenant.deleted": {}
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJjdmVwaWxvdC1hY2Nlc3Mrand0In0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJqdGkiOiJlLTEwIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInN1YiI6InUtMSIsInRlbmFudCI6eyJpZCI6IjQyIn0sImV2ZW50cyI6eyJ0ZW5hbnQuZGVsZXRlZCI6e319fQ.4pEbXTVfUcQ3thoSCEyxB6DWfDYIkEvnlngCum98kgVVkC4ebsxEej-2YYGncmze1bflpsvpuPWAElgXLH_Dng",
+      "refused": "type"
+    },
+    {
+      "name": "signed by a key not in the JWKS",
+      "sign": {
+        "key": "other",
+        "alg": "ES256",
+        "kid": "ec-1"
+      },
+      "header": {
+        "typ": "secevent+jwt"
+      },
+      "claims": {
+        "iss": "https://platform.example",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "jti": "e-11",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "42"
+        },
+        "events": {
+          "tenant.deleted": {}
+        }
+      },
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVjLTEiLCJ0eXAiOiJzZWNldmVudCtqd3QifQ.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwianRpIjoiZS0xMSIsImNvbnRyYWN0X3ZlcnNpb24iOiIxLjAiLCJ0ZW5hbnQiOnsiaWQiOiI0MiJ9LCJldmVudHMiOnsidGVuYW50LmRlbGV0ZWQiOnt9fX0.R1p-elcMZjpgLyuzHC15K_xJfZ-OoGcrY3jMqGpK87WsOdrq5bo2k-12cZrgVvaup1U_B7PlHJLeECyfBgqlcg",
+      "refused": "signature"
+    }
+  ],
+  "sequence": [
+    {
+      "now": 1798761630,
+      "case": "user deactivated, user id an integer",
+      "outcome": "processed"
+    },
+    {
+      "now": 1798761700,
+      "case": "user deactivated, user id an integer",
+      "outcome": "duplicate"
+    },
+    {
+      "now": 1798762010,
+      "case": "the same event, signed again for a retry after 300 s",
+      "outcome": "duplicate"
+    },
+    {
+      "now": 1798761700,
+      "case": "logout of a platform session",
+      "outcome": "processed"
+    }
+  ]
+}

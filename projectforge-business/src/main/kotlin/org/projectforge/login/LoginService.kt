@@ -83,6 +83,10 @@ open class LoginService {
     @Autowired
     private lateinit var userAuthenticationsService: UserAuthenticationsService
 
+    /** Further checks of a session (e.g. a logout at the Micromata Hub), see [SessionValidityCheck]. */
+    @Autowired(required = false)
+    private var sessionValidityChecks: List<SessionValidityCheck>? = null
+
     /**
      * If given then this login handler will be used instead of [LoginDefaultHandler]. For ldap please use e. g.
      * org.projectforge.ldap.LdapLoginHandler.
@@ -168,6 +172,13 @@ open class LoginService {
             log.info { "App device of the web session of user #${userContext.user?.id} was logged out: logged out." }
             logout(request, response)
             return false
+        }
+        request.getSession(false)?.let { session ->
+            sessionValidityChecks?.firstOrNull { !it.isValid(session, userContext) }?.let { check ->
+                log.info { "Session of user #${userContext.user?.id} refused by ${check.javaClass.simpleName}: logged out." }
+                logout(request, response)
+                return false
+            }
         }
         return !userContext.new2FARequired
     }

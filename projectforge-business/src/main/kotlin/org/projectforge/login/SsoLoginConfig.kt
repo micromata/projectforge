@@ -54,20 +54,35 @@ open class SsoLoginConfig {
     @Value("\${projectforge.login.sso.passwordLoginUsers:}")
     internal var passwordLoginUsersProperty: String = ""
 
+    /**
+     * The Hub mode (module projectforge-m-hub, `projectforge.m-hub.*`): users log in at the Micromata Hub only, which
+     * launches them into ProjectForge. The login page leads to the Hub; no password login but for [passwordLoginUsers].
+     */
+    @Value("\${projectforge.m-hub.enabled:false}")
+    internal var hubMode: Boolean = false
+
+    /** The url of the Hub, where its users log in (its issuer). */
+    @Value("\${projectforge.m-hub.issuer:}")
+    internal var hubUrl: String = ""
+
     /** True, if the OAuth2 client is configured. */
     open val ssoEnabled: Boolean
-        get() = clientId.isNotBlank()
+        get() = clientId.isNotBlank() || hubMode
 
     /** The url starting the SSO login, or null without OAuth2 client. */
     open val ssoLoginUrl: String?
-        get() = if (ssoEnabled) SSO_LOGIN_URL else null
+        get() = when {
+            hubMode -> hubUrl.removeSuffix("/") + "/"
+            ssoEnabled -> SSO_LOGIN_URL
+            else -> null
+        }
 
     open val autoLogin: Boolean
-        get() = ssoEnabled && autoLoginProperty
+        get() = ssoEnabled && !hubMode && autoLoginProperty
 
     /** Whether the login form (username and password) is offered at all. */
     open val passwordLogin: Boolean
-        get() = !ssoEnabled || passwordLoginProperty
+        get() = !ssoEnabled || (!hubMode && passwordLoginProperty)
 
     /**
      * Whether the given user may log in with username and password. Always, unless SSO is configured and the password

@@ -1,0 +1,79 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// Project ProjectForge Community Edition
+//         www.projectforge.org
+//
+// Copyright (C) 2001-2026 Micromata GmbH, Germany (www.micromata.com)
+//
+// ProjectForge is dual-licensed.
+//
+// This community edition is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License as published
+// by the Free Software Foundation; version 3 of the License.
+//
+// This community edition is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along
+// with this program; if not, see http://www.gnu.org/licenses/.
+//
+/////////////////////////////////////////////////////////////////////////////
+
+package org.projectforge.m_hub
+
+import jakarta.servlet.http.HttpSession
+import org.projectforge.framework.persistence.user.api.UserContext
+import org.projectforge.login.SessionValidityCheck
+import org.projectforge.m_hub.contract.TenantStatus
+import org.projectforge.m_hub.persistence.MHubStore
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Service
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Ends a session launched from the Hub (its attributes [SID], [USER], [LOGIN_AT]) once the Hub logged it out (event
+ * `session.logout` of its sid, or of its user after the launch), or the tenant isn't active any more. A deactivated
+ * user ends by the check of LoginService itself. The answer is cached for [CACHE_MILLIS] per session: an event acts
+ * within that time.
+ */
+@Service
+class MHubSessionCheck : SessionValidityCheck {
+    @Autowired
+    private lateinit var service: MHubService
+
+    @Autowired
+    private lateinit var store: MHubStore
+
+    private class Checked(val valid: Boolean, val at: Long)
+
+    private val cache = ConcurrentHashMap<String, Checked>()
+
+    override fun isValid(session: HttpSession, userContext: UserContext): Boolean {
+        val user = session.getAttribute(USER) as? String ?: return true // Not launched from the Hub.
+        if (!service.enabled) return false
+        val now = System.currentTimeMillis()
+        cache[session.id]?.let { if (now - it.at < CACHE_MILLIS) return it.valid }
+        val sid = session.getAttribute(SID) as? String
+        val loginAt = (session.getAttribute(LOGIN_AT) as? Long)?.let { Instant.ofEpochMilli(it) }
+        val valid = store.currentTenant()?.status == TenantStatus.ACTIVE &&
+                !store.isLoggedOut(sid, null, null) &&
+                !store.isLoggedOut(null, user, loginAt)
+        if (cache.size > MAX_CACHED) cache.entries.removeIf { now - it.value.at >= CACHE_MILLIS }
+        cache[session.id] = Checked(valid, now)
+        return valid
+    }
+
+    /** Forgets every cached answer: an event acts at once. */
+    fun invalidateCache() = cache.clear()
+
+    companion object {
+        const val SID = "MHub.sid"
+        const val USER = "MHub.user"
+        const val LOGIN_AT = "MHub.loginAt"
+        private const val CACHE_MILLIS = 10_000L
+        private const val MAX_CACHED = 10_000
+    }
+}

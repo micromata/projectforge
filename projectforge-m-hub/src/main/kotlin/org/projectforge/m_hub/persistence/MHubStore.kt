@@ -1,0 +1,206 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// Project ProjectForge Community Edition
+//         www.projectforge.org
+//
+// Copyright (C) 2001-2026 Micromata GmbH, Germany (www.micromata.com)
+//
+// ProjectForge is dual-licensed.
+//
+// This community edition is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License as published
+// by the Free Software Foundation; version 3 of the License.
+//
+// This community edition is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along
+// with this program; if not, see http://www.gnu.org/licenses/.
+//
+/////////////////////////////////////////////////////////////////////////////
+
+package org.projectforge.m_hub.persistence
+
+import io.github.oshai.kotlinlogging.KotlinLogging
+import jakarta.persistence.PersistenceException
+import org.projectforge.framework.persistence.jpa.PfPersistenceService
+import org.projectforge.m_hub.contract.TenantStatus
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Service
+import java.time.Duration
+import java.time.Instant
+import java.util.Date
+
+private val log = KotlinLogging.logger {}
+
+/**
+ * The state of the Hub kept by ProjectForge: the binding of its tenant, the mirrored groups, the token ids seen, the
+ * logouts. No user reaches it: only the services of this module (provisioning, launch, events) use it, after they
+ * checked the token of the Hub.
+ */
+@Service
+class MHubStore {
+    @Autowired
+    private lateinit var persistenceService: PfPersistenceService
+
+    // Tenants
+
+    fun findTenant(issuer: String, externalId: String): MHubTenantDO? = persistenceService.selectSingleResult(
+        "from MHubTenantDO t where t.issuer = :issuer and t.externalId = :externalId",
+        MHubTenantDO::class.java,
+        Pair("issuer", issuer),
+        Pair("externalId", externalId),
+    )
+
+    /** Every binding, the purged ones included (one deployment serves one tenant). */
+    fun allTenants(): List<MHubTenantDO> =
+        persistenceService.executeQuery("from MHubTenantDO t order by t.id", MHubTenantDO::class.java)
+
+    /** The state of the binding (issuer, externalId), null if not provisioned: the [org.projectforge.m_hub.contract.TenantBindings]. */
+    fun tenantStatus(issuer: String, externalId: String): TenantStatus? = findTenant(issuer, externalId)?.status
+
+    /** The tenant served (not purged), null if none. */
+    fun currentTenant(): MHubTenantDO? = allTenants().firstOrNull { it.status != TenantStatus.PURGED }
+
+    fun insertTenant(tenant: MHubTenantDO): MHubTenantDO = persistenceService.runInTransaction { context ->
+        val now = Date()
+        tenant.created = now
+        tenant.lastUpdate = now
+        context.em.persist(tenant)
+        tenant
+    }
+
+    fun updateTenant(id: Long, change: (MHubTenantDO) -> Unit): MHubTenantDO =
+        persistenceService.runInTransaction { context ->
+            val tenant = context.em.find(MHubTenantDO::class.java, id)
+                ?: throw IllegalStateException("tenant #$id not found")
+            change(tenant)
+            tenant.lastUpdate = Date()
+            tenant
+        }
+
+    // Groups
+
+    fun findGroupByExternalId(externalId: String): MHubGroupDO? = persistenceService.selectSingleResult(
+        "from MHubGroupDO g where g.externalId = :externalId",
+        MHubGroupDO::class.java,
+        Pair("externalId", externalId),
+    )
+
+    fun findGroupByGroupId(groupId: Long): MHubGroupDO? = persistenceService.selectSingleResult(
+        "from MHubGroupDO g where g.groupId = :groupId",
+        MHubGroupDO::class.java,
+        Pair("groupId", groupId),
+    )
+
+    /** The ids of all groups of ProjectForge mirrored from the Hub. */
+    fun mirroredGroupIds(): Set<Long> =
+        persistenceService.executeQuery("from MHubGroupDO g", MHubGroupDO::class.java).mapNotNull { it.groupId }.toSet()
+
+    fun insertGroup(externalId: String, groupId: Long) {
+        persistenceService.runInTransaction { context ->
+            context.em.persist(MHubGroupDO().also {
+                it.externalId = externalId
+                it.groupId = groupId
+            })
+        }
+    }
+
+    fun deleteGroup(externalId: String) {
+        persistenceService.runInTransaction { context ->
+            context.executeUpdate(
+                "delete from MHubGroupDO g where g.externalId = :externalId",
+                Pair("externalId", externalId),
+            )
+        }
+    }
+
+    // Token ids
+
+    /**
+     * Records the token id [jti] of [issuer], kept until [expires]: true the first time, false if it was seen before
+     * (a replay). Expired ids are dropped on the way.
+     */
+    fun useTokenId(issuer: String, jti: String, expires: Instant): Boolean {
+        persistenceService.runInNewTransaction { context ->
+            context.executeUpdate("delete from MHubJtiDO j where j.expires < :now", Pair("now", Date()))
+        }
+        val seen = persistenceService.selectSingleResult(
+            "from MHubJtiDO j where j.issuer = :issuer and j.jti = :jti",
+            MHubJtiDO::class.java,
+            Pair("issuer", issuer),
+            Pair("jti", jti),
+        )
+        if (seen != null) return false
+        return try {
+            persistenceService.runInNewTransaction { context ->
+                context.em.persist(MHubJtiDO().also {
+                    it.issuer = issuer
+                    it.jti = jti
+                    it.expires = Date.from(expires)
+                })
+            }
+            true
+        } catch (ex: PersistenceException) {
+            // The unique constraint: another request took the same id at the same time.
+            log.info { "Token id of $issuer used twice at the same time: refused." }
+            false
+        }
+    }
+
+    /** Forgets the token id [jti] of [issuer]: an event not processed fully is processed again (contract 8.1). */
+    fun forgetTokenId(issuer: String, jti: String) {
+        persistenceService.runInNewTransaction { context ->
+            context.executeUpdate(
+                "delete from MHubJtiDO j where j.issuer = :issuer and j.jti = :jti",
+                Pair("issuer", issuer),
+                Pair("jti", jti),
+            )
+        }
+    }
+
+    // Logouts
+
+    /** Records the logout of the session [sid] of the Hub, or of every session of the user [userExternalId]. */
+    fun insertLogout(sid: String?, userExternalId: String?) {
+        require(sid.isNullOrEmpty() != userExternalId.isNullOrEmpty()) { "a sid or a user, exactly one" }
+        persistenceService.runInTransaction { context ->
+            context.executeUpdate(
+                "delete from MHubLogoutDO l where l.loggedOutAt < :before",
+                Pair("before", Date.from(Instant.now().minus(LOGOUT_KEPT))),
+            )
+            context.em.persist(MHubLogoutDO().also {
+                it.sid = sid?.ifEmpty { null }
+                it.userExternalId = userExternalId?.ifEmpty { null }
+                it.loggedOutAt = Date()
+            })
+        }
+    }
+
+    /**
+     * Whether the session [sid] of the Hub, or every session of the user [userExternalId], was logged out after
+     * [after] (null: ever, within the time kept).
+     */
+    fun isLoggedOut(sid: String?, userExternalId: String?, after: Instant?): Boolean {
+        val since = Date.from(after ?: Instant.EPOCH)
+        if (!sid.isNullOrEmpty() && persistenceService.executeQuery(
+                "from MHubLogoutDO l where l.sid = :sid and l.loggedOutAt >= :since",
+                MHubLogoutDO::class.java, Pair("sid", sid), Pair("since", since), maxResults = 1,
+            ).isNotEmpty()
+        ) return true
+        return !userExternalId.isNullOrEmpty() && persistenceService.executeQuery(
+            "from MHubLogoutDO l where l.userExternalId = :user and l.loggedOutAt >= :since",
+            MHubLogoutDO::class.java, Pair("user", userExternalId), Pair("since", since), maxResults = 1,
+        ).isNotEmpty()
+    }
+
+    companion object {
+        /**
+         * A logout is kept a day: longer than the session of the Hub it ends lasts (10 h at most). A session of
+         * ProjectForge launched before lasts no longer either: in the Hub mode there is no stay-logged-in.
+         */
+        val LOGOUT_KEPT: Duration = Duration.ofDays(1)
+    }
+}

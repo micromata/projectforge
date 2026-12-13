@@ -80,6 +80,13 @@ class ApiKeyAuthenticationFilter : Filter {
             SecurityLogging.logSecurityWarn(request, this::class.java, "UserContext in ThreadLocal is given on request start!!!!!: ${userContext.user}")
             ThreadLocalUserContext.userContext = null
         }
+        // The normalized path of the container (servlet path and path info), not the raw request uri: a "/.." can't
+        // make another path of the api look like one of the platform.
+        if (ApiPaths.isPlatformPath(request.servletPath + (request.pathInfo ?: ""))) {
+            // The platform contract (Micromata Hub): authenticated by the Hub's tokens in its endpoints, never as a user.
+            chain.doFilter(request, response)
+            return
+        }
         if (!systemStatus.upAndRunning) {
             ApiResponses.sendError(response, HttpServletResponse.SC_SERVICE_UNAVAILABLE, "System isn't up and running (start-up phase or maintenance mode).")
             return

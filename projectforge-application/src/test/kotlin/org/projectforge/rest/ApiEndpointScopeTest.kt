@@ -39,6 +39,8 @@ import org.springframework.web.bind.annotation.RestController
  * Every endpoint of the api ([ApiPaths.V1]) declares the scope it needs ([ApiKeyScopeRequired]). The
  * ApiKeyScopeInterceptor refuses an endpoint without one anyway (deny by default), this test tells the developer
  * before a client does. And no endpoint outside the api pretends to be one: an api key isn't accepted there.
+ * The paths of the platform contract ([ApiPaths.PLATFORM]) are no api of api keys: they authenticate by the tokens
+ * of the Micromata Hub, so only the endpoints of the module projectforge-m-hub may be there.
  *
  * Runs here and not in projectforge-rest because this module has all plugins on its class path.
  */
@@ -49,6 +51,7 @@ class ApiEndpointScopeTest {
         provider.addIncludeFilter(AnnotationTypeFilter(RestController::class.java))
         val missing = mutableListOf<String>()
         val misplaced = mutableListOf<String>()
+        val platformOutsideHub = mutableListOf<String>()
         val apiClasses = mutableListOf<Class<*>>()
         provider.findCandidateComponents("org.projectforge").forEach { definition ->
             val clazz = Class.forName(definition.beanClassName)
@@ -60,8 +63,14 @@ class ApiEndpointScopeTest {
                     ?: return@forEach
                 val methodPaths = mapping.path.toList().ifEmpty { listOf("") }
                 val paths = classPaths.flatMap { c -> methodPaths.map { m -> "$c/$m".replace("//", "/") } }
+                if (paths.any { ApiPaths.isPlatformPath(it) || it == ApiPaths.PLATFORM }) {
+                    if (!clazz.name.startsWith("org.projectforge.m_hub.") || scope(method, classScope) != null) {
+                        platformOutsideHub.add("${clazz.name}#${method.name} $paths")
+                    }
+                    return@forEach
+                }
                 val isApi = paths.any { it.startsWith("${ApiPaths.V1}/") || it == ApiPaths.V1 }
-                val scope = AnnotatedElementUtils.findMergedAnnotation(method, ApiKeyScopeRequired::class.java) ?: classScope
+                val scope = scope(method, classScope)
                 if (isApi) {
                     apiClasses.add(clazz)
                     if (scope == null) missing.add("${clazz.name}#${method.name} $paths")
@@ -73,8 +82,16 @@ class ApiEndpointScopeTest {
         Assertions.assertTrue(apiClasses.contains(ApiMeRest::class.java), "Scanning found no api endpoint, broken?")
         Assertions.assertTrue(missing.isEmpty(), "Api endpoints without @ApiKeyScopeRequired:\n${missing.joinToString("\n")}")
         Assertions.assertTrue(
+            platformOutsideHub.isEmpty(),
+            "Endpoints below ${ApiPaths.PLATFORM} (no api keys there) outside org.projectforge.m_hub, or with a scope:\n" +
+                    platformOutsideHub.joinToString("\n"),
+        )
+        Assertions.assertTrue(
             misplaced.isEmpty(),
             "@ApiKeyScopeRequired outside ${ApiPaths.V1} (api keys are accepted only there):\n${misplaced.joinToString("\n")}",
         )
     }
+
+    private fun scope(method: java.lang.reflect.Method, classScope: ApiKeyScopeRequired?): ApiKeyScopeRequired? =
+        AnnotatedElementUtils.findMergedAnnotation(method, ApiKeyScopeRequired::class.java) ?: classScope
 }

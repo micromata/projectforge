@@ -32,4 +32,14 @@ object ApiPaths {
      * Version 1. A breaking change of an endpoint goes into a new version, the old one stays for its clients.
      */
     const val V1 = "/api/v1"
+
+    /**
+     * The endpoints of the platform contract the Micromata Hub calls (provisioning, outbox; module projectforge-m-hub).
+     * They authenticate by the signed tokens of the Hub themselves, not by api keys: [ApiKeyAuthenticationFilter] and
+     * [ApiKeyScopeInterceptor] leave them out. Nothing else belongs below this path.
+     */
+    const val PLATFORM = "$V1/platform"
+
+    /** Whether [path] (without the context path) is one of [PLATFORM]. */
+    fun isPlatformPath(path: String): Boolean = path.startsWith("$PLATFORM/")
 }

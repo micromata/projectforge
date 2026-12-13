@@ -36,5 +36,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 open class ApiConfiguration : WebMvcConfigurer {
     override fun addInterceptors(registry: InterceptorRegistry) {
         registry.addInterceptor(ApiKeyScopeInterceptor()).addPathPatterns("${ApiPaths.V1}/**")
+            .excludePathPatterns("${ApiPaths.PLATFORM}/**")
     }
 }
