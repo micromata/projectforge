@@ -3,17 +3,17 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.23",
-    "date" : "2026-12-09",
+    "date" : "2026-12-13",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "improved",
-      "items" : [ "Administration guide: the backup script dumps the CVE-Pilot separately (the contents of its sources are left out of the main dump) together with its histories, and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot." ]
+      "items" : [ "Administration guide: the backup script dumps the CVE-Pilot separately (the contents of its sources are left out of the main dump) together with its histories, and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot.", "{app} A renewed login in the browser (e.g. after the SSO session expired) no longer asks to connect the app again: the app proves that it is already connected." ]
     }, {
       "type" : "fixed",
-      "items" : [ "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.", "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
+      "items" : [ "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.", "Search: a new or changed entry is found at once again by the fields of its references, e.g. leave and timesheets by the name of the employee or user, projects by their customer, timesheets by their project; before it was found only after the next re-index of the search.", "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
     } ]
   },
   "groups" : [ {

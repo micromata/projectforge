@@ -1,0 +1,5 @@
+{
+  "type": "improved",
+  "en": "{app} A renewed login in the browser (e.g. after the SSO session expired) no longer asks to connect the app again: the app proves that it is already connected.",
+  "de": "{app} Eine erneute Anmeldung im Browser (z. B. nach Ablauf der SSO-Sitzung) fragt nicht mehr, ob die App verbunden werden soll: Die App weist nach, dass sie schon verbunden ist."
+}

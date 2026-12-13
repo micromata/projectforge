@@ -105,6 +105,15 @@ in the web — an authorization code flow with PKCE (`AppAuthService`):
    of at most 10 minutes: otherwise the answer is the 403 `twoFactorRequired`, projectforge-next opens its 2FA dialog
    and repeats the call. The browser's session outlives a logout in the app, so the page names the user logged in
    there and offers "Other user" (logout of the browser session, then the login form, which returns to the page).
+   A renewal of an app already connected (its proxy session or second factor expired) doesn't ask again: the app
+   sends `deviceProof` = base64url(HMAC-SHA256(key = SHA-256 of its token as lowercase hex, the stored `tokenHash`;
+   message = the challenge)) with its `deviceId` (`deviceProofOf` in `core/auth/pkce.ts`), and the page
+   (`isConnectedAppRenewal`) authorizes right away with it. The server (`AppAuthService.isValidDeviceProof`) accepts
+   it only for an unexpired device of the logged-in user; otherwise 409, and the page asks as for a new app. A
+   `deviceId` alone wouldn't do (any app on the device could pass one); bound to the challenge, a proof copied from
+   the url is worthless without the verifier. The 2FA rule is the same. The key being the stored hash, whoever can
+   read `T_PF_USER_APP_DEVICE` (dump, backup) can skip the question, but still needs the victim's browser session
+   with a fresh second factor; accepted. While connecting, the page offers Cancel (declines towards the app).
 3. The browser is redirected to `projectforge://auth?code=…&state=…` (fixed, built by the server). The code is valid
    for 2 minutes and consumed by the first attempt.
 4. The app exchanges code and verifier at `POST /rsPublic/appAuth/token` (throttled per ip address) for its token.

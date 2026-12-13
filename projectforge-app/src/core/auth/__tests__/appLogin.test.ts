@@ -25,7 +25,7 @@
 import { fakeHttp, nodeCrypto } from '../../../testing/fakeHttp';
 import { ApiException } from '../../api/apiException';
 import { AppLogin, AppLoginCancelled, isInsecure, normalizeServerUrl } from '../appLogin';
-import { challengeOf, createPkce } from '../pkce';
+import { challengeOf, createPkce, deviceProofOf, hmacSha256 } from '../pkce';
 import { sessionFromJson } from '../session';
 
 const SERVER = 'https://pf.example.com';
@@ -101,6 +101,43 @@ test('the parameters go packed first, so an SSO proxy keeping only the first one
     deviceId: 3,
   });
   expect(kept).not.toContain('=');
+});
+
+test('HMAC-SHA256 as in RFC 4231, test cases 2 and 6', async () => {
+  const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex');
+  const text = (value: string) => new Uint8Array(Buffer.from(value, 'utf8'));
+  expect(hex(await hmacSha256(text('Jefe'), text('what do ya want for nothing?'), nodeCrypto))).toBe(
+    '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843',
+  );
+  const longKey = new Uint8Array(131).fill(0xaa);
+  expect(
+    hex(await hmacSha256(longKey, text('Test Using Larger Than Block-Size Key - Hash Key First'), nodeCrypto)),
+  ).toBe('60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54');
+});
+
+test('the device proof is the one AppAuthService checks', async () => {
+  // The same vector is in AppAuthServiceTest.deviceProofTest of the server.
+  expect(await deviceProofOf('test-token-0123456789', 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', nodeCrypto)).toBe(
+    'pUsZd6wiSf1OLFH4HKQ_QvWlEMdZwknCVfPV0JG7VWI',
+  );
+});
+
+test('a renewal with the token proves it for the challenge, a first login sends no proof', async () => {
+  const opened: URL[] = [];
+  const { http } = fakeHttp(() => ({ body: { userId: 7, deviceId: 3, token: 't' } }));
+  const login = new AppLogin(http, nodeCrypto, async (url) => {
+    opened.push(new URL(url));
+    return `projectforge://auth?code=c&state=${new URL(url).searchParams.get('state')}`;
+  });
+  await login.login({ serverUrl: SERVER, deviceName: 'Phone', platform: 'ios', deviceId: 3, token: 'old' });
+  await login.login({ serverUrl: SERVER, deviceName: 'Phone', platform: 'ios', token: 'old' });
+  const [renewal, first] = opened;
+  const challenge = renewal!.searchParams.get('challenge')!;
+  const proof = await deviceProofOf('old', challenge, nodeCrypto);
+  expect(renewal!.searchParams.get('deviceProof')).toBe(proof);
+  expect(decodePacked(renewal!.searchParams.get('login')!)).toMatchObject({ deviceProof: proof });
+  expect(renewal!.href).not.toContain('old');
+  expect(first!.searchParams.get('deviceProof')).toBeNull();
 });
 
 test('a stored session of an older version has no proxy cookies', () => {

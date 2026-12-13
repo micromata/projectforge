@@ -296,6 +296,7 @@ export class AuthController {
         deviceId: session.deviceId,
         loginPath,
         max2FAAgeMillis,
+        token: session.token,
       });
       LogSanitizer.addSecretNames(Object.keys(renewed.proxyCookies));
       if (renewed.userId !== session.userId || renewed.deviceId !== session.deviceId) {

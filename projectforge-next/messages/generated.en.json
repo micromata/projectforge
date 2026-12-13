@@ -3924,6 +3924,7 @@
     "login": {
       "cancelled": "The login of the app has been cancelled. You may close this window.",
       "connect": "Connect app",
+      "connecting": "The app is being connected …",
       "done": "The app is connected. You may close this window.",
       "invalid": "The link of the app is invalid. Please start the login in the app again.",
       "loggedInAs": "Logged in as {arg0}.",

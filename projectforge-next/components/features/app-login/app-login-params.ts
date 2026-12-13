@@ -16,6 +16,11 @@ export interface AppLoginParams {
   deviceId: number | null;
   /** A page of the app's WebView asked for a second factor fresher than this (ms). */
   max2FAAgeMillis: number | null;
+  /**
+   * The app connected as [deviceId] proves that it holds its token (AppAuthService.isValidDeviceProof): a renewal,
+   * the page doesn't ask to connect the app again (isConnectedAppRenewal).
+   */
+  deviceProof: string | null;
 }
 
 /** The fields of the packed parameter, as the app writes them. */
@@ -26,6 +31,7 @@ interface PackedLogin {
   platform?: unknown;
   deviceId?: unknown;
   max2FAAge?: unknown;
+  deviceProof?: unknown;
 }
 
 export function readAppLoginParams(
@@ -52,6 +58,7 @@ export function readAppLoginParams(
     platform: text("platform", "platform"),
     deviceId: positive("deviceId", "deviceId"),
     max2FAAgeMillis: positive("max2FAAge", "max2FAAge"),
+    deviceProof: text("deviceProof", "deviceProof"),
   };
 }
 
@@ -61,6 +68,18 @@ export function readAppLoginParams(
  */
 export function isSecondFactorRenewal(params: AppLoginParams): boolean {
   return params.deviceId != null && params.max2FAAgeMillis != null;
+}
+
+/**
+ * An app already connected renews its login (its SSO proxy session or its second factor expired) and proves that it
+ * holds the device's token: the page connects it without asking again, if the server accepts the proof.
+ */
+export function isConnectedAppRenewal(params: AppLoginParams): boolean {
+  return (
+    params.deviceId != null &&
+    params.deviceProof != null &&
+    !isSecondFactorRenewal(params)
+  );
 }
 
 /** The json object of the packed parameter, null if there is none or it isn't readable. */
