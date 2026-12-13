@@ -42,6 +42,20 @@ describe("stopTimeForNewStart", () => {
     ).toBe("2026-08-09T11:30:00.000Z");
   });
 
+  it("keeps the length with keepStop when the start moves to an earlier day", () => {
+    // A clone of 8.12. 10:00–10:20 set back to 7.12.: 7.12. 10:20, not 8.12. 10:20 (24:20).
+    expect(
+      stopTimeForNewStart(
+        "2026-12-07T09:00:00.000Z",
+        {
+          startTime: "2026-12-08T09:00:00.000Z",
+          stopTime: "2026-12-08T09:20:00.000Z",
+        },
+        true
+      )
+    ).toBe("2026-12-07T09:20:00.000Z");
+  });
+
   it("keeps the length the sheet had when the start moves", () => {
     expect(
       stopTimeForNewStart("2026-08-09T10:00:00.000Z", {

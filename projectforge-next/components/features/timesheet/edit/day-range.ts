@@ -42,7 +42,9 @@ function shift(iso: string, minutes: number): string {
  * before its start) gets [DEFAULT_DURATION_MINUTES], which is also what an empty form starts from.
  *
  * With `keepStop` (a sheet opened with its end preset, e.g. from a calendar break whose end is the next
- * sheet's start) the stop stays where it is, as long as the new start is still before it.
+ * sheet's start) the stop stays where it is, as long as the new start is still before it and less than a
+ * day away: that is a start corrected within the day. A start a day or more before the stop is a sheet
+ * moved to another day (a clone set back by a date), and it keeps its length like any other.
  */
 export function stopTimeForNewStart(
   startTime: string | null,
@@ -52,7 +54,7 @@ export function stopTimeForNewStart(
   if (!startTime) return previous.stopTime;
   if (keepStop && previous.stopTime) {
     const gap = durationMinutesOf(startTime, previous.stopTime);
-    if (gap != null && gap > 0) return previous.stopTime;
+    if (gap != null && gap > 0 && gap < DAY_MINUTES) return previous.stopTime;
   }
   const held = durationMinutesOf(previous.startTime, previous.stopTime);
   const minutes = held != null && held > 0 ? held : DEFAULT_DURATION_MINUTES;
