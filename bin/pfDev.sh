@@ -486,14 +486,15 @@ instance_property() {
   fi
 }
 
-# run-with, a checkout with a service (CVE-Pilot): warns in red if the instance won't start the service just built in
-# shadow mode, i.e. if its settings in projectforge.properties are missing or point elsewhere; asks whether to go on.
+# run-with, a checkout with a service (CVE-Pilot): warns in red if the instance won't start the service just built (managed
+# by default, the binary of the checkout instead of the bundled one, with a database), i.e. if its settings in
+# projectforge.properties are missing or point elsewhere; asks whether to go on.
 check_service_config() {
   local dir="$1" binary="$1/service/bin/cvepilot" p="projectforge.plugin.cveradar" value problems=()
   [[ -d "$dir/plugin/src/main/kotlin/org/projectforge/plugins/cveradar" ]] || return 0
   value="$(instance_property "$p.service.binary")"
   if [[ -z "$value" ]]; then
-    problems+=("$p.service.binary is not set: the service of this checkout isn't started.")
+    problems+=("$p.service.binary is not set: the binary bundled in the plugin jar is started, not the one of this checkout.")
   elif [[ "$value" != "$binary" ]]; then
     problems+=("$p.service.binary is $value, not the binary of this checkout ($binary).")
   elif [[ ! -x "$binary" ]]; then
@@ -501,8 +502,6 @@ check_service_config() {
   fi
   [[ -z "$(instance_property "$p.service.url")" ]] ||
     problems+=("$p.service.url is set: external mode, the binary isn't started.")
-  [[ "$(instance_property "$p.service.shadowMatching")" != "false" ]] ||
-    problems+=("$p.service.shadowMatching is false: the service compares nothing.")
   [[ "$(instance_property "$p.service.embeddedDatabase")" == "true" || -n "$(instance_property "$p.service.databaseUrl")" ]] ||
     problems+=("Neither $p.service.embeddedDatabase=true nor $p.service.databaseUrl: the service runs without a database.")
   [[ "$(instance_property "$p.osv.enabled")" == "true" ]] ||
@@ -517,7 +516,6 @@ check_service_config() {
     echo "  $p.service.binary=$binary"
     echo "  $p.service.embeddedDatabase=true"
     echo "  $p.service.startTimeoutSeconds=120"
-    echo "  $p.service.shadowMatching=true"
     echo "  $p.osv.enabled=true${reset}"
   } >&2
   if [[ -t 0 ]]; then
