@@ -95,6 +95,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   at its commit); if it reads it, keep it as `@Deprecated` and list it in `dev-docs/app-api-deprecations.md`. At every
   release go through that register and remove the entries below `MIN_APP_VERSION`.
 
+## Review before commit
+- Every commit is preceded by a review of its changes (`/code-review`), its depth matching the size of the change:
+  a quick look for a small fix, a thorough review for a larger feature. Changes touching authentication, access
+  rights, tokens, sessions, user input or external interfaces get a security review as well (`/security-review`,
+  checked against the rules below). Fix what it finds before committing.
+
 ## Security
 Rules from security reviews; each one was broken somewhere before.
 - **Access is checked on the server, per endpoint.** Hiding a page, menu entry or button in the client protects
