@@ -1787,13 +1787,14 @@ directory (e.g. `tar czf projectforge-home_2026-10-06.tar.gz -C $HOME ProjectFor
 may be left out. For restoring, stop ProjectForge, replace the home directory by the copy and start ProjectForge
 again (rebuild the search index if you left out `hibernateSearch`).
 If the data transfer files are encrypted, the key mustn't be part of this backup, see <<encryption_of_the_data_transfer_files>>.
+The CVE-Pilot keeps its data in a PostgreSQL database of its own, which is backed up on its own, see <<cve_pilot_dumps>>.
 
 [[postgresql_dumps]]
 ==== PostgreSQL dumps
 
 The files of the file store (attachments of contracts, orders, invoices etc.) are stored in the own schema `pf_files`. This schema may become large, so the files get a dump of their own:
 
-* The main dump with everything except the files: `pg_dump -N pf_files ...` (excludes the schema `pf_files`). With the CVE-Pilot, the tables of its sources are empty in it, see <<cve_pilot_dumps>>.
+* The main dump with everything except the files: `pg_dump -N pf_files ...` (excludes the schema `pf_files`).
 * The dump of the files only: `pg_dump -n pf_files -Fc ...` (custom format, restorable in parallel by `pg_restore -j`).
 
 The dump of the files is independent of the main dump: there are no foreign keys between `pf_files` and the other tables. Differences after restoring dumps of different days are reported by the sanity checks, which run nightly
@@ -1804,14 +1805,9 @@ Data transfer files (`<home>/datatransfer`) are not part of the dumps: their met
 [[cve_pilot_dumps]]
 ==== CVE-Pilot [since]##9.2.24##
 
-With the CVE-Pilot, the imported contents of its sources (the details of the vulnerabilities from NVD, EUVD and OSV, the OSV advisories, their indexes for the matching and the state of the imports) are by far the largest part of the data. The backup script therefore keeps their tables empty in the main dump (`--exclude-table-data`) and dumps all tables of the CVE-Pilot (`t_plugin_cve*`, including the sources) separately as `projectforge_cveradar_...dump` (custom format). The vulnerabilities themselves (id, CVE id), which cases and findings refer to, and all other data of the CVE-Pilot remain in the main dump as well.
+The CVE-Pilot stores its data in the PostgreSQL database of its service (`projectforge.plugin.cveradar.service.databaseUrl`, see link:/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Service and database]), not in the database of ProjectForge. The backup script dumps this database as a whole as `projectforge_cvepilot_...dump` (custom format), with the imported contents of the sources (NVD, EUVD, KEV, OSV), which are by far its largest part. Without the CVE-Pilot (`CVEPILOT_DATABASE` empty), the script skips it. Restoring: see <<restoring_the_cve_pilot>>.
 
-In addition, the script exports the histories of the CVE-Pilot as `...copy.gz` (COPY text format, gzip):
-
-* `projectforge_cveradar_vulnerability_history_...`: the history of the vulnerabilities (what the imports changed, linked cases). It is a column of the detail table of the sources, so it isn't part of the main dump; the export keeps it if the sources are imported anew instead of restored.
-* `projectforge_cveradar_pf_history_...` and `projectforge_cveradar_pf_history_attr_...`: the entries of the ProjectForge history (`t_pf_history`, `t_pf_history_attr`) of the classes of the CVE-Pilot (changes of cases, inventory, catalogue etc.). They are part of the main dump too; the export allows restoring them on their own.
-
-Without the CVE-Pilot, the script skips these parts. Restoring: see <<restoring_the_cve_pilot>>.
+The tables of the former plugin (`t_plugin_cveradar_*`, up to 9.2.23) are part of the main dump until they are dropped, see link:/docs/cve-pilot/#cve_pilot_update[CVE-Pilot: Update from an earlier version].
 
 [[restoring_a_backup]]
 === Restoring a backup
@@ -1854,33 +1850,15 @@ ____
 [[restoring_the_cve_pilot]]
 ==== CVE-Pilot [since]##9.2.24##
 
-The tables of the sources of the CVE-Pilot are empty in the main dump (see <<cve_pilot_dumps>>). Their contents are restored from the CVE-Pilot dump of the same backup, after the main dump and before starting ProjectForge:
+The dump of the CVE-Pilot (see <<cve_pilot_dumps>>) is restored into the empty database of its service, before starting ProjectForge (the service migrates its schemas on its start):
 
 [source,shell,linenums]
 ----
-pg_restore -U postgres -d projectforge --data-only \
-  -t t_plugin_cveradar_vulnerability_detail -t t_plugin_cveradar_cpe_match -t t_plugin_cveradar_osv_advisory \
-  -t t_plugin_cveradar_purl_match -t t_plugin_cveradar_import_state \
-  projectforge_cveradar_2026-10-06_02-00.dump
+createdb -U postgres -O cvepilot cvepilot
+pg_restore -U postgres -d cvepilot -j 4 projectforge_cvepilot_2026-10-06_02-00.dump
 ----
 
-Without this dump, the imports fill the sources anew (see link:/docs/cve-pilot/#cve_pilot_nvd[CVE-Pilot: NVD]). Once they have created the rows of the vulnerabilities, their history is restored via a helper table:
-
-[source,shell,linenums]
-----
-psql -U postgres projectforge -c "create table tmp_vulnerability_history as select vulnerability_fk, history from t_plugin_cveradar_vulnerability_detail with no data"
-gunzip -c projectforge_cveradar_vulnerability_history_2026-10-06_02-00.copy.gz | psql -U postgres projectforge -c "\copy tmp_vulnerability_history from stdin"
-psql -U postgres projectforge -c "update t_plugin_cveradar_vulnerability_detail d set history = t.history from tmp_vulnerability_history t where d.vulnerability_fk = t.vulnerability_fk"
-psql -U postgres projectforge -c "drop table tmp_vulnerability_history"
-----
-
-The entries of the ProjectForge history of the CVE-Pilot are part of the main dump. Restoring them on their own (into a database without these entries, an existing pk aborts the `\copy`), first `t_pf_history`, then `t_pf_history_attr`:
-
-[source,shell,linenums]
-----
-gunzip -c projectforge_cveradar_pf_history_2026-10-06_02-00.copy.gz | psql -U postgres projectforge -c "\copy t_pf_history from stdin"
-gunzip -c projectforge_cveradar_pf_history_attr_2026-10-06_02-00.copy.gz | psql -U postgres projectforge -c "\copy t_pf_history_attr from stdin"
-----
+If the database already exists, drop it first (`dropdb -U postgres cvepilot`) or use `pg_restore --clean --if-exists`. Without this dump the service starts with an empty database: the imports fetch the sources anew, but the inventory, the cases and the team checks are lost.
 
 [[moving_the_files_out_of_the_jcr]]
 ==== Updating from an installation with JCR
@@ -1933,9 +1911,6 @@ valid_dump() {
 valid_tar() {
   [ -s "$1" ] && tar tf "$1" >/dev/null 2>&1
 }
-valid_gzip() {
-  [ -s "$1" ] && gzip -t "$1" 2>/dev/null
-}
 
 # purge_series <glob> <check function>: Keeps the newest KEEP_BACKUPS valid files of the series and deletes all older
 # ones. Damaged files among the newest are marked by _corrupted in front of the suffix (e.g. ..._02-00_corrupted.dump)
@@ -1968,41 +1943,22 @@ purge_series() {
 
 echo Starting backup of ProjectForge ...
 
-# Main dump: all data except the files (schema pf_files) and the contents of the sources of the CVE-Pilot.
+# Main dump: all data except the files (schema pf_files).
 BACKUPFILE=$BACKUPDIR/${BASENAME}_${TIMESTAMP}.sql
 # Dump of the files only (schema pf_files, attachments of contracts, orders, invoices etc.).
 FILES_BACKUPFILE=$BACKUPDIR/${BASENAME}_files_${TIMESTAMP}.dump
 # Archive of the data transfer files (content in the file system, metadata in pf_files).
 DATATRANSFER_BACKUPFILE=$BACKUPDIR/${BASENAME}_datatransfer_${TIMESTAMP}.tar
-# CVE-Pilot (plugin cveradar), separately: ALL tables t_plugin_cve* (cases, findings and their events, inventory,
-# catalogue, ratings, team checks, devices ... and also the tables of the sources CVERADAR_SOURCES), so that a restore
-# doesn't need a new import from NVD, EUVD and OSV.
-CVERADAR_BACKUPFILE=$BACKUPDIR/${BASENAME}_cveradar_${TIMESTAMP}.dump
-# The histories of the CVE-Pilot: the history of the vulnerabilities (column history of the detail table of the
-# sources, which isn't part of the main dump: what the imports changed, linked cases) and the entries of the
-# ProjectForge history (t_pf_history, t_pf_history_attr) of the classes of the plugin (changes of cases, inventory,
-# catalogue etc.).
-CVERADAR_HISTORY_VULNERABILITY=$BACKUPDIR/${BASENAME}_cveradar_vulnerability_history_${TIMESTAMP}.copy.gz
-CVERADAR_HISTORY_PF=$BACKUPDIR/${BASENAME}_cveradar_pf_history_${TIMESTAMP}.copy.gz
-CVERADAR_HISTORY_PF_ATTR=$BACKUPDIR/${BASENAME}_cveradar_pf_history_attr_${TIMESTAMP}.copy.gz
+# CVE-Pilot: the database of its service (projectforge.plugin.cveradar.service.databaseUrl), dumped as a whole
+# (inventory, cases, team checks ... and the contents of the sources NVD, EUVD, KEV and OSV); empty: no CVE-Pilot.
+CVEPILOT_DATABASE=cvepilot
+CVEPILOT_DATABASE_USER=cvepilot
+CVEPILOT_BACKUPFILE=$BACKUPDIR/${BASENAME}_cvepilot_${TIMESTAMP}.dump
 
-# Contents of the sources of the CVE-Pilot (details of the vulnerabilities, OSV advisories, their indexes for matching
-# and the state of the imports): kept empty in the main dump (otherwise backed up twice), but part of the CVE-Pilot
-# dump (CVERADAR_BACKUPFILE). The vulnerabilities themselves (pk, CVE id), which cases and findings refer to, are part
-# of the main dump and of the CVE-Pilot dump.
-CVERADAR_SOURCES="t_plugin_cveradar_vulnerability_detail t_plugin_cveradar_cpe_match t_plugin_cveradar_osv_advisory
-  t_plugin_cveradar_purl_match t_plugin_cveradar_import_state"
-
-echo Using filenames $BACKUPFILE, $FILES_BACKUPFILE, $DATATRANSFER_BACKUPFILE and $CVERADAR_BACKUPFILE ...
-
-# Harmless without the CVE-Pilot: --exclude-table-data doesn't fail on missing tables.
-CVERADAR_EXCLUDE=
-for TABLE in $CVERADAR_SOURCES; do
-  CVERADAR_EXCLUDE="$CVERADAR_EXCLUDE --exclude-table-data=$TABLE"
-done
+echo Using filenames $BACKUPFILE, $FILES_BACKUPFILE, $DATATRANSFER_BACKUPFILE and $CVEPILOT_BACKUPFILE ...
 
 echo Exporting data ...
-$PGSQL_DIR/pg_dump -U projectforge -N pf_files $CVERADAR_EXCLUDE -f $BACKUPFILE || { echo "Error: export of data failed."; exit 1; }
+$PGSQL_DIR/pg_dump -U projectforge -N pf_files -f $BACKUPFILE || { echo "Error: export of data failed."; exit 1; }
 
 echo Zipping backupfile ...
 gzip $BACKUPFILE
@@ -2020,46 +1976,26 @@ if [ -d $PF_HOME/datatransfer ]; then
   [ $? -le 1 ] || { echo "Error: archiving of data transfer files failed."; exit 1; }
 fi
 
-# CVE-Pilot separately (only if the plugin is installed, i.e. its tables exist).
-CVERADAR_TABLE=`$PGSQL_DIR/psql -U projectforge -tA -c "select to_regclass('t_plugin_cveradar_case')"`
-if [ -n "$CVERADAR_TABLE" ]; then
+if [ -n "$CVEPILOT_DATABASE" ]; then
   echo Exporting CVE-Pilot data ...
-  # All tables of the plugin including the tables of the sources. Custom format (pg_restore, also single tables),
+  # The whole database of the service, as its own user (password in ~/.pgpass, see below). Custom format (pg_restore),
   # compressed.
-  $PGSQL_DIR/pg_dump -U projectforge -t 't_plugin_cve*' -Fc -Z 1 -f $CVERADAR_BACKUPFILE \
+  $PGSQL_DIR/pg_dump -h localhost -U $CVEPILOT_DATABASE_USER -Fc -Z 1 -f $CVEPILOT_BACKUPFILE $CVEPILOT_DATABASE \
     || { echo "Error: export of CVE-Pilot data failed."; exit 1; }
-
-  echo Exporting CVE-Pilot histories ...
-  # An error of psql in front of the pipe to gzip mustn't get lost.
-  set -o pipefail
-  # COPY format (text), gzip. Restore with psql, e.g.
-  #   gunzip -c <file> | psql -U projectforge -c "\copy t_pf_history from stdin"
-  # The history of the vulnerabilities into a helper table (vulnerability_fk, history) and from there by UPDATE into
-  # the detail table, after the imports created the rows of the vulnerabilities.
-  $PGSQL_DIR/psql -U projectforge -c "\copy (select vulnerability_fk, history from t_plugin_cveradar_vulnerability_detail where history is not null) to stdout" \
-    | gzip > $CVERADAR_HISTORY_VULNERABILITY || { echo "Error: export of CVE-Pilot vulnerability histories failed."; exit 1; }
-  $PGSQL_DIR/psql -U projectforge -c "\copy (select * from t_pf_history where entity_name like 'org.projectforge.plugins.cveradar.%') to stdout" \
-    | gzip > $CVERADAR_HISTORY_PF || { echo "Error: export of CVE-Pilot history failed."; exit 1; }
-  $PGSQL_DIR/psql -U projectforge -c "\copy (select * from t_pf_history_attr where master_fk in (select pk from t_pf_history where entity_name like 'org.projectforge.plugins.cveradar.%')) to stdout" \
-    | gzip > $CVERADAR_HISTORY_PF_ATTR || { echo "Error: export of CVE-Pilot history attributes failed."; exit 1; }
-  set +o pipefail
 fi
 
 # For using scp for remote backup:
-#scp $BACKUPFILE.gz $FILES_BACKUPFILE $DATATRANSFER_BACKUPFILE $CVERADAR_BACKUPFILE $CVERADAR_HISTORY_VULNERABILITY $CVERADAR_HISTORY_PF $CVERADAR_HISTORY_PF_ATTR <user>@backup.mydomain:backup/
+#scp $BACKUPFILE.gz $FILES_BACKUPFILE $DATATRANSFER_BACKUPFILE $CVEPILOT_BACKUPFILE <user>@backup.mydomain:backup/
 
 # Deleting of the daily main dumps is done by ProjectForge (projectforge.cron.purgeBackupDir). Monthly main dumps are
 # kept forever, because they're needed for financial, yearly comparisons.
-# Of the files, the data transfer files and the CVE-Pilot (dumps and histories), only the newest KEEP_BACKUPS valid
+# Of the files, the data transfer files and the CVE-Pilot, only the newest KEEP_BACKUPS valid
 # ones are kept here. Only after a successful backup (every error above aborts the script).
 echo Purging old backups of files, data transfer and CVE-Pilot ...
 shopt -s nullglob
 purge_series "${BASENAME}_files_[0-9]*.dump" valid_dump
 purge_series "${BASENAME}_datatransfer_[0-9]*.tar" valid_tar
-purge_series "${BASENAME}_cveradar_[0-9]*.dump" valid_dump
-purge_series "${BASENAME}_cveradar_vulnerability_history_[0-9]*.copy.gz" valid_gzip
-purge_series "${BASENAME}_cveradar_pf_history_[0-9]*.copy.gz" valid_gzip
-purge_series "${BASENAME}_cveradar_pf_history_attr_[0-9]*.copy.gz" valid_gzip
+purge_series "${BASENAME}_cvepilot_[0-9]*.dump" valid_dump
 shopt -u nullglob
 
 echo Backup of ProjectForge finished.
@@ -2088,14 +2024,14 @@ local projectforge projectforge peer
 ----
 
 Alternatively, store the password in `~/.pgpass` of the user running the script (`chmod 600 ~/.pgpass`):
-`localhost:5432:projectforge:projectforge:<password>` (then add `-h localhost` to the `pg_dump` and `psql` calls).
+`localhost:5432:projectforge:projectforge:<password>` (then add `-h localhost` to the `pg_dump` calls). The dump of the CVE-Pilot connects as the user of its service and needs such a line as well, e.g. `localhost:5432:cvepilot:cvepilot:<password>`.
 
 [[backup_retention]]
 ==== Retention of files, data transfer and CVE-Pilot [since]##9.2.24##
 
 The monthly main dumps are kept forever, because they're needed for financial, yearly comparisons. The files, the data transfer files and the CVE-Pilot don't need this and get large, so the backup script keeps only the newest `KEEP_BACKUPS` (default 3) of each of these series and deletes all older ones, the monthly ones too:
 
-* Only complete, readable files count: dumps are read completely by `pg_restore`, archives by `tar` and `gzip -t`. Checking the dumps reads them completely each run, which takes some time with a large schema `pf_files`.
+* Only complete, readable files count: dumps are read completely by `pg_restore`, archives by `tar`. Checking the dumps reads them completely each run, which takes some time with a large schema `pf_files`.
 * A damaged file is renamed by `_corrupted` in front of its suffix (e.g. `projectforge_files_2026-10-06_02-00_corrupted.dump`) and deleted as soon as there are `KEEP_BACKUPS` newer valid ones.
 * The script purges only after a successful backup: any error aborts it before.
 
@@ -2276,8 +2212,8 @@ Capture and represent the skills of the employees, managed by the users themselv
 === CVE-Pilot
 
 Vulnerability management for the security team: inventory, matching against the NVD, OSV.dev and EUVD, cases, team checks
-and a closure overview. Features, user guide and administration (activation, rights, sources, settings, jobs) are described
-in the own document link:/docs/cve-pilot/[CVE-Pilot].
+and a closure overview. Features, user guide and administration (activation, service and database, rights, sources,
+settings, jobs) are described in the own document link:/docs/cve-pilot/[CVE-Pilot].
 
 [[further_plugins]]
 === Further plugins

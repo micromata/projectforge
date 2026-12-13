@@ -3,17 +3,26 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.23",
-    "date" : "2026-12-09",
+    "date" : "2026-12-13",
     "title" : "Not yet released",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: a new notification wakes the app with a push message (Firebase Cloud Messaging, `projectforge.push.fcm.*`), as on the iPhone. Without a configured key nothing is sent and the app polls as before." ]
     }, {
       "type" : "improved",
-      "items" : [ "Administration guide: the backup script dumps the CVE-Pilot separately (the contents of its sources are left out of the main dump) together with its histories, and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot." ]
+      "items" : [ "Administration guide: the backup script dumps the database of the CVE-Pilot service separately and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot." ]
+    }, {
+      "type" : "changed",
+      "items" : [ {
+        "title" : "CVE-Pilot",
+        "items" : [ "All pages, the imports of the sources (NVD, EUVD, KEV, OSV), the matching, the cases, team checks and reports and the API of the API keys (`/rsApiKey/cveradar/…`) are answered by the CVE-Pilot service, a process of its own that ProjectForge starts and forwards the requests to with the rights of the user.", "The data of the former plugin is not taken over: the service starts with an empty database, the inventory and the cases are set up anew, the imports fetch the vulnerabilities again.", "API keys of the inventory are not taken over and have to be created anew. Discussions of former cases and team checks and notification rules naming a former case don't find it any more: delete them or pick the case again.", "Removed: the connection of a log server (Graylog) with the evidence from the devices, and the connection of Dependency-Track.", "The imports are no longer listed in the job monitor; their runs and errors are logged in `logs/cvepilot.log` of the home directory.", "The advisories of Debian for its kernels are imported completely; those of Ubuntu for its kernels are not imported for the time being." ]
+      } ]
     }, {
       "type" : "fixed",
-      "items" : [ "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.", "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
+      "items" : [ "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.", "Search: a new or changed entry is found at once again by the fields of its references, e.g. leave and timesheets by the name of the employee or user, projects by their customer, timesheets by their project; before it was found only after the next re-index of the search.", "{app} Menu of the pages: the counter of an entry or category is shown right after its title, no longer at the end of the row (far away on a tablet)." ]
+    }, {
+      "type" : "admin",
+      "items" : [ "CVE-Pilot: its service needs a PostgreSQL database of its own (`projectforge.plugin.cveradar.service.databaseUrl`), also with the embedded database of ProjectForge; without it the pages of the CVE-Pilot show errors. See the CVE-Pilot documentation, \"Service and database\" and \"Update from an earlier version\".\n- Removed settings of `projectforge.plugin.cveradar`, ignored where still set: `graylog.*`, `deptrack.*`, `caseIdPrefix`, `clientActiveDays`, `deviceRetentionDays`, `teamCheckActiveDays`, `groupSetsFindingStatus`, `sbomImport.*`, `matching.maxVanishingPercent`, `service.shadowMatching`, all `cron` settings, `nvd.url`, `euvd.url`, `kev.url`, `nvd.rescanHours`, `euvd.rescanDays`, `euvd.pauseMillis`, `kev.createMissing`, `kev.nvdFetchesPerRun`, `osv.kernels` and the connections `projectforge.integration.clients.cveradar-*`.\n- The tables of the former plugin (`T_PLUGIN_CVERADAR_*`) and its Flyway history `t_flyway_cveradar_schema_version` stay untouched in the database of ProjectForge and are no longer used; after a backup they may be dropped by hand (statement in the documentation)." ]
     } ]
   },
   "groups" : [ {
