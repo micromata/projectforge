@@ -29,7 +29,7 @@ import WebKit
 
 /// The cookie jar and the website data of the WebViews (WKWebsiteDataStore.default(), the store react-native-webview
 /// uses without incognito; @react-native-cookies/cookies would do it, but doesn't support the New Architecture), the
-/// Apple Wallet, the form of a new contact, the key chain items of the Flutter app and the APNs environment of the signing.
+/// Apple Wallet, the form of a new contact and the APNs environment of the signing.
 public class PfNativeModule: Module {
   /// A WebView without a page, alive as long as the app: iOS hands the cookies to the network process of the
   /// WebViews, which is torn down with the last WebView; setting cookies then waited for a new one (seen in the
@@ -77,25 +77,6 @@ public class PfNativeModule: Module {
         throw ContactException("The vCard file can't be read: \(error.localizedDescription)")
       }
       try await self.addContact(Self.contact(of: data))
-    }
-
-    /// A key chain item of the Flutter app (flutter_secure_storage: generic password, service [service], account
-    /// [key] as a string), null if there is none. expo-secure-store can't read these: it adds kSecAttrGeneric to its
-    /// queries and stores the account as data.
-    Function("readLegacyKeychain") { (service: String, key: String) -> String? in
-      var query = Self.legacyQuery(service, key)
-      query[kSecMatchLimit as String] = kSecMatchLimitOne
-      query[kSecReturnData as String] = kCFBooleanTrue
-      var result: AnyObject?
-      guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data else {
-        return nil
-      }
-      return String(data: data, encoding: .utf8)
-    }
-
-    /// Deletes a key chain item of the Flutter app, once taken over.
-    Function("deleteLegacyKeychain") { (service: String, key: String) in
-      SecItemDelete(Self.legacyQuery(service, key) as CFDictionary)
     }
 
     /// `SANDBOX` or `PRODUCTION`, as the app is signed: read from the provisioning profile (`aps-environment`), which
@@ -154,14 +135,6 @@ public class PfNativeModule: Module {
       return nil
     }
     return text[open.upperBound..<close.lowerBound] == "development" ? "SANDBOX" : "PRODUCTION"
-  }
-
-  private static func legacyQuery(_ service: String, _ key: String) -> [String: Any] {
-    [
-      kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: service,
-      kSecAttrAccount as String: key,
-    ]
   }
 
   @MainActor

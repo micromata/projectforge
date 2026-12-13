@@ -100,11 +100,6 @@ class PfNativeModule : Module() {
       activity.startActivity(intent)
     }.runOnQueue(Queues.MAIN)
 
-    /** The Flutter app was never released on Android: nothing to take over (see the iOS implementation). */
-    Function("readLegacyKeychain") { _: String, _: String -> null as String? }
-
-    Function("deleteLegacyKeychain") { _: String, _: String -> }
-
     // No APNs on Android.
     Function("apsEnvironment") { null as String? }
 

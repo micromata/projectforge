@@ -44,6 +44,8 @@ import java.security.MessageDigest
 import java.util.Base64
 import java.util.Date
 import java.util.concurrent.ConcurrentHashMap
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 
 private val log = KotlinLogging.logger {}
 
@@ -154,6 +156,31 @@ class AppAuthService {
         // The cookies are credentials of the proxy: never their values in the log.
         log.info { "App authorization code issued for user #$userId (device: $name, renew: $renewId, proxy cookies: ${proxyCookies.size})." }
         return "$APP_REDIRECT_URL?code=${encode(code)}&state=${encode(state)}"
+    }
+
+    /**
+     * Tells whether the browser login comes from the app that is already connected as [deviceId] of [user]: a renewal
+     * (e.g. its SSO proxy session or its second factor expired), which the page of the browser then completes without
+     * asking the user to connect the app again. The app proves that it holds the current token of the device without
+     * sending it through the browser: [deviceProof] is the HMAC-SHA256 of the [challenge] with the SHA-256 of the
+     * token (lowercase hex, as stored in [AppDeviceDO.tokenHash]) as key, base64url without padding. Bound to the
+     * challenge, a proof copied from the url (browser history, the `rd` parameter of a proxy) is worthless without the
+     * code verifier, which never leaves the app.
+     *
+     * @return true only for a device of [user] whose token hasn't expired and a matching proof.
+     */
+    fun isValidDeviceProof(user: PFUserDO, deviceId: Long?, challenge: String?, deviceProof: String?): Boolean {
+        val userId = user.id ?: return false
+        if (deviceId == null || challenge == null || !CHALLENGE_REGEX.matches(challenge) ||
+            deviceProof == null || !PROOF_REGEX.matches(deviceProof)
+        ) {
+            return false
+        }
+        if (!appDeviceDao.isValid(userId, deviceId)) {
+            return false
+        }
+        val tokenHash = appDeviceDao.getOfUser(userId, deviceId)?.tokenHash ?: return false
+        return ConstantTimeCompare.equals(deviceProof(tokenHash, challenge), deviceProof)
     }
 
     /**
@@ -311,6 +338,20 @@ class AppAuthService {
         private val VERIFIER_REGEX = Regex("^[A-Za-z0-9._~-]{43,128}$")
 
         private val STATE_REGEX = Regex("^[A-Za-z0-9_-]{16,128}$")
+
+        /** Base64url of an HMAC-SHA256 without padding. */
+        private val PROOF_REGEX = Regex("^[A-Za-z0-9_-]{43}$")
+
+        /**
+         * The proof of the app, see [isValidDeviceProof].
+         * @param tokenHash The SHA-256 of the token, lowercase hex ([AppDeviceDO.tokenHash]).
+         */
+        internal fun deviceProof(tokenHash: String, challenge: String): String {
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(tokenHash.toByteArray(StandardCharsets.US_ASCII), "HmacSHA256"))
+            val digest = mac.doFinal(challenge.toByteArray(StandardCharsets.US_ASCII))
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
+        }
 
         internal fun s256(codeVerifier: String): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(codeVerifier.toByteArray(StandardCharsets.US_ASCII))

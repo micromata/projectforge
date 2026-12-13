@@ -28,7 +28,7 @@ import { ApiException } from '../api/apiException';
 import { HTTP_DEFAULTS, HttpFetch, isRedirect } from '../api/http';
 import { appLog, LogSanitizer } from '../log/appLog';
 import { parseUrl, SafeURL } from '../url';
-import { createPkce, CryptoProvider } from './pkce';
+import { createPkce, CryptoProvider, deviceProofOf } from './pkce';
 import { proxyCookiesFromJson, Session } from './session';
 
 /** The user closed the browser or declined the app. */
@@ -65,6 +65,8 @@ export class AppLogin {
    * @param loginPath The server takes the packed parameters in the path too ([Session.appLoginPath]).
    * @param max2FAAgeMillis A page of the WebView asked for a second factor fresher than this (an older server ignores
    * it and asks for one of at most 10 minutes).
+   * @param token The current token of the device [deviceId]: its proof ([deviceProofOf]) lets the page connect the
+   * app without asking the user again (an older server ignores it and asks).
    */
   async login(opts: {
     serverUrl: string;
@@ -73,9 +75,12 @@ export class AppLogin {
     deviceId?: number;
     loginPath?: boolean;
     max2FAAgeMillis?: number;
+    token?: string;
   }): Promise<Session> {
-    const { serverUrl, deviceName, platform, deviceId, loginPath = false, max2FAAgeMillis } = opts;
+    const { serverUrl, deviceName, platform, deviceId, loginPath = false, max2FAAgeMillis, token } = opts;
     const pkce = await createPkce(this.crypto);
+    const deviceProof =
+      deviceId != null && token != null ? await deviceProofOf(token, pkce.challenge, this.crypto) : undefined;
     const loginParams: Record<string, string> = {
       challenge: pkce.challenge,
       state: pkce.state,
@@ -83,6 +88,7 @@ export class AppLogin {
       platform,
       ...(deviceId != null ? { deviceId: String(deviceId) } : {}),
       ...(max2FAAgeMillis != null ? { max2FAAge: String(max2FAAgeMillis) } : {}),
+      ...(deviceProof != null ? { deviceProof } : {}),
     };
     const packed = packParams(loginParams);
     const url = new SafeURL(`${serverUrl}/next/appLogin${loginPath ? `/${packed}` : ''}`);

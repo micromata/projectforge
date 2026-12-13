@@ -23,8 +23,7 @@
 
 import * as SecureStore from 'expo-secure-store';
 
-import PfNative from '../../../modules/pf-native/src/PfNativeModule';
-import { KeyValueStore, LegacyKeychain, SessionStore } from './sessionStore';
+import { KeyValueStore, SessionStore } from './sessionStore';
 
 const OPTIONS: SecureStore.SecureStoreOptions = {
   // Not in backups or on another device, readable after the first unlock (push, background): the token belongs here.
@@ -38,12 +37,4 @@ export const secureStorage: KeyValueStore = {
   delete: (key) => SecureStore.deleteItemAsync(key, OPTIONS),
 };
 
-/** The service of flutter_secure_storage's items (its default IOSOptions). */
-const FLUTTER_SERVICE = 'flutter_secure_storage_service';
-
-const flutterKeychain: LegacyKeychain = {
-  read: (key) => PfNative.readLegacyKeychain(FLUTTER_SERVICE, key),
-  delete: (key) => PfNative.deleteLegacyKeychain(FLUTTER_SERVICE, key),
-};
-
-export const sessionStore = new SessionStore(secureStorage, flutterKeychain);
+export const sessionStore = new SessionStore(secureStorage);

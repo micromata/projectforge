@@ -21,9 +21,9 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-// Port of the earlier Flutter app's session_store_test, plus the takeover of the Flutter app's logins.
+// Port of the earlier Flutter app's session_store_test.
 import { Session } from '../session';
-import { LegacyKeychain, MAX_SERVERS, memoryStore, SessionStore } from '../sessionStore';
+import { MAX_SERVERS, memoryStore, SessionStore } from '../sessionStore';
 
 const session = (serverUrl: string, token = 't'): Session => ({
   serverUrl,
@@ -75,49 +75,6 @@ test('at most MAX_SERVERS servers', async () => {
 test('an unreadable stored login is dropped: log in again', async () => {
   const store = new SessionStore(memoryStore({ session: '{broken' }));
   expect(await store.load()).toBeNull();
-});
-
-describe('takeover of the Flutter app', () => {
-  const flutter = (items: Record<string, string>): LegacyKeychain & { items: Record<string, string> } => ({
-    items,
-    read: (key) => items[key] ?? null,
-    delete: (key) => {
-      delete items[key];
-    },
-  });
-
-  test('its logins are copied once and deleted there', async () => {
-    const legacy = flutter({
-      session: JSON.stringify(session('https://a.example.org', 'flutterToken')),
-      sessions: JSON.stringify([session('https://a.example.org', 'flutterToken'), session('https://b.example.org')]),
-      servers: JSON.stringify(['https://a.example.org', 'https://b.example.org']),
-    });
-    const store = new SessionStore(memoryStore(), legacy);
-    await store.migrate();
-    expect((await store.load())?.token).toBe('flutterToken');
-    expect((await store.sessions()).map((it) => it.serverUrl)).toEqual(['https://a.example.org', 'https://b.example.org']);
-    expect(legacy.items).toEqual({});
-    // A second start doesn't look again (nor overwrite a login of this app).
-    legacy.items.session = JSON.stringify(session('https://c.example.org'));
-    await store.migrate();
-    expect((await store.load())?.serverUrl).toBe('https://a.example.org');
-  });
-
-  test('a login of this app is never replaced, a failure leaves a new login', async () => {
-    const own = memoryStore({ session: JSON.stringify(session('https://own.example.org')) });
-    const store = new SessionStore(own, flutter({ session: JSON.stringify(session('https://a.example.org')) }));
-    await store.migrate();
-    expect((await store.load())?.serverUrl).toBe('https://own.example.org');
-
-    const failing = new SessionStore(memoryStore(), {
-      read: () => {
-        throw new Error('key chain');
-      },
-      delete: () => undefined,
-    });
-    await failing.migrate();
-    expect(await failing.load()).toBeNull();
-  });
 });
 
 test('a broken list of servers is no list', async () => {

@@ -33,7 +33,7 @@ const JWT = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g;
 
 /** The names of secret parameters, queries, cookies and json fields. */
 const SECRET_NAME =
-  '(?:[A-Za-z_]*(?:token|password|passwd|secret|cookie)[A-Za-z0-9_]*|code|codeVerifier|code_verifier|verifier|challenge|state|otp|nonce|ticket|api_?key|authentik[A-Za-z0-9_]*|JSESSIONID|SESSION)';
+  '(?:[A-Za-z_]*(?:token|password|passwd|secret|cookie|proof)[A-Za-z0-9_]*|code|codeVerifier|code_verifier|verifier|challenge|state|otp|nonce|ticket|api_?key|authentik[A-Za-z0-9_]*|JSESSIONID|SESSION)';
 
 /** `name=value` of a query or cookie. */
 const SECRET_PARAMETER = new RegExp(`\\b(${SECRET_NAME})=([^\\s&;,]+)`, 'gi');
