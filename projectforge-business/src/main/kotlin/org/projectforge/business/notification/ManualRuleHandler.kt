@@ -27,6 +27,7 @@ package org.projectforge.business.notification
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * No condition: all recipients are notified, by schedule or by hand. Every run is a new period (the dedup key
@@ -44,12 +45,24 @@ class ManualRuleHandler : NotificationRuleHandler {
     override fun isManualDoneForced(display: NotificationDisplay?) = display == NotificationDisplay.BANNER
 
     override fun evaluate(rule: NotificationRuleDO, today: LocalDate): NotificationRuleHandler.Evaluation {
-        return NotificationRuleHandler.Evaluation("run-${System.currentTimeMillis()}", emptyMap(), restrictsRecipients = false)
+        return NotificationRuleHandler.Evaluation("run-${uniqueMillis()}", emptyMap(), restrictsRecipients = false)
     }
 
     override fun variables(rule: NotificationRuleDO, today: LocalDate, user: PFUserDO): Map<String, String> = emptyMap()
 
     companion object {
         const val TYPE = "MANUAL"
+
+        private val lastMillis = AtomicLong()
+
+        /**
+         * The current time in milliseconds, but strictly increasing: two runs (or test notifications) within the same
+         * millisecond would otherwise get the same dedup key, the second one skipped as a duplicate or refused by the
+         * unique index.
+         */
+        internal fun uniqueMillis(): Long {
+            val now = System.currentTimeMillis()
+            return lastMillis.updateAndGet { maxOf(it + 1, now) }
+        }
     }
 }
