@@ -62,6 +62,7 @@ import * as hookUseCurrentUserRef from "@/hooks/use-current-user-ref";
 import * as hookUseFormat from "@/hooks/use-format";
 import * as hookUseRouteParams from "@/hooks/use-route-params";
 import * as hookUseTabParam from "@/hooks/use-tab-param";
+import * as hookUseUnsavedChangesWarning from "@/hooks/use-unsaved-changes-warning";
 import * as i18nConfig from "@/i18n/config";
 import * as libBase64url from "@/lib/base64url";
 import * as libChartsRoles from "@/lib/charts/roles";
@@ -144,6 +145,7 @@ export const PLUGIN_MODULES: Record<string, Record<string, unknown>> = {
   "hooks/use-format": hookUseFormat,
   "hooks/use-route-params": hookUseRouteParams,
   "hooks/use-tab-param": hookUseTabParam,
+  "hooks/use-unsaved-changes-warning": hookUseUnsavedChangesWarning,
   "i18n/config": i18nConfig,
   "lib/base64url": libBase64url,
   "lib/charts/roles": libChartsRoles,
