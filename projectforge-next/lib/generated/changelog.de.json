@@ -3,14 +3,14 @@
   "unreleased" : {
     "id" : "unreleased",
     "version" : "9.2.23",
-    "date" : "2026-12-13",
+    "date" : "2026-12-14",
     "title" : "Noch nicht veröffentlicht",
     "sections" : [ {
       "type" : "added",
       "items" : [ "{app} Android: Eine neue Benachrichtigung weckt die App mit einer Push-Nachricht (Firebase Cloud Messaging, `projectforge.push.fcm.*`), wie auf dem iPhone. Ohne konfigurierten Schlüssel wird nichts gesendet und die App fragt wie bisher regelmäßig ab." ]
     }, {
       "type" : "improved",
-      "items" : [ "Administrationshandbuch: Das Backup-Skript sichert die Datenbank des CVE-Pilot-Dienstes separat und behält von den Dateien, den Datentransfer-Dateien und dem CVE-Pilot nur die neuesten vollständigen Backups. Neuer Abschnitt zum Wiederherstellen des CVE-Pilots." ]
+      "items" : [ "Administrationshandbuch: Das Backup-Skript sichert die Datenbank des CVE-Pilot-Dienstes separat und behält von den Dateien, den Datentransfer-Dateien und dem CVE-Pilot nur die neuesten vollständigen Backups. Neuer Abschnitt zum Wiederherstellen des CVE-Pilots.", "Properties-Editor: bietet den OAuth2-Client der Anmeldung über SSO (spring.security.oauth2.client.*) und server.forward-headers-strategy für einen Reverse-Proxy an.", "CVE-Pilot: Eine SBOM (CycloneDX, SPDX; auch in einem Zip), die im Dialog einer Komponente hochgeladen wird, darf so groß sein wie das SBOM-Limit ihres Bereichs, wie beim Sammelimport und beim Upload per API-Key; bisher nahm der Dialog 5 MB je Datei und 10 MB je Zip. Andere Listen (Lockfiles, Ausgaben von Maven oder Gradle) bleiben bei 5 MB.", "{app} Eine erneute Anmeldung im Browser (z. B. nach Ablauf der SSO-Sitzung) fragt nicht mehr, ob die App verbunden werden soll: Die App weist nach, dass sie schon verbunden ist." ]
     }, {
       "type" : "changed",
       "items" : [ {
@@ -19,10 +19,10 @@
       } ]
     }, {
       "type" : "fixed",
-      "items" : [ "Rechnung aus einem Auftrag mit mehreren Positionen: Ein geänderter Betrag wird wieder bei seiner Position angezeigt, bis zum Speichern zeigten alle Positionen die Summen der letzten.", "Suche: Ein neuer oder geänderter Eintrag wird wieder sofort über die Felder seiner Verweise gefunden, z. B. Urlaub und Zeitberichte über den Namen des Mitarbeiters oder Benutzers, Projekte über ihren Kunden, Zeitberichte über ihr Projekt; vorher erst nach der nächsten Neuindizierung der Suche.", "{app} Menü der Seiten: Der Zähler eines Eintrags oder einer Kategorie steht direkt hinter dem Titel, nicht mehr am Ende der Zeile (auf dem Tablet weit entfernt)." ]
+      "items" : [ "Rechnung aus einem Auftrag mit mehreren Positionen: Ein geänderter Betrag wird wieder bei seiner Position angezeigt, bis zum Speichern zeigten alle Positionen die Summen der letzten.", "Suche: Ein neuer oder geänderter Eintrag wird wieder sofort über die Felder seiner Verweise gefunden, z. B. Urlaub und Zeitberichte über den Namen des Mitarbeiters oder Benutzers, Projekte über ihren Kunden, Zeitberichte über ihr Projekt; vorher erst nach der nächsten Neuindizierung der Suche.", "Zeitberichte: Ein Eintrag, dessen Startdatum um einen Tag zurückgesetzt wird (z. B. eine Kopie), behält seine Dauer, statt weiterhin am ursprünglichen Tag zu enden.", "Der Markenstreifen unter dem Logo zeigt die acht Segmente des Micromata-Streifens.", "{app} Menü der Seiten: Der Zähler eines Eintrags oder einer Kategorie steht direkt hinter dem Titel, nicht mehr am Ende der Zeile (auf dem Tablet weit entfernt)." ]
     }, {
       "type" : "admin",
-      "items" : [ "CVE-Pilot: Sein Dienst braucht eine eigene PostgreSQL-Datenbank (`projectforge.plugin.cveradar.service.databaseUrl`), auch mit der eingebetteten Datenbank von ProjectForge; ohne sie zeigen die Seiten des CVE-Pilots Fehler. Siehe die Dokumentation des CVE-Pilots, „Dienst und Datenbank“ und „Update von einer früheren Version“.\n- Entfernte Einstellungen von `projectforge.plugin.cveradar`, ignoriert, wo sie noch gesetzt sind: `graylog.*`, `deptrack.*`, `caseIdPrefix`, `clientActiveDays`, `deviceRetentionDays`, `teamCheckActiveDays`, `groupSetsFindingStatus`, `sbomImport.*`, `matching.maxVanishingPercent`, `service.shadowMatching`, alle `cron`-Einstellungen, `nvd.url`, `euvd.url`, `kev.url`, `nvd.rescanHours`, `euvd.rescanDays`, `euvd.pauseMillis`, `kev.createMissing`, `kev.nvdFetchesPerRun`, `osv.kernels` und die Verbindungen `projectforge.integration.clients.cveradar-*`.\n- Die Tabellen des früheren Plugins (`T_PLUGIN_CVERADAR_*`) und seine Flyway-Historie `t_flyway_cveradar_schema_version` bleiben unverändert in der Datenbank von ProjectForge und werden nicht mehr verwendet; nach einem Backup dürfen sie von Hand gelöscht werden (Anweisung in der Dokumentation)." ]
+      "items" : [ "CVE-Pilot: Sein Dienst braucht eine eigene PostgreSQL-Datenbank (`projectforge.plugin.cveradar.service.databaseUrl`), auch mit der eingebetteten Datenbank von ProjectForge; ohne sie zeigen die Seiten des CVE-Pilots Fehler. Siehe die Dokumentation des CVE-Pilots, „Dienst und Datenbank“ und „Update von einer früheren Version“.\n- Entfernte Einstellungen von `projectforge.plugin.cveradar`, ignoriert, wo sie noch gesetzt sind: `graylog.*`, `deptrack.*`, `caseIdPrefix`, `clientActiveDays`, `deviceRetentionDays`, `teamCheckActiveDays`, `groupSetsFindingStatus`, `sbomImport.*`, `matching.maxVanishingPercent`, `service.shadowMatching`, alle `cron`-Einstellungen, `nvd.url`, `euvd.url`, `kev.url`, `nvd.rescanHours`, `euvd.rescanDays`, `euvd.pauseMillis`, `kev.createMissing`, `kev.nvdFetchesPerRun`, `osv.kernels` und die Verbindungen `projectforge.integration.clients.cveradar-*`." ]
     } ]
   },
   "groups" : [ {
