@@ -152,6 +152,51 @@ class EInvoiceExportServiceTest {
     }
 
     @Test
+    fun exportMultiLineBuyerAddress() {
+        val service = EInvoiceExportService(createSellerConfig(), invoiceServiceMock, attachmentsServiceMock, fileStoreMock, rechnungDaoMock)
+        val invoice = createTestInvoice().apply {
+            customerAddress = "c/o Testkundin Holding\nGebäude B, 3. OG\nMusterstraße 42"
+            customerZipCode = "12345"
+            customerCity = "Berlin"
+        }
+
+        val xmlString = String(service.exportAsXRechnung(invoice), Charsets.UTF_8)
+
+        val address = Regex("<ram:BuyerTradeParty>.*?<ram:PostalTradeAddress>(.*?)</ram:PostalTradeAddress>", RegexOption.DOT_MATCHES_ALL)
+            .find(xmlString)?.groupValues?.get(1)
+        assertNotNull(address, xmlString)
+        assertTrue(address!!.contains("<ram:LineOne>c/o Testkundin Holding</ram:LineOne>"), address)
+        assertTrue(address.contains("<ram:LineTwo>Gebäude B, 3. OG</ram:LineTwo>"), address)
+        assertTrue(address.contains("<ram:LineThree>Musterstraße 42</ram:LineThree>"), address)
+        assertTrue(address.contains("<ram:PostcodeCode>12345</ram:PostcodeCode>"), address)
+        assertTrue(address.contains("<ram:CityName>Berlin</ram:CityName>"), address)
+    }
+
+    @Test
+    fun splitAddress() {
+        val service = EInvoiceExportService(createSellerConfig(), invoiceServiceMock, attachmentsServiceMock, fileStoreMock, rechnungDaoMock)
+        assertEquals(
+            EInvoiceExportService.BuyerAddress(listOf("Musterstraße 42"), "12345", "Berlin"),
+            service.splitAddress("Musterstraße 42", "12345", "Berlin"),
+        )
+        assertEquals(
+            EInvoiceExportService.BuyerAddress(listOf("A", "B", "C, D"), "12345", "Berlin"),
+            service.splitAddress(" A \n\nB\r\nC\nD", "12345", "Berlin"),
+            "Lines beyond the third are joined into the third, blank lines dropped",
+        )
+        assertEquals(
+            EInvoiceExportService.BuyerAddress(listOf("c/o X", "Musterstraße 42"), "12345", "Berlin"),
+            service.splitAddress("c/o X\nMusterstraße 42\n12345 Berlin", null, ""),
+            "Without zip code and city, the last line is taken as zip and city",
+        )
+        assertEquals(
+            EInvoiceExportService.BuyerAddress(listOf("Musterstraße 42"), "", "London"),
+            service.splitAddress("Musterstraße 42\nLondon", null, null),
+        )
+        assertEquals(EInvoiceExportService.BuyerAddress(emptyList(), "", ""), service.splitAddress(null, null, null))
+    }
+
+    @Test
     fun exportCreditNote() {
         val service = EInvoiceExportService(createSellerConfig(), invoiceServiceMock, attachmentsServiceMock, fileStoreMock, rechnungDaoMock)
         val invoice = createTestInvoice().apply {

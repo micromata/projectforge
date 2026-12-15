@@ -1,0 +1,5 @@
+{
+  "type": "improved",
+  "en": "E-invoice: an address of several lines keeps its lines, up to three address lines (BT-50, BT-51, BT-163); further lines are joined into the third. The street of an account is a box of several lines now, as the one of an invoice.",
+  "de": "E-Rechnung: Eine mehrzeilige Anschrift behält ihre Zeilen, bis zu drei Adresszeilen (BT-50, BT-51, BT-163); weitere Zeilen werden in der dritten zusammengefasst. Die Straße eines Kontos ist jetzt wie die einer Rechnung ein mehrzeiliges Feld."
+}

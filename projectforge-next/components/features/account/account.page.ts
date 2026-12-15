@@ -91,6 +91,7 @@ export const ACCOUNT_PAGE = definePage<
             contactEmail: "contactEmail",
           },
           sellerBankAccount: AccountSellerBankAccountField,
+          streetRows: 3,
         }),
       },
     ],

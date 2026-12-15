@@ -434,7 +434,7 @@ export const INVOICE_PAGE = definePage<
           },
           sellerBankAccount: SellerBankAccountField,
           sellerContactEmail: "sellerContactEmail",
-          streetRows: 2,
+          streetRows: 3,
         }),
         // Below those very fields: the invoice PDF, what is still missing for an e-invoice, and the three
         // buttons — the fields above are what the checklist is about (see EInvoiceSection).

@@ -533,34 +533,51 @@ class EInvoiceExportService(
         return seller
     }
 
+    internal data class BuyerAddress(val lines: List<String>, val zip: String, val city: String)
+
+    /**
+     * The buyer's postal address as the e-invoice has it: up to three address lines (BT-50, BT-51, BT-163;
+     * further lines are joined into the third), zip code and city. The street of an invoice or account is a
+     * free text of several lines; without zip code and city its last line is taken as "zip city".
+     */
+    internal fun splitAddress(street: String?, zipCode: String?, city: String?): BuyerAddress {
+        var lines = street.orEmpty().lines().map { it.trim() }.filter { it.isNotBlank() }
+        var zip = zipCode.orEmpty()
+        var cityName = city.orEmpty()
+        if (zip.isBlank() && cityName.isBlank() && lines.size >= 2) {
+            val lastLine = lines.last()
+            lines = lines.dropLast(1)
+            val match = Regex("^(\\d{4,5})\\s+(.+)$").find(lastLine)
+            if (match != null) {
+                zip = match.groupValues[1]
+                cityName = match.groupValues[2]
+            } else {
+                cityName = lastLine
+            }
+        }
+        val addressLines = if (lines.size > 3) lines.take(2) + lines.drop(2).joinToString(", ") else lines
+        return BuyerAddress(addressLines, zip, cityName)
+    }
+
     private fun buildBuyer(invoice: RechnungDO): TradeParty {
         val kunde = invoice.kunde
         val konto = invoice.konto ?: kunde?.konto
-        var street = invoice.customerAddress ?: konto?.street ?: ""
-        var zip = invoice.customerZipCode ?: konto?.zipCode ?: ""
-        var city = invoice.customerCity ?: konto?.city ?: ""
+        val address = splitAddress(
+            invoice.customerAddress ?: konto?.street,
+            invoice.customerZipCode ?: konto?.zipCode,
+            invoice.customerCity ?: konto?.city,
+        )
         val country = invoice.customerCountry ?: konto?.country ?: "DE"
-        if (zip.isBlank() && city.isBlank() && street.contains("\n")) {
-            val lines = street.lines().map { it.trim() }.filter { it.isNotBlank() }
-            if (lines.size >= 2) {
-                street = lines.dropLast(1).joinToString(", ")
-                val lastLine = lines.last()
-                val match = Regex("^(\\d{4,5})\\s+(.+)$").find(lastLine)
-                if (match != null) {
-                    zip = match.groupValues[1]
-                    city = match.groupValues[2]
-                } else {
-                    city = lastLine
-                }
-            }
-        }
         val buyer = TradeParty(
             konto?.bezeichnung ?: kunde?.name ?: invoice.kundeText ?: "",
-            street,
-            zip,
-            city,
+            address.lines.getOrElse(0) { "" },
+            address.zip,
+            address.city,
             country
         )
+        // Address lines 2 (BT-51) and 3 (BT-163): a longer address (c/o, building, PO box) keeps its lines.
+        address.lines.getOrNull(1)?.let { buyer.setAdditionalAddress(it) }
+        address.lines.getOrNull(2)?.let { buyer.setAdditionalAddressExtension(it) }
         val vatId = invoice.customerVatId ?: konto?.vatId
         if (!vatId.isNullOrBlank()) {
             buyer.addVATID(vatId)
