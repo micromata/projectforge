@@ -29,7 +29,9 @@ import org.projectforge.business.user.UserGroupCache
 import org.projectforge.framework.integration.SubsystemStatusProvider
 import org.projectforge.framework.integration.SubsystemStatusProviders
 import org.projectforge.framework.persistence.user.entities.PFUserDO
+import org.projectforge.feature.FeatureService
 import org.projectforge.plugins.core.PluginAdminService
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.SmartLifecycle
@@ -65,6 +67,9 @@ class ExternalAppHost : SmartLifecycle, SubsystemStatusProviders {
     @Autowired
     private lateinit var directoryData: AppDirectoryData
 
+    @Autowired
+    private lateinit var featureService: ObjectProvider<FeatureService>
+
     /** An app of the registry with its settings and its supervision. */
     class HostedApp internal constructor(
         val descriptor: ExternalAppDescriptor,
@@ -92,8 +97,12 @@ class ExternalAppHost : SmartLifecycle, SubsystemStatusProviders {
 
     fun app(id: String): HostedApp? = apps.firstOrNull { it.descriptor.id == id }
 
-    /** Whether the app is switched on (the plugin administration, `projectforge.plugins.ensure-active`). */
-    fun isActive(id: String): Boolean = pluginAdminService.isActive(id)
+    /**
+     * Whether the app is switched on: its plugin active (the plugin administration, `projectforge.plugins.ensure-active`)
+     * and its feature not switched off (`projectforge.features.disabled`, [FeatureService.isEnabled]). An app switched
+     * off isn't run (its supervision, [AppSupervisor]), has no tile on the system status, and its pages answer 404.
+     */
+    fun isActive(id: String): Boolean = featureService.getObject().isEnabled(id)
 
     /** Where the app [id] is called by core code (e.g. a job); null while it doesn't run (or isn't ready). */
     fun endpoint(id: String): ExternalAppEndpoint? = app(id)?.supervisor?.endpoint

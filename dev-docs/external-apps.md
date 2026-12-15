@@ -41,7 +41,7 @@ settings (below) are invalid isn't run: its paths answer 404.
 An app is a plugin of ProjectForge (`ExternalAppPlugin`, provided by `PluginProvider`): listed in the plugin
 administration and switched on and off there (taking effect on a restart, as for every plugin), forced on by
 `projectforge.plugins.ensure-active=<id>`, switched off as a feature by `projectforge.features.disabled=<id>` (its pages
-answer 404 then, the API included). Its id is never the one of another plugin (the app is left out then). Apps aren't
+answer 404 then, the API and the machine API included; it isn't run and has no tile on the system status). Its id is never the one of another plugin (the app is left out then). Apps aren't
 run on the gateway.
 
 ## The settings of an installation

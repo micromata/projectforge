@@ -1853,7 +1853,7 @@ Datentransfer-Dateien (`<home>/datatransfer`) sind nicht Teil der Dumps: Ihre Me
 [[cve_pilot_dumps]]
 ==== CVE-Pilot [since]##9.2.24##
 
-Der CVE-Pilot speichert seine Daten in der PostgreSQL-Datenbank seines Dienstes (`projectforge.plugin.cveradar.service.databaseUrl`, siehe link:/de/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Dienst und Datenbank]), nicht in der Datenbank von ProjectForge. Das Backup-Skript sichert diese Datenbank als Ganzes als `projectforge_cvepilot_...dump` (Custom-Format), mit den importierten Inhalten der Quellen (NVD, EUVD, KEV, OSV), die mit Abstand ihren größten Teil ausmachen. Ohne den CVE-Pilot (`CVEPILOT_DATABASE` leer) überspringt das Skript sie. Wiederherstellen: siehe <<restoring_the_cve_pilot,CVE-Pilot wiederherstellen>>.
+Der CVE-Pilot speichert seine Daten in der PostgreSQL-Datenbank seines Dienstes (`CVEPILOT_DATABASE_URL` in `apps/cvepilot/cvepilot.properties` des Home-Verzeichnisses, siehe link:/de/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Dienst und Datenbank]), nicht in der Datenbank von ProjectForge. Das Backup-Skript sichert diese Datenbank als Ganzes als `projectforge_cvepilot_...dump` (Custom-Format), mit den importierten Inhalten der Quellen (NVD, EUVD, KEV, OSV), die mit Abstand ihren größten Teil ausmachen. Ohne den CVE-Pilot (`CVEPILOT_DATABASE` leer) überspringt das Skript sie. Wiederherstellen: siehe <<restoring_the_cve_pilot,CVE-Pilot wiederherstellen>>.
 
 Die Tabellen des Dienstes sind durch Row Level Security geschützt, auch für ihren Eigentümer (`FORCE ROW LEVEL SECURITY`): Als Benutzer des Dienstes bricht `pg_dump` ab („Policy für Sicherheit auf Zeilenebene ... würde Auswirkung auf die Anfrage haben“). Das Skript sichert daher als nur lesender Backup-Benutzer mit `BYPASSRLS`, den der Dienst selbst nie verwendet (er lehnt einen solchen Benutzer ab). Einmalig als Superuser anlegen:
 
@@ -2008,7 +2008,7 @@ BACKUPFILE=$BACKUPDIR/${BASENAME}_${TIMESTAMP}.sql
 FILES_BACKUPFILE=$BACKUPDIR/${BASENAME}_files_${TIMESTAMP}.dump
 # Archiv der Datentransfer-Dateien (Inhalt im Dateisystem, Metadaten in pf_files).
 DATATRANSFER_BACKUPFILE=$BACKUPDIR/${BASENAME}_datatransfer_${TIMESTAMP}.tar
-# CVE-Pilot: die Datenbank seines Dienstes (projectforge.plugin.cveradar.service.databaseUrl), als Ganzes gesichert
+# CVE-Pilot: die Datenbank seines Dienstes (CVEPILOT_DATABASE_URL in apps/cvepilot/cvepilot.properties), als Ganzes gesichert
 # (Inventar, Fälle, Team-Prüfungen ... und die Inhalte der Quellen NVD, EUVD, KEV und OSV); leer: kein CVE-Pilot.
 # Gesichert als nur lesender Backup-Benutzer mit BYPASSRLS (die Tabellen sind durch Row Level Security geschützt,
 # auch für ihren Eigentümer), siehe "CVE-Pilot" oben; sein Passwort in ~/.pgpass.

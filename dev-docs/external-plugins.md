@@ -3,7 +3,7 @@
 A plugin whose backend is developed in a repository of its own, while its next pages and texts stay here. The
 release jar (and so the Docker image) contains it as a binary. First (and so far only) one: the CVE-Pilot (formerly CVE-Radar: the display name, the next route `cvepilot` and the
 docs anchors changed, the technical names did not: plugin id, tables, settings and package stay `cveradar`/`Cvr*`;
-`OrphanedLinkFilter` redirects the old `next/cveradar/**` links).
+since it is an external app (`external-apps.md`, the app id `cvepilot`) the old `next/cveradar/**` links answer 404).
 
 ## How it works
 
@@ -72,8 +72,9 @@ docs anchors changed, the technical names did not: plugin id, tables, settings a
   to `build/external-plugins/` (a later gradle run in the plugin repository can't replace it under a running server) and
   set `PF_EXTRA_PLUGINS`. So the core is always the one you work in. `PF_EXTRA_PLUGINS` set explicitly wins,
   `PF_NO_EXTERNAL_PLUGINS=1` skips it: a dev slot then runs without the plugin (its pages are switched off).
-  A slot created by `setup <n>`/`renew <n>` has `projectforge.plugins.ensure-active=cveradar`, so the plugin is active as soon as
-  its jar is there; add that line to a slot made earlier. The same setup makes `e2e-full-access` a reader, writer and security officer
+  A slot created by `setup <n>`/`renew <n>` has `projectforge.plugins.ensure-active=cvepilot` (the external app of the jar) and
+  the groups of its roles (`projectforge.app.cvepilot.roles.*`), so the app is active as soon as its jar is there; add these
+  lines to a slot made earlier. The same setup makes `e2e-full-access` a reader, writer and security officer
   of the plugin (`projectforge.development.e2e-accounts.groups.<role>`, groups are created when missing, `E2ETestAccountsService`).
 - In the plugin repository, `bin/pf.sh [--core <dir>] <command>` does the same the other way round; the submodule is only
   the default there (fresh clone, CI, release pin), `--core`, `PF_CORE_DIR` or `pfCoreDir` choose your checkout.

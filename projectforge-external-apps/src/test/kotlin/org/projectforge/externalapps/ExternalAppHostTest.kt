@@ -59,6 +59,7 @@ class ExternalAppHostTest : AbstractTestBase() {
         assertEquals("Test app", plugin.info.name)
         assertTrue(pluginAdminService.isActive("testapp"), "all plugins active in the tests")
         assertTrue(featureService.isEnabled("testapp"))
+        assertTrue(host.isActive("testapp"), "the plugin active, its feature on")
 
         val app = host.app("testapp") ?: throw AssertionError("testapp not hosted")
         assertEquals(AppMode.OFF, app.settings.mode)

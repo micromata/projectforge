@@ -147,11 +147,13 @@ class AppMachineProxyTest {
     }
 
     @Test
-    fun `nothing passes while the app is inactive, never the chain`() {
+    fun `nothing passes while the app is switched off, never the chain`() {
         active = false
         val (chained, response) = handle(upload())
         assertEquals(false, chained)
-        assertEquals(403, response.status)
+        assertEquals(404, response.status, "as its pages")
+        // The public paths neither.
+        assertEquals(404, handle(MockHttpServletRequest("GET", "/rsApiKey/myapp/$SCRIPT").also { it.contextPath = "" }).second.status)
         assertEquals(0, received.size)
     }
 

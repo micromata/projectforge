@@ -88,7 +88,8 @@ class AppMachineProxy(
             return plain(response, HttpServletResponse.SC_BAD_REQUEST, "invalid path")
         }
         if (!active()) {
-            return plain(response, HttpServletResponse.SC_FORBIDDEN, "not active")
+            // Switched off: as its pages (AppWebProxy), the machine API isn't there (dev-docs/external-apps.md).
+            return plain(response, HttpServletResponse.SC_NOT_FOUND, "not found")
         }
         if (!allowedFrom(request)) {
             log.warn { "External app $name, machine API: a call refused, its address isn't in machine.allowedNetworks." }

@@ -139,10 +139,11 @@ object AppToken {
 
 /**
  * Where an app is called, and with which secret: from its supervision, while it is healthy and ready
- * ([ExternalAppHost.endpoint]). The secret is never shown ([toString]).
+ * ([ExternalAppHost.endpoint]). The secret is never shown ([toString]). Public for the tests of code calling an app
+ * (a stub of it); otherwise made by the supervision only.
  * @param audience The id of the app.
  */
-class ExternalAppEndpoint internal constructor(val baseUrl: String, private val secret: String, private val audience: String) {
+class ExternalAppEndpoint(val baseUrl: String, private val secret: String, private val audience: String) {
     /**
      * The value of the Authorization header of a call of ProjectForge itself (e.g. a job): a system token. Never for
      * a call on behalf of a user (the proxy): that is [authorization].
