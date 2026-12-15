@@ -95,7 +95,19 @@ open class PluginAdminService {
     @PostConstruct
     private fun postConstruct() {
         val serviceLoader: ServiceLoader<AbstractPlugin> = ServiceLoader.load(AbstractPlugin::class.java)
-        allPlugins = serviceLoader.toList()
+        val loaded = serviceLoader.toList()
+        // A provided plugin of an id taken already is left out: the same id would share the activation and the
+        // features, and only one of them would be initialized.
+        val provided = applicationContext.getBeansOfType(PluginProvider::class.java).values.flatMap { it.plugins }
+            .fold(listOf<AbstractPlugin>()) { kept, plugin ->
+                if ((loaded + kept).any { it.id == plugin.id }) {
+                    log.error { "Plugin '${plugin.id}' (${plugin.info.name}) left out: the id is taken by another plugin." }
+                    kept
+                } else {
+                    kept + plugin
+                }
+            }
+        allPlugins = loaded + provided
         // val pluginNames = applicationContext.getBeanNamesForType(AbstractPlugin::class.java)
         // allPlugins = pluginNames.map { applicationContext.getBean(it, AbstractPlugin::class.java) }
         log.info { "Plugins found: ${allPlugins.joinToString { it.id }}." }

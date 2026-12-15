@@ -38,6 +38,7 @@ import org.projectforge.framework.integration.SubsystemProblemMatch
 import org.projectforge.framework.integration.SubsystemState
 import org.projectforge.framework.integration.SubsystemStatus
 import org.projectforge.framework.integration.SubsystemStatusProvider
+import org.projectforge.framework.integration.SubsystemStatusProviders
 import org.projectforge.framework.integration.SubsystemSync
 import org.projectforge.framework.persistence.jpa.PfPersistenceService
 import org.springframework.beans.factory.ObjectProvider
@@ -246,6 +247,9 @@ class LogGroupAdminService {
     @Autowired
     private lateinit var subsystemProviders: ObjectProvider<SubsystemStatusProvider>
 
+    @Autowired
+    private lateinit var subsystemProviderGroups: ObjectProvider<SubsystemStatusProviders>
+
     fun list(filter: LogGroupFilter, now: Long = System.currentTimeMillis()): LogGroupList {
         val currentHour = PendingLogGroup.hourOf(now)
         val trendStart = currentHour - (TREND_DAYS * 24 - 1) * Constants.MILLIS_PER_HOUR
@@ -287,7 +291,7 @@ class LogGroupAdminService {
      * hours degrade a subsystem that is OK by its syncs.
      */
     fun subsystems(now: Long = System.currentTimeMillis()): List<SubsystemEntry> {
-        val active = subsystemProviders.orderedStream().toList().mapNotNull { provider ->
+        val active = allSubsystemProviders().mapNotNull { provider ->
             val status = try {
                 provider.status()
             } catch (ex: Exception) {
@@ -344,8 +348,12 @@ class LogGroupAdminService {
     /** Null without a subsystem filter, a match of nothing for an unknown (e.g. no longer active) subsystem. */
     private fun subsystemMatchOf(filter: LogGroupFilter): SubsystemProblemMatch? {
         val id = filter.subsystem?.takeIf { it.isNotBlank() } ?: return null
-        return subsystemProviders.orderedStream().toList().find { it.id == id }?.problems ?: SubsystemProblemMatch()
+        return allSubsystemProviders().find { it.id == id }?.problems ?: SubsystemProblemMatch()
     }
+
+    /** The providers of the tiles: the beans and those of the groups ([SubsystemStatusProviders]). */
+    private fun allSubsystemProviders(): List<SubsystemStatusProvider> =
+        subsystemProviders.orderedStream().toList() + subsystemProviderGroups.orderedStream().toList().flatMap { it.providers }
 
     fun detail(id: Long, now: Long = System.currentTimeMillis()): LogGroupDetail? {
         logAggregationService.flush()
