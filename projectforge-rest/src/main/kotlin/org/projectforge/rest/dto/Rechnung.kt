@@ -49,6 +49,7 @@ class Rechnung(
     var customerContactPerson: String? = null,
     var customerContactDepartment: String? = null,
     var customerCostCenter: String? = null,
+    var customerSupplierNumber: String? = null,
     var customerAddress: String? = null,
     var customerZipCode: String? = null,
     var customerCity: String? = null,

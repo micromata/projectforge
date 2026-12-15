@@ -185,6 +185,7 @@ export const E_INVOICE_ACCOUNT_FIELDS = [
   "customerContactPerson",
   "customerContactDepartment",
   "customerCostCenter",
+  "customerSupplierNumber",
   "customerAddress",
   "customerZipCode",
   "customerCity",
@@ -198,15 +199,43 @@ export const E_INVOICE_ACCOUNT_FIELDS = [
 
 export type EInvoiceAccountField = (typeof E_INVOICE_ACCOUNT_FIELDS)[number];
 
-/** What the fill is asked with: the two references naming the account, and the fields as they stand. */
+/**
+ * The payment terms a **new** invoice takes from its account where it has none
+ * (`OutgoingInvoiceEntityRest.fillPaymentTermsFromAccount`): the days, and the dates they lead to from the
+ * invoice date. Apart from [E_INVOICE_ACCOUNT_FIELDS], because they are numbers and dates, and because the
+ * backend needs the invoice's id and date to decide on them.
+ */
+export const PAYMENT_TERMS_ACCOUNT_FIELDS = [
+  "zahlungsZielInTagen",
+  "faelligkeit",
+  "discountPercent",
+  "discountZahlungsZielInTagen",
+  "discountMaturity",
+] as const;
+
+export type PaymentTermsAccountField =
+  (typeof PAYMENT_TERMS_ACCOUNT_FIELDS)[number];
+
+/** The fields the fill may answer, by type. */
+export type EInvoiceFromAccountValues = Partial<
+  Record<EInvoiceAccountField, string | null> &
+    Record<PaymentTermsAccountField, string | number | null>
+>;
+
+/**
+ * What the fill is asked with: the two references naming the account, the invoice's id and date (the payment
+ * terms are filled only for a new invoice, from its date), and the fields as they stand.
+ */
 export type EInvoiceFromAccountInput = {
   customer?: { id?: number | null } | null;
   konto?: { id?: number | null } | null;
-} & Partial<Record<EInvoiceAccountField, string | null>>;
+  id?: number | null;
+  datum?: string | null;
+} & EInvoiceFromAccountValues;
 
 /**
  * The given e-invoice fields with the empty ones filled from the account — the invoice's own, else its
- * customer's (`OutgoingInvoiceEntityRest.getEInvoiceFromAccount`).
+ * customer's (`OutgoingInvoiceEntityRest.getEInvoiceFromAccount`); for a new invoice the payment terms too.
  *
  * Asked of the backend rather than read off the account here: the bank account is named by its configured
  * name on an account and by its IBAN on an invoice, and the clone fills the same fields by the same rule —
@@ -215,7 +244,7 @@ export type EInvoiceFromAccountInput = {
 export function fetchEInvoiceFromAccount(
   input: EInvoiceFromAccountInput,
   signal?: AbortSignal
-): Promise<Partial<Record<EInvoiceAccountField, string | null>>> {
+): Promise<EInvoiceFromAccountValues> {
   return request(
     "/rs/outgoingInvoice/eInvoiceFromAccount",
     { method: "POST", body: JSON.stringify(input) },

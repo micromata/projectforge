@@ -423,6 +423,7 @@ export const INVOICE_PAGE = definePage<
             contactPerson: "customerContactPerson",
             contactDepartment: "customerContactDepartment",
             costCenter: "customerCostCenter",
+            supplierNumber: "customerSupplierNumber",
             street: "customerAddress",
             zipCode: "customerZipCode",
             city: "customerCity",

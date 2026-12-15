@@ -120,6 +120,7 @@ export const invoiceSchema = z.object({
   customerContactPerson: m.nullableString("customerContactPerson"),
   customerContactDepartment: m.nullableString("customerContactDepartment"),
   customerCostCenter: m.nullableString("customerCostCenter"),
+  customerSupplierNumber: m.nullableString("customerSupplierNumber"),
   customerAddress: m.nullableString("customerAddress"),
   customerZipCode: m.nullableString("customerZipCode"),
   customerCity: m.nullableString("customerCity"),

@@ -28,6 +28,7 @@ import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed
 import org.projectforge.common.anots.PropertyInfo
 import org.projectforge.framework.DisplayNameCapable
 import org.projectforge.framework.persistence.entities.DefaultBaseDO
+import java.math.BigDecimal
 import java.util.*
 import jakarta.persistence.*
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -118,6 +119,32 @@ open class KontoDO : DefaultBaseDO(), DisplayNameCapable {
     @PropertyInfo(i18nKey = "fibu.konto.sellerBankAccountName")
     @get:Column(name = "seller_bank_account_name", length = 100)
     open var sellerBankAccountName: String? = null
+
+    /**
+     * Our supplier number at the customer: the identifier the customer has assigned to us as its supplier, sent
+     * as the seller identifier of the e-invoice (BT-29). Copied into a new invoice (`RechnungDO.customerSupplierNumber`).
+     */
+    @PropertyInfo(i18nKey = "fibu.konto.supplierNumber", tooltip = "fibu.konto.supplierNumber.tooltip")
+    @get:Column(name = "supplier_number", length = 100)
+    open var supplierNumber: String? = null
+
+    /**
+     * The payment term agreed with the customer in days. A new invoice of this account takes it over where it has
+     * none (its due date is the invoice date plus these days).
+     */
+    @PropertyInfo(i18nKey = "fibu.konto.paymentTermDays")
+    @get:Column(name = "payment_term_days")
+    open var paymentTermDays: Int? = null
+
+    /** The cash discount (Skonto) agreed with the customer in percent, together with [discountTermDays]. */
+    @PropertyInfo(i18nKey = "fibu.konto.discountPercent")
+    @get:Column(name = "discount_percent", precision = 19, scale = 2)
+    open var discountPercent: BigDecimal? = null
+
+    /** The days within which the [discountPercent] may be deducted. */
+    @PropertyInfo(i18nKey = "fibu.konto.discountTermDays")
+    @get:Column(name = "discount_term_days")
+    open var discountTermDays: Int? = null
 
     /**
      * Formats the account as string: "[nummer] [title]", e. g. "11000 ACME GmbH"

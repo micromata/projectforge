@@ -39,10 +39,14 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.configuration.ConfigurationService
 import org.projectforge.common.FilenameUtils
 import org.projectforge.framework.i18n.translate
+import org.projectforge.framework.i18n.translateMsg
+import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import java.awt.Color
 import java.io.ByteArrayOutputStream
+import java.text.NumberFormat
+import java.util.Locale
 
 private val log = KotlinLogging.logger {}
 
@@ -161,13 +165,33 @@ open class KontoCustomerDataSheetPdfExport {
             translate("fibu.konto.customerDataSheet.section.references"),
             listOf(
                 Row(translate("fibu.konto.costCenter"), konto.costCenter),
+                Row(translate("fibu.konto.supplierNumber"), konto.supplierNumber),
+                Row(translate("fibu.konto.paymentTerms"), paymentTermsOf(konto)),
                 // Not carried by the account, they belong to the order: listed blank for the customer to fill in.
                 Row(translate("fibu.auftrag.customerOrderNumber"), null),
                 Row(translate("fibu.auftrag.contractNumber"), null),
-                Row(translate("fibu.rechnung.zahlungsZiel"), null),
             ),
         ),
     )
+
+    /**
+     * The payment terms of [konto] as one line, e.g. "30 days net, 2 % discount within 10 days"; null (blank on the
+     * sheet) where the account has none.
+     */
+    internal fun paymentTermsOf(konto: KontoDO): String? {
+        val parts = mutableListOf<String>()
+        konto.paymentTermDays?.let { parts.add(translateMsg("fibu.konto.paymentTerms.net", it)) }
+        val discountPercent = konto.discountPercent
+        val discountTermDays = konto.discountTermDays
+        if (discountPercent != null && discountTermDays != null) {
+            // In the user's notation ("2,5" in German), the pattern itself takes plain strings.
+            val percent = NumberFormat.getNumberInstance(ThreadLocalUserContext.locale ?: Locale.getDefault()).apply {
+                maximumFractionDigits = 2
+            }.format(discountPercent)
+            parts.add(translateMsg("fibu.konto.paymentTerms.discount", percent, discountTermDays))
+        }
+        return parts.joinToString(", ").ifEmpty { null }
+    }
 
     /**
      * The configured custom logo at the top right and the title below it, both on the white page: no colored bar, so the

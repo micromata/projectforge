@@ -50,6 +50,7 @@ export function toFormValues(invoice: InvoiceDetail): InvoiceValues {
     customerContactPerson: invoice.customerContactPerson ?? null,
     customerContactDepartment: invoice.customerContactDepartment ?? null,
     customerCostCenter: invoice.customerCostCenter ?? null,
+    customerSupplierNumber: invoice.customerSupplierNumber ?? null,
     customerAddress: invoice.customerAddress ?? null,
     customerZipCode: invoice.customerZipCode ?? null,
     customerCity: invoice.customerCity ?? null,

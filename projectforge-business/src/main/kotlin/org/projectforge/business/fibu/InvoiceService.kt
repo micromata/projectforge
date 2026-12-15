@@ -166,6 +166,12 @@ open class InvoiceService {
         variables.put("isBestellnummer", orderNumber.isNotEmpty())
         variables.put("Kostenstelle", costCenter)
         variables.put("isKostenstelle", costCenter.isNotEmpty())
+        // Our supplier number at the customer, the seller identifier of the e-invoice (BT-29).
+        // A blank one on the invoice falls back to the account, as in the e-invoice (EInvoiceExportService.buildSeller).
+        val supplierNumber = data.customerSupplierNumber?.trim()?.ifEmpty { null }
+            ?: (data.konto ?: data.kunde?.konto)?.supplierNumber?.trim().orEmpty()
+        variables.put("Lieferantennummer", supplierNumber)
+        variables.put("isLieferantennummer", supplierNumber.isNotEmpty())
         // The contact person of the buyer (BT-56), from the same source as the e-invoice.
         val contactPerson = (data.customerContactPerson ?: (data.konto ?: data.kunde?.konto)?.contactPerson)
             ?.trim().orEmpty()
@@ -465,6 +471,8 @@ open class InvoiceService {
             "isBestellnummer" to listOf("isPurchaseOrderNumber"),
             "Kostenstelle" to listOf("costCenter"),
             "isKostenstelle" to listOf("isCostCenter"),
+            "Lieferantennummer" to listOf("supplierNumber"),
+            "isLieferantennummer" to listOf("isSupplierNumber"),
             "Ansprechpartner" to listOf("contactPerson"),
             "isAnsprechpartner" to listOf("isContactPerson"),
             "Auftragsnummer" to listOf("orderNumber"),

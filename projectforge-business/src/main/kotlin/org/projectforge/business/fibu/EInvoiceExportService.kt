@@ -507,6 +507,13 @@ class EInvoiceExportService(
             sellerConfig.city,
             sellerConfig.country
         )
+        // Seller identifier (BT-29): our supplier number at the customer, the account as the fallback (as for
+        // every buyer field, see buildBuyer). Without a scheme: it is the customer's own number, of no registry.
+        val supplierNumber = invoice.customerSupplierNumber?.trim()?.ifEmpty { null }
+            ?: (invoice.konto ?: invoice.kunde?.konto)?.supplierNumber?.trim()?.ifEmpty { null }
+        if (supplierNumber != null) {
+            seller.setID(supplierNumber)
+        }
         if (sellerConfig.vatId.isNotBlank()) {
             seller.addVATID(sellerConfig.vatId)
         }

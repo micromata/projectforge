@@ -2380,6 +2380,8 @@
         "title": "Invoice data of the customer",
         "tooltip": "Creates a PDF with the invoice data of this account: what is known is filled in, the rest is left blank. To send to the customer for checking."
       },
+      "discountPercent": "Discount (%)",
+      "discountTermDays": "Discount period (days)",
       "eInvoice": "E-Invoice",
       "eInvoiceEmail": "Invoice recipient email of the customer (BT-49)",
       "leitwegId": {
@@ -2387,12 +2389,21 @@
         "tooltip": "Required for e-invoices to public sector recipients (e.g. 04011000-1234512345-12)"
       },
       "nummer": "Account number",
+      "paymentTermDays": "Payment term (days)",
+      "paymentTerms": {
+        "_": "Payment terms",
+        "tooltip": "Agreed with the customer. A new invoice of this account takes them over where it has no payment terms of its own."
+      },
       "sellerBankAccountName": "Default bank account",
       "status": {
         "active": "active",
         "nonactive": "non-active"
       },
       "street": "Street (BT-50)",
+      "supplierNumber": {
+        "_": "Our supplier number (BT-29)",
+        "tooltip": "The number under which the customer lists us as its supplier. Sent in the e-invoice as the seller identifier."
+      },
       "title": {
         "add": "New account",
         "list": "List of accounts"

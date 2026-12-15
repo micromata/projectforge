@@ -9,6 +9,8 @@ export interface EInvoiceAddressNames<M extends EntityMetadata> {
   contactPerson: FieldNameOf<M>;
   contactDepartment: FieldNameOf<M>;
   costCenter: FieldNameOf<M>;
+  /** Our supplier number at the customer (BT-29). */
+  supplierNumber: FieldNameOf<M>;
   street: FieldNameOf<M>;
   zipCode: FieldNameOf<M>;
   city: FieldNameOf<M>;
@@ -29,7 +31,7 @@ export interface EInvoiceAddressNames<M extends EntityMetadata> {
  * city and country in one line (a four-column grid, so the zip code and the country stay narrow and the
  * city takes the width). On the right, as an aside that stays together however narrow the page gets,
  * what routes the e-invoice: the seller's bank account on top, then VAT id, Leitweg-ID, e-invoice
- * e-mail and the cost center the customer books the invoice on.
+ * e-mail, the cost center the customer books the invoice on and our supplier number at the customer.
  *
  * A builder of declarations rather than a component, for two reasons: the properties are named
  * differently on each entity (`zipCode` vs. `customerZipCode`), and declared fields keep their labels,
@@ -70,6 +72,10 @@ export function eInvoiceAddressFields<M extends EntityMetadata>({
       { name: names.leitwegId, hintKey: "fibu.konto.leitwegId.tooltip" },
       { name: names.eInvoiceEmail },
       { name: names.costCenter },
+      {
+        name: names.supplierNumber,
+        hintKey: "fibu.konto.supplierNumber.tooltip",
+      },
     ],
   };
 }

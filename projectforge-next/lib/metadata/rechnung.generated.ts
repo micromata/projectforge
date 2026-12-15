@@ -114,6 +114,13 @@ export const RECHNUNG_METADATA = {
       required: false,
       maxLength: 255,
     },
+    customerSupplierNumber: {
+      dataType: "STRING",
+      i18nKey: "fibu.konto.supplierNumber",
+      required: false,
+      maxLength: 100,
+      tooltipI18nKey: "fibu.konto.supplierNumber.tooltip",
+    },
     customerVatId: {
       dataType: "STRING",
       i18nKey: "fibu.konto.vatId",

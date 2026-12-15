@@ -25,6 +25,10 @@ export function toFormValues(konto: KontoDetail): AccountValues {
     eInvoiceEmail: konto.eInvoiceEmail ?? null,
     contactEmail: konto.contactEmail ?? null,
     sellerBankAccountName: konto.sellerBankAccountName ?? null,
+    supplierNumber: konto.supplierNumber ?? null,
+    paymentTermDays: konto.paymentTermDays ?? null,
+    discountPercent: konto.discountPercent ?? null,
+    discountTermDays: konto.discountTermDays ?? null,
   };
 }
 

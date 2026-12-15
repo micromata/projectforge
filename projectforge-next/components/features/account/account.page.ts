@@ -81,6 +81,7 @@ export const ACCOUNT_PAGE = definePage<
             contactPerson: "contactPerson",
             contactDepartment: "contactDepartment",
             costCenter: "costCenter",
+            supplierNumber: "supplierNumber",
             street: "street",
             zipCode: "zipCode",
             city: "city",
@@ -93,6 +94,24 @@ export const ACCOUNT_PAGE = definePage<
           sellerBankAccount: AccountSellerBankAccountField,
           streetRows: 3,
         }),
+      },
+      {
+        // What a new invoice of this account takes over where it has no terms of its own.
+        id: "paymentTerms",
+        titleKey: "fibu.konto.paymentTerms",
+        fields: [
+          {
+            packed: true,
+            group: [
+              {
+                name: "paymentTermDays",
+                hintKey: "fibu.konto.paymentTerms.tooltip",
+              },
+              { name: "discountPercent" },
+              { name: "discountTermDays" },
+            ],
+          },
+        ],
       },
     ],
   },

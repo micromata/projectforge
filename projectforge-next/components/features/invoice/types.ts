@@ -177,6 +177,8 @@ export interface InvoiceDetail {
   customerContactPerson?: string | null;
   customerContactDepartment?: string | null;
   customerCostCenter?: string | null;
+  /** Our supplier number at the customer, the seller identifier of the e-invoice (BT-29). */
+  customerSupplierNumber?: string | null;
   customerAddress?: string | null;
   customerZipCode?: string | null;
   customerCity?: string | null;

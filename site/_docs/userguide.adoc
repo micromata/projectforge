@@ -1715,6 +1715,7 @@ placeholder, the value is not bold).
 |`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
 `${contactPerson}` |Order number, cost center and contact person of the
 buyer (as in the e-invoice).
+|`${Lieferantennummer}` [since]##9.2.24## |`${supplierNumber}` |Our supplier number at the customer (BT-29).
 |`${Auftragsnummer}` |`${orderNumber}` |Numbers of the orders of the positions.
 |`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name of the user exporting the invoice (in capitals).
 |`${Zwischensumme}` (or `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (or `${Bruttosumme}`) |`${netSum}`,
@@ -1730,7 +1731,7 @@ Text parts that should appear only under a condition are enclosed by `{if ...}` 
 `{if isSkonto=true}... less ${Skonto} discount ...{endif}` or `{if isDiscount=true}... less ${discount} discount
 ...{endif}`. Conditions: `isSkonto`/`isDiscount` (discount given), `isStorno`/`isCancellation` (cancellation
 invoice), `isBestellnummer`/`isPurchaseOrderNumber`, `isKostenstelle`/`isCostCenter`,
-`isAnsprechpartner`/`isContactPerson` and `isAuftragsnummer`/`isOrderNumber` (the value is given). If a whole line is enclosed, it vanishes completely.
+`isLieferantennummer`/`isSupplierNumber`, `isAnsprechpartner`/`isContactPerson` and `isAuftragsnummer`/`isOrderNumber` (the value is given). If a whole line is enclosed, it vanishes completely.
 
 *Positions:* the table of positions is marked by `${table}` in its first cell. Its first row is the header, its
 second row is the template of a position, copied for each position with `${Posnummer}`/`${positionNumber}`,
@@ -1758,6 +1759,11 @@ template.
 
 Missing data (e. g. the address of the customer or the bank account of the seller) is reported
 before the export. *Fill in from account* takes over the e-invoice data from the customer's account.
+
+On the account, the e-invoice data also contain our supplier number at the customer [since]##9.2.24##, sent as
+the seller identifier (BT-29), and its *payment terms*: payment term in days, discount in percent and discount
+period in days. A new invoice of the account takes them over where it has no payment terms of its own (those of an
+invoice template of the order come first).
 
 After the export, the generated file is checked by the E-Invoice Checker automatically. A dialog
 reports whether it is valid, with warnings or with errors; the file is downloaded in any case.

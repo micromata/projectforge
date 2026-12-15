@@ -18,6 +18,7 @@ const BT_NUMBERS: Record<string, Record<string, string>> = {
     customerref1: "BT-10",
     customerOrderNumber: "BT-13",
     customerCostCenter: "BT-19",
+    customerSupplierNumber: "BT-29",
     originalRechnung: "BT-25",
     periodOfPerformanceBegin: "BT-73",
     periodOfPerformanceEnd: "BT-74",
@@ -37,6 +38,7 @@ const BT_NUMBERS: Record<string, Record<string, string>> = {
   KontoDO: {
     leitwegId: "BT-10",
     costCenter: "BT-19",
+    supplierNumber: "BT-29",
     vatId: "BT-48",
     eInvoiceEmail: "BT-49",
     contactEmail: "BT-58",

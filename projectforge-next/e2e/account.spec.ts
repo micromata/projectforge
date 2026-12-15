@@ -89,6 +89,48 @@ test.describe("account", { tag: "@parallel" }, () => {
     }
   });
 
+  test("posts the supplier number and the payment terms with the account", async ({
+    loggedInPage: page,
+  }) => {
+    const { t } = await userFormat(page);
+    // Intercepted, not saved: see above.
+    let posted: Record<string, unknown> | undefined;
+    await page.route("**/rs/account/{insert,update}*", (route) => {
+      posted = route.request().postDataJSON() as Record<string, unknown>;
+      return route.abort();
+    });
+
+    await goto(page, "/account/new");
+    await page
+      .getByLabel(t("fibu.konto.nummer"), { exact: true })
+      .fill("99999");
+    await page
+      .getByLabel(t("fibu.konto.bezeichnung"), { exact: true })
+      .fill("e2e payment terms");
+    await page
+      .getByLabel(t("fibu.konto.supplierNumber._"), { exact: true })
+      .fill("L-4711");
+    await page
+      .getByLabel(t("fibu.konto.paymentTermDays"), { exact: true })
+      .fill("30");
+    await page
+      .getByLabel(t("fibu.konto.discountPercent"), { exact: true })
+      .fill("2");
+    await page
+      .getByLabel(t("fibu.konto.discountTermDays"), { exact: true })
+      .fill("10");
+    await page.getByRole("button", { name: t("create") }).click();
+
+    await expect.poll(() => posted).toBeDefined();
+    // The form posts the account as `data` (PostData).
+    expect(posted?.data).toMatchObject({
+      supplierNumber: "L-4711",
+      paymentTermDays: 30,
+      discountPercent: 2,
+      discountTermDays: 10,
+    });
+  });
+
   test("refuses to save an account without number and name", async ({
     loggedInPage: page,
   }) => {

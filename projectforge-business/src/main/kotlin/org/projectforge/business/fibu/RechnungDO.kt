@@ -187,6 +187,11 @@ open class RechnungDO : AbstractRechnungDO(), Comparable<RechnungDO>, Attachment
     @get:Column(name = "customer_cost_center", length = 255)
     open var customerCostCenter: String? = null
 
+    /** Our supplier number at the customer, sent as the seller identifier of the e-invoice (BT-29). */
+    @PropertyInfo(i18nKey = "fibu.konto.supplierNumber", tooltip = "fibu.konto.supplierNumber.tooltip")
+    @get:Column(name = "customer_supplier_number", length = 100)
+    open var customerSupplierNumber: String? = null
+
     @PropertyInfo(i18nKey = "fibu.konto.street")
     @FullTextField
     @get:Column(name = "customeraddress")

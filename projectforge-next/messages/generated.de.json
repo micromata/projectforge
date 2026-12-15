@@ -2380,6 +2380,8 @@
         "title": "Rechnungsdaten des Kunden",
         "tooltip": "Erzeugt ein PDF mit den Rechnungsdaten dieses Kontos: Bekanntes ist eingetragen, der Rest bleibt leer. Zum Versand an den Kunden zum Abgleich."
       },
+      "discountPercent": "Skonto (%)",
+      "discountTermDays": "Skontofrist (Tage)",
       "eInvoice": "E-Rechnung",
       "eInvoiceEmail": "E-Mail-Adresse Rechnungseingang Kunde (BT-49)",
       "leitwegId": {
@@ -2387,12 +2389,21 @@
         "tooltip": "Pflicht für E-Rechnungen an öffentliche Auftraggeber (z.B. 04011000-1234512345-12)"
       },
       "nummer": "Kontonummer",
+      "paymentTermDays": "Zahlungsziel (Tage)",
+      "paymentTerms": {
+        "_": "Zahlungskonditionen",
+        "tooltip": "Mit dem Kunden vereinbart. Eine neue Rechnung dieses Kontos übernimmt sie, wenn sie selbst keine Zahlungskonditionen hat."
+      },
       "sellerBankAccountName": "Vorausgewählte Bankverbindung",
       "status": {
         "active": "aktiv",
         "nonactive": "nicht aktiv"
       },
       "street": "Straße (BT-50)",
+      "supplierNumber": {
+        "_": "Unsere Lieferantennummer (BT-29)",
+        "tooltip": "Nummer, unter der der Kunde uns als Lieferanten führt. Wird in der E-Rechnung als Kennung des Verkäufers übermittelt."
+      },
       "title": {
         "add": "Neues Konto",
         "list": "Liste der Konten"

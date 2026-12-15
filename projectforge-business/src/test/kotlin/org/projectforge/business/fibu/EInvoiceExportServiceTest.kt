@@ -270,6 +270,27 @@ class EInvoiceExportServiceTest {
     }
 
     @Test
+    fun exportSupplierNumberAsSellerIdentifier() {
+        val service = EInvoiceExportService(createSellerConfig(), invoiceServiceMock, attachmentsServiceMock, fileStoreMock, rechnungDaoMock)
+        val invoice = createTestInvoice()
+        fun sellerOf(xml: String) = xml.substringAfter("<ram:SellerTradeParty>").substringBefore("</ram:SellerTradeParty>")
+
+        val without = sellerOf(String(service.exportAsXRechnung(invoice), Charsets.UTF_8))
+        assertFalse(without.contains("<ram:ID>"), "No BT-29 without a supplier number: $without")
+
+        // The account as the fallback.
+        invoice.kunde!!.konto!!.supplierNumber = "L-4711"
+        val fromAccount = sellerOf(String(service.exportAsXRechnung(invoice), Charsets.UTF_8))
+        assertTrue(fromAccount.contains("<ram:ID>L-4711</ram:ID>"), "BT-29 from the account: $fromAccount")
+
+        // The invoice's own wins.
+        invoice.customerSupplierNumber = " L-0815 "
+        val fromInvoice = sellerOf(String(service.exportAsXRechnung(invoice), Charsets.UTF_8))
+        assertTrue(fromInvoice.contains("<ram:ID>L-0815</ram:ID>"), "BT-29 from the invoice: $fromInvoice")
+        assertTrue(service.validate(invoice).isEmpty(), "Still a valid e-invoice")
+    }
+
+    @Test
     fun exportBuyerReferencesFallBackForAnInvoiceWithoutTheNewFields() {
         val service = EInvoiceExportService(createSellerConfig(), invoiceServiceMock, attachmentsServiceMock, fileStoreMock, rechnungDaoMock)
         // An invoice from before the fields: the cost center only on the account, the order number only as

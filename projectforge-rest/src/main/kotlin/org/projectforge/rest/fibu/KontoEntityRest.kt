@@ -30,6 +30,7 @@ import org.projectforge.business.fibu.KontoDao
 import org.projectforge.business.fibu.KontoStatus
 import org.projectforge.business.fibu.kost.AccountingConfig
 import org.projectforge.framework.i18n.translate
+import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.persistence.api.BaseSearchFilter
 import org.projectforge.framework.persistence.api.MagicFilter
 import org.projectforge.framework.persistence.api.QueryFilter
@@ -42,6 +43,7 @@ import org.projectforge.rest.core.AccessChecked
 import org.projectforge.rest.dto.Konto
 import org.projectforge.ui.UILabelledElement
 import org.projectforge.ui.UISelectValue
+import org.projectforge.ui.ValidationError
 import org.projectforge.ui.filter.UIFilterListElement
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.ResponseEntity
@@ -50,6 +52,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.math.BigDecimal
 
 /**
  * The layout-free REST endpoint of the accounts ("Konten"), serving the hand-built projectforge-next page
@@ -81,6 +84,16 @@ class KontoEntityRest
 
     /** Name hits first, see [autoCompletePrimarySearchFields]. */
     override val autoCompletePrimarySearchFields = arrayOf("nummer", "bezeichnung")
+
+    /**
+     * The payment terms, which every new invoice of the account takes over (`OutgoingInvoiceEntityRest.
+     * fillEInvoiceFieldsFromAccount`): no negative days, a discount within 0..100 %, and the discount only as a
+     * whole — percent without period (or the other way round) would be taken over by no invoice, silently.
+     */
+    override fun validate(validationErrors: MutableList<ValidationError>, dto: Konto) {
+        validatePaymentTerms(validationErrors, dto)
+    }
+
 
     /**
      * The kind of account (debitors, creditors, general ledger accounts) as a pill of the list, told apart by
@@ -196,6 +209,26 @@ class KontoEntityRest
     }
 
     companion object {
+        /** See [validate]; in the companion object to be testable without a Spring context. */
+        internal fun validatePaymentTerms(validationErrors: MutableList<ValidationError>, dto: Konto) {
+            listOf("paymentTermDays" to dto.paymentTermDays, "discountTermDays" to dto.discountTermDays)
+                .filter { (_, days) -> days != null && days < 0 }
+                .forEach { (field, _) ->
+                    validationErrors.add(ValidationError(translateMsg("validation.error.range.integerToLow", 0), fieldId = field))
+                }
+            dto.discountPercent?.let { percent ->
+                if (percent < BigDecimal.ZERO || percent > BigDecimal(100)) {
+                    validationErrors.add(
+                        ValidationError(translateMsg("validation.error.range.integerOutOfRange", 0, 100), fieldId = "discountPercent")
+                    )
+                }
+            }
+            if ((dto.discountPercent == null) != (dto.discountTermDays == null)) {
+                val field = if (dto.discountPercent == null) "discountPercent" else "discountTermDays"
+                validationErrors.add(ValidationError(translate("fibu.konto.paymentTerms.discountIncomplete"), fieldId = field))
+            }
+        }
+
         /** Name of the synthetic filter entry of the account list. */
         private const val TYPE_FILTER = "accountType"
     }

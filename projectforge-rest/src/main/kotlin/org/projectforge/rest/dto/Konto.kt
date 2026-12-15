@@ -25,6 +25,7 @@ package org.projectforge.rest.dto
 
 import org.projectforge.business.fibu.KontoDO
 import org.projectforge.business.fibu.KontoStatus
+import java.math.BigDecimal
 
 class Konto(
   id: Long? = null,
@@ -44,6 +45,10 @@ class Konto(
   var contactDepartment: String? = null,
   var costCenter: String? = null,
   var sellerBankAccountName: String? = null,
+  var supplierNumber: String? = null,
+  var paymentTermDays: Int? = null,
+  var discountPercent: BigDecimal? = null,
+  var discountTermDays: Int? = null,
 ) : BaseDTODisplayObject<KontoDO>(id) {
 
   /**

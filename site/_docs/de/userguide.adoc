@@ -1762,6 +1762,7 @@ Platzhalters, der Wert ist nicht fett).
 |`${Bestellnummer}`, `${Kostenstelle}`, `${Ansprechpartner}` |`${purchaseOrderNumber}`, `${costCenter}`,
 `${contactPerson}` |Bestellnummer, Kostenstelle und Ansprechperson des
 Käufers (wie in der E-Rechnung).
+|`${Lieferantennummer}` [since]##9.2.24## |`${supplierNumber}` |Unsere Lieferantennummer beim Kunden (BT-29).
 |`${Auftragsnummer}` |`${orderNumber}` |Nummern der Aufträge der Positionen.
 |`${VORNAME_NACHNAME}` |`${FIRSTNAME_LASTNAME}` |Name der Person, die die Rechnung exportiert (in Großbuchstaben).
 |`${Zwischensumme}` (oder `${Nettosumme}`), `${MwSt}`, `${Gesamtbetrag}` (oder `${Bruttosumme}`) |`${netSum}`,
@@ -1777,7 +1778,7 @@ stornierten Rechnung.
 Textteile, die nur unter einer Bedingung erscheinen sollen, stehen zwischen `{if ...}` und `{endif}`, z. B.
 `{if isSkonto=true}... abzüglich ${Skonto} Skonto ...{endif}`. Bedingungen: `isSkonto`/`isDiscount` (Skonto
 vereinbart), `isStorno`/`isCancellation` (Stornorechnung), `isBestellnummer`/`isPurchaseOrderNumber`,
-`isKostenstelle`/`isCostCenter`, `isAnsprechpartner`/`isContactPerson` und `isAuftragsnummer`/`isOrderNumber` (der
+`isKostenstelle`/`isCostCenter`, `isLieferantennummer`/`isSupplierNumber`, `isAnsprechpartner`/`isContactPerson` und `isAuftragsnummer`/`isOrderNumber` (der
 Wert ist angegeben). Steht eine ganze Zeile in der Bedingung, entfällt sie vollständig.
 
 *Positionen:* Die Positionstabelle ist durch `${table}` in ihrer ersten Zelle markiert. Ihre erste Zeile ist die
@@ -1808,6 +1809,11 @@ Word-Vorlage erzeugte PDF.
 
 Fehlende Daten (z. B. die Adresse des Kunden oder die Bankverbindung des Verkäufers) werden vor dem Export
 gemeldet. *Aus Konto ergänzen* übernimmt die E-Rechnungsdaten aus dem Konto des Kunden.
+
+Im Konto gehören zu den E-Rechnungsdaten auch unsere Lieferantennummer beim Kunden [since]##9.2.24##, übermittelt
+als Kennung des Verkäufers (BT-29), und seine *Zahlungskonditionen*: Zahlungsziel in Tagen, Skonto in Prozent und
+Skontofrist in Tagen. Eine neue Rechnung des Kontos übernimmt sie, wenn sie selbst keine Zahlungskonditionen hat
+(die einer Rechnungsvorlage des Auftrags gehen vor).
 
 Nach dem Export prüft der E-Rechnungs-Checker die erzeugte Datei automatisch. Ein Dialog meldet, ob sie
 gültig ist, Warnungen oder Fehler enthält; die Datei wird in jedem Fall heruntergeladen.

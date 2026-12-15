@@ -31,6 +31,11 @@ export const accountSchema = z.object({
   eInvoiceEmail: m.nullableString("eInvoiceEmail"),
   contactEmail: m.nullableString("contactEmail"),
   sellerBankAccountName: m.nullableString("sellerBankAccountName"),
+  supplierNumber: m.nullableString("supplierNumber"),
+  // Days and percent are never negative, and a discount of more than all is none.
+  paymentTermDays: m.intField("paymentTermDays", { min: 0 }),
+  discountPercent: m.decimalField("discountPercent", { min: 0, max: 100 }),
+  discountTermDays: m.intField("discountTermDays", { min: 0 }),
 });
 
 export type AccountValues = z.infer<typeof accountSchema>;

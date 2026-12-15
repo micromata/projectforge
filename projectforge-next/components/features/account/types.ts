@@ -34,6 +34,12 @@ export interface KontoDetail {
   contactEmail?: string | null;
   /** Name of one of the seller's configured bank accounts (`EInvoiceSellerConfig.bankAccounts`). */
   sellerBankAccountName?: string | null;
+  /** Our supplier number at the customer, the seller identifier of the e-invoice (BT-29). */
+  supplierNumber?: string | null;
+  // The payment terms a new invoice of this account takes over (`OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount`).
+  paymentTermDays?: number | null;
+  discountPercent?: number | null;
+  discountTermDays?: number | null;
   created?: string | null;
   lastUpdate?: string | null;
 }
