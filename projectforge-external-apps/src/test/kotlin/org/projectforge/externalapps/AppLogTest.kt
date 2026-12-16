@@ -21,31 +21,30 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-package org.projectforge.rest.pub
+package org.projectforge.externalapps
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
-import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 
-class PublicScriptsRestTest {
-    private val rest = PublicScriptsRest()
-
-    @Test
-    fun `the server script is delivered as a download`() {
-        val answer = rest.script(PublicScriptsRest.CVE_PILOT_SERVER_SBOMS)
-        assertEquals(HttpStatus.OK, answer.statusCode)
-        val text = answer.body!!.inputStream.use { String(it.readBytes()) }
-        assertTrue(text.startsWith("#!/usr/bin/env bash"), "starts with its shebang")
-        assertTrue(text.contains("PF_AREA_ID"), "is the current script")
-        assertTrue(answer.headers.getFirst(HttpHeaders.CONTENT_DISPOSITION)!!.contains("attachment"))
-    }
+class AppLogTest {
+    @TempDir
+    lateinit var dir: File
 
     @Test
-    fun `only the scripts of the whitelist, nothing else of the class path`() {
-        listOf("unknown.sh", "../application.properties", "application.properties", "").forEach {
-            assertEquals(HttpStatus.NOT_FOUND, rest.script(it).statusCode, it)
-        }
+    fun `the log is rotated at its maximum size, one older file kept`() {
+        val file = File(dir, "logs/myapp.log").apply { parentFile.mkdirs() }
+        val log = AppLog(file, maxBytes = 10)
+        log.append("12345") // 6 bytes
+        log.append("67890") // 12 bytes: full
+        log.append("a")
+        assertEquals("a\n", file.readText())
+        assertEquals("12345\n67890\n", File(dir, "logs/myapp.log.1").readText())
+        repeat(3) { log.append("bcdef") }
+        assertEquals("bcdef\n", file.readText())
+        assertEquals("a\nbcdef\nbcdef\n", File(dir, "logs/myapp.log.1").readText())
+        assertFalse(File(dir, "logs/myapp.log.2").exists())
     }
 }

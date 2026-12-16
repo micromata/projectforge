@@ -123,6 +123,7 @@ val downloadPinnedPlugins = tasks.register<DownloadPinnedPlugins>("downloadPinne
 dependencies {
     implementation(project(":projectforge-rest"))
     implementation(project(":projectforge-carddav"))
+    implementation(project(":projectforge-external-apps"))
     implementation(project(":projectforge-idp"))
     implementation(project(":org.projectforge.plugins.datatransfer"))
     implementation(project(":org.projectforge.plugins.ihk"))

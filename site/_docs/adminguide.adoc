@@ -1804,7 +1804,7 @@ Data transfer files (`<home>/datatransfer`) are not part of the dumps: their met
 [[cve_pilot_dumps]]
 ==== CVE-Pilot [since]##9.2.24##
 
-The CVE-Pilot stores its data in the PostgreSQL database of its service (`projectforge.plugin.cveradar.service.databaseUrl`, see link:/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Service and database]), not in the database of ProjectForge. The backup script dumps this database as a whole as `projectforge_cvepilot_...dump` (custom format), with the imported contents of the sources (NVD, EUVD, KEV, OSV), which are by far its largest part. Without the CVE-Pilot (`CVEPILOT_DATABASE` empty), the script skips it. Restoring: see <<restoring_the_cve_pilot>>.
+The CVE-Pilot stores its data in the PostgreSQL database of its service (`CVEPILOT_DATABASE_URL` in `apps/cvepilot/cvepilot.properties` of the home directory, see link:/docs/cve-pilot/#cve_pilot_service[CVE-Pilot: Service and database]), not in the database of ProjectForge. The backup script dumps this database as a whole as `projectforge_cvepilot_...dump` (custom format), with the imported contents of the sources (NVD, EUVD, KEV, OSV), which are by far its largest part. Without the CVE-Pilot (`CVEPILOT_DATABASE` empty), the script skips it. Restoring: see <<restoring_the_cve_pilot>>.
 
 The tables of the service are protected by row level security, for their owner too (`FORCE ROW LEVEL SECURITY`): dumped as the user of the service, `pg_dump` aborts ("query would be affected by row-level security policy"). The script therefore dumps as a read-only backup user with `BYPASSRLS`, which the service itself never uses (it refuses such a user). Create it once as superuser:
 
@@ -1956,7 +1956,7 @@ BACKUPFILE=$BACKUPDIR/${BASENAME}_${TIMESTAMP}.sql
 FILES_BACKUPFILE=$BACKUPDIR/${BASENAME}_files_${TIMESTAMP}.dump
 # Archive of the data transfer files (content in the file system, metadata in pf_files).
 DATATRANSFER_BACKUPFILE=$BACKUPDIR/${BASENAME}_datatransfer_${TIMESTAMP}.tar
-# CVE-Pilot: the database of its service (projectforge.plugin.cveradar.service.databaseUrl), dumped as a whole
+# CVE-Pilot: the database of its service (CVEPILOT_DATABASE_URL in apps/cvepilot/cvepilot.properties), dumped as a whole
 # (inventory, cases, team checks ... and the contents of the sources NVD, EUVD, KEV and OSV); empty: no CVE-Pilot.
 # Dumped as a read-only backup user with BYPASSRLS (the tables are protected by row level security, for their owner
 # too), see "CVE-Pilot" above; its password in ~/.pgpass.

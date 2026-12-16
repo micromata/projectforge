@@ -1,0 +1,701 @@
+{
+  "description": "The answers of the directory of the bundle (the ProjectForge plugin, docs/platform-contract.md, section 7.3) on the users and groups of data, and how the CVE-Pilot takes them: the plugin's BundleDirectory must give each answer to its call (BundleDirectoryGoldenTest), the client of the service (internal/directory, TestGoldenBundleDirectory) must take every answer without a refusal, 404 as not found. data: the users (active: has system access; search: the texts a search is matched against, as the autosearch of ProjectForge), the groups, the members of each group by its id. A call as in directory.json (ids canonical decimal text), query the raw query of it as the client sends it (none: no query); a case pluginOnly is one the client can't send (it refuses the call itself), for the plugin only.",
+  "contractVersion": "1.0",
+  "data": {
+    "users": [
+      {
+        "id": 1,
+        "name": "Erika Mustermann",
+        "email": "erika@example.org",
+        "active": true,
+        "search": [
+          "u1",
+          "Erika Mustermann",
+          "erika@example.org"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Max Muster",
+        "email": "max@example.org",
+        "active": true,
+        "search": [
+          "u2",
+          "Max Muster",
+          "max@example.org"
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Gone Away",
+        "active": false,
+        "search": [
+          "u3",
+          "Gone Away",
+          null
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Kai",
+        "active": true,
+        "search": [
+          "u4",
+          "Kai",
+          null
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Bad\u0000Name\u0085\u001b",
+        "email": "x\u0007@example.org",
+        "active": true,
+        "search": [
+          "u5",
+          "Bad\u0000Name\u0085\u001b",
+          "x\u0007@example.org"
+        ]
+      },
+      {
+        "id": 6,
+        "name": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org",
+        "active": true,
+        "search": [
+          "u6",
+          "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.org"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": 10,
+        "name": "Team A",
+        "search": [
+          "Team A",
+          "Security"
+        ]
+      },
+      {
+        "id": 11,
+        "name": "Team B",
+        "search": [
+          "Team B",
+          null
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Admins",
+        "search": [
+          "Admins",
+          "IT"
+        ]
+      }
+    ],
+    "members": {
+      "10": [
+        1,
+        2,
+        3
+      ],
+      "11": [
+        1
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "an active user with its groups",
+      "call": {
+        "op": "user",
+        "user": "1"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "1",
+          "name": "Erika Mustermann",
+          "email": "erika@example.org",
+          "status": "active",
+          "groups": [
+            {
+              "id": "10",
+              "name": "Team A"
+            },
+            {
+              "id": "11",
+              "name": "Team B"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a deactivated user",
+      "call": {
+        "op": "user",
+        "user": "3"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "3",
+          "name": "Gone Away",
+          "status": "deactivated",
+          "groups": [
+            {
+              "id": "10",
+              "name": "Team A"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a user without an email",
+      "call": {
+        "op": "user",
+        "user": "4"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "4",
+          "name": "Kai",
+          "status": "active",
+          "groups": []
+        }
+      }
+    },
+    {
+      "name": "control characters replaced, an email with one left out",
+      "call": {
+        "op": "user",
+        "user": "5"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "5",
+          "name": "Bad Name",
+          "status": "active",
+          "groups": []
+        }
+      }
+    },
+    {
+      "name": "a name cut at 320 bytes (whole characters), an email too long left out",
+      "call": {
+        "op": "user",
+        "user": "6"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "6",
+          "name": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+          "status": "active",
+          "groups": []
+        }
+      }
+    },
+    {
+      "name": "an unknown user",
+      "call": {
+        "op": "user",
+        "user": "99"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "an id not in canonical form",
+      "call": {
+        "op": "user",
+        "user": "01"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "a group",
+      "call": {
+        "op": "group",
+        "group": "10"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "10",
+          "name": "Team A"
+        }
+      }
+    },
+    {
+      "name": "an unknown group",
+      "call": {
+        "op": "group",
+        "group": "99"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "a page of the visible groups with a next cursor",
+      "call": {
+        "op": "visibleGroups",
+        "user": "2",
+        "limit": 2
+      },
+      "query": "limit=2",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "10",
+              "name": "Team A"
+            },
+            {
+              "id": "11",
+              "name": "Team B"
+            }
+          ],
+          "nextCursor": "11"
+        }
+      }
+    },
+    {
+      "name": "the last page of the visible groups",
+      "call": {
+        "op": "visibleGroups",
+        "user": "2",
+        "limit": 2,
+        "cursor": "11"
+      },
+      "query": "cursor=11&limit=2",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "12",
+              "name": "Admins"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the visible groups searched (the organization)",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1",
+        "q": "secur"
+      },
+      "query": "limit=50&q=secur",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "10",
+              "name": "Team A"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a cursor not of this directory: past the end",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1",
+        "cursor": "x"
+      },
+      "query": "cursor=x&limit=50",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": []
+        }
+      }
+    },
+    {
+      "name": "no visible groups for a caller not active",
+      "call": {
+        "op": "visibleGroups",
+        "user": "3"
+      },
+      "query": "limit=50",
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "a visible group",
+      "call": {
+        "op": "visibleGroup",
+        "user": "2",
+        "group": "11"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "11",
+          "name": "Team B"
+        }
+      }
+    },
+    {
+      "name": "a group not visible (unknown)",
+      "call": {
+        "op": "visibleGroup",
+        "user": "2",
+        "group": "99"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "the visible users: the active ones",
+      "call": {
+        "op": "visibleUsers",
+        "user": "1"
+      },
+      "query": "limit=50",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "1",
+              "name": "Erika Mustermann",
+              "email": "erika@example.org"
+            },
+            {
+              "id": "2",
+              "name": "Max Muster",
+              "email": "max@example.org"
+            },
+            {
+              "id": "4",
+              "name": "Kai"
+            },
+            {
+              "id": "5",
+              "name": "Bad Name"
+            },
+            {
+              "id": "6",
+              "name": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the visible users searched, every word",
+      "call": {
+        "op": "visibleUsers",
+        "user": "1",
+        "q": "erika muster"
+      },
+      "query": "limit=50&q=erika+muster",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "1",
+              "name": "Erika Mustermann",
+              "email": "erika@example.org"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a visible user",
+      "call": {
+        "op": "visibleUser",
+        "user": "1",
+        "other": "2"
+      },
+      "answer": {
+        "status": 200,
+        "body": {
+          "id": "2",
+          "name": "Max Muster",
+          "email": "max@example.org"
+        }
+      }
+    },
+    {
+      "name": "a user not visible (deactivated)",
+      "call": {
+        "op": "visibleUser",
+        "user": "1",
+        "other": "3"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "the members of a group: the active ones",
+      "call": {
+        "op": "members",
+        "group": "10"
+      },
+      "query": "limit=50",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "1",
+              "name": "Erika Mustermann",
+              "email": "erika@example.org"
+            },
+            {
+              "id": "2",
+              "name": "Max Muster",
+              "email": "max@example.org"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the members after a cursor",
+      "call": {
+        "op": "members",
+        "group": "10",
+        "cursor": "1"
+      },
+      "query": "cursor=1&limit=50",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "2",
+              "name": "Max Muster",
+              "email": "max@example.org"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the members of an unknown group",
+      "call": {
+        "op": "members",
+        "group": "99"
+      },
+      "query": "limit=50",
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "searched by the user name",
+      "call": {
+        "op": "visibleUsers",
+        "user": "1",
+        "q": "u2"
+      },
+      "query": "limit=50&q=u2",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "2",
+              "name": "Max Muster",
+              "email": "max@example.org"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a search without a match",
+      "call": {
+        "op": "visibleUsers",
+        "user": "1",
+        "q": "nobody"
+      },
+      "query": "limit=50&q=nobody",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": []
+        }
+      }
+    },
+    {
+      "name": "a page of one",
+      "call": {
+        "op": "visibleUsers",
+        "user": "1",
+        "limit": 1
+      },
+      "query": "limit=1",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "1",
+              "name": "Erika Mustermann",
+              "email": "erika@example.org"
+            }
+          ],
+          "nextCursor": "1"
+        }
+      }
+    },
+    {
+      "name": "a page exactly full: no next cursor",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1",
+        "limit": 3
+      },
+      "query": "limit=3",
+      "answer": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "10",
+              "name": "Team A"
+            },
+            {
+              "id": "11",
+              "name": "Team B"
+            },
+            {
+              "id": "12",
+              "name": "Admins"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a group for a caller not active",
+      "call": {
+        "op": "visibleGroup",
+        "user": "3",
+        "group": "10"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "a user for a caller not active",
+      "call": {
+        "op": "visibleUser",
+        "user": "3",
+        "other": "1"
+      },
+      "answer": {
+        "status": 404
+      }
+    },
+    {
+      "name": "a limit of 0: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "limit=0",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "a limit over 50: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "limit=51",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "a limit not a number: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "limit=abc",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "a limit not canonical: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "limit=01",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "a parameter twice: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "limit=2&limit=3",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "a search of 101 characters: 400",
+      "call": {
+        "op": "visibleGroups",
+        "user": "1"
+      },
+      "query": "q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&limit=50",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    },
+    {
+      "name": "no search of the members: 400",
+      "call": {
+        "op": "members",
+        "group": "10"
+      },
+      "query": "limit=50&q=a",
+      "pluginOnly": true,
+      "answer": {
+        "status": 400
+      }
+    }
+  ]
+}

@@ -37,6 +37,7 @@ import java.util.concurrent.ThreadLocalRandom
 import jakarta.servlet.*
 import jakarta.servlet.http.HttpServletRequest
 import org.projectforge.carddav.CardDavFilter
+import org.projectforge.externalapps.ExternalAppRegistry
 
 private val log = KotlinLogging.logger {}
 
@@ -113,6 +114,7 @@ class LoggingFilter : Filter {
       if (uri.isNullOrBlank() ||
         KNOWN_PATHES.any { uri.startsWith(it) } ||
         KNOWN_URLS.any { uri == it } ||
+        ExternalAppRegistry.isKnownPath(uri) || // The pages, the API and the machine API of the external apps.
         CardDavFilter.handledByCardDavFilter(request)
       ) {
         return false

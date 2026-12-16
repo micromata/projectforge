@@ -1,0 +1,373 @@
+{
+  "description": "Tokens of the plugin for the service (ServiceToken, internal/auth): HS256 over the UTF-8 bytes of secret; the claims in this order; typ system (the subject system, no roles) or user; roles (sorted, left out if none) and groups (the ids of ProjectForge, positive, distinct, sorted, at most 1000, left out if none) for a call of a user. The secret is for this file only.",
+  "secret": "golden-test-secret-not-used-anywhere-0123456789",
+  "sign": [
+    {
+      "subject": "system",
+      "type": "system",
+      "issuedAt": 1765270800,
+      "expiresAt": 1765270860,
+      "id": "3q2-7w",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsInN1YiI6InN5c3RlbSIsInR5cCI6InN5c3RlbSIsImlhdCI6MTc2NTI3MDgwMCwiZXhwIjoxNzY1MjcwODYwLCJqdGkiOiIzcTItN3cifQ.8yscaGVhpKlAhVhTVVqz4fue6aUgAOvOsiVhy69NxOc"
+    },
+    {
+      "subject": "42",
+      "type": "user",
+      "issuedAt": 1765270800,
+      "expiresAt": 1765270860,
+      "id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsInN1YiI6IjQyIiwidHlwIjoidXNlciIsImlhdCI6MTc2NTI3MDgwMCwiZXhwIjoxNzY1MjcwODYwLCJqdGkiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0.Pmj6MiMqnjgqE0Gfpj1YW34FbabWmQwWH8lofQwshTU"
+    },
+    {
+      "subject": "user:4711",
+      "type": "user",
+      "issuedAt": 1798761600,
+      "expiresAt": 1798761660,
+      "id": "x-_y",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsInN1YiI6InVzZXI6NDcxMSIsInR5cCI6InVzZXIiLCJpYXQiOjE3OTg3NjE2MDAsImV4cCI6MTc5ODc2MTY2MCwianRpIjoieC1feSJ9._XkZg6IVJj-9bry_pzsfRXZDtx0idN_0ea4PVrQsI5c"
+    },
+    {
+      "subject": "42",
+      "type": "user",
+      "roles": [
+        "READER",
+        "SECURITY_OFFICER",
+        "SECURITY_TEAM"
+      ],
+      "issuedAt": 1765270800,
+      "expiresAt": 1765270860,
+      "id": "r0les",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsInN1YiI6IjQyIiwidHlwIjoidXNlciIsImlhdCI6MTc2NTI3MDgwMCwiZXhwIjoxNzY1MjcwODYwLCJqdGkiOiJyMGxlcyIsInJvbGVzIjpbIlJFQURFUiIsIlNFQ1VSSVRZX09GRklDRVIiLCJTRUNVUklUWV9URUFNIl19.HfY6JHC76Ka8Mmt5oAeMTSRZL3dqc3dgfYMgZK7piz0"
+    },
+    {
+      "subject": "42",
+      "type": "user",
+      "roles": [
+        "READER"
+      ],
+      "groups": [
+        17,
+        3,
+        17,
+        -1
+      ],
+      "issuedAt": 1765270800,
+      "expiresAt": 1765270860,
+      "id": "gr0ups",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsInN1YiI6IjQyIiwidHlwIjoidXNlciIsImlhdCI6MTc2NTI3MDgwMCwiZXhwIjoxNzY1MjcwODYwLCJqdGkiOiJncjB1cHMiLCJyb2xlcyI6WyJSRUFERVIiXSwiZ3JvdXBzIjpbMywxN119.7LXgtmFn_SfIjtTsm0CSLcXqo1x-vzh0sKucRfzOJ8o",
+      "note": "the groups of ProjectForge: positive, without duplicates, sorted"
+    }
+  ],
+  "bundleDescription": "Section bundle (docs/platform-contract.md, section 3.6), checked by the Go service only until the plugin signs them (groups, contract_version): the token, signed with secret, and the identity expected at now, or the class of the refusal (classes of platform-token.json). groupIds are the ProjectForge group ids; the tenant is always projectforge.",
+  "bundleNow": 1798761630,
+  "bundle": [
+    {
+      "name": "a user with groups and roles",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-1",
+        "contract_version": "1.0",
+        "groups": [
+          3,
+          17
+        ],
+        "roles": [
+          "READER",
+          "SECURITY_TEAM"
+        ]
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTEiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwiZ3JvdXBzIjpbMywxN10sInJvbGVzIjpbIlJFQURFUiIsIlNFQ1VSSVRZX1RFQU0iXX0.v8Mtt3ovIX1dFd3ONDbpCGRt42mgs9TceeFD_fjjSOs",
+      "identity": {
+        "profile": "bundle",
+        "issuer": "projectforge",
+        "subject": "42",
+        "tokenId": "b-1",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "projectforge",
+          "name": "ProjectForge"
+        },
+        "groupIds": [
+          3,
+          17
+        ],
+        "roles": [
+          "READER",
+          "SECURITY_TEAM"
+        ]
+      }
+    },
+    {
+      "name": "a user of today's plugin: no contract_version, no groups",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-2",
+        "roles": [
+          "READER"
+        ]
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTIiLCJyb2xlcyI6WyJSRUFERVIiXX0.aPXSz5h0Mx_6EL9D82DJsn65KShtLhN0fSQGTo7eU9g",
+      "identity": {
+        "profile": "bundle",
+        "issuer": "projectforge",
+        "subject": "42",
+        "tokenId": "b-2",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "projectforge",
+          "name": "ProjectForge"
+        },
+        "groupIds": [],
+        "roles": [
+          "READER"
+        ]
+      }
+    },
+    {
+      "name": "a job of ProjectForge",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "system",
+        "typ": "system",
+        "jti": "b-3",
+        "contract_version": "1.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiJzeXN0ZW0iLCJ0eXAiOiJzeXN0ZW0iLCJqdGkiOiJiLTMiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIn0.9rk3cLm-c4xeeIykOiR39npmdAjERIhyj_A_u9UFBS4",
+      "identity": {
+        "profile": "system",
+        "issuer": "projectforge",
+        "subject": "system",
+        "tokenId": "b-3",
+        "contractVersion": "1.0",
+        "tenant": {
+          "id": "projectforge",
+          "name": "ProjectForge"
+        },
+        "groupIds": [],
+        "roles": []
+      }
+    },
+    {
+      "name": "an unknown role is left out",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-4",
+        "contract_version": "1.1",
+        "roles": [
+          "READER",
+          "AUDITOR"
+        ]
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTQiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4xIiwicm9sZXMiOlsiUkVBREVSIiwiQVVESVRPUiJdfQ.u1wdDzwScEWWV142cZb0yO7tekuFinLqWkDDlc1JUlA",
+      "identity": {
+        "profile": "bundle",
+        "issuer": "projectforge",
+        "subject": "42",
+        "tokenId": "b-4",
+        "contractVersion": "1.1",
+        "tenant": {
+          "id": "projectforge",
+          "name": "ProjectForge"
+        },
+        "groupIds": [],
+        "roles": [
+          "READER"
+        ]
+      }
+    },
+    {
+      "name": "a tenant claim in a bundle token",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-5",
+        "contract_version": "1.0",
+        "tenant": {
+          "id": "other"
+        }
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTUiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwidGVuYW50Ijp7ImlkIjoib3RoZXIifX0.AyLOhnur4DlBwqPJloHY4lcPVdNlgkx9GdheHstM8Mc",
+      "refused": "claims"
+    },
+    {
+      "name": "a group id as string",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-6",
+        "contract_version": "1.0",
+        "groups": [
+          "3"
+        ]
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTYiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIiwiZ3JvdXBzIjpbIjMiXX0.3ArVYBTg2HiR3HktfS6KMtFii8zH_ZNmFAciDBGF320",
+      "refused": "claims"
+    },
+    {
+      "name": "the user token with typ of a platform access token",
+      "header": {
+        "alg": "HS256",
+        "typ": "cvepilot-access+jwt"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-7",
+        "contract_version": "1.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6ImN2ZXBpbG90LWFjY2Vzcytqd3QifQ.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTciLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIn0.0NdfJisT67bo9dpUsu2fzQi69w6c7wBpl543AVspN1M",
+      "refused": "type"
+    },
+    {
+      "name": "no claim typ",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "jti": "b-9",
+        "contract_version": "1.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsImp0aSI6ImItOSIsImNvbnRyYWN0X3ZlcnNpb24iOiIxLjAifQ.bGWyenjWCs6naZxyyntqLhZLbpB5Mz_JIaY3ypAbCxk",
+      "refused": "type"
+    },
+    {
+      "name": "typ system for a user",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "system",
+        "jti": "b-10",
+        "contract_version": "1.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InN5c3RlbSIsImp0aSI6ImItMTAiLCJjb250cmFjdF92ZXJzaW9uIjoiMS4wIn0.2U5aXxb3Nt02qcsQmpu-QYRrofnRr9V_XQKQDcPioIw",
+      "refused": "claims"
+    },
+    {
+      "name": "typ system with roles",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "system",
+        "typ": "system",
+        "jti": "b-11",
+        "contract_version": "1.0",
+        "roles": [
+          "READER"
+        ]
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiJzeXN0ZW0iLCJ0eXAiOiJzeXN0ZW0iLCJqdGkiOiJiLTExIiwiY29udHJhY3RfdmVyc2lvbiI6IjEuMCIsInJvbGVzIjpbIlJFQURFUiJdfQ.P9iihdA3m594FtjPQ3C7UT87rumVTVXgSoLeK119WrI",
+      "refused": "claims"
+    },
+    {
+      "name": "typ user for the system",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "system",
+        "typ": "user",
+        "jti": "b-12",
+        "contract_version": "1.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiJzeXN0ZW0iLCJ0eXAiOiJ1c2VyIiwianRpIjoiYi0xMiIsImNvbnRyYWN0X3ZlcnNpb24iOiIxLjAifQ.RJKIBKJkEmwxsIqj5HwDu1FWnnwKfXlqWTtozVJ1fJs",
+      "refused": "claims"
+    },
+    {
+      "name": "major version 2",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "projectforge",
+        "aud": "cvepilot",
+        "iat": 1798761600,
+        "exp": 1798761660,
+        "sub": "42",
+        "typ": "user",
+        "jti": "b-8",
+        "contract_version": "2.0"
+      },
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJwcm9qZWN0Zm9yZ2UiLCJhdWQiOiJjdmVwaWxvdCIsImlhdCI6MTc5ODc2MTYwMCwiZXhwIjoxNzk4NzYxNjYwLCJzdWIiOiI0MiIsInR5cCI6InVzZXIiLCJqdGkiOiJiLTgiLCJjb250cmFjdF92ZXJzaW9uIjoiMi4wIn0.dsz0Zt-8q0Jzq35ymLSvaVKH0XBLJJT-zrC-zYcwllk",
+      "refused": "contract_version"
+    }
+  ]
+}
