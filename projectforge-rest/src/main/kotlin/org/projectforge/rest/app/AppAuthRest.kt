@@ -32,7 +32,6 @@ import org.projectforge.business.user.AppDeviceDao
 import org.projectforge.business.user.PushEnvironment
 import org.projectforge.framework.access.AccessChecker
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
-import org.projectforge.framework.time.TimeUnit
 import org.projectforge.login.LoginService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
@@ -127,10 +126,9 @@ class AppAuthRest {
         }
         // An exempt account (the app review) has no second factor to show: its login counts as one.
         val exempt = my2FARequestConfiguration.isExempt(user.username)
-        val maxAgeMillis = AppAuthService.MAX_2FA_AGE_MINUTES * TimeUnit.MINUTE.millis
-        val max2FAAgeMillis = body.max2FAAgeMillis?.takeIf { it > 0 }?.coerceAtMost(maxAgeMillis) ?: maxAgeMillis
+        val max2FAAgeMillis = AppAuthService.max2FAAgeMillis(body.max2FAAgeMillis)
         val last2FA = userContext.lastSuccessful2FA
-        if (!exempt && (last2FA == null || System.currentTimeMillis() - max2FAAgeMillis >= last2FA)) {
+        if (!exempt && !AppAuthService.is2FAFresh(last2FA, max2FAAgeMillis)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(TwoFactorRequired(expiryMillis = max2FAAgeMillis))
         }
         val redirectUrl = appAuthService.authorize(

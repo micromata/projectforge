@@ -25,9 +25,11 @@ package org.projectforge.rest.my2fa
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.projectforge.business.user.AppAuthService
 import org.projectforge.framework.i18n.Duration
 import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
+import org.projectforge.login.SsoLoginConfig
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
 import org.projectforge.rest.pub.next.NextTwoFactorMethodsService
@@ -70,12 +72,20 @@ open class My2FANextRest {
     @Autowired
     private lateinit var my2FARequestConfiguration: My2FARequestConfiguration
 
+    @Autowired
+    private lateinit var ssoLoginConfig: SsoLoginConfig
+
     /**
-     * @param expiryMillis The expiry period of the protected action (only for the message shown to the user).
+     * @param expiryMillis The expiry period of the protected action (the message shown to the user and [NextTwoFactorState.fresh]).
+     * @param appLogin For the login of the app: [NextTwoFactorState.fresh] by the age `AppAuthRest.authorize` accepts
+     * ([AppAuthService.max2FAAgeMillis]: [expiryMillis] capped, by default the maximum).
      */
     @AccessChecked("Own user only (2FA of the logged-in user)")
     @GetMapping("status")
-    fun getStatus(@RequestParam expiryMillis: Long? = null): NextTwoFactorState {
+    fun getStatus(
+        @RequestParam expiryMillis: Long? = null,
+        @RequestParam appLogin: Boolean = false,
+    ): NextTwoFactorState {
         val expiryMessage = if (expiryMillis != null && expiryMillis > 0) {
             translateMsg("user.My2FA.expired", Duration.getMessage(expiryMillis))
         } else {
@@ -88,6 +98,10 @@ open class My2FANextRest {
             ),
             expiryMessage = expiryMessage,
             exempt = my2FARequestConfiguration.isExempt(ThreadLocalUserContext.loggedInUser?.username),
+            fresh = (if (appLogin) AppAuthService.max2FAAgeMillis(expiryMillis) else expiryMillis?.takeIf { it > 0 })?.let {
+                AppAuthService.is2FAFresh(ThreadLocalUserContext.userContext?.lastSuccessful2FA, it)
+            },
+            ssoLoginUrl = ssoLoginConfig.ssoLoginUrl?.takeIf { my2FARequestConfiguration.ssoLoginCountsAs2FA },
         )
     }
 

@@ -1,10 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
-import { fetchTwoFactorState } from "@/lib/rs/auth";
 import { FormAlert } from "@/components/shared/form-alert";
 import { TwoFactorForm } from "@/components/shared/two-factor-form";
+import { useAppLoginTwoFactorState } from "./use-app-login-second-factor";
 
 /**
  * The app renews its login for the second factor a page of its WebView asked for (isSecondFactorRenewal): instead
@@ -24,13 +23,7 @@ export function AppLoginSecondFactor({
   onCancel: () => void;
 }) {
   const t = useTranslations();
-  const state = useQuery({
-    queryKey: ["appLogin", "twoFactorState", maxAgeMillis],
-    queryFn: () => fetchTwoFactorState(maxAgeMillis),
-    // A refetch would only replace the methods while the user enters a code.
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-  });
+  const state = useAppLoginTwoFactorState(maxAgeMillis);
 
   if (state.isError) {
     return (

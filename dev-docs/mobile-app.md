@@ -114,6 +114,19 @@ in the web — an authorization code flow with PKCE (`AppAuthService`):
    the url is worthless without the verifier. The 2FA rule is the same. The key being the stored hash, whoever can
    read `T_PF_USER_APP_DEVICE` (dump, backup) can skip the question, but still needs the victim's browser session
    with a fresh second factor; accepted. While connecting, the page offers Cancel (declines towards the app).
+
+   **Second factor of the SSO server** (`projectforge.2fa.ssoAmrValues`, `useAppLoginSecondFactor`): before it asks or
+   connects, the page loads the 2FA state (`/rs/next2FA/status?expiryMillis=…`: `fresh`, `ssoLoginUrl`). Is the session's
+   second factor too old and does an SSO login count as one, it asks the SSO server silently (`?silent`, prompt=none)
+   once per login of the app (`pf.sso.secondFactorTried` = the challenge, in the tab's storage) and comes back via
+   the login page (`rememberReturnUrl`). The case: the browser is still logged in to ProjectForge from earlier
+   (session, stay-logged-in), and the user just authenticated at the SSO server for its proxy. Without this, the
+   OIDC login wouldn't run at all and ProjectForge would ask for its own second factor. Without an SSO session the
+   silent login comes back with `?ssoSilent`, and the normal flow follows. `OAuth2LoginSuccessHandler` logs per SSO
+   login whether it counted (`amr`, age of `auth_time`). In a session logged in already it ignores an SSO login of
+   another user (the session stays, Spring's authentication is dropped) and keeps the later second factor of the same
+   user. `fresh` is computed with `appLogin=true`: by the age `authorize` accepts (`AppAuthService.max2FAAgeMillis`),
+   so page and server agree. Back from the SSO server via the back/forward cache, the page loads again.
 3. The browser is redirected to `projectforge://auth?code=…&state=…` (fixed, built by the server). The code is valid
    for 2 minutes and consumed by the first attempt.
 4. The app exchanges code and verifier at `POST /rsPublic/appAuth/token` (throttled per ip address) for its token.
@@ -150,7 +163,8 @@ by the proxy, the polling of the user status (`UserStatusStore.proxyExpired`) sh
 (`ProxyExpiredBanner`, `app.proxy.expired`) with "Renew" (the login in the browser), until a status is loaded again;
 offline it stays. After each
 expiry of the proxy session (the token validity of the Authentik provider) the user logs in again in the browser, with
-a second factor of ProjectForge.
+a second factor of ProjectForge, or that of the SSO login, if it counts as one (`projectforge.2fa.ssoAmrValues`, see
+above).
 
 The app gets the proxy session of the browser itself, not one of its own: with forward auth on domain level it lets
 the app through to every application behind the proxy, logging out the app in "My account" doesn't end it, and a
@@ -277,8 +291,9 @@ SMS and mail do. So next's 2FA dialog (`two-factor-form.tsx`, context `session`)
    `max2FAAge` (`AppAuthRest.authorize` then asks for a second factor that fresh, at most 10 minutes), and opens a new
    web session, which carries the new `last2FA` of the device into all tabs (one cookie jar). With `deviceId` and
    `max2FAAge` the browser page (`AppLoginPage`, `isSecondFactorRenewal`) doesn't ask "connect the app" but shows the
-   second factor itself, WebAuthn started right away: its success is the confirmation and always a new factor, never
-   the older one of the browser session.
+   second factor itself, WebAuthn started right away: its success is the confirmation. Only if the second factor of
+   the browser session is already fresher than `max2FAAge` (e.g. the SSO login just now, see above) the form is skipped:
+   the page connects with the `deviceProof`, or without one asks "connect the app" as confirmation.
 3. It answers with the event `pf-app-2fa` `{ok}` (`twoFactorScript.ts`); next repeats the refused request (the CSRF
    token of the new session follows by the retry of `client.ts`). No reload, the page keeps its state.
 

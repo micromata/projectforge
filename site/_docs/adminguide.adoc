@@ -1494,7 +1494,13 @@ fulfilled, the others (e.g. `hours1`, `minutes10` for admin pages, "My account" 
 factor of ProjectForge. Without the property (default), without such an `amr` or without `auth_time` SSO is only the login
 and ProjectForge asks for its own second factor on protected pages. Users listed in `projectforge.2fa.exemptUsers` are
 never asked. A counted SSO login also fulfills `projectforge.2fa.loginExpiryDays`. The SSO server has to send `amr` and
-`auth_time` in the ID token (check the claims of your provider), and a user must not be able to choose them.
+`auth_time` in the ID token (check the claims of your provider), and a user must not be able to choose them. Each SSO
+login logs whether it counted (`SSO login of user '…' counts as second factor (amr: …, auth_time …s ago)`, or
+`doesn't count`), so you can check what your provider sends. The login of the mobile app asks the SSO server silently
+for its second factor before ProjectForge asks for its own, also when the browser was still logged in to ProjectForge
+(e.g. after a login at an SSO proxy). This silent request (`prompt=none`, once per login of the app) depends on
+`ssoAmrValues` only, not on `projectforge.login.sso.autoLogin`. A session already logged in is never switched to another
+user by it: an SSO login of another user is ignored there (log `ignored, the session stays`).
 
 [[external_gateway_mode]]
 ==== External Gateway mode

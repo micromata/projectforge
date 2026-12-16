@@ -47,6 +47,22 @@ class AppAuthServiceTest : AbstractTestBase() {
     private lateinit var serverProperties: ServerProperties
 
     @Test
+    fun `second factor of the app login - requested age capped, fresh only if younger`() {
+        val max = AppAuthService.MAX_2FA_AGE_MINUTES * TimeUnit.MINUTE.millis
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(null))
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(0))
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(TimeUnit.DAY.millis), "Never older than the maximum.")
+        Assertions.assertEquals(TimeUnit.MINUTE.millis, AppAuthService.max2FAAgeMillis(TimeUnit.MINUTE.millis))
+
+        val now = 1_000_000_000L
+        val minute = TimeUnit.MINUTE.millis
+        Assertions.assertFalse(AppAuthService.is2FAFresh(null, minute, now), "No second factor at all.")
+        Assertions.assertTrue(AppAuthService.is2FAFresh(now - minute + 1, minute, now))
+        Assertions.assertFalse(AppAuthService.is2FAFresh(now - minute, minute, now), "Exactly the age: too old.")
+        Assertions.assertTrue(AppAuthService.is2FAFresh(now, minute, now))
+    }
+
+    @Test
     fun codeFlowTest() {
         val user = getUser(TEST_USER)
         appDeviceDao.deleteAll(user.id)

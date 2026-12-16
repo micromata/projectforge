@@ -23,6 +23,12 @@ const NO_SILENT_CHECK_PARAMS = [
   "switchUser",
 ];
 
+/**
+ * Set to the challenge of an app login (`/appLogin`) once it asked the SSO server silently for a second factor: once per
+ * login of the app only, the login page (which comes back here) clears the other keys but not this one.
+ */
+export const SSO_SECOND_FACTOR_TRIED_KEY = "pf.sso.secondFactorTried";
+
 type ParamReader = Pick<URLSearchParams, "has">;
 
 export interface SsoLoginState {
@@ -106,4 +112,26 @@ export function browserStorage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+/** The parts of the 2FA state (`TwoFactorState`) [shouldTrySsoSecondFactor] decides on. */
+export interface SsoSecondFactorState {
+  exempt?: boolean;
+  fresh?: boolean | null;
+  ssoLoginUrl?: string | null;
+}
+
+/**
+ * Whether the app login asks the SSO server silently (prompt=none) for a second factor, before ProjectForge asks for
+ * its own: the session's one is too old, an SSO login counts as one, and it wasn't tried for this login of the app
+ * ([attempt], its challenge) yet. The browser may still have a session of ProjectForge from earlier, while the SSO
+ * server has just authenticated the user (e.g. for its proxy): the silent SSO login then brings that second factor.
+ */
+export function shouldTrySsoSecondFactor(
+  state: SsoSecondFactorState,
+  attempt: string,
+  storage: Pick<Storage, "getItem">
+): boolean {
+  if (!state.ssoLoginUrl || state.exempt || state.fresh !== false) return false;
+  return storage.getItem(SSO_SECOND_FACTOR_TRIED_KEY) !== attempt;
 }

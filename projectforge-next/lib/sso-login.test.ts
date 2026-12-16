@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   SSO_RETURN_URL_KEY,
+  SSO_SECOND_FACTOR_TRIED_KEY,
   SSO_SILENT_TRIED_KEY,
   clearSsoLoginState,
   rememberReturnUrl,
   shouldCheckSsoSilently,
+  shouldTrySsoSecondFactor,
   ssoStartUrl,
   storedReturnUrl,
   type SsoLoginState,
@@ -90,5 +92,43 @@ describe("sso-login", () => {
     clearSsoLoginState(storage);
     expect(storage.getItem(SSO_RETURN_URL_KEY)).toBeNull();
     expect(storage.getItem(SSO_SILENT_TRIED_KEY)).toBeNull();
+  });
+});
+
+describe("shouldTrySsoSecondFactor", () => {
+  const stale = {
+    fresh: false,
+    ssoLoginUrl: "/oauth2/authorization/authentik",
+  };
+
+  it("tries once per login of the app, if the second factor is too old and SSO counts as one", () => {
+    const storage = memoryStorage();
+    expect(shouldTrySsoSecondFactor(stale, "challenge-1", storage)).toBe(true);
+    storage.setItem(SSO_SECOND_FACTOR_TRIED_KEY, "challenge-1");
+    expect(shouldTrySsoSecondFactor(stale, "challenge-1", storage)).toBe(false);
+    expect(shouldTrySsoSecondFactor(stale, "challenge-2", storage)).toBe(true);
+  });
+
+  it("survives the login page, which clears only its own keys", () => {
+    const storage = memoryStorage();
+    storage.setItem(SSO_SECOND_FACTOR_TRIED_KEY, "challenge-1");
+    clearSsoLoginState(storage);
+    expect(shouldTrySsoSecondFactor(stale, "challenge-1", storage)).toBe(false);
+  });
+
+  it("doesn't try with a fresh second factor, for an exempt user, or if SSO doesn't count", () => {
+    const storage = memoryStorage();
+    expect(
+      shouldTrySsoSecondFactor({ ...stale, fresh: true }, "c", storage)
+    ).toBe(false);
+    expect(
+      shouldTrySsoSecondFactor({ ...stale, fresh: null }, "c", storage)
+    ).toBe(false);
+    expect(
+      shouldTrySsoSecondFactor({ ...stale, exempt: true }, "c", storage)
+    ).toBe(false);
+    expect(
+      shouldTrySsoSecondFactor({ ...stale, ssoLoginUrl: null }, "c", storage)
+    ).toBe(false);
   });
 });

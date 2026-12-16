@@ -160,6 +160,17 @@ class NextTwoFactorState(
      * is none to show, next doesn't demand one.
      */
     val exempt: Boolean = false,
+    /**
+     * Only if asked with an expiry period (or for the app login): the last second factor of the session is younger than that, no new one is
+     * needed (e.g. right after an SSO login that counts as one).
+     */
+    val fresh: Boolean? = null,
+    /**
+     * The url starting the SSO login, only if an SSO login counts as a second factor (`projectforge.2fa.ssoAmrValues`):
+     * a silent SSO login (`?silent`) may then bring the second factor of the SSO server (e.g. the login of an SSO proxy
+     * just now) without asking the user.
+     */
+    val ssoLoginUrl: String? = null,
 )
 
 /**

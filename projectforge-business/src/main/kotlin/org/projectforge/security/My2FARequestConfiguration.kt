@@ -82,6 +82,13 @@ open class My2FARequestConfiguration {
   var ssoAmrValues: String = ""
     internal set // internal for test cases
 
+  private val acceptedSsoAmrValues: List<String>
+    get() = ssoAmrValues.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+
+  /** Whether an SSO login can count as a second factor at all, see [ssoAmrValues]. */
+  val ssoLoginCountsAs2FA: Boolean
+    get() = acceptedSsoAmrValues.isNotEmpty()
+
   /**
    * The time (millis) to take as `lastSuccessful2FA` of a user just logged in via SSO, see [ssoAmrValues].
    * @param amr The `amr` claim of the ID token.
@@ -95,7 +102,7 @@ open class My2FARequestConfiguration {
     authTime: Long?,
     now: Long = System.currentTimeMillis(),
   ): Long? {
-    val accepted = ssoAmrValues.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+    val accepted = acceptedSsoAmrValues
     if (accepted.isEmpty() || amr.isNullOrEmpty() || authTime == null || isExempt(username)) {
       return null
     }

@@ -316,6 +316,19 @@ class AppAuthService {
          */
         const val MAX_2FA_AGE_MINUTES = 10L
 
+        /**
+         * The age the second factor for issuing a token may have at most: [requestedMillis] (a page of the app asked for a
+         * fresher one), never more than [MAX_2FA_AGE_MINUTES].
+         */
+        fun max2FAAgeMillis(requestedMillis: Long?): Long {
+            val maxMillis = MAX_2FA_AGE_MINUTES * TimeUnit.MINUTE.millis
+            return requestedMillis?.takeIf { it > 0 }?.coerceAtMost(maxMillis) ?: maxMillis
+        }
+
+        /** Whether the second factor done at [lastSuccessful2FA] (millis) is younger than [maxAgeMillis]. */
+        fun is2FAFresh(lastSuccessful2FA: Long?, maxAgeMillis: Long, now: Long = System.currentTimeMillis()): Boolean =
+            lastSuccessful2FA != null && now - maxAgeMillis < lastSuccessful2FA
+
         private const val CODE_LENGTH = 32
 
         private const val DEFAULT_SESSION_COOKIE = "JSESSIONID"

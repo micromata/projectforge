@@ -1,3 +1,5 @@
+import type { AppLoginStatus } from "./app-login-status";
+
 /**
  * The parameters the ProjectForge app passes to `/appLogin` (AppLogin.login of the app).
  *
@@ -80,6 +82,52 @@ export function isConnectedAppRenewal(params: AppLoginParams): boolean {
     params.deviceProof != null &&
     !isSecondFactorRenewal(params)
   );
+}
+
+/**
+ * Whether the page connects the app with the device's proof, without asking: the renewal of an app already connected
+ * (`connecting`), or a renewal for a page whose second factor is fresh already ([fresh]), if the app sent a proof.
+ */
+export function connectsWithProof(
+  status: AppLoginStatus,
+  params: AppLoginParams,
+  fresh: boolean
+): boolean {
+  if (status === "connecting") return true;
+  return (
+    status === "ask" &&
+    isSecondFactorRenewal(params) &&
+    params.deviceProof != null &&
+    fresh
+  );
+}
+
+/** What the page shows, see appLoginView. */
+export type AppLoginView =
+  "loading" | "connecting" | "secondFactor" | "question" | "status";
+
+/**
+ * Nothing while the second factor is checked (or the page leaves for the SSO server), "connecting" only for the
+ * connection without the user's confirmation (until it failed), the second factor for a renewal of a page that isn't
+ * fresh, else the question; the end states as text.
+ */
+export function appLoginView(opts: {
+  status: AppLoginStatus;
+  params: AppLoginParams;
+  secondFactorPending: boolean;
+  fresh: boolean;
+  authorizeFailed: boolean;
+}): AppLoginView {
+  const { status, params, secondFactorPending, fresh, authorizeFailed } = opts;
+  if (status !== "ask" && status !== "connecting") return "status";
+  if (secondFactorPending) return "loading";
+  if (connectsWithProof(status, params, fresh) && !authorizeFailed) {
+    return "connecting";
+  }
+  if (status === "ask" && isSecondFactorRenewal(params) && !fresh) {
+    return "secondFactor";
+  }
+  return status === "ask" ? "question" : "status";
 }
 
 /** The json object of the packed parameter, null if there is none or it isn't readable. */

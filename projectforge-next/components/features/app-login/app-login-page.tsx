@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { AuthCard } from "@/components/shared/auth-card";
 import { useAuth } from "@/hooks/use-auth";
-import { logout, RsError } from "@/lib/rs/client";
+import { RsError } from "@/lib/rs/client";
 import { appCancelUrl, authorizeApp } from "@/lib/rs/app-auth";
 import { toast } from "@/lib/toast";
 import {
+  appLoginView,
+  connectsWithProof,
   isConnectedAppRenewal,
-  isSecondFactorRenewal,
   readAppLoginParams,
 } from "./app-login-params";
 import { AppLoginQuestion } from "./app-login-question";
 import { AppLoginSecondFactor } from "./app-login-second-factor";
 import { AppLoginStatus, AppLoginStatusText } from "./app-login-status";
+import { useAppLoginSecondFactor } from "./use-app-login-second-factor";
+import { useAppLoginSwitchUser } from "./use-app-login-switch-user";
 
 /**
  * Opened by the ProjectForge app in the system browser (`/appLogin?login=…&challenge=…&state=…`, see
@@ -27,6 +30,9 @@ import { AppLoginStatus, AppLoginStatusText } from "./app-login-status";
  * For the second factor of a page of the app (isSecondFactorRenewal) the second factor itself is that confirmation;
  * for the renewal of an app already connected (isConnectedAppRenewal) its proof of the device's token, which the
  * server checks (409 otherwise: then the question).
+ *
+ * Before that, the second factor of the SSO server may serve (useAppLoginSecondFactor); one fresh enough already needs
+ * none of the form: a renewal for a page then connects with the proof, or asks the question as confirmation.
  *
  * The browser session outlives a logout in the app, so the page names the user logged in here and offers
  * "Other user": it ends the browser session and shows the login, which returns here with the same parameters.
@@ -55,25 +61,13 @@ export function AppLoginPage({
         ? "connecting"
         : "ask"
   );
+  const active = status === "ask" || status === "connecting";
+  const secondFactor = useAppLoginSecondFactor(
+    active ? challenge : null,
+    max2FAAgeMillis
+  );
   const { user } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-  const queryClient = useQueryClient();
-
-  // The browser session outlives the logout in the app and would log the same user in again: this ends it and
-  // shows the login, which brings the user back here (the query holds the challenge of the app).
-  const switchUser = useMutation({
-    mutationFn: () => logout(),
-    onSuccess: () => {
-      queryClient.clear();
-      const returnUrl = encodeURIComponent(pathname + window.location.search);
-      // ?loggedOut: no silent SSO check, it would log the same user in again; ?switchUser: the SSO button asks the SSO
-      // server for the login again (prompt=login).
-      router.replace(`/login?returnUrl=${returnUrl}&loggedOut&switchUser`);
-    },
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : String(error)),
-  });
+  const switchUser = useAppLoginSwitchUser();
 
   const authorize = useMutation({
     /** @param withProof The connected app's proof instead of the user's confirmation (isConnectedAppRenewal). */
@@ -108,13 +102,21 @@ export function AppLoginPage({
     },
   });
 
-  // The renewal of a connected app: no question, the proof is the confirmation (once, also under StrictMode).
+  // The renewal of a connected app: no question, the proof is the confirmation (once, also under StrictMode). Also a
+  // renewal for a page, if the second factor is fresh already. Only after the check of the second factor, which may
+  // leave for the SSO server first.
   const autoConnectStarted = useRef(false);
+  const connectWithProof = connectsWithProof(
+    status,
+    params,
+    secondFactor.fresh
+  );
   useEffect(() => {
-    if (status !== "connecting" || autoConnectStarted.current) return;
+    if (!connectWithProof || secondFactor.pending) return;
+    if (autoConnectStarted.current) return;
     autoConnectStarted.current = true;
     authorize.mutate(true);
-  }, [status, authorize]);
+  }, [connectWithProof, secondFactor.pending, authorize]);
 
   const cancel = () => {
     setStatus("cancelled");
@@ -132,19 +134,32 @@ export function AppLoginPage({
     />
   );
 
+  const view = appLoginView({
+    status,
+    params,
+    secondFactorPending: secondFactor.pending,
+    fresh: secondFactor.fresh,
+    authorizeFailed: authorize.isError,
+  });
+
   return (
     <AuthCard title={t("mobileApp.login.title")}>
-      {status === "ask" && isSecondFactorRenewal(params) ? (
+      {view === "loading" ? null : view === "connecting" ? (
+        <AppLoginStatusText status="connecting" onCancel={cancel} />
+      ) : view === "secondFactor" ? (
         <AppLoginSecondFactor
           maxAgeMillis={max2FAAgeMillis!}
           exemptFallback={question}
           onSuccess={() => authorize.mutate(false)}
           onCancel={cancel}
         />
-      ) : status === "ask" ? (
+      ) : view === "question" ? (
         question
       ) : (
-        <AppLoginStatusText status={status} onCancel={cancel} />
+        <AppLoginStatusText
+          status={status as Exclude<AppLoginStatus, "ask">}
+          onCancel={cancel}
+        />
       )}
     </AuthCard>
   );

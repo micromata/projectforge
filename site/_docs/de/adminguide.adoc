@@ -1536,7 +1536,13 @@ Passwortänderung) verlangen einen zweiten Faktor von ProjectForge. Ohne die Pro
 oder ohne `auth_time` ist SSO nur der Login, und ProjectForge verlangt auf geschützten Seiten einen eigenen zweiten
 Faktor. Benutzer aus `projectforge.2fa.exemptUsers` werden nie gefragt. Ein angerechneter SSO-Login erfüllt auch
 `projectforge.2fa.loginExpiryDays`. Der SSO-Server muss `amr` und `auth_time` im ID-Token senden (Claims des Providers
-prüfen), und ein Benutzer darf sie nicht selbst wählen können.
+prüfen), und ein Benutzer darf sie nicht selbst wählen können. Jeder SSO-Login protokolliert, ob er angerechnet wurde
+(`SSO login of user '…' counts as second factor (amr: …, auth_time …s ago)` oder `doesn't count`), so lässt sich
+prüfen, was der Provider sendet. Der Login der mobilen App fragt den SSO-Server still nach seinem zweiten Faktor, bevor
+ProjectForge einen eigenen verlangt, auch wenn der Browser noch bei ProjectForge angemeldet war (z. B. nach einem Login
+an einem SSO-Proxy). Diese stille Anfrage (`prompt=none`, einmal pro Login der App) hängt nur von `ssoAmrValues` ab,
+nicht von `projectforge.login.sso.autoLogin`. Eine bereits angemeldete Session wechselt dadurch nie zu einem anderen
+Benutzer: Ein SSO-Login eines anderen Benutzers wird dort ignoriert (Log `ignored, the session stays`).
 
 [[external_gateway_mode]]
 ==== Externer Gateway-Modus
