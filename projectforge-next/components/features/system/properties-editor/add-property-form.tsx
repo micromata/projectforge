@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Adds a parameter unknown to application.properties (e.g. an own Spring setting); it is shown in the
- * group "Other" and written on save. Collapsed to a button until used.
+ * group "Other" and written on save. Collapsed to a button until used. Enter adds it, Shift+Enter
+ * starts a new line of the value (e.g. a paragraph of a markdown text).
  */
 export function AddPropertyForm({
   onAdd,
@@ -52,13 +54,23 @@ export function AddPropertyForm({
           aria-invalid={error ? true : undefined}
           onChange={(e) => setKey(e.target.value)}
         />
-        <Input
-          className="h-8 w-full font-mono text-xs sm:w-64"
+        <Textarea
+          className="min-h-8 w-full py-1.5 font-mono text-xs sm:w-64"
+          rows={1}
           value={value}
           placeholder={t("system.propertiesEditor.addParameter.value")}
           aria-label={t("system.propertiesEditor.addParameter.value")}
           onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && add()}
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              !e.shiftKey &&
+              !e.nativeEvent.isComposing
+            ) {
+              e.preventDefault();
+              add();
+            }
+          }}
         />
         <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
           {t("cancel")}

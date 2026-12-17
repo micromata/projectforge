@@ -51,8 +51,9 @@ export function PropertyRow({
 
   return (
     // From lg on, the key column is wide enough for the long keys (list indices, map entries) not to wrap.
-    <div className="grid gap-1 py-1.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem] sm:items-center sm:gap-3 lg:grid-cols-[30rem_minmax(0,1fr)_4.5rem]">
-      <div className="flex min-w-0 items-center gap-1.5">
+    // A multi-line value aligns key and actions with its first line.
+    <div className="grid gap-1 py-1.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4.5rem] sm:items-center sm:gap-3 sm:has-[textarea]:items-start lg:grid-cols-[30rem_minmax(0,1fr)_4.5rem]">
+      <div className="flex min-w-0 items-center gap-1.5 sm:min-h-8">
         <span className="font-mono text-xs break-all">
           <HighlightedText text={param.key} query={query} />
         </span>

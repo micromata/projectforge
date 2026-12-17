@@ -50,6 +50,24 @@ export function currentValue(
   return param.inFile ? (param.fileValue ?? "") : null;
 }
 
+/**
+ * Whether the value of the parameter is edited in a multi-line box: if its value in the file, its
+ * default, its example or the edited value has a line break (e.g. the markdown texts of
+ * `projectforge.invoicing-quota.info.*`). A single-line box would drop the line breaks.
+ */
+export function isMultiline(
+  param: PropertyParam,
+  edit: PropertyEdit | undefined
+): boolean {
+  if (param.secret) return false;
+  return [
+    param.fileValue,
+    param.defaultValue,
+    param.example,
+    edit?.kind === "set" ? edit.value : null,
+  ].some((value) => !!value && /[\r\n]/.test(value));
+}
+
 /** Whether the edit changes the file at all (setting the value it already has is no change). */
 export function isEffectiveEdit(
   param: PropertyParam,
