@@ -1718,6 +1718,47 @@ projectforge.idp.groupAttributes.organization=organization
 projectforge.idp.wlanPasswordAttribute=sambaNTPassword
 ----
 
+[[idp_groups]]
+==== Groups [since]##9.2.24##
+
+A group in the identity provider counts as created by ProjectForge if it carries the attributes `pfId` (the id of its
+ProjectForge group) and `pfManaged=true`, both written when ProjectForge creates the group. Such a group is matched by
+its `pfId`:
+
+* A group renamed in ProjectForge is renamed in the identity provider. It stays the same group there, so bindings of
+  applications to it are kept. If the new name is taken by another group, nothing is renamed (error in the log).
+* A group whose ProjectForge group is deleted, local or missing, and the old group of a rename (same `pfId`, other
+  name), is emptied: all members are removed. The group itself is never deleted, it is listed in the log and may be
+  deleted in the identity provider by hand.
+* If more groups than `projectforge.idp.maxOrphanGroupsPerRun` (default 10) would be emptied in one run, or if no
+  groups of ProjectForge could be loaded, nothing is emptied and the groups are only reported (log, sync statistics).
+
+Groups with `pfId` but without `pfManaged` were written by versions before 9.2.24. These also wrote `pfId` onto groups
+of the identity provider that only had the name of a ProjectForge group (with `projectforge.idp.groupAttributes`
+configured), so it isn't known who created them. They are never renamed or emptied; the log lists them with their
+ids and whether they are in use. Check them (e.g. old groups of earlier renames), then list the ids of those created
+by ProjectForge in `projectforge.idp.adoptLegacyGroupIds` (comma separated): these count as created by ProjectForge
+then, are cleaned up and get `pfManaged`.
+
+Groups without `pfId` (or with `pfId` of an older version, not listed) and admin groups of Authentik (superuser) are
+never renamed or emptied. While a ProjectForge group of the same name exists, their members are synced, but only
+users of ProjectForge are removed (users of the identity provider only, e.g. service accounts, stay), and admin groups
+lose no members at all. If the group of that name is already used by another active ProjectForge group (created by
+ProjectForge for it), it isn't synced (error in the log). A group created by ProjectForge for a group that is deleted now is taken over by a new
+ProjectForge group of the same name. On an update, only the attributes configured in `projectforge.idp.groupAttributes`
+are replaced, the others are kept.
+
+A group with `pfId` of an older version that isn't listed can block a rename (the name is taken); adopt it or clean it
+up by hand. Don't let two instances of ProjectForge (e.g. a test system with a copy of the database) sync to the same
+identity provider: the groups of the other instance would count as orphaned.
+
+If the identity provider also reads groups from the LDAP of ProjectForge (e.g. an LDAP source of Authentik), two
+systems write the same groups. Switch off the sync of groups in that source, or use `entryUUID` as its unique field for
+groups, so a rename in the LDAP (a modrdn) arrives as a rename. The LDAP master renames groups in place and removes
+deleted ones, and removes LDAP groups of ProjectForge (`businessCategory` `pf-id-…`) without a group in ProjectForge
+(at most 10 in one run, otherwise only reported). An LDAP source that deletes objects not found any more passes such a
+removal on to the identity provider.
+
 [[login_handlers]]
 ==== Login handlers
 

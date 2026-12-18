@@ -70,6 +70,12 @@ public class LdapMasterLoginHandler extends LdapLoginHandler {
 
   private final SyncStats syncStats = SyncStatsRegistry.get("ldap-master");
 
+  /**
+   * If more LDAP groups of ProjectForge without a group in ProjectForge are found in one run, they are only reported
+   * (safeguard against a mass removal by mistake, e.g. a second ProjectForge instance with the same group base).
+   */
+  static final int MAX_ORPHANED_GROUPS_PER_RUN = 10;
+
   @Autowired
   private GroupDOConverter groupDOConverter;
 
@@ -297,6 +303,27 @@ public class LdapMasterLoginHandler extends LdapLoginHandler {
             error++;
           }
         }
+        // LDAP groups of ProjectForge (businessCategory pf-id-<id>) without a group in ProjectForge:
+        final List<LdapGroup> orphans = findOrphanedLdapGroups(ldapGroups, groups);
+        if (!orphans.isEmpty()) {
+          if (groups.isEmpty() || orphans.size() > MAX_ORPHANED_GROUPS_PER_RUN) {
+            log.warn("Found " + orphans.size() + " LDAP groups of ProjectForge without a group in ProjectForge, not removed (report only, "
+                + (groups.isEmpty() ? "no ProjectForge groups given" : "more than " + MAX_ORPHANED_GROUPS_PER_RUN + " in one run")
+                + "): " + orphans.stream().map(LdapGroup::getDn).toList());
+          } else {
+            for (final LdapGroup orphan : orphans) {
+              try {
+                log.warn("Removing LDAP group without a group in ProjectForge: " + orphan.getDn()
+                    + " (" + orphan.getBusinessCategory() + ")");
+                ldapGroupDao.delete(ctx, orphan);
+                deleted++;
+              } catch (final Exception ex) {
+                log.error("Error while removing orphaned LDAP group '" + orphan.getDn() + "'. Continuing with next group.", ex);
+                error++;
+              }
+            }
+          }
+        }
         log.info("Update of LDAP groups: "
             + (error > 0 ? "*** " + error + " errors ***, " : "")
             + unmodified
@@ -421,6 +448,37 @@ public class LdapMasterLoginHandler extends LdapLoginHandler {
       }
     }
     return null;
+  }
+
+  /**
+   * LDAP groups created by ProjectForge (businessCategory {@code pf-id-<id>}) whose ProjectForge group doesn't exist (any
+   * more). Groups of ProjectForge which are deleted or local are not included (they are removed by the sync loop).
+   * Groups without the prefix (not created by ProjectForge) are never included.
+   */
+  static List<LdapGroup> findOrphanedLdapGroups(final Collection<LdapGroup> ldapGroups, final Collection<GroupDO> groups) {
+    final Set<Long> ids = new HashSet<>();
+    for (final GroupDO group : groups) {
+      if (group.getId() != null) {
+        ids.add(group.getId());
+      }
+    }
+    final List<LdapGroup> result = new ArrayList<>();
+    for (final LdapGroup ldapGroup : ldapGroups) {
+      final String businessCategory = ldapGroup.getBusinessCategory();
+      if (businessCategory == null || !businessCategory.startsWith(GroupDOConverter.ID_PREFIX)) {
+        continue;
+      }
+      final Long id;
+      try {
+        id = Long.valueOf(businessCategory.substring(GroupDOConverter.ID_PREFIX.length()).trim());
+      } catch (final NumberFormatException ex) {
+        continue;
+      }
+      if (!ids.contains(id)) {
+        result.add(ldapGroup);
+      }
+    }
+    return result;
   }
 
   private LdapGroup getLdapGroup(final List<LdapGroup> ldapGroups, final GroupDO group) {

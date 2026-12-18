@@ -74,6 +74,22 @@ open class IdpConfig {
     var groupAttributes: Map<String, String> = emptyMap()
 
     /**
+     * Groups in the IdP created by ProjectForge (attributes pfId and pfManaged) whose ProjectForge group is deleted,
+     * local, missing or renamed (old group) are emptied by the master sync (never deleted). If more than this number of
+     * groups would be emptied in one run, they are only reported (safeguard against a mass removal by mistake).
+     */
+    var maxOrphanGroupsPerRun: Int = 10
+
+    /**
+     * Groups with the attribute pfId but without pfManaged were written by versions before 9.2.24. These versions also
+     * wrote pfId onto groups of the IdP of the same name (with [groupAttributes] configured), so such a group isn't
+     * known to be created by ProjectForge: it is never renamed or emptied, only reported in the log (with its id).
+     * After checking, the ids of the IdP groups listed here (comma separated) are treated as created by ProjectForge:
+     * they are renamed and emptied and get pfManaged.
+     */
+    var adoptLegacyGroupIds: List<String> = emptyList()
+
+    /**
      * Phase 1→2 switch:
      * - false (default, Phase 1): users/groups/assignments are synced to IdP, passwords are NOT.
      * - true (Phase 2): additionally pushes passwords to IdP on login and on password change.

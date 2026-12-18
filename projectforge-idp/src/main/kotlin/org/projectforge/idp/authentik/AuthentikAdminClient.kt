@@ -184,7 +184,9 @@ open class AuthentikAdminClient(
             "name" to group.name,
         )
         if (group.attributes != null) {
-            payload["attributes"] = group.attributes.mapValues { it.value.firstOrNull() }
+            // PATCH replaces the whole attributes object: unchanged values are sent as stored (lists, numbers, objects).
+            val raw = getAuthentikGroup(groupId)?.attributes.orEmpty()
+            payload["attributes"] = mergeRawAttributes(raw, group.attributes)
         }
         restTemplate.exchange(url, HttpMethod.PATCH, HttpEntity(payload, jsonBearerHeaders()), Void::class.java)
     }
@@ -351,17 +353,12 @@ open class AuthentikAdminClient(
     }
 
     private fun AuthentikGroup.toIdpGroup(): IdpGroup {
-        val idpAttrs = attributes?.mapValues { (_, v) ->
-            when (v) {
-                is List<*> -> v.map { it?.toString() ?: "" }
-                else -> listOf(v?.toString() ?: "")
-            }
-        }
         return IdpGroup(
             id = pk,
             name = name,
-            attributes = idpAttrs,
+            attributes = attributes?.mapValues { (_, v) -> attributeValues(v) },
             memberIds = users?.map { it.toString() }?.toSet(),
+            superuser = isSuperuser,
         )
     }
 
@@ -397,4 +394,22 @@ open class AuthentikAdminClient(
         @param:com.fasterxml.jackson.annotation.JsonProperty("end_index")
         val endIndex: Int = 0,
     )
+
+    companion object {
+        /** An attribute value of Authentik as the strings of [IdpGroup.attributes]. */
+        internal fun attributeValues(value: Any?): List<String> = when (value) {
+            is List<*> -> value.map { it?.toString() ?: "" }
+            else -> listOf(value?.toString() ?: "")
+        }
+
+        /**
+         * The attributes to send for [desired] (the complete attributes of the group): a value unchanged against the
+         * stored one ([raw]) is sent as stored, so lists, numbers and objects are kept; a changed value is sent as
+         * string. Keys missing in [desired] are removed.
+         */
+        internal fun mergeRawAttributes(raw: Map<String, Any?>, desired: Map<String, List<String>>): Map<String, Any?> =
+            desired.mapValues { (key, values) ->
+                if (raw.containsKey(key) && attributeValues(raw[key]) == values) raw[key] else values.firstOrNull()
+            }
+    }
 }

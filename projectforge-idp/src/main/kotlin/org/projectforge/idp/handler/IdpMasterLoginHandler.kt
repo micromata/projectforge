@@ -45,7 +45,6 @@ import org.projectforge.idp.IdpAdminClient
 import org.projectforge.idp.IdpConfig
 import org.projectforge.idp.converter.IdpGroupConverter
 import org.projectforge.idp.converter.IdpUserConverter
-import org.projectforge.idp.model.IdpGroup
 import org.projectforge.idp.model.IdpUser
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
@@ -99,6 +98,8 @@ open class IdpMasterLoginHandler : LoginHandler {
     private val syncExecutor = SingleRunExecutor("idp-master-sync")
 
     private val syncStats = SyncStatsRegistry.get("idp-master")
+
+    private val groupSync by lazy { IdpGroupSync(idpAdminClient, idpGroupConverter, idpConfig) }
 
     override fun initialize() {
         val providerName = idpAdminClient.providerName()
@@ -278,117 +279,14 @@ open class IdpMasterLoginHandler : LoginHandler {
         // --- Migrate WLAN password hashes from LDAP to IdP (one-time migration) ---
         migrateWlanPasswordsFromLdap(users, idpUserByUsername, idpUserIdByUsername)
 
-        // --- Sync groups ---
+        // --- Sync groups, memberships and orphaned groups ---
         stepStart = System.currentTimeMillis()
-        val idpGroups = idpAdminClient.getAllGroups()
-        val idpGroupByName = idpGroups.filter { it.name != null }.associateBy { it.name!! }
-        val idpGroupIdByName = mutableMapOf<String, String>()
-        idpGroups.forEach { g -> if (g.name != null && g.id != null) idpGroupIdByName[g.name] = g.id }
-        // Cache memberIds from the already-fetched groups to avoid per-group API calls during membership sync.
-        val idpGroupMemberIds = mutableMapOf<String, Set<String>>()
-        idpGroups.forEach { g -> if (g.id != null) idpGroupMemberIds[g.id] = g.memberIds ?: emptySet() }
-
-        var gCreated = 0; var gUpdated = 0; var gUnmodified = 0; var gErrors = 0
-        val syncGroupAttributes = idpConfig.groupAttributes.isNotEmpty()
-
-        for (group in groups) {
-            val groupName = group.name ?: continue
-            if (group.deleted || group.localGroup) continue
-            try {
-                val existing = idpGroupByName[groupName]
-                if (existing == null) {
-                    val idpGroup = idpGroupConverter.toIdpGroup(group)
-                    val newId = idpAdminClient.createGroup(idpGroup)
-                    idpGroupIdByName[groupName] = newId
-                    idpGroupMemberIds[newId] = emptySet()
-                    gCreated++
-                } else {
-                    if (existing.id != null) idpGroupIdByName[groupName] = existing.id
-                    if (syncGroupAttributes && existing.id != null) {
-                        val desired = idpGroupConverter.toIdpGroup(group)
-                        if (isGroupChanged(groupName, desired, existing)) {
-                            idpAdminClient.updateGroup(existing.id, desired.copy(id = existing.id))
-                            gUpdated++
-                        } else {
-                            gUnmodified++
-                        }
-                    } else {
-                        gUnmodified++
-                    }
-                }
-            } catch (ex: Exception) {
-                log.error(ex) { "Error syncing group '$groupName' to $providerName (continuing): ${ex.message}" }
-                gErrors++
-            }
+        val result = groupSync.sync(groups, idpUserIdByUsername, users.mapNotNull { it.username }.toSet())
+        run.addStep("groups", System.currentTimeMillis() - stepStart, result.groups)
+        run.addStep("memberships", result.memberships)
+        if (result.orphanGroups.isNotEmpty()) {
+            run.addStep("orphaned groups", result.orphans)
         }
-        log.info { "$providerName group push: $gCreated created, $gUpdated updated, $gUnmodified unmodified" +
-            (if (gErrors > 0) ", *** $gErrors errors ***" else "") }
-        run.addStep("groups", System.currentTimeMillis() - stepStart, SyncCounts(gCreated, gUpdated, 0, gUnmodified, gErrors))
-
-        // --- Sync memberships ---
-        run.step("memberships") { counts ->
-            syncMembershipsToIdp(groups, idpUserIdByUsername, idpGroupIdByName, idpGroupMemberIds, counts)
-        }
-    }
-
-    private fun syncMembershipsToIdp(
-        groups: Collection<GroupDO>,
-        idpUserIdByUsername: Map<String, String>,
-        idpGroupIdByName: Map<String, String>,
-        idpGroupMemberIds: Map<String, Set<String>>,
-        counts: SyncCounts,
-    ) {
-        val providerName = idpAdminClient.providerName()
-        val usernameByIdpId = idpUserIdByUsername.entries.associate { (k, v) -> v to k }
-        var added = 0; var removed = 0; var mErrors = 0
-
-        for (group in groups) {
-            if (group.deleted || group.localGroup) continue
-            val groupName = group.name ?: continue
-            val idpGroupId = idpGroupIdByName[groupName] ?: continue
-
-            val desiredIdpUserIds = group.assignedUsers
-                ?.filter { it.hasSystemAccess() && !it.localUser }
-                ?.mapNotNull { it.username?.let { u -> idpUserIdByUsername[u] } }
-                ?.toSet() ?: emptySet()
-
-            val currentIdpMemberIds = idpGroupMemberIds[idpGroupId] ?: try {
-                // Fallback for providers (e.g. Keycloak) that don't include memberIds in getAllGroups().
-                idpAdminClient.getGroupMembers(idpGroupId).mapNotNull { it.id }.toSet()
-            } catch (ex: Exception) {
-                log.error(ex) { "Error fetching members of IdP group '$groupName' (skipping membership sync): ${ex.message}" }
-                continue
-            }
-
-            for (idpUserId in desiredIdpUserIds - currentIdpMemberIds) {
-                val username = usernameByIdpId[idpUserId] ?: idpUserId
-                try {
-                    idpAdminClient.addUserToGroup(idpUserId, idpGroupId)
-                    log.debug { "Added user '$username' (idpId=$idpUserId) to $providerName group '$groupName'" }
-                    added++
-                } catch (ex: Exception) {
-                    log.error(ex) { "Error adding user '$username' (idpId=$idpUserId) to $providerName group '$groupName': ${ex.message}" }
-                    mErrors++
-                }
-            }
-
-            for (idpUserId in currentIdpMemberIds - desiredIdpUserIds) {
-                val username = usernameByIdpId[idpUserId] ?: idpUserId
-                try {
-                    idpAdminClient.removeUserFromGroup(idpUserId, idpGroupId)
-                    log.debug { "Removed user '$username' (idpId=$idpUserId) from $providerName group '$groupName'" }
-                    removed++
-                } catch (ex: Exception) {
-                    log.error(ex) { "Error removing user '$username' (idpId=$idpUserId) from $providerName group '$groupName': ${ex.message}" }
-                    mErrors++
-                }
-            }
-        }
-        log.info { "$providerName membership push: $added added, $removed removed" +
-            (if (mErrors > 0) ", *** $mErrors errors ***" else "") }
-        counts.created = added
-        counts.deleted = removed
-        counts.errors = mErrors
     }
 
     private fun syncPasswordToIdp(user: PFUserDO, password: CharArray) {
@@ -532,17 +430,6 @@ open class IdpMasterLoginHandler : LoginHandler {
         for (key in managedKeys) {
             if (desired?.get(key) != current?.get(key)) {
                 log.debug { "User '$username': attribute '$key' ${current?.get(key)} → ${desired?.get(key)}" }
-                return true
-            }
-        }
-        return false
-    }
-
-    private fun isGroupChanged(groupName: String, desired: IdpGroup, current: IdpGroup): Boolean {
-        val managedKeys = idpConfig.groupAttributes.values.toSet()
-        for (key in managedKeys) {
-            if (desired.attributes?.get(key) != current.attributes?.get(key)) {
-                log.debug { "Group '$groupName': attribute '$key' ${current.attributes?.get(key)} → ${desired.attributes?.get(key)}" }
                 return true
             }
         }

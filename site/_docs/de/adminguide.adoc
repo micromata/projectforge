@@ -1764,6 +1764,52 @@ projectforge.idp.groupAttributes.organization=organization
 projectforge.idp.wlanPasswordAttribute=sambaNTPassword
 ----
 
+[[idp_groups]]
+==== Gruppen [since]##9.2.24##
+
+Eine Gruppe im Identity Provider gilt als von ProjectForge angelegt, wenn sie die Attribute `pfId` (die Id ihrer Gruppe
+in ProjectForge) und `pfManaged=true` trägt. ProjectForge schreibt beide beim Anlegen der Gruppe. Eine solche Gruppe
+wird über ihre `pfId` zugeordnet:
+
+* Eine in ProjectForge umbenannte Gruppe wird im Identity Provider umbenannt. Sie bleibt dort dieselbe Gruppe, die
+  Bindungen von Applications an sie bleiben also erhalten. Ist der neue Name schon von einer anderen Gruppe belegt,
+  wird nichts umbenannt (Fehler im Log).
+* Eine Gruppe, deren Gruppe in ProjectForge gelöscht, lokal oder nicht vorhanden ist, und die alte Gruppe einer
+  Umbenennung (dieselbe `pfId`, anderer Name) werden geleert: Alle Mitglieder werden entfernt. Die Gruppe selbst wird
+  nie gelöscht, sie steht im Log und kann im Identity Provider von Hand gelöscht werden.
+* Wären in einem Lauf mehr Gruppen als `projectforge.idp.maxOrphanGroupsPerRun` (Standard 10) zu leeren oder konnten
+  keine Gruppen von ProjectForge geladen werden, dann wird nichts geleert, und die Gruppen werden nur gemeldet (Log,
+  Sync-Statistik).
+
+Gruppen mit `pfId`, aber ohne `pfManaged` stammen von Versionen vor 9.2.24. Diese schrieben `pfId` auch auf Gruppen des
+Identity Providers, die nur den Namen einer Gruppe von ProjectForge hatten (bei gesetztem
+`projectforge.idp.groupAttributes`), es ist also nicht bekannt, wer sie angelegt hat. Sie werden nie umbenannt oder
+geleert; das Log führt sie mit ihren Ids auf und ob sie genutzt werden. Sie prüfen (z. B. alte Gruppen früherer
+Umbenennungen), dann die Ids der von ProjectForge angelegten in `projectforge.idp.adoptLegacyGroupIds` aufführen (durch
+Komma getrennt): Diese gelten dann als von ProjectForge angelegt, werden bereinigt und bekommen `pfManaged`.
+
+Gruppen ohne `pfId` (oder mit `pfId` einer älteren Version, nicht aufgeführt) und Admin-Gruppen von Authentik
+(Superuser) werden nie umbenannt oder geleert. Solange es eine Gruppe gleichen Namens in ProjectForge gibt, werden ihre
+Mitglieder abgeglichen, entfernt werden aber nur Personen aus ProjectForge (Personen nur des Identity Providers, z. B.
+Dienstkonten, bleiben), und Admin-Gruppen verlieren gar keine Mitglieder. Nutzt schon eine
+andere aktive Gruppe von ProjectForge die Gruppe dieses Namens (von ProjectForge für sie angelegt), wird sie nicht
+abgeglichen (Fehler im Log). Eine von ProjectForge
+angelegte Gruppe einer inzwischen gelöschten Gruppe übernimmt eine neue Gruppe gleichen Namens in ProjectForge. Bei einer
+Änderung werden nur die in `projectforge.idp.groupAttributes` konfigurierten Attribute ersetzt, die anderen bleiben.
+
+Eine nicht aufgeführte Gruppe mit `pfId` einer älteren Version kann ein Umbenennen blockieren (der Name ist belegt); sie
+übernehmen oder von Hand bereinigen. Zwei Instanzen von ProjectForge (z. B. ein Testsystem mit einer Kopie der
+Datenbank) dürfen nicht mit demselben Identity Provider abgleichen: Die Gruppen der anderen Instanz würden als verwaist
+gelten.
+
+Liest der Identity Provider die Gruppen zusätzlich aus dem LDAP von ProjectForge (z. B. eine LDAP Source von
+Authentik), dann schreiben zwei Systeme dieselben Gruppen. In dieser Source die Synchronisation der Gruppen
+ausschalten oder als eindeutiges Feld der Gruppen `entryUUID` verwenden, damit ein Umbenennen im LDAP (ein modrdn) als
+Umbenennen ankommt. Der LDAP-Master benennt Gruppen im selben Eintrag um und entfernt gelöschte. Außerdem entfernt er
+LDAP-Gruppen von ProjectForge (`businessCategory` `pf-id-…`) ohne Gruppe in ProjectForge (höchstens 10 in einem Lauf,
+sonst nur gemeldet). Eine LDAP Source, die nicht mehr gefundene Objekte löscht, gibt ein solches Entfernen an den
+Identity Provider weiter.
+
 [[login_handlers]]
 ==== Login-Handler
 

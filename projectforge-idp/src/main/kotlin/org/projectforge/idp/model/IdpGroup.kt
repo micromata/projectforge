@@ -34,4 +34,6 @@ data class IdpGroup(
     val attributes: Map<String, List<String>>? = null,
     /** Member user IDs as known by the IdP. Populated by getAllGroups() to avoid per-group API calls. */
     val memberIds: Set<String>? = null,
+    /** True for admin groups of the IdP (Authentik: is_superuser). Never renamed or emptied by the sync. */
+    val superuser: Boolean = false,
 )
