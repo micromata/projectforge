@@ -107,9 +107,10 @@ database.
                    Like run, but with the external plugins of these checkouts instead of
                    the configured ones (e.g. a feature branch of a plugin in a worktree of
                    its own). A checkout with a service of its own (service/Makefile, e.g.
-                   the Go service of CVE-Pilot) gets it built by make first; whether and
-                   which binary the plugin starts is its configuration
-                   (projectforge.properties of the instance)
+                   the Go service of CVE-Pilot) gets it built by make first and started:
+                   projectforge.app.cvepilot.binary is set to the binary of the checkout
+                   (a system property, before projectforge.properties of the instance;
+                   PROJECTFORGE_APP_CVEPILOT_BINARY set in the shell keeps its own)
   reload [slot]    Hot code replacement (PF_HOTSWAP_AGENT): compiles the
                    worktree (classes only) and reloads the classes changed since
                    the last reload into the running instance (jdb, debug port
@@ -453,7 +454,9 @@ use_external_plugins() {
 
 # run-with: the external plugins are the checkouts <dirs> (comma separated) instead of the configured ones, e.g. a
 # feature branch of a plugin in a worktree of its own. A checkout with a service of its own (service/Makefile, e.g.
-# the Go service of CVE-Pilot) gets it built by make first; the plugin finds the binary by its configuration.
+# the Go service of CVE-Pilot) gets it built by make first; the external app cvepilot then starts the binary of the
+# checkout (use_service_binary), whatever projectforge.properties says.
+RUN_WITH_JAVA_OPTS=""
 run_with_plugins() {
   local dirs=() dir
   IFS=',' read -r -a dirs <<< "$1"
@@ -471,6 +474,7 @@ run_with_plugins() {
     if [[ -f "$dir/service/Makefile" ]]; then
       echo "External plugin $dir: building its service (make in service/)" >&2
       make -C "$dir/service" >&2 || exit 1
+      use_service_binary "$dir"
       check_service_config "$dir"
     fi
     PF_EXTERNAL_PLUGINS="${PF_EXTERNAL_PLUGINS:+$PF_EXTERNAL_PLUGINS,}$dir"
@@ -479,6 +483,24 @@ run_with_plugins() {
   export PF_EXTERNAL_PLUGINS
   unset PF_EXTRA_PLUGINS PF_NO_EXTERNAL_PLUGINS
   use_external_plugins
+}
+
+# run-with, a checkout with the external app cvepilot (its descriptor app.properties): the instance starts the binary
+# just built, as system property projectforge.app.cvepilot.binary (outranks projectforge.properties), exported as
+# PROJECTFORGE_APP_CVEPILOT_BINARY for check_service_config. One set in the shell already is kept (another binary).
+use_service_binary() {
+  local dir="$1"
+  [[ -f "$dir/plugin/src/main/resources/META-INF/projectforge/app.properties" ]] || return 0
+  if [[ -z "${PROJECTFORGE_APP_CVEPILOT_BINARY:-}" ]]; then
+    export PROJECTFORGE_APP_CVEPILOT_BINARY="$dir/service/bin/cvepilot"
+    echo "CVE-Pilot service: projectforge.app.cvepilot.binary=$PROJECTFORGE_APP_CVEPILOT_BINARY" >&2
+  fi
+  # JAVA_TOOL_OPTIONS splits at whitespace: a path with a space would become two options.
+  if [[ "$PROJECTFORGE_APP_CVEPILOT_BINARY" =~ [[:space:]] ]]; then
+    echo "run-with: the binary path contains whitespace, which JAVA_TOOL_OPTIONS can't pass: $PROJECTFORGE_APP_CVEPILOT_BINARY" >&2
+    exit 1
+  fi
+  RUN_WITH_JAVA_OPTS+=" -Dprojectforge.app.cvepilot.binary=$PROJECTFORGE_APP_CVEPILOT_BINARY"
 }
 
 # The value of the property <key> for the instance: its environment variable (PROJECTFORGE_PLUGIN_…, as Spring reads
@@ -525,8 +547,7 @@ check_service_config() {
   {
     echo "${red}WARNING: the CVE-Pilot service of $dir won't run as expected ($PF_HOME):"
     printf '  - %s\n' "${problems[@]}"
-    echo "Expected settings, projectforge.properties:"
-    echo "  $p.binary=$binary"
+    echo "Expected settings, projectforge.properties (run-with sets $p.binary to the binary of the checkout):"
     echo "  $p.startTimeoutSeconds=120"
     echo "and $app_file (owner only, chmod 600):"
     echo "  CVEPILOT_EMBEDDED_POSTGRES_DIR=postgres"
@@ -1103,7 +1124,7 @@ slot_reload() {
 
 # `run`: builds, then runs the app in dev mode in the foreground (replaces this shell); args go to bootRun.
 slot_run() {
-  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME"
+  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME$RUN_WITH_JAVA_OPTS"
   if ((SLOT > 0)); then
     if [[ ! -d "$PF_HOME" ]]; then
       echo "Slot $SLOT isn't set up yet, run \`pfDev.sh setup $SLOT\` first." >&2
