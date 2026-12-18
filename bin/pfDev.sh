@@ -23,7 +23,8 @@ Commands:
                    changelog/changelog{,.de}.json), i18n key usage
                    (:projectforge-application:developmentMainForRelease).
                    Run it after a merge or rebase: generated files are merged
-                   without conflicts (own side kept, see git-setup)
+                   without conflicts (own side kept, see git-setup). External plugins
+                   aren't built (their output doesn't depend on them)
   git-setup        Registers the git merge driver pf-generated of .gitattributes
                    (keeps the own side of generated files, no conflicts); done by
                    every pfDev.sh call, once for all worktrees
@@ -34,7 +35,7 @@ Commands:
                    of a plugin given here (e.g. one built in the repository of an
                    external plugin: bin/pf.sh bootjar there) replaces its pin and needs no
                    GitHub release (also PF_EXTRA_PLUGINS)
-  gen, run, bootjar
+  run, bootjar
                    Without PF_EXTRA_PLUGINS these build the external plugins configured
                    for the release (see below) against this checkout and use their jars;
                    PF_NO_EXTERNAL_PLUGINS=1 skips that
@@ -424,8 +425,9 @@ build_external_plugins() {
   (IFS=,; echo "${jars[*]+"${jars[*]}"}")
 }
 
-# For gen, run and bootjar: without PF_EXTRA_PLUGINS, builds the jars of the configured external plugins against this
-# checkout (so the core is always the one you work in) and exports them as PF_EXTRA_PLUGINS. The jars are copied to
+# For run and bootjar (not gen, its output doesn't depend on them): without PF_EXTRA_PLUGINS, builds the jars of the
+# configured external plugins against this checkout (so the core is always the one you work in) and exports them as
+# PF_EXTRA_PLUGINS. The jars are copied to
 # build/external-plugins/, so a later gradle run in the plugin repository (for another checkout) doesn't replace the
 # jar under a running server. PF_NO_EXTERNAL_PLUGINS=1 skips this (the plugin's pages are switched off then).
 use_external_plugins() {
@@ -695,7 +697,6 @@ app_release() {
 JSON
   git -C "$ROOT" add "$entry"
   echo "Moved ${#files[@]} change(s) of the app to changelog/unreleased/, added $(basename "$entry")."
-  use_external_plugins
   "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease
   echo "Check and commit: git status"
 }
@@ -1174,7 +1175,8 @@ parse_slot "${1:-}"
 
 case "$cmd" in
   gen)
-    use_external_plugins
+    # Without the external plugins (not built): their entities aren't exported anyway, their texts are their own
+    # bundle, and their classes have no i18n keys of i18nKeys.json. PF_EXTRA_PLUGINS is still passed on if set.
     exec "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease "$@"
     ;;
   run)

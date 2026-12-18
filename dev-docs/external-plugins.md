@@ -68,10 +68,13 @@ since it is an external app (`external-apps.md`, the app id `cvepilot`) the old 
   `PF_EXTRA_PLUGINS`, or `bin/pf.sh bootjar` in the plugin repository, which builds the jar first). The boot jar is
   built without tests and its path printed; the jar replaces the pin of the same plugin, whatever its version.
 - **Develop from here:** with the plugin checkout listed in `PF_EXTERNAL_PLUGINS` or `~/.config/projectforge/external-plugins`,
-  `bin/pfDev.sh gen`, `run <n>` and `bootjar` build its jar against this checkout (`-PpfCoreDir=<this checkout>`), copy it
+  `bin/pfDev.sh run <n>` and `bootjar` build its jar against this checkout (`-PpfCoreDir=<this checkout>`), copy it
   to `build/external-plugins/` (a later gradle run in the plugin repository can't replace it under a running server) and
   set `PF_EXTRA_PLUGINS`. So the core is always the one you work in. `PF_EXTRA_PLUGINS` set explicitly wins,
   `PF_NO_EXTERNAL_PLUGINS=1` skips it: a dev slot then runs without the plugin (its pages are switched off).
+  `bin/pfDev.sh gen` doesn't build it: its output doesn't depend on the plugin (the field metadata excludes its entities,
+  its classes have no keys of `i18nKeys.json`); with `PF_EXTRA_PLUGINS` set it is on the class path as before.
+  `release` builds it anyway (to pin it) and runs the generators with it.
   A slot created by `setup <n>`/`renew <n>` has `projectforge.plugins.ensure-active=cvepilot` (the external app of the jar) and
   the groups of its roles (`projectforge.app.cvepilot.roles.*`), so the app is active as soon as its jar is there; add these
   lines to a slot made earlier. The same setup makes `e2e-full-access` a reader, writer and security officer
