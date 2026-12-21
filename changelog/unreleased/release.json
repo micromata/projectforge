@@ -1,0 +1,38 @@
+{
+  "summary": {
+    "en": [
+      "**CVE-Pilot** as a service of its own with a new frontend",
+      "**CVE-Pilot:** scripts for software systems (also Windows), every vulnerability stored",
+      "**Accounts:** payment terms and supplier number",
+      "**Identity provider sync:** renamed and deleted groups",
+      "**Search** finds new entries by their references at once again"
+    ],
+    "de": [
+      "**CVE-Pilot** als eigener Dienst mit neuer Oberfläche",
+      "**CVE-Pilot:** Scripts für Softwaresysteme (auch Windows), alle Schwachstellen gespeichert",
+      "**Konten:** Zahlungskonditionen und Lieferantennummer",
+      "**Abgleich mit dem Identity Provider:** umbenannte und gelöschte Gruppen",
+      "**Suche** findet neue Einträge wieder sofort über ihre Verweise"
+    ]
+  },
+  "overview": {
+    "en": [
+      "**CVE-Pilot service:** all pages, imports, matching, cases and the API of the API keys are answered by the CVE-Pilot service, a process of its own with a PostgreSQL database of its own; its pages are a frontend of their own below `/cvepilot/` in a new design, cases and team checks have comments. The data of the former plugin is not taken over (inventory, cases and API keys are set up anew), Graylog and Dependency-Track are no longer connected.",
+      "**CVE-Pilot for administrators:** an external app `cvepilot` instead of the plugin `cveradar`, switched on anew; its settings moved to `projectforge.app.cvepilot.*` and to `apps/cvepilot/cvepilot.properties` of the base dir (database, imports); see the CVE-Pilot documentation, \"Update from an earlier version\". The backup script dumps its database separately.",
+      "**CVE-Pilot uploads and scripts:** a script for software systems (Linux, macOS and Windows) uploads the libraries of a checkout, build or CI job or checks them as the gate of a pipeline; one configuration file per API key; Go programs via `go version -m` without syft; incomplete or unreadable lists are refused instead of removing all libraries of a component; the API key never appears in a command.",
+      "**CVE-Pilot vulnerabilities:** every vulnerability is stored, whatever its score; the threshold (CVEPILOT_MATCH_MIN_CVSS) applies to uncertain matches, notifications and the defaults of the lists only. The NVD import reads the last 14 days again once a day.",
+      "**Accounts and e-invoice:** accounts have payment terms taken over by a new invoice and our supplier number at the customer (BT-29); an address of several lines keeps its lines in the e-invoice. \"Create invoice\" of an order opens a new tab.",
+      "**Identity provider sync (Authentik, Keycloak):** a group renamed in ProjectForge is renamed in the identity provider, groups deleted in ProjectForge are emptied (with a limit per run); groups not created by ProjectForge lose only users of ProjectForge.",
+      "**Improvements and fixes:** the search finds a new or changed entry by the fields of its references at once again; an invoice from an order with several positions shows the amounts of each position; a time sheet set back by a day keeps its length; the properties editor keeps line breaks and offers the SSO client; the second factor of an SSO login also counts when the browser was still logged in."
+    ],
+    "de": [
+      "**CVE-Pilot-Dienst:** Alle Seiten, Importe, der Abgleich, die Fälle und die API der API-Keys werden vom CVE-Pilot-Dienst beantwortet, einem eigenen Prozess mit eigener PostgreSQL-Datenbank; seine Seiten sind eine eigene Oberfläche unter `/cvepilot/` im neuen Design, Fälle und Team-Prüfungen haben Kommentare. Die Daten des früheren Plugins werden nicht übernommen (Inventar, Fälle und API-Keys werden neu angelegt), Graylog und Dependency-Track sind nicht mehr angebunden.",
+      "**CVE-Pilot für Administratoren:** eine externe App `cvepilot` statt des Plugins `cveradar`, neu einzuschalten; ihre Einstellungen sind nach `projectforge.app.cvepilot.*` und in `apps/cvepilot/cvepilot.properties` des Basisverzeichnisses (Datenbank, Importe) umgezogen; siehe die CVE-Pilot-Dokumentation, „Update von einer früheren Version“. Das Backup-Script sichert seine Datenbank getrennt.",
+      "**CVE-Pilot-Uploads und -Scripts:** Ein Script für Softwaresysteme (Linux, macOS und Windows) lädt die Bibliotheken eines Checkouts, Builds oder CI-Jobs hoch oder prüft sie als Gate einer Pipeline; eine Konfigurationsdatei je API-Key; Go-Programme über `go version -m` ohne syft; unvollständige oder nicht lesbare Listen werden abgelehnt, statt alle Bibliotheken einer Komponente zu entfernen; der API-Key steht nie in einem Befehl.",
+      "**CVE-Pilot-Schwachstellen:** Jede Schwachstelle wird gespeichert, unabhängig von ihrer Bewertung; die Schwelle (CVEPILOT_MATCH_MIN_CVSS) gilt nur noch für unsichere Treffer, Benachrichtigungen und die Voreinstellungen der Listen. Der NVD-Import liest einmal täglich die letzten 14 Tage erneut.",
+      "**Konten und E-Rechnung:** Konten haben Zahlungskonditionen, die eine neue Rechnung übernimmt, und unsere Lieferantennummer beim Kunden (BT-29); eine mehrzeilige Adresse behält in der E-Rechnung ihre Zeilen. „Rechnung erstellen“ eines Auftrags öffnet einen neuen Tab.",
+      "**Abgleich mit dem Identity Provider (Authentik, Keycloak):** Eine in ProjectForge umbenannte Gruppe wird im Identity Provider umbenannt, in ProjectForge gelöschte Gruppen werden geleert (mit einer Grenze je Lauf); nicht von ProjectForge angelegte Gruppen verlieren nur Benutzer von ProjectForge.",
+      "**Verbesserungen und Fehlerbehebungen:** Die Suche findet einen neuen oder geänderten Eintrag wieder sofort über die Felder seiner Verweise; eine Rechnung aus einem Auftrag mit mehreren Positionen zeigt die Beträge jeder Position; ein um einen Tag zurückgesetzter Zeitbericht behält seine Länge; der Properties-Editor behält Zeilenumbrüche und bietet den SSO-Client an; der zweite Faktor einer SSO-Anmeldung zählt auch, wenn der Browser noch angemeldet war."
+    ]
+  }
+}
