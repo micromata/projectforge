@@ -127,8 +127,6 @@ private val log = KotlinLogging.logger {}
 /**
  * The list of outgoing invoices (Debitorenrechnungen), layout free.
  *
- * `open` for the same reason [OrderEntityRest] is: the bean is proxied by Spring.
- *
  * Answers the list, its statistics, its two exports, the multi selection the mass update page runs on
  * ([OutgoingInvoiceMassUpdateRest]) and the read/write path of the hand built edit page of
  * `/next/invoice/[id]` — including its [recalculate]. It carries no `createEditLayout` any more, and with it
@@ -139,7 +137,7 @@ private val log = KotlinLogging.logger {}
  */
 @RestController
 @RequestMapping("${Rest.URL}/outgoingInvoice")
-open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
+class OutgoingInvoiceEntityRest :
     AbstractDTOEntityRest<RechnungDO, Rechnung, RechnungDao>(
         RechnungDao::class.java,
         "fibu.rechnung.title",
@@ -422,10 +420,8 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
     /**
      * Whether the logged-in user may create an invoice (from an order): the insert right of invoices and the access
      * to a single invoice ([checkSingleInvoiceDetailAccess]). The flag `invoiceInsertAccess` of the order form.
-     *
-     * `open`: called by [OrderEntityRest] through the Spring proxy, whose own fields are never injected.
      */
-    open fun hasInvoiceInsertAccess(): Boolean {
+    fun hasInvoiceInsertAccess(): Boolean {
         return hasSingleInvoiceDetailAccess() && baseDao.hasLoggedInUserInsertAccess(null, false)
     }
 
