@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Security: stored XML (Gantt charts, LDAP values, configuration) creates objects of ProjectForge classes and simple values only; the LDAP values of a group are always taken from the stored group, not from the form.",
+  "de": "Sicherheit: Gespeichertes XML (Gantt-Diagramme, LDAP-Werte, Konfiguration) erzeugt nur Objekte von ProjectForge-Klassen und einfache Werte; die LDAP-Werte einer Gruppe werden immer aus der gespeicherten Gruppe übernommen, nicht aus dem Formular."
+}

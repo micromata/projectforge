@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test
 import org.projectforge.business.ldap.GroupDOConverter
 import org.projectforge.business.ldap.LdapGroupValues
 import org.projectforge.business.test.AbstractTestBase
+import org.projectforge.business.user.GroupDao
 import org.projectforge.framework.persistence.user.entities.GroupDO
 import org.projectforge.rest.dto.Group
 import org.projectforge.rest.dto.PostData
@@ -43,6 +44,9 @@ class GroupEntityRestTest : AbstractTestBase() {
 
     @Autowired
     private lateinit var groupDOConverter: GroupDOConverter
+
+    @Autowired
+    private lateinit var groupDao: GroupDao
 
     @Test
     fun `the gid must be a posix gid`() {
@@ -56,15 +60,22 @@ class GroupEntityRestTest : AbstractTestBase() {
     }
 
     @Test
-    fun `a save without a gid keeps the ldap values`() {
+    fun `a save keeps the stored ldap values and ignores posted ones`() {
         logon(TEST_ADMIN_USER)
         val xml = groupDOConverter.getLdapValuesAsXml(LdapGroupValues().setGidNumber(4711))
-        val dto = Group(name = "GroupEntityRestTest-keep").also { it.ldapValues = xml }
+        val id = groupDao.insert(GroupDO().also { it.name = "GroupEntityRestTest-keep"; it.ldapValues = xml })
+        // Posted xml (here a class outside the allowlist of the XmlObjectReader) never reaches the parser or the DB:
+        val posted = "<java.lang.ProcessBuilder/>"
+        val dto = Group(id = id, name = "GroupEntityRestTest-keep").also { it.ldapValues = posted }
         assertEquals(xml, groupEntityRest.transformForDB(dto).ldapValues)
 
         dto.gidNumber = 4712
         val values = groupDOConverter.readLdapGroupValues(groupEntityRest.transformForDB(dto).ldapValues)
         assertEquals(4712, values?.gidNumber)
+
+        // A new group has no stored values; posted ones are dropped.
+        val newDto = Group(name = "GroupEntityRestTest-new").also { it.ldapValues = xml }
+        assertNull(groupEntityRest.transformForDB(newDto).ldapValues)
     }
 
     @Test

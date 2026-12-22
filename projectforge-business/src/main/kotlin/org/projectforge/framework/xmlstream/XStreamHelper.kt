@@ -24,12 +24,9 @@
 package org.projectforge.framework.xmlstream
 
 import com.thoughtworks.xstream.XStream
-import com.thoughtworks.xstream.security.AnyTypePermission
+import com.thoughtworks.xstream.security.NoTypePermission
 import com.thoughtworks.xstream.security.NullPermission
 import com.thoughtworks.xstream.security.PrimitiveTypePermission
-import io.github.oshai.kotlinlogging.KotlinLogging
-
-private val log = KotlinLogging.logger {}
 
 /**
  * Some helpers for using XStream (with proper UTF-8 encoding).
@@ -38,6 +35,17 @@ private val log = KotlinLogging.logger {}
  */
 object XStreamHelper {
   /**
+   * All classes of ProjectForge and its plugins, in all sub packages (an XStream wildcard `*` matches only one
+   * package level, `**` all of them).
+   */
+  const val PROJECTFORGE_TYPES_WILDCARD = "org.projectforge.**"
+
+  /**
+   * Creates an XStream that deserializes only the types of the XStream default allowlist (null, primitives, arrays,
+   * String, numbers, dates, java.time, collections, maps, enums, ...) and the given types. Never allow any type
+   * (`AnyTypePermission.ANY`) or whole JDK packages such as `java.lang.*` (e.g. `java.lang.ProcessBuilder`): a type
+   * given in the xml would be instantiated, a gadget chain on the classpath could run code.
+   *
    * @param types: types will be declared as [XStream.allowTypes] and used for processing annotations as well via
    * [XStream.processAnnotations].
    * @return new XStream initialized with UTF-8 DomDriver.
@@ -45,10 +53,23 @@ object XStreamHelper {
   @JvmStatic
   fun createXStream(vararg types: Class<*>): XStream {
     val xstream = XStream()
-    xstream.addPermission(AnyTypePermission.ANY) // allow everything
-    xstream.addPermission(NullPermission.NULL) // allow "null"
-    xstream.addPermission(PrimitiveTypePermission.PRIMITIVES) // allow primitive types
-    xstream.allowTypesByWildcard(arrayOf("java.lang.*", "java.util.*", "org.projectforge.*"))
+    xstream.allowTypes(types)
+    xstream.processAnnotations(types)
+    return xstream
+  }
+
+  /**
+   * As [createXStream], but without the XStream default allowlist: only null, primitives, String, ArrayList (the lists
+   * of the given types) and the given types. For xml from users (e.g. uploaded report objectives): the default allowlist
+   * still contains types such as all collections and URL (a HashSet of URLs resolves their hosts while unmarshalling).
+   */
+  @JvmStatic
+  fun createStrictXStream(vararg types: Class<*>): XStream {
+    val xstream = XStream()
+    xstream.addPermission(NoTypePermission.NONE)
+    xstream.addPermission(NullPermission.NULL)
+    xstream.addPermission(PrimitiveTypePermission.PRIMITIVES)
+    xstream.allowTypes(arrayOf(String::class.java, java.util.ArrayList::class.java))
     xstream.allowTypes(types)
     xstream.processAnnotations(types)
     return xstream

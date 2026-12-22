@@ -50,6 +50,12 @@ public class XmlObjectReader
 
   private Map<Class< ? >, Class< ? >> implementationMapping;
 
+  /**
+   * The ProjectForge types found by {@link #initialize(Class)} (the given classes and the types of their fields, recursively).
+   * A class named in the xml must be one of them or a subclass (see {@link #isAllowedType(Class)}).
+   */
+  private final Set<Class< ? >> knownTypes = new HashSet<>();
+
   private XmlRegistry xmlRegistry = XmlRegistry.baseRegistry();
 
   private String warnings;
@@ -137,6 +143,9 @@ public class XmlObjectReader
       return;
     }
     processed.add(clazz);
+    if (clazz.getName().startsWith(PROJECTFORGE_PACKAGE)) {
+      knownTypes.add(clazz);
+    }
     if (log.isDebugEnabled()) {
       log.debug("Initializing class '" + clazz.getName() + "'...");
     }
@@ -248,7 +257,12 @@ public class XmlObjectReader
     }
     if (clazz == null) {
       try {
-        clazz = Class.forName(elelementName);
+        // Loaded without its static initializer: only a class that may be instantiated from xml passes.
+        clazz = Class.forName(elelementName, false, XmlObjectReader.class.getClassLoader());
+        if (!isAllowedType(clazz)) {
+          log.error("Class '" + elelementName + "' isn't allowed in xml, the element is ignored.");
+          return null;
+        }
         final Class< ? > mappingClass = getImplemenationMapping(clazz);
         if (mappingClass != null) {
           clazz = mappingClass;
@@ -258,6 +272,31 @@ public class XmlObjectReader
       }
     }
     return clazz;
+  }
+
+  private static final String PROJECTFORGE_PACKAGE = "org.projectforge.";
+
+  /**
+   * A class given by its name in the xml (not by an alias) is instantiated (also by a private constructor) and its fields
+   * are set; collection entries are added to sets (hashCode, compareTo). So only enums, the value types with a converter
+   * (String, numbers, Date, ...) and the ProjectForge types this reader was initialized for (and their subclasses, e.g. the
+   * implementation of an interface field) are allowed: no other class of the JDK, a library or ProjectForge (e.g. a service
+   * whose constructor replaces a singleton).
+   */
+  protected boolean isAllowedType(final Class< ? > clazz)
+  {
+    if (clazz.isEnum() || xmlRegistry.getConverter(clazz) != null) {
+      return true;
+    }
+    if (!clazz.getName().startsWith(PROJECTFORGE_PACKAGE)) {
+      return false;
+    }
+    for (final Class< ? > known : knownTypes) {
+      if (known.isAssignableFrom(clazz)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**

@@ -39,21 +39,33 @@ import java.io.*;
 public class Base64Helper
 {
 
+  /**
+   * Only a byte array may be deserialized: the content comes from the database (compressed user preferences) or from
+   * a request, and any other class could be a gadget of a deserialization attack.
+   */
+  private static final ObjectInputFilter BYTE_ARRAY_ONLY = ObjectInputFilter.Config.createFilter("[B;maxdepth=1;!*");
+
   /*****************************************************************************************************************************************
-   * Convert a given base64 representation into an object.
-   * 
-   * @param base64object a base64 encoded object
-   * @return the deserialized object
-   * @throws IOException if the base64 representation doesn't contain an object
+   * Convert a given base64 representation of a serialized byte array (see {@link #encodeObject(Object)}) into the
+   * byte array. Any other serialized class is refused before it is instantiated.
+   *
+   * @param base64object a base64 encoded, serialized byte array
+   * @return the byte array
+   * @throws IOException if the base64 representation doesn't contain a byte array (InvalidClassException for any
+   *                     other class)
    * @throws ClassNotFoundException if the deserialized object can not resolved
    */
-  public static Object decodeObject(String base64object) throws IOException, ClassNotFoundException
+  public static byte[] decodeByteArray(String base64object) throws IOException, ClassNotFoundException
   {
-    ObjectInputStream ois = new ObjectInputStream(
-        new ByteArrayInputStream(Base64.decodeBase64(base64object.getBytes())));
-    Object o = ois.readObject();
-    ois.close();
-    return o;
+    try (ObjectInputStream ois = new ObjectInputStream(
+        new ByteArrayInputStream(Base64.decodeBase64(base64object.getBytes())))) {
+      ois.setObjectInputFilter(BYTE_ARRAY_ONLY);
+      Object o = ois.readObject();
+      if (!(o instanceof byte[])) {
+        throw new InvalidClassException("Not a byte array: " + (o == null ? "null" : o.getClass().getName()));
+      }
+      return (byte[]) o;
+    }
   }
 
   /*****************************************************************************************************************************************
