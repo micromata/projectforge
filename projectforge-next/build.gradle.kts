@@ -11,7 +11,7 @@ plugins {
 node {
     // Same npm major as for local development: an older npm rewrites package-lock.json (e.g. drops the libc
     // fields) on every install. npm 12 needs Node ^22.22.2 || ^24.15.0 || >=26.
-    version.set("26.11.1")
+    version.set("26.15.1")
     npmVersion.set("12.2.0")
     download.set(true)
     workDir.set(layout.projectDirectory.dir("node/nodejs"))

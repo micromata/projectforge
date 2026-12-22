@@ -41,7 +41,7 @@ public class ByteArrayConverter implements IConverter<byte[]>
       return null;
     }
     try {
-      final byte[] bytes = (byte[]) Base64Helper.decodeObject(str);
+      final byte[] bytes = Base64Helper.decodeByteArray(str);
       return bytes;
     } catch (final IOException | ClassNotFoundException ex) {
       log.error("Error while uncompressing string: " + ex.getMessage(), ex);

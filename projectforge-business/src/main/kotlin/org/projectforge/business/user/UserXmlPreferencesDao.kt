@@ -41,6 +41,7 @@ import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext.lo
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext.requiredLoggedInUser
 import org.projectforge.framework.persistence.user.entities.GroupDO
 import org.projectforge.framework.persistence.user.entities.PFUserDO
+import org.projectforge.framework.xmlstream.XStreamHelper
 import org.projectforge.framework.xmlstream.XStreamHelper.createXStream
 import org.projectforge.framework.xmlstream.XStreamHelper.fromXml
 import org.projectforge.framework.xmlstream.XStreamHelper.toXml
@@ -64,7 +65,12 @@ class UserXmlPreferencesDao {
         TaskFilter::class.java,
         ScriptCallData::class.java,
         RecentScriptCalls::class.java
-    )
+    ).also {
+        // The legacy preferences are written by ProjectForge itself and contain filters and settings of any page or
+        // plugin, so all ProjectForge types are allowed here (beside the XStream default allowlist), but no JDK or
+        // library types beyond it.
+        it.allowTypesByWildcard(arrayOf(XStreamHelper.PROJECTFORGE_TYPES_WILDCARD))
+    }
 
     @Autowired
     private lateinit var accessChecker: AccessChecker
