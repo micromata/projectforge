@@ -199,7 +199,7 @@ class MHubProvisioningRest {
         block: (issuer: String) -> Unit,
     ) {
         val requestId = MHubHttp.requestId(request, response)
-        if (!service.enabled) return MHubHttp.error(response, 404, "not_found")
+        if (!service.direct) return MHubHttp.error(response, 404, "not_found")
         if (!ContractVersion.acceptsHeader(MHubHttp.contractHeader(request))) {
             return MHubHttp.error(response, 400, "contract_version")
         }

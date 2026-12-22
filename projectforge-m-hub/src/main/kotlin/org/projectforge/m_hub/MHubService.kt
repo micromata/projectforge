@@ -52,6 +52,12 @@ class MHubService {
 
     val enabled: Boolean get() = config.enabled
 
+    /** The mode direct (the proof of concept): ProjectForge checks the Hub's tokens itself. */
+    val direct: Boolean get() = config.enabled && config.mode == MHubConfig.Mode.DIRECT
+
+    /** The mode connector: the connector of the instance drives ProjectForge by the internal interface. */
+    val connector: Boolean get() = config.enabled && config.mode == MHubConfig.Mode.CONNECTOR
+
     /** The verifier of the Hub's tokens; only in the Hub mode. */
     val verifier: PlatformVerifier
         get() = verifierInstance ?: throw IllegalStateException("The Hub mode is off.")
@@ -76,7 +82,17 @@ class MHubService {
         if (errors.isNotEmpty()) {
             throw IllegalStateException("The configuration of the Hub mode is invalid:\n${errors.joinToString("\n")}")
         }
-        verifierInstance = config.createVerifier { issuer, externalId -> store.tenantStatus(issuer, externalId) }
-        log.info { "Hub mode: ProjectForge is the product projectforge of the issuer ${config.issuer}." }
+        if (config.mode == MHubConfig.Mode.DIRECT) {
+            verifierInstance = config.createVerifier { issuer, externalId -> store.tenantStatus(issuer, externalId) }
+            log.info { "Hub mode direct: ProjectForge is the product projectforge of the issuer ${config.issuer}." }
+        } else {
+            // The secret checked at the start: a file the connector can't use (missing, short, open to others, as a
+            // Kubernetes Secret mounted without defaultMode 0400) would refuse every call with 404 only.
+            MHubInternalAuth.readSecret(java.nio.file.Path.of(config.internalSecretFile))
+            if (config.internalPort == 0) {
+                log.warn { "Hub mode connector: the internal interface on the application's port, protected by the secret only (projectforge.m-hub.internal-port=0): for development only." }
+            }
+            log.info { "Hub mode connector: ProjectForge is driven by the connector of its instance." }
+        }
     }
 }

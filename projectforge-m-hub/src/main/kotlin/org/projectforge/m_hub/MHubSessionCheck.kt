@@ -52,12 +52,15 @@ class MHubSessionCheck : SessionValidityCheck {
     private val cache = ConcurrentHashMap<String, Checked>()
 
     override fun isValid(session: HttpSession, userContext: UserContext): Boolean {
-        val user = session.getAttribute(USER) as? String ?: return true // Not launched from the Hub.
-        if (!service.enabled) return false
+        val launched = session.getAttribute(USER) as? String
+        if (!service.enabled) return launched == null
+        // A user of the Hub by any login (a launch, the app, a cookie): its sessions end with the Hub's logout as well.
+        val pfUser = userContext.user
+        val user = launched ?: pfUser?.idpExternalId?.takeIf { pfUser.localUser.not() } ?: return true
         val now = System.currentTimeMillis()
         cache[session.id]?.let { if (now - it.at < CACHE_MILLIS) return it.valid }
         val sid = session.getAttribute(SID) as? String
-        val loginAt = (session.getAttribute(LOGIN_AT) as? Long)?.let { Instant.ofEpochMilli(it) }
+        val loginAt = Instant.ofEpochMilli(session.getAttribute(LOGIN_AT) as? Long ?: session.creationTime)
         val valid = store.currentTenant()?.status == TenantStatus.ACTIVE &&
                 !store.isLoggedOut(sid, null, null) &&
                 !store.isLoggedOut(null, user, loginAt)

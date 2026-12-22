@@ -63,7 +63,7 @@ class MHubEventsRest {
     @PostMapping("/platform/v1/events")
     fun events(request: HttpServletRequest, response: HttpServletResponse) {
         val requestId = MHubHttp.requestId(request, response)
-        if (!service.enabled) return MHubHttp.error(response, 404, "not_found")
+        if (!service.direct) return MHubHttp.error(response, 404, "not_found")
         val type = request.contentType?.substringBefore(';')?.trim()
         if (!type.equals("application/secevent+jwt", ignoreCase = true)) return err(response, 400, "invalid_request")
         val bytes = MHubHttp.body(request, MAX_BODY) ?: return err(response, 400, "invalid_request")

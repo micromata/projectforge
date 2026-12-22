@@ -9,6 +9,97 @@ below, not worked around.
 Code: module `projectforge-m-hub`, package `org.projectforge.m_hub`; configuration `projectforge.m-hub.*`
 (`MHubConfig`), off by default.
 
+## Architecture (decided 2026-12-22): a connector in Go, ProjectForge behind it
+
+The proof of concept implemented the contract inside ProjectForge (Kotlin). Since then the Hub has its own
+repository (`Micromata-Hub`, the contract in `contract/`), a **Product Kit** in Go (`productkit/`: the product side of
+the contract, verifiers, launch, sessions, mirror and daily reconciliation, directory client, role mapping, outbox,
+settings, conformance) and, as the template for an existing application with users of its own and one instance per
+tenant, the **OpenProject connector** (contract 14.5, `Micromata-Hub-Products/OpenProject`). ProjectForge follows that
+pattern, but without the workarounds an unmodifiable application needs (LDAP shim, a proxy keeping its cookies,
+blocked admin routes):
+
+- **The connector** (Go, on the kit; a module of its own, e.g. `Micromata-Hub-Products/ProjectForge`) is the product
+  `projectforge` towards the Hub: provisioning, launch, events, directory, role mapping, outbox, by the kit. It runs
+  the **instances per tenant** (the reconciler of the OpenProject connector as the template: a namespace per tenant,
+  ProjectForge's image, its own Postgres, backups, upgrades; `url` and `instance` of the provisioning, contract 4.1).
+  The kit maintains the contract once; ProjectForge doesn't implement it a second time.
+- **ProjectForge** gets a narrow **internal interface** reached only by the connector of its instance (a port of its
+  own, not routed by the ingress, a NetworkPolicy, a secret per instance): users and groups (create, change,
+  deactivate, delete, memberships, the system groups of the role mapping), the handover of a login, the end of
+  sessions, the mails as outbox entries. ProjectForge stays the master of nothing but its own data and authorization
+  (user rights, access of the structure tree).
+- **The browser talks to ProjectForge directly** after the login, not through a proxy: the app, api keys, the CalDAV
+  and WebSockets keep working. Only the paths of the contract (`<url>/auth/launch` and what the kit serves) are routed
+  to the connector, on the origin of the instance.
+- **The login:** the Hub's launch reaches the connector (`/auth/launch`, checked by the kit); the connector mirrors the
+  user into ProjectForge (internal interface), asks it for a one-time ticket (single use, 30 s, bound to the user) and
+  answers a page posting the ticket to ProjectForge (`POST /auth/m-hub/enter`, same origin); ProjectForge redeems it
+  and makes its session (`LoginService.internalLogin`). A logout or deactivation at the Hub reaches the connector as
+  an event, which ends the user's sessions in ProjectForge (internal interface, `SessionValidityCheck`).
+
+What of the proof of concept stays: the Hub mode (`MHubConfig`, the login page leading to the Hub, no password
+login), the mirror (`MHubMirrorService`), the end of sessions (`MHubSessionCheck`, `SessionValidityCheck`), the tables
+of the mirrored groups and the logouts. What goes to the kit: the verifier of the tokens, the provisioning and the
+events endpoints, the jti store, the tenant binding (the connector's).
+
+Changes of the contract since the proof of concept that the kit covers: the `slug` of a tenant in every `PUT` (4.1),
+`restore` of a deletion and `resume` of a tenant `deleting` refused (409 `tenant_deleting`), the scope `<p>.read`
+dropped, deny by default (6.3), the logo of the tenant by the directory (7.1 to 7.3, change request G done), the
+navigation (7.2), `url` and `instance` of a product with an instance per tenant (4.1, 14.3; change requests A of the
+Hub and B mostly done).
+
+### The internal interface (C1, done 2026-12-22)
+
+`projectforge.m-hub.mode=connector` (the default of the Hub mode): `MHubInternalRest` below `/internal/m-hub`,
+authenticated by the secret of the instance (`internal-secret-file`, at least 32 bytes, open to its owner only, the
+bearer token of the connector, compared in constant time; anybody else gets 404); with `internal-port` a Tomcat
+connector of its own (`TomcatConfig`), and `MHubInternalPortFilter` lets the interface answer there only and nothing
+else there.
+- `PUT /tenant` `{"id", "name", "status"}` (`active`, `suspended`, `deleting`): the one tenant of the instance (another
+  id 409); sessions and logins only while it is active.
+- `PUT /users/{id}` `{"name", "email", "active", "groups": [{"id", "name"}], "roles": ["PF_Admin", …]}`: the user
+  created or updated (`HubUser`, `MHubMirrorService.syncUser`), its mirrored groups and its system groups set to those
+  given (the roles are the connector's, from the kit's role mapping); a deleted user stays deleted; deactivated: its
+  sessions end. `DELETE /users/{id}`: pseudonymized, its sessions end.
+- `PUT /groups/{id}` `{"name"}`, `DELETE /groups/{id}`.
+- `POST /sessions/end` `{"user"}` or `{"sid"}`.
+- `POST /tickets` `{"user", "sid", "target"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
+  their hash in memory, single use, 30 s); the connector's page posts it to `POST /auth/m-hub/enter` (`MHubEnterRest`:
+  `Sec-Fetch-Site: same-origin` or an `Origin` of the request's host, a form, the ticket once; a new session, 303 to the
+  target by the rule of 6.1).
+- The login page leads to `/auth/login` (the kit's, on to the Hub).
+- Operation: `internal-port` with `internal-address` `127.0.0.1` when the connector runs as a sidecar in the pod of
+  the instance, else a NetworkPolicy lets only the connector in; without a port ProjectForge warns at the start
+  (development only). The secret is checked at the start; as a Kubernetes Secret mounted with `defaultMode: 0400`
+  and without `fsGroup` (0644 or 0440 are refused).
+- The Hub owns the memberships of every system group (`PF_Admin`, `PF_Finance`, …) and of the mirrored groups, and
+  whether a user is active: an assignment or a deactivation by an admin of ProjectForge is undone by the next sync
+  (for the admin guide). The rights of a user (`UserRightDO`) and the access of the structure tree stay ProjectForge's.
+- The logout of the Hub ends every session of its user (`MHubSessionCheck` by `idpExternalId`), not only those of a
+  ticket. A deleted user stays deleted (marked deleted, out of the Hub's groups; a later `PUT` changes nothing).
+
+Review (a fresh agent on the diff, 2026-12-22), found and fixed: a deleted user brought back by a later `PUT` (it was
+pseudonymized, not marked deleted), a launch of the mode direct undoing a deactivation arriving at the same time (the
+check now under the lock of the mirror), the interface on the public port without a warning (now warned, checked in
+the endpoints as well, `internal-address`, the filter first), the secret checked only at the first call (now at the
+start), a warning logged for every refused call (now debug), a logout row at every sync of an inactive user (now at
+the change only), a session of another login of a Hub user surviving its logout (now by `idpExternalId`).
+
+Open for C3: whether the kit lets a product run its own step after the launch (the connector mirrors the user and asks
+for the ticket there) or the connector wraps the kit's launch route.
+
+### Plan of the connector
+
+| # | Content | Where |
+|---|---|---|
+| C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
+| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.x), roles (the system groups, `PF_Admin` the admin role), conformance A and B | connector |
+| C3 | Launch and login handover (ticket, `POST /auth/m-hub/enter`), events to the internal interface, the daily reconciliation pushing the mirror | both |
+| C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant | connector |
+| C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
+| C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
+
 ## Decisions (2026-12-13)
 
 - **One deployment per tenant.** ProjectForge is single-tenant: one instance (container and database) belongs to
@@ -22,7 +113,7 @@ Code: module `projectforge-m-hub`, package `org.projectforge.m_hub`; configurati
 - **2FA:** a login at the Hub counts as the second factor only if configured (`trustedAmr`), as `ssoAmrValues` today.
 - **Mails go through the outbox (9)**: ProjectForge doesn't send them itself in this mode.
 
-## Proof of concept (first)
+## Proof of concept (first, inside ProjectForge; superseded in part by the architecture above)
 
 Before the phases below, a proof of concept, the smallest path through (decided 2026-12-13):
 1. The Hub creates the tenant in ProjectForge (provisioning).

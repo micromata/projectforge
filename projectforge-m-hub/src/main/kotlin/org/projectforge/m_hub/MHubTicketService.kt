@@ -1,0 +1,72 @@
+/////////////////////////////////////////////////////////////////////////////
+//
+// Project ProjectForge Community Edition
+//         www.projectforge.org
+//
+// Copyright (C) 2001-2026 Micromata GmbH, Germany (www.micromata.com)
+//
+// ProjectForge is dual-licensed.
+//
+// This community edition is free software; you can redistribute it and/or
+// modify it under the terms of the GNU General Public License as published
+// by the Free Software Foundation; version 3 of the License.
+//
+// This community edition is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+// Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along
+// with this program; if not, see http://www.gnu.org/licenses/.
+//
+/////////////////////////////////////////////////////////////////////////////
+
+package org.projectforge.m_hub
+
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.time.Duration
+import java.time.Instant
+import java.util.Base64
+import java.util.HexFormat
+import java.util.concurrent.ConcurrentHashMap
+import org.springframework.stereotype.Service
+
+/**
+ * The tickets of the login handover (mode connector): the connector, having checked the Hub's launch, asks for a
+ * ticket of the user; the browser posts it to `POST /auth/m-hub/enter` on the same origin, which redeems it once
+ * within [LIFETIME]. Kept by their hash, in memory (one instance of ProjectForge; a restart only fails the logins in
+ * flight).
+ */
+@Service
+class MHubTicketService {
+    data class Ticket(val userExternalId: String, val sid: String?, val target: String?, val expires: Instant)
+
+    private val tickets = ConcurrentHashMap<String, Ticket>()
+    private val random = SecureRandom()
+
+    /** A new ticket of the user [userExternalId], the session [sid] of the Hub, the [target] of the launch. */
+    fun issue(userExternalId: String, sid: String?, target: String?, now: Instant = Instant.now()): String {
+        tickets.entries.removeIf { !it.value.expires.isAfter(now) }
+        if (tickets.size >= MAX_TICKETS) throw IllegalStateException("too many tickets in flight")
+        val bytes = ByteArray(32).also { random.nextBytes(it) }
+        val ticket = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        tickets[hash(ticket)] = Ticket(userExternalId, sid, target, now.plus(LIFETIME))
+        return ticket
+    }
+
+    /** The ticket [ticket], removed: null if unknown, used or expired. */
+    fun redeem(ticket: String, now: Instant = Instant.now()): Ticket? {
+        if (ticket.length > 100) return null
+        val found = tickets.remove(hash(ticket)) ?: return null
+        return found.takeIf { it.expires.isAfter(now) }
+    }
+
+    private fun hash(ticket: String): String =
+        HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(ticket.toByteArray(Charsets.UTF_8)))
+
+    companion object {
+        val LIFETIME: Duration = Duration.ofSeconds(30)
+        private const val MAX_TICKETS = 10_000
+    }
+}

@@ -64,6 +64,9 @@ class MHubPocTest : AbstractTestBase() {
     private lateinit var sessionCheck: MHubSessionCheck
 
     @Autowired
+    private lateinit var enterRest: MHubEnterRest
+
+    @Autowired
     private lateinit var userDao: UserDao
 
     @Autowired
@@ -82,6 +85,7 @@ class MHubPocTest : AbstractTestBase() {
         )
         service.enableForTest({
             enabled = true
+            mode = MHubConfig.Mode.DIRECT
             issuer = hub.issuer
             launchOrigins = listOf(hub.issuer)
             logoutUrl = "${hub.issuer}/logout"
@@ -192,6 +196,13 @@ class MHubPocTest : AbstractTestBase() {
         assertEquals(400, refused.status)
         assertTrue(refused.contentAsString.contains("\"err\""))
         assertEquals(202, event(hub.event("acme", "user.promoted", mapOf("user" to "u-x"))).status)
+    }
+
+    @Test
+    fun `the login handover of the connector is off in the mode direct`() {
+        val response = MockHttpServletResponse()
+        enterRest.enter(MockHttpServletRequest("POST", MHubEnterRest.PATH), response)
+        assertEquals(404, response.status)
     }
 
     // Calls

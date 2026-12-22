@@ -61,7 +61,7 @@ class MHubLaunchRest {
     @PostMapping("/auth/launch")
     fun launch(request: HttpServletRequest, response: HttpServletResponse) {
         val requestId = MHubHttp.requestId(request, response)
-        if (!service.enabled) return MHubHttp.error(response, 404, "not_found")
+        if (!service.direct) return MHubHttp.error(response, 404, "not_found")
         response.setHeader("Referrer-Policy", "no-referrer")
         try {
             val target = launch(request)

@@ -33,25 +33,59 @@ import org.springframework.context.annotation.Configuration
 import java.net.URI
 
 /**
- * ProjectForge as a product of the Micromata Hub (the platform contract, `dev-docs/m-hub.md`). Off by default; when on,
- * the users and groups are mirrored from the Hub and nobody logs in by password.
- *
- * ```
- * projectforge.m-hub.enabled=true
- * projectforge.m-hub.issuer=https://hub.example
- * projectforge.m-hub.jwks-url=https://hub.example/.well-known/jwks.json
- * projectforge.m-hub.launch-origins=https://hub.example
- * projectforge.m-hub.public-url=https://projectforge.acme.example
- * projectforge.m-hub.directory-url=https://hub.example
- * projectforge.m-hub.client-key-file=/etc/projectforge/m-hub-client.pem
- * projectforge.m-hub.logout-url=https://hub.example/logout
- * ```
+ * ProjectForge as a product of the Micromata Hub (`dev-docs/m-hub.md`). Off by default; when on, the users and groups
+ * are mirrored from the Hub and nobody logs in by password. Two modes:
+ * - [Mode.CONNECTOR] (the architecture): the connector of the instance (Go, on the Product Kit) speaks the platform
+ *   contract with the Hub and drives ProjectForge by its internal interface (`/internal/m-hub/…`, [MHubInternalRest]),
+ *   authenticated by the secret of the instance:
+ *   ```
+ *   projectforge.m-hub.enabled=true
+ *   projectforge.m-hub.internal-secret-file=/etc/projectforge/m-hub-internal.secret
+ *   projectforge.m-hub.internal-port=8081
+ *   ```
+ * - [Mode.DIRECT] (the proof of concept): ProjectForge checks the Hub's tokens itself (provisioning, launch, events):
+ *   ```
+ *   projectforge.m-hub.mode=direct
+ *   projectforge.m-hub.issuer=https://hub.example
+ *   projectforge.m-hub.jwks-url=https://hub.example/.well-known/jwks.json
+ *   projectforge.m-hub.launch-origins=https://hub.example
+ *   ...
+ *   ```
  */
 @Configuration
 @ConfigurationProperties(prefix = "projectforge.m-hub")
 open class MHubConfig {
     /** ProjectForge as a product of the Hub. */
     var enabled: Boolean = false
+
+    var mode: Mode = Mode.CONNECTOR
+
+    enum class Mode { CONNECTOR, DIRECT }
+
+    /**
+     * The file of the secret of the instance, shared with its connector (at least 32 bytes, a file open to its owner
+     * only): the connector's bearer token at the internal interface.
+     */
+    var internalSecretFile: String = ""
+
+    /**
+     * The port of the internal interface (a connector of Tomcat of its own, not routed by the ingress); 0: none, the
+     * interface on the port of the application (development only). With a port, the interface answers there only, and
+     * nothing else does.
+     */
+    var internalPort: Int = 0
+
+    /**
+     * The address the internal port binds to, e.g. `127.0.0.1` with the connector as a sidecar in the same pod; empty:
+     * every address (then a NetworkPolicy lets only the connector in).
+     */
+    var internalAddress: String = ""
+
+    /**
+     * Where the login page of ProjectForge leads to: the connector's `/auth/login` (the kit sends it on to the Hub), by
+     * default in the mode connector; the Hub's url in the mode direct.
+     */
+    var loginUrl: String = ""
 
     /** The issuer of the Hub's tokens (`iss`), compared exactly. */
     var issuer: String = ""
@@ -86,6 +120,11 @@ open class MHubConfig {
     fun errors(): List<String> {
         if (!enabled) return emptyList()
         val errors = mutableListOf<String>()
+        if (mode == Mode.CONNECTOR) {
+            if (internalSecretFile.isBlank()) errors += "projectforge.m-hub.internal-secret-file: required"
+            if (internalPort < 0 || internalPort > 65535) errors += "projectforge.m-hub.internal-port: 0 or a port"
+            return errors
+        }
         if (issuer.isBlank() || issuer.trim() != issuer) errors += "projectforge.m-hub.issuer: required, without white space"
         for ((name, value) in listOf(
             "jwks-url" to jwksUrl, "public-url" to publicUrl, "directory-url" to directoryUrl, "logout-url" to logoutUrl,
@@ -104,11 +143,18 @@ open class MHubConfig {
         return errors
     }
 
+    /** The login url of the login page, see [loginUrl]. */
+    val effectiveLoginUrl: String
+        get() = loginUrl.ifBlank { if (mode == Mode.CONNECTOR) CONNECTOR_LOGIN_URL else issuer.removeSuffix("/") + "/" }
+
     /** The verifier of the Hub's tokens for ProjectForge. */
     fun createVerifier(bindings: TenantBindings): PlatformVerifier =
         PlatformVerifier(Product.PROJECTFORGE, issuer, KeySet(HttpJwksFetcher(jwksUrl)), bindings)
 
     companion object {
+        /** The login of the kit on the origin of the instance (contract 6.2: without OIDC to the Hub's open url). */
+        const val CONNECTOR_LOGIN_URL = "/auth/login"
+
         /** An origin: scheme, host and an optional port, no path, query, fragment or user info. */
         fun isOrigin(value: String): Boolean {
             val uri = try {

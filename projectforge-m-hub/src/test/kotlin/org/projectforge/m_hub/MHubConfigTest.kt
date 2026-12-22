@@ -35,8 +35,22 @@ class MHubConfigTest {
     }
 
     @Test
-    fun `on needs every value`() {
+    fun `the mode connector needs the secret of the instance`() {
         val config = MHubConfig().apply { enabled = true }
+        assertEquals(listOf("projectforge.m-hub.internal-secret-file: required"), config.errors())
+        config.internalSecretFile = "/etc/pf/m-hub.secret"
+        assertTrue(config.errors().isEmpty())
+        assertEquals("/auth/login", config.effectiveLoginUrl)
+        config.internalPort = 70000
+        assertEquals(1, config.errors().size)
+    }
+
+    @Test
+    fun `the mode direct needs every value`() {
+        val config = MHubConfig().apply {
+            enabled = true
+            mode = MHubConfig.Mode.DIRECT
+        }
         assertEquals(7, config.errors().size, config.errors().joinToString("\n"))
         config.apply {
             issuer = "https://hub.example"

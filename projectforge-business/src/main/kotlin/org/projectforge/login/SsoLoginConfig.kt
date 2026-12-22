@@ -61,9 +61,17 @@ open class SsoLoginConfig {
     @Value("\${projectforge.m-hub.enabled:false}")
     internal var hubMode: Boolean = false
 
-    /** The url of the Hub, where its users log in (its issuer). */
+    /** The url of the Hub, where its users log in (its issuer); the login page leads there in the mode direct. */
     @Value("\${projectforge.m-hub.issuer:}")
     internal var hubUrl: String = ""
+
+    /** `connector` (default) or `direct`, see MHubConfig of projectforge-m-hub. */
+    @Value("\${projectforge.m-hub.mode:connector}")
+    internal var hubModeName: String = "connector"
+
+    /** Where the login page leads to in the Hub mode; empty: the connector's /auth/login, or the Hub (mode direct). */
+    @Value("\${projectforge.m-hub.login-url:}")
+    internal var hubLoginUrl: String = ""
 
     /** True, if the OAuth2 client is configured. */
     open val ssoEnabled: Boolean
@@ -72,7 +80,9 @@ open class SsoLoginConfig {
     /** The url starting the SSO login, or null without OAuth2 client. */
     open val ssoLoginUrl: String?
         get() = when {
-            hubMode -> hubUrl.removeSuffix("/") + "/"
+            hubMode -> hubLoginUrl.ifBlank {
+                if (hubModeName.equals("direct", ignoreCase = true)) hubUrl.removeSuffix("/") + "/" else "/auth/login"
+            }
             ssoEnabled -> SSO_LOGIN_URL
             else -> null
         }

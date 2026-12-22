@@ -92,38 +92,71 @@ class MHubMirrorService {
     }
 
     /**
-     * The user of a launch (or an access token): created or updated from its claims, its memberships in the mirrored
-     * groups set to the groups of the token, `PF_Admin` if it is a member of [adminGroupExternalId].
+     * The user of a launch (mode direct): created or updated from its claims, its memberships in the mirrored groups set
+     * to the groups of the token, `PF_Admin` if it is a member of [adminGroupExternalId] (the only role managed then).
+     * A user deleted or deactivated is refused.
+     */
+    fun mirrorUser(identity: Identity, adminGroupExternalId: String?): PFUserDO {
+        val admin = adminGroupExternalId != null && identity.groups.any { it.id == adminGroupExternalId }
+        val hubUser = HubUser(
+            externalId = identity.subject, name = identity.name, email = identity.email, groups = identity.groups,
+            roles = if (admin) setOf(ProjectForgeGroup.ADMIN_GROUP) else emptySet(),
+        )
+        // A launch never gives back what an event took away (contract 8.1): refused under the lock of the mirror, so
+        // that a deactivation arriving at the same time isn't undone.
+        val user = syncUser(hubUser, managedRoles = setOf(ProjectForgeGroup.ADMIN_GROUP), refuseInactive = true)
+        if (user.deleted) throw MirrorRefusedException("user ${identity.subject} deleted")
+        if (user.deactivated) throw MirrorRefusedException("user ${identity.subject} deactivated")
+        return user
+    }
+
+    /**
+     * The user [hubUser] of the Hub brought to ProjectForge (mode connector: the state the connector has of the Hub's
+     * directory and its role mapping): created or updated, activated or deactivated, its memberships in the mirrored
+     * groups and in the system groups of [managedRoles] set to those of [hubUser]. A deleted user stays deleted: it is
+     * neither created nor changed again (contract 5.1); it is answered as it is.
      */
     @Synchronized
-    fun mirrorUser(identity: Identity, adminGroupExternalId: String?): PFUserDO = asHub { mirrorUserInternal(identity, adminGroupExternalId) }
+    fun syncUser(
+        hubUser: HubUser,
+        managedRoles: Set<ProjectForgeGroup> = ROLES,
+        refuseInactive: Boolean = false,
+    ): PFUserDO = asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
 
-    private fun mirrorUserInternal(identity: Identity, adminGroupExternalId: String?): PFUserDO {
-        val user = userDao.getUserByIdpExternalId(identity.subject)?.also { existing ->
-            if (existing.deleted) {
-                // A deleted user is never active again (contract 5.1).
-                throw MirrorRefusedException("user ${identity.subject} deleted")
+    private fun syncUserInternal(
+        hubUser: HubUser,
+        managedRoles: Set<ProjectForgeGroup>,
+        refuseInactive: Boolean,
+    ): PFUserDO {
+        val existing = userDao.getUserByIdpExternalId(hubUser.externalId)
+        if (existing != null && existing.deleted) return existing
+        // refuseInactive: the user as it is, nothing changed (a launch of the mode direct).
+        if (existing != null && existing.deactivated && refuseInactive) return existing
+        val user = existing?.also { found ->
+            var modified = copyClaims(hubUser, found)
+            if (found.deactivated == hubUser.active) {
+                found.deactivated = !hubUser.active
+                modified = true
             }
-            if (copyClaims(identity, existing)) userDao.update(existing, checkAccess = false)
-        } ?: createUser(identity)
-        if (user.deactivated) throw MirrorRefusedException("user ${identity.subject} deactivated")
-        val desired = identity.groups.map { ensureGroup(it).id!! }.toMutableSet()
-        val admin = groupDao.getByName(ProjectForgeGroup.ADMIN_GROUP.key)
-        val isAdmin = adminGroupExternalId != null && identity.groups.any { it.id == adminGroupExternalId }
-        if (admin != null && isAdmin) desired.add(admin.id!!)
-        val managed = store.mirroredGroupIds() + listOfNotNull(admin?.id)
+            if (modified) userDao.update(found, checkAccess = false)
+        } ?: createUser(hubUser)
+        val desired = hubUser.groups.map { ensureGroup(it).id!! }.toMutableSet()
+        val roleGroups = managedRoles.associateWith { groupDao.getByName(it.key) }
+        hubUser.roles.filter { it in managedRoles }.forEach { role -> roleGroups[role]?.id?.let { desired.add(it) } }
+        val managed = store.mirroredGroupIds() + roleGroups.values.mapNotNull { it?.id }
         val current = groupIdsOf(user.id!!).filter { it in managed }.toSet()
         val assign = desired - current
         val unassign = current - desired
         if (assign.isNotEmpty() || unassign.isNotEmpty()) {
             groupDao.assignGroupByIds(user, assign, unassign)
-            log.info { "Hub user ${identity.subject}: ${assign.size} groups assigned, ${unassign.size} unassigned." }
+            log.info { "Hub user ${hubUser.externalId}: ${assign.size} groups assigned, ${unassign.size} unassigned." }
         }
         userGroupCache.setExpired()
         return userDao.find(user.id, checkAccess = false)!!
     }
 
     /** Deactivates the user of the Hub [externalId] (event user.deactivated); false if it isn't mirrored. */
+    @Synchronized
     fun deactivateUser(externalId: String): Boolean = asHub { deactivateUserInternal(externalId) }
 
     private fun deactivateUserInternal(externalId: String): Boolean {
@@ -138,24 +171,33 @@ class MHubMirrorService {
     }
 
     /**
-     * Deletes the user of the Hub [externalId] (event user.deleted, contract 4.3): deactivated, name and email
-     * replaced by a pseudonym; its entries stay with the pseudonym.
+     * Deletes the user of the Hub [externalId] (event user.deleted, contract 4.3): out of the groups of the Hub,
+     * deactivated, name and email replaced by a pseudonym, marked deleted; its entries stay with the pseudonym.
      */
+    @Synchronized
     fun deleteUser(externalId: String): Boolean = asHub { deleteUserInternal(externalId) }
 
     private fun deleteUserInternal(externalId: String): Boolean {
         val user = userDao.getUserByIdpExternalId(externalId) ?: return false
+        if (user.deleted) return true
+        // Out of every group the Hub manages (the mirrored and the system groups), then pseudonymized and deleted: a
+        // deleted user is never active again (contract 5.1; syncUser leaves a deleted one as it is).
+        val managed = store.mirroredGroupIds() + ROLES.mapNotNull { groupDao.getByName(it.key)?.id }
+        val current = groupIdsOf(user.id!!).filter { it in managed }
+        if (current.isNotEmpty()) groupDao.assignGroupByIds(user, emptyList(), current)
         user.deactivated = true
         user.firstname = "Deleted"
         user.lastname = "user ${externalId.take(8)}"
         user.email = null
         userDao.update(user, checkAccess = false)
+        userDao.markAsDeleted(userDao.find(user.id, checkAccess = false)!!, checkAccess = false)
         userGroupCache.setExpired()
         log.info { "Hub user $externalId deleted (pseudonymized)." }
         return true
     }
 
     /** Removes the mirrored group [externalId] (event group.deleted): no members, marked deleted. */
+    @Synchronized
     fun deleteGroup(externalId: String): Boolean = asHub { deleteGroupInternal(externalId) }
 
     private fun deleteGroupInternal(externalId: String): Boolean {
@@ -175,6 +217,11 @@ class MHubMirrorService {
      * group assignment needs a logged-in user that isn't restricted (as E2ETestAccountsService). A context of the
      * thread is put back afterwards.
      */
+    companion object {
+        /** The system groups of ProjectForge, its roles towards the Hub (contract 5.3); `PF_Admin` the admin role. */
+        val ROLES: Set<ProjectForgeGroup> = ProjectForgeGroup.entries.toSet()
+    }
+
     private fun <T> asHub(block: () -> T): T {
         val previous = ThreadLocalUserContext.userContext
         ThreadLocalUserContext.userContext =
@@ -186,20 +233,21 @@ class MHubMirrorService {
         }
     }
 
-    private fun createUser(identity: Identity): PFUserDO {
+    private fun createUser(identity: HubUser): PFUserDO {
         val user = PFUserDO().also {
             it.username = uniqueUsername(identity)
             it.localUser = false
-            it.idpExternalId = identity.subject
+            it.idpExternalId = identity.externalId
+            it.deactivated = !identity.active
         }
         copyClaims(identity, user)
         val id = userDao.insert(user, checkAccess = false)
-        log.info { "Hub user ${identity.subject} mirrored as user #$id '${user.username}'." }
+        log.info { "Hub user ${identity.externalId} mirrored as user #$id '${user.username}'." }
         return userDao.find(id, checkAccess = false)!!
     }
 
     /** Name and email of the token (a name or email it leaves out keeps the mirrored one, contract 5.1). */
-    private fun copyClaims(identity: Identity, user: PFUserDO): Boolean {
+    private fun copyClaims(identity: HubUser, user: PFUserDO): Boolean {
         var modified = false
         if (identity.name.isNotBlank()) {
             val parts = identity.name.trim().split(Regex("\\s+"))
@@ -208,7 +256,7 @@ class MHubMirrorService {
             if (user.firstname != firstname) { user.firstname = firstname; modified = true }
             if (user.lastname != lastname) { user.lastname = lastname; modified = true }
         } else if (user.lastname.isNullOrBlank()) {
-            user.lastname = identity.subject
+            user.lastname = identity.externalId
             modified = true
         }
         if (identity.email.isNotBlank() && user.email != identity.email) {
@@ -218,8 +266,8 @@ class MHubMirrorService {
         return modified
     }
 
-    private fun uniqueUsername(identity: Identity): String {
-        val base = identity.email.ifBlank { identity.subject }.take(200)
+    private fun uniqueUsername(identity: HubUser): String {
+        val base = identity.email.ifBlank { identity.externalId }.take(200)
         var name = base
         var n = 2
         while (userDao.getInternalByName(name) != null) {
@@ -239,6 +287,19 @@ class MHubMirrorService {
         Pair("userId", userId),
     )
 }
+
+/**
+ * A user of the Hub as ProjectForge mirrors it: its external id (the Hub's id of the user in the tenant), name and
+ * email, whether it is active, its groups and its roles (the system groups of ProjectForge the role mapping gives it).
+ */
+data class HubUser(
+    val externalId: String,
+    val name: String = "",
+    val email: String = "",
+    val active: Boolean = true,
+    val groups: List<GroupRef> = emptyList(),
+    val roles: Set<ProjectForgeGroup> = emptySet(),
+)
 
 /** The mirror refuses a user (deactivated or deleted at the Hub): no login. */
 class MirrorRefusedException(message: String) : Exception(message)
