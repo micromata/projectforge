@@ -76,6 +76,7 @@ describe("PLUGIN_MODULES", () => {
       "hooks/use-format",
       "hooks/use-route-params",
       "hooks/use-tab-param",
+      "hooks/use-unsaved-changes-warning",
       "i18n/config",
       "lib/base64url",
       "lib/charts/roles",

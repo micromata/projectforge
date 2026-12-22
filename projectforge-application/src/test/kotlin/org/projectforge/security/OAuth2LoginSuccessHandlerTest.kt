@@ -21,31 +21,19 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-package org.projectforge.rest.pub
+package org.projectforge.security
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 
-class PublicScriptsRestTest {
-    private val rest = PublicScriptsRest()
-
+class OAuth2LoginSuccessHandlerTest {
     @Test
-    fun `the server script is delivered as a download`() {
-        val answer = rest.script(PublicScriptsRest.CVE_PILOT_SERVER_SBOMS)
-        assertEquals(HttpStatus.OK, answer.statusCode)
-        val text = answer.body!!.inputStream.use { String(it.readBytes()) }
-        assertTrue(text.startsWith("#!/usr/bin/env bash"), "starts with its shebang")
-        assertTrue(text.contains("PF_AREA_ID"), "is the current script")
-        assertTrue(answer.headers.getFirst(HttpHeaders.CONTENT_DISPOSITION)!!.contains("attachment"))
-    }
-
-    @Test
-    fun `only the scripts of the whitelist, nothing else of the class path`() {
-        listOf("unknown.sh", "../application.properties", "application.properties", "").forEach {
-            assertEquals(HttpStatus.NOT_FOUND, rest.script(it).statusCode, it)
-        }
+    fun `the new session keeps the later second factor of the same user`() {
+        assertEquals(200L, OAuth2LoginSuccessHandler.mergeLastSuccessful2FA(100L, 200L), "The SSO login is newer.")
+        assertEquals(200L, OAuth2LoginSuccessHandler.mergeLastSuccessful2FA(200L, 100L), "The session's own is newer.")
+        assertEquals(100L, OAuth2LoginSuccessHandler.mergeLastSuccessful2FA(100L, null), "SSO doesn't count: kept.")
+        assertEquals(100L, OAuth2LoginSuccessHandler.mergeLastSuccessful2FA(null, 100L))
+        assertNull(OAuth2LoginSuccessHandler.mergeLastSuccessful2FA(null, null))
     }
 }

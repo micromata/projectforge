@@ -4,6 +4,7 @@ import {
   buildChanges,
   currentValue,
   filterGroups,
+  isMultiline,
   isValidKey,
   newParam,
   withAddedParams,
@@ -128,5 +129,35 @@ describe("properties editor model", () => {
     expect(isValidKey("my.key[0].x-y_z")).toBe(true);
     expect(isValidKey("my key")).toBe(false);
     expect(isValidKey(".key")).toBe(false);
+  });
+});
+
+describe("isMultiline", () => {
+  it("is multi-line for a line break in the file value, the default, the example or the edit", () => {
+    expect(
+      isMultiline(param("a", { fileValue: "one\n\ntwo" }), undefined)
+    ).toBe(true);
+    expect(
+      isMultiline(param("a", { defaultValue: "one\ntwo" }), undefined)
+    ).toBe(true);
+    expect(isMultiline(param("a", { example: "one\r\ntwo" }), undefined)).toBe(
+      true
+    );
+    expect(isMultiline(param("a"), { kind: "set", value: "one\ntwo" })).toBe(
+      true
+    );
+  });
+
+  it("is single-line otherwise and for secrets", () => {
+    expect(
+      isMultiline(param("a", { fileValue: "https://pf" }), undefined)
+    ).toBe(false);
+    expect(isMultiline(param("a"), { kind: "remove" })).toBe(false);
+    expect(
+      isMultiline(
+        param("a", { secret: true, defaultValue: "one\ntwo" }),
+        undefined
+      )
+    ).toBe(false);
   });
 });

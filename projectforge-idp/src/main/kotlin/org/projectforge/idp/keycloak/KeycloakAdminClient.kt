@@ -166,7 +166,8 @@ open class KeycloakAdminClient(
         getAll("$adminBaseUrl/users", Array<KeycloakUser>::class.java)
 
     private fun getAllKcGroups(): List<KeycloakGroup> =
-        getAll("$adminBaseUrl/groups", Array<KeycloakGroup>::class.java)
+        // Without briefRepresentation=false, Keycloak omits the attributes (pfId, pfManaged).
+        getAll("$adminBaseUrl/groups?briefRepresentation=false", Array<KeycloakGroup>::class.java)
 
     private fun bearerHeaders(): HttpHeaders = HttpHeaders().apply {
         setBearerAuth(tokenClient.getAccessToken())

@@ -127,8 +127,6 @@ private val log = KotlinLogging.logger {}
 /**
  * The list of outgoing invoices (Debitorenrechnungen), layout free.
  *
- * `open` for the same reason [OrderEntityRest] is: the bean is proxied by Spring.
- *
  * Answers the list, its statistics, its two exports, the multi selection the mass update page runs on
  * ([OutgoingInvoiceMassUpdateRest]) and the read/write path of the hand built edit page of
  * `/next/invoice/[id]` — including its [recalculate]. It carries no `createEditLayout` any more, and with it
@@ -139,7 +137,7 @@ private val log = KotlinLogging.logger {}
  */
 @RestController
 @RequestMapping("${Rest.URL}/outgoingInvoice")
-open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
+class OutgoingInvoiceEntityRest :
     AbstractDTOEntityRest<RechnungDO, Rechnung, RechnungDao>(
         RechnungDao::class.java,
         "fibu.rechnung.title",
@@ -422,10 +420,8 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
     /**
      * Whether the logged-in user may create an invoice (from an order): the insert right of invoices and the access
      * to a single invoice ([checkSingleInvoiceDetailAccess]). The flag `invoiceInsertAccess` of the order form.
-     *
-     * `open`: called by [OrderEntityRest] through the Spring proxy, whose own fields are never injected.
      */
-    open fun hasInvoiceInsertAccess(): Boolean {
+    fun hasInvoiceInsertAccess(): Boolean {
         return hasSingleInvoiceDetailAccess() && baseDao.hasLoggedInUserInsertAccess(null, false)
     }
 
@@ -1990,6 +1986,17 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
          */
         internal fun prepareInvoiceClone(dto: Rechnung, today: LocalDate): Rechnung {
             dto.nummer = null
+            // The terms in days, from the dates of the original where they are not given: they are transient
+            // (`AbstractRechnungDO.recalculate`), so an invoice read from the database carries none.
+            val originalDate = dto.datum
+            if (originalDate != null) {
+                if (dto.zahlungsZielInTagen == null) {
+                    dto.zahlungsZielInTagen = dto.faelligkeit?.let { ChronoUnit.DAYS.between(originalDate, it).toInt() }
+                }
+                if (dto.discountZahlungsZielInTagen == null) {
+                    dto.discountZahlungsZielInTagen = dto.discountMaturity?.let { ChronoUnit.DAYS.between(originalDate, it).toInt() }
+                }
+            }
             dto.datum = today
             dto.faelligkeit = today.plusDays((dto.zahlungsZielInTagen ?: 0).toLong())
             // Only where a discount was agreed at all: a `null` term is no term, and `today.plusDays(0)`
@@ -2019,7 +2026,8 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
 
         /**
          * Fills the e-invoice fields [dto] leaves empty from [account] — and only those: an invoice may name a
-         * different contact or address on purpose, and overwriting it would quietly undo that.
+         * different contact or address on purpose, and overwriting it would quietly undo that. A new invoice gets
+         * the payment terms of the account as well, see [fillPaymentTermsFromAccount].
          *
          * The bank account is the one exception to a plain copy: the account names it by its configured
          * *name* (`KontoDO.sellerBankAccountName`), the invoice stores its IBAN. Taken only where the name is
@@ -2033,6 +2041,7 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             dto: Rechnung,
             account: KontoDO?,
             bankAccounts: List<BankAccountConfig>,
+            today: LocalDate = LocalDate.now(),
         ) {
             account ?: return
             fun fill(current: String?, value: String?, set: (String) -> Unit) {
@@ -2041,6 +2050,7 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             fill(dto.customerContactPerson, account.contactPerson) { dto.customerContactPerson = it }
             fill(dto.customerContactDepartment, account.contactDepartment) { dto.customerContactDepartment = it }
             fill(dto.customerCostCenter, account.costCenter) { dto.customerCostCenter = it }
+            fill(dto.customerSupplierNumber, account.supplierNumber) { dto.customerSupplierNumber = it }
             fill(dto.customerAddress, account.street) { dto.customerAddress = it }
             fill(dto.customerZipCode, account.zipCode) { dto.customerZipCode = it }
             fill(dto.customerCity, account.city) { dto.customerCity = it }
@@ -2053,6 +2063,40 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             if (!bankAccountName.isNullOrBlank()) {
                 val iban = bankAccounts.filter { it.name == bankAccountName }.singleOrNull()?.iban
                 fill(dto.sellerBankAccount, iban) { dto.sellerBankAccount = it }
+            }
+            fillPaymentTermsFromAccount(dto, account, today)
+        }
+
+        /**
+         * The payment terms of [account] (`KontoDO.paymentTermDays`, `discountPercent`, `discountTermDays`) for a
+         * **new** invoice that has none: the days and the dates they lead to from the invoice date (else [today]).
+         *
+         * Only while the invoice is new, for the reason `PaymentTermsFields` types the days only then: from the
+         * moment an invoice is stored, its dates are what it is judged by. And only where the invoice names no term
+         * itself — one taken from an invoice template of the order, or typed by the user, is left as it is: a due
+         * date without days counts as a term as well, unless it is the invoice date itself (what a clone of an
+         * invoice without a term gets). The discount only as a whole, percent and days together.
+         */
+        private fun fillPaymentTermsFromAccount(dto: Rechnung, account: KontoDO, today: LocalDate) {
+            if (dto.id != null) {
+                return
+            }
+            val baseDate = dto.datum ?: today
+            val paymentTermDays = account.paymentTermDays
+            if (paymentTermDays != null && dto.zahlungsZielInTagen == null &&
+                (dto.faelligkeit == null || dto.faelligkeit == baseDate)
+            ) {
+                dto.zahlungsZielInTagen = paymentTermDays
+                dto.faelligkeit = baseDate.plusDays(paymentTermDays.toLong())
+            }
+            val discountPercent = account.discountPercent
+            val discountTermDays = account.discountTermDays
+            if (discountPercent != null && discountTermDays != null && dto.discountPercent == null &&
+                dto.discountMaturity == null && dto.discountZahlungsZielInTagen == null
+            ) {
+                dto.discountPercent = discountPercent
+                dto.discountZahlungsZielInTagen = discountTermDays
+                dto.discountMaturity = baseDate.plusDays(discountTermDays.toLong())
             }
         }
 
@@ -2071,7 +2115,10 @@ open class OutgoingInvoiceEntityRest : // open: proxied by Spring.
             dto.typ = RechnungTyp.CANCELLATION
             dto.originalInvoice = Rechnung.InvoiceRef.of(original)
             dto.betreff = listOfNotNull(subjectPrefix, dto.betreff?.takeIf { it.isNotBlank() }).joinToString(": ")
-            // Nothing to pay, and nothing to pay early.
+            // Nothing to pay, and nothing to pay early: due on its date, without the term of the original or of
+            // the account (`fillPaymentTermsFromAccount`, through `prepareClone`).
+            dto.zahlungsZielInTagen = null
+            dto.faelligkeit = dto.datum
             dto.discountPercent = null
             dto.discountMaturity = null
             dto.discountZahlungsZielInTagen = null

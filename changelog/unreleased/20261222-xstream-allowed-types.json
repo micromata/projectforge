@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Security: XML read by ProjectForge (imported report objectives of the cost accounting, legacy user settings) and compressed user settings may only contain the types expected there, no other classes.",
+  "de": "Sicherheit: XML, das ProjectForge liest (importierte Report-Objectives der Kostenrechnung, alte Benutzereinstellungen), und komprimierte Benutzereinstellungen dürfen nur die dort erwarteten Typen enthalten, keine anderen Klassen."
+}

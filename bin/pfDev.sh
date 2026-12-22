@@ -23,7 +23,8 @@ Commands:
                    changelog/changelog{,.de}.json), i18n key usage
                    (:projectforge-application:developmentMainForRelease).
                    Run it after a merge or rebase: generated files are merged
-                   without conflicts (own side kept, see git-setup)
+                   without conflicts (own side kept, see git-setup). External plugins
+                   aren't built (their output doesn't depend on them)
   git-setup        Registers the git merge driver pf-generated of .gitattributes
                    (keeps the own side of generated files, no conflicts); done by
                    every pfDev.sh call, once for all worktrees
@@ -34,7 +35,7 @@ Commands:
                    of a plugin given here (e.g. one built in the repository of an
                    external plugin: bin/pf.sh bootjar there) replaces its pin and needs no
                    GitHub release (also PF_EXTRA_PLUGINS)
-  gen, run, bootjar
+  run, bootjar
                    Without PF_EXTRA_PLUGINS these build the external plugins configured
                    for the release (see below) against this checkout and use their jars;
                    PF_NO_EXTERNAL_PLUGINS=1 skips that
@@ -107,9 +108,10 @@ database.
                    Like run, but with the external plugins of these checkouts instead of
                    the configured ones (e.g. a feature branch of a plugin in a worktree of
                    its own). A checkout with a service of its own (service/Makefile, e.g.
-                   the Go service of CVE-Pilot) gets it built by make first; whether and
-                   which binary the plugin starts is its configuration
-                   (projectforge.properties of the instance)
+                   the Go service of CVE-Pilot) gets it built by make first and started:
+                   projectforge.app.cvepilot.binary is set to the binary of the checkout
+                   (a system property, before projectforge.properties of the instance;
+                   PROJECTFORGE_APP_CVEPILOT_BINARY set in the shell keeps its own)
   reload [slot]    Hot code replacement (PF_HOTSWAP_AGENT): compiles the
                    worktree (classes only) and reloads the classes changed since
                    the last reload into the running instance (jdb, debug port
@@ -182,6 +184,13 @@ init_slot_home() {
     # -c: APFS clone, instant and without extra space; plain copy where that isn't supported.
     [[ -e "$src/$item" ]] && { cp -cR "$src/$item" "$PF_HOME/" 2>/dev/null || cp -R "$src/$item" "$PF_HOME/"; }
   done
+  # The settings of the external apps (apps/<id>/<id>.properties, dev-docs/external-apps.md), owner only; not their data.
+  local app_file
+  for app_file in "$src"/apps/*/*.properties; do
+    [[ -f "$app_file" ]] || continue
+    (umask 077 && mkdir -p "$PF_HOME/apps/$(basename "$(dirname "$app_file")")" &&
+      cp "$app_file" "$PF_HOME/apps/$(basename "$(dirname "$app_file")")/")
+  done
   cat >>"$PF_HOME/projectforge.properties" <<'EOF'
 
 # ---------------------------------------------------------------------------------------------------
@@ -197,14 +206,14 @@ projectforge.gateway.push.enabled=false
 # Sipgate off: the copied token would sync every address change with the real Sipgate account, importing its
 # contacts into this test database (blank token = not configured, see SipgateConfiguration.isConfigured).
 projectforge.sipgate.token=
-# The CVE-Pilot (backend in a repository of its own, a binary on the class path via PF_EXTRA_PLUGINS/bin/pf.sh) is
-# active as soon as its jar is there; without the jar the id is simply unknown and ignored.
-projectforge.plugins.ensure-active=cveradar
+# The CVE-Pilot (an external app of a repository of its own, its jar on the class path via PF_EXTRA_PLUGINS/bin/pf.sh)
+# is active as soon as its jar is there; without the jar the id is simply unknown and ignored.
+projectforge.plugins.ensure-active=cvepilot
 # The E2E test account with every right is also a reader, writer and security officer of the CVE-Pilot (groups are
-# created when missing, see E2ETestAccountsService); the other accounts stay without the plugin's roles.
-projectforge.plugin.cveradar.readGroup=cve-radar-read
-projectforge.plugin.cveradar.writeGroup=cve-radar-write
-projectforge.plugin.cveradar.securityOfficerGroup=security-officers
+# created when missing, see E2ETestAccountsService); the other accounts stay without its roles.
+projectforge.app.cvepilot.roles.READER=cve-radar-read
+projectforge.app.cvepilot.roles.SECURITY_TEAM=cve-radar-write
+projectforge.app.cvepilot.roles.SECURITY_OFFICER=security-officers
 projectforge.development.e2e-accounts.groups.full-access-user=cve-radar-read,cve-radar-write,security-officers
 # Number ranges of customers and projects (as in application-test.properties): the test data's customers
 # 300-304 belong to range 5, so their projects get Kost2. Without ranges a fresh database has free numbers
@@ -416,8 +425,9 @@ build_external_plugins() {
   (IFS=,; echo "${jars[*]+"${jars[*]}"}")
 }
 
-# For gen, run and bootjar: without PF_EXTRA_PLUGINS, builds the jars of the configured external plugins against this
-# checkout (so the core is always the one you work in) and exports them as PF_EXTRA_PLUGINS. The jars are copied to
+# For run and bootjar (not gen, its output doesn't depend on them): without PF_EXTRA_PLUGINS, builds the jars of the
+# configured external plugins against this checkout (so the core is always the one you work in) and exports them as
+# PF_EXTRA_PLUGINS. The jars are copied to
 # build/external-plugins/, so a later gradle run in the plugin repository (for another checkout) doesn't replace the
 # jar under a running server. PF_NO_EXTERNAL_PLUGINS=1 skips this (the plugin's pages are switched off then).
 use_external_plugins() {
@@ -446,7 +456,9 @@ use_external_plugins() {
 
 # run-with: the external plugins are the checkouts <dirs> (comma separated) instead of the configured ones, e.g. a
 # feature branch of a plugin in a worktree of its own. A checkout with a service of its own (service/Makefile, e.g.
-# the Go service of CVE-Pilot) gets it built by make first; the plugin finds the binary by its configuration.
+# the Go service of CVE-Pilot) gets it built by make first; the external app cvepilot then starts the binary of the
+# checkout (use_service_binary), whatever projectforge.properties says.
+RUN_WITH_JAVA_OPTS=""
 run_with_plugins() {
   local dirs=() dir
   IFS=',' read -r -a dirs <<< "$1"
@@ -464,6 +476,7 @@ run_with_plugins() {
     if [[ -f "$dir/service/Makefile" ]]; then
       echo "External plugin $dir: building its service (make in service/)" >&2
       make -C "$dir/service" >&2 || exit 1
+      use_service_binary "$dir"
       check_service_config "$dir"
     fi
     PF_EXTERNAL_PLUGINS="${PF_EXTERNAL_PLUGINS:+$PF_EXTERNAL_PLUGINS,}$dir"
@@ -472,6 +485,24 @@ run_with_plugins() {
   export PF_EXTERNAL_PLUGINS
   unset PF_EXTRA_PLUGINS PF_NO_EXTERNAL_PLUGINS
   use_external_plugins
+}
+
+# run-with, a checkout with the external app cvepilot (its descriptor app.properties): the instance starts the binary
+# just built, as system property projectforge.app.cvepilot.binary (outranks projectforge.properties), exported as
+# PROJECTFORGE_APP_CVEPILOT_BINARY for check_service_config. One set in the shell already is kept (another binary).
+use_service_binary() {
+  local dir="$1"
+  [[ -f "$dir/plugin/src/main/resources/META-INF/projectforge/app.properties" ]] || return 0
+  if [[ -z "${PROJECTFORGE_APP_CVEPILOT_BINARY:-}" ]]; then
+    export PROJECTFORGE_APP_CVEPILOT_BINARY="$dir/service/bin/cvepilot"
+    echo "CVE-Pilot service: projectforge.app.cvepilot.binary=$PROJECTFORGE_APP_CVEPILOT_BINARY" >&2
+  fi
+  # JAVA_TOOL_OPTIONS splits at whitespace: a path with a space would become two options.
+  if [[ "$PROJECTFORGE_APP_CVEPILOT_BINARY" =~ [[:space:]] ]]; then
+    echo "run-with: the binary path contains whitespace, which JAVA_TOOL_OPTIONS can't pass: $PROJECTFORGE_APP_CVEPILOT_BINARY" >&2
+    exit 1
+  fi
+  RUN_WITH_JAVA_OPTS+=" -Dprojectforge.app.cvepilot.binary=$PROJECTFORGE_APP_CVEPILOT_BINARY"
 }
 
 # The value of the property <key> for the instance: its environment variable (PROJECTFORGE_PLUGIN_…, as Spring reads
@@ -486,39 +517,43 @@ instance_property() {
   fi
 }
 
-# run-with, a checkout with a service (CVE-Pilot): warns in red if the instance won't start the service just built in
-# shadow mode, i.e. if its settings in projectforge.properties are missing or point elsewhere; asks whether to go on.
+# run-with, a checkout with a service (CVE-Pilot, the external app cvepilot): warns in red if the instance won't start
+# the service just built (managed by default, the binary of the checkout instead of the bundled one, with a database),
+# i.e. if its settings in projectforge.properties or apps/cvepilot/cvepilot.properties are missing or point elsewhere;
+# asks whether to go on.
 check_service_config() {
-  local dir="$1" binary="$1/service/bin/cvepilot" p="projectforge.plugin.cveradar" value problems=()
-  [[ -d "$dir/plugin/src/main/kotlin/org/projectforge/plugins/cveradar" ]] || return 0
-  value="$(instance_property "$p.service.binary")"
+  local dir="$1" binary="$1/service/bin/cvepilot" p="projectforge.app.cvepilot" value problems=()
+  local app_file="$PF_HOME/apps/cvepilot/cvepilot.properties"
+  [[ -f "$dir/plugin/src/main/resources/META-INF/projectforge/app.properties" ]] || return 0
+  value="$(instance_property "$p.binary")"
   if [[ -z "$value" ]]; then
-    problems+=("$p.service.binary is not set: the service of this checkout isn't started.")
+    problems+=("$p.binary is not set: the binary bundled in the plugin jar is started, not the one of this checkout.")
   elif [[ "$value" != "$binary" ]]; then
-    problems+=("$p.service.binary is $value, not the binary of this checkout ($binary).")
+    problems+=("$p.binary is $value, not the binary of this checkout ($binary).")
   elif [[ ! -x "$binary" ]]; then
     problems+=("$binary doesn't exist or isn't executable (make in service/).")
   fi
-  [[ -z "$(instance_property "$p.service.url")" ]] ||
-    problems+=("$p.service.url is set: external mode, the binary isn't started.")
-  [[ "$(instance_property "$p.service.shadowMatching")" != "false" ]] ||
-    problems+=("$p.service.shadowMatching is false: the service compares nothing.")
-  [[ "$(instance_property "$p.service.embeddedDatabase")" == "true" || -n "$(instance_property "$p.service.databaseUrl")" ]] ||
-    problems+=("Neither $p.service.embeddedDatabase=true nor $p.service.databaseUrl: the service runs without a database.")
-  [[ "$(instance_property "$p.osv.enabled")" == "true" ]] ||
-    problems+=("$p.osv.enabled isn't true: the matching differs from an instance with OSV (the rule of the vendors).")
-  ((${#problems[@]} > 0)) || { echo "CVE-Pilot service: settings of $PF_HOME/projectforge.properties ok." >&2; return 0; }
+  [[ "$(instance_property "$p.mode")" != "external" ]] ||
+    problems+=("$p.mode is external: the binary isn't started.")
+  if [[ ! -f "$app_file" ]]; then
+    problems+=("$app_file is missing: the service runs without a database.")
+  else
+    grep -Eq '^[[:space:]]*CVEPILOT_(EMBEDDED_POSTGRES_DIR|DATABASE_URL)[[:space:]]*=[[:space:]]*[^[:space:]]' "$app_file" ||
+      problems+=("Neither CVEPILOT_EMBEDDED_POSTGRES_DIR nor CVEPILOT_DATABASE_URL in $app_file: the service runs without a database.")
+    grep -Eq '^[[:space:]]*CVEPILOT_OSV_IMPORT[[:space:]]*=[[:space:]]*true' "$app_file" ||
+      problems+=("CVEPILOT_OSV_IMPORT isn't true in $app_file: the matching differs from an instance with OSV (the rule of the vendors).")
+  fi
+  ((${#problems[@]} > 0)) || { echo "CVE-Pilot service: settings of $PF_HOME ok." >&2; return 0; }
   local red="" reset=""
   if [[ -t 2 ]]; then red=$'\033[1;31m'; reset=$'\033[0m'; fi
   {
-    echo "${red}WARNING: the CVE-Pilot service of $dir won't run as expected ($PF_HOME/projectforge.properties):"
+    echo "${red}WARNING: the CVE-Pilot service of $dir won't run as expected ($PF_HOME):"
     printf '  - %s\n' "${problems[@]}"
-    echo "Expected settings:"
-    echo "  $p.service.binary=$binary"
-    echo "  $p.service.embeddedDatabase=true"
-    echo "  $p.service.startTimeoutSeconds=120"
-    echo "  $p.service.shadowMatching=true"
-    echo "  $p.osv.enabled=true${reset}"
+    echo "Expected settings, projectforge.properties (run-with sets $p.binary to the binary of the checkout):"
+    echo "  $p.startTimeoutSeconds=120"
+    echo "and $app_file (owner only, chmod 600):"
+    echo "  CVEPILOT_EMBEDDED_POSTGRES_DIR=postgres"
+    echo "  CVEPILOT_OSV_IMPORT=true${reset}"
   } >&2
   if [[ -t 0 ]]; then
     confirm_yes "Start anyway?" || exit 1
@@ -662,7 +697,6 @@ app_release() {
 JSON
   git -C "$ROOT" add "$entry"
   echo "Moved ${#files[@]} change(s) of the app to changelog/unreleased/, added $(basename "$entry")."
-  use_external_plugins
   "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease
   echo "Check and commit: git status"
 }
@@ -1091,7 +1125,7 @@ slot_reload() {
 
 # `run`: builds, then runs the app in dev mode in the foreground (replaces this shell); args go to bootRun.
 slot_run() {
-  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME"
+  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME$RUN_WITH_JAVA_OPTS"
   if ((SLOT > 0)); then
     if [[ ! -d "$PF_HOME" ]]; then
       echo "Slot $SLOT isn't set up yet, run \`pfDev.sh setup $SLOT\` first." >&2
@@ -1141,7 +1175,8 @@ parse_slot "${1:-}"
 
 case "$cmd" in
   gen)
-    use_external_plugins
+    # Without the external plugins (not built): their entities aren't exported anyway, their texts are their own
+    # bundle, and their classes have no i18n keys of i18nKeys.json. PF_EXTRA_PLUGINS is still passed on if set.
     exec "$GRADLEW" -p "$ROOT" :projectforge-application:developmentMainForRelease "$@"
     ;;
   run)

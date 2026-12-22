@@ -302,6 +302,8 @@ export interface MenuItem {
   badge?: MenuBadge;
   subMenu?: MenuItem[];
   type?: MenuItemTargetType;
+  /** Opens the url in a new window by a full page load (MenuItemDef.newWindow); absent otherwise. */
+  newWindow?: boolean;
 }
 
 export interface Menu {

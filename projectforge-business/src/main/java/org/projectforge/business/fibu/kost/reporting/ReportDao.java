@@ -57,7 +57,7 @@ public class ReportDao {
   private BuchungssatzKost2ShareService buchungssatzKost2ShareService;
 
   public ReportDao() {
-    xstream = XStreamHelper.createXStream(ReportObjective.class);
+    xstream = XStreamHelper.createStrictXStream(ReportObjective.class);
   }
 
   /**

@@ -151,7 +151,6 @@ export class AuthController {
 
   async restore() {
     try {
-      await this.deps.sessionStore.migrate();
       const session = await this.deps.sessionStore.load();
       if (session) LogSanitizer.addSecretNames(Object.keys(session.proxyCookies));
       appLog.info(
@@ -296,6 +295,7 @@ export class AuthController {
         deviceId: session.deviceId,
         loginPath,
         max2FAAgeMillis,
+        token: session.token,
       });
       LogSanitizer.addSecretNames(Object.keys(renewed.proxyCookies));
       if (renewed.userId !== session.userId || renewed.deviceId !== session.deviceId) {

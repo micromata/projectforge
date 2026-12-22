@@ -91,12 +91,13 @@ abstract class AbstractPlugin(pluginId: String, pluginName: String, pluginDescri
 
     fun init() {
         synchronized(initializedPlugins) {
-            if (initializedPlugins.contains(this.javaClass) || this.initialized) {
+            // By id: the external apps share one class (ExternalAppPlugin of projectforge-external-apps).
+            if (initializedPlugins.contains(id) || this.initialized) {
                 log.warn { "Ignoring multiple initialization of plugin." }
                 return
             }
             this.initialized = true
-            initializedPlugins.add(this.javaClass)
+            initializedPlugins.add(id)
             log.info { "Initializing plugin: $javaClass" }
             initialize()
             PageRoutes.registerPlugin(nextPages, renamedNextSections)
@@ -258,7 +259,7 @@ abstract class AbstractPlugin(pluginId: String, pluginName: String, pluginDescri
     }
 
     companion object {
-        private val initializedPlugins: MutableSet<Class<*>> = HashSet()
+        private val initializedPlugins: MutableSet<String> = HashSet()
 
         @JvmStatic
         var internalJunitTestMode: Boolean = false

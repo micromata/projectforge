@@ -302,7 +302,7 @@ class NotificationService {
         val notification = build(rule, user, variablesOf(rule, handler, evaluation, today, user), evaluation, now)
         notification.ruleId = null
         notification.manualDone = true // No rule resolves or expires a test notification: the recipient removes it.
-        notification.dedupKey = "test:${user.id}:${now.time}"
+        notification.dedupKey = "test:${user.id}:${ManualRuleHandler.uniqueMillis()}"
         notification.periodKey = null
         val delivered = mutableListOf<NotificationChannel>()
         val failed = mutableMapOf<NotificationChannel, String>()

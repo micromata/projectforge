@@ -32,7 +32,6 @@ import org.projectforge.business.user.AppDeviceDao
 import org.projectforge.business.user.PushEnvironment
 import org.projectforge.framework.access.AccessChecker
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
-import org.projectforge.framework.time.TimeUnit
 import org.projectforge.login.LoginService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
@@ -83,6 +82,12 @@ class AppAuthRest {
          * e.g. one minute); never older than [AppAuthService.MAX_2FA_AGE_MINUTES] minutes.
          */
         val max2FAAgeMillis: Long? = null,
+        /**
+         * The app connected as [deviceId] proves that it holds the device's token (see
+         * [AppAuthService.isValidDeviceProof]): the page doesn't ask the user to connect it again. An invalid proof is
+         * refused with a 409, the page then asks and calls again without it.
+         */
+        val deviceProof: String? = null,
     )
 
     class AuthorizeResponse(
@@ -114,12 +119,16 @@ class AppAuthRest {
         }
         // A demo account is shared: an app of one visitor would stay logged in for all others.
         accessChecker.checkRestrictedOrDemoUser()
+        // Without a valid proof the page asks the user to connect the app (and calls again without one).
+        if (body.deviceProof != null && !appAuthService.isValidDeviceProof(user, body.deviceId, body.challenge, body.deviceProof)) {
+            log.info { "App authorization of user #${user.id}: device proof of device #${body.deviceId} not valid, the page asks." }
+            return ResponseEntity.status(HttpStatus.CONFLICT).build<Any>()
+        }
         // An exempt account (the app review) has no second factor to show: its login counts as one.
         val exempt = my2FARequestConfiguration.isExempt(user.username)
-        val maxAgeMillis = AppAuthService.MAX_2FA_AGE_MINUTES * TimeUnit.MINUTE.millis
-        val max2FAAgeMillis = body.max2FAAgeMillis?.takeIf { it > 0 }?.coerceAtMost(maxAgeMillis) ?: maxAgeMillis
+        val max2FAAgeMillis = AppAuthService.max2FAAgeMillis(body.max2FAAgeMillis)
         val last2FA = userContext.lastSuccessful2FA
-        if (!exempt && (last2FA == null || System.currentTimeMillis() - max2FAAgeMillis >= last2FA)) {
+        if (!exempt && !AppAuthService.is2FAFresh(last2FA, max2FAAgeMillis)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(TwoFactorRequired(expiryMillis = max2FAAgeMillis))
         }
         val redirectUrl = appAuthService.authorize(

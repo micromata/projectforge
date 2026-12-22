@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { resolveMenuUrl, sanitizeRedirectUrl, toAbsoluteUrl } from "./menu-url";
+import {
+  newWindowUrl,
+  resolveMenuUrl,
+  sanitizeRedirectUrl,
+  toAbsoluteUrl,
+} from "./menu-url";
 
 /**
  * The redirect targets of `/next/login` (`?returnUrl=`, the server's `redirectUrl`) and of every
@@ -133,6 +138,27 @@ describe("resolveMenuUrl", () => {
     });
   });
 
+  it("leaves the frontends of plugins the server serves to a full page load", () => {
+    // The returnUrl of the login as well: /cvepilot/cases/42 is no route of this app (a 404 there).
+    expect(resolveMenuUrl("/cvepilot/cases/42?tab=1")).toEqual({
+      kind: "external",
+      href: "/cvepilot/cases/42?tab=1",
+    });
+    expect(resolveMenuUrl("cvepilot/")).toEqual({
+      kind: "external",
+      href: "/cvepilot/",
+    });
+    expect(resolveMenuUrl("cvepilot")).toEqual({
+      kind: "external",
+      href: "/cvepilot",
+    });
+    // Only the path itself, not a route of this app that starts like it.
+    expect(resolveMenuUrl("cvepilotSettings")).toEqual({
+      kind: "internal",
+      href: "/cvepilotSettings",
+    });
+  });
+
   it("does not turn a `/next//host` url into a host", () => {
     // Stripping the `next/` prefix off `/next//evil.example` would leave `//evil.example`. Callers
     // pass it through `sanitizeRedirectUrl` first (which rejects it), but the base path is the only
@@ -163,5 +189,21 @@ describe("toAbsoluteUrl", () => {
     );
     // The placeholder of a target that is still loading stays a placeholder.
     expect(toAbsoluteUrl({ kind: "internal", href: "#" })).toBe("#");
+  });
+});
+
+describe("newWindowUrl", () => {
+  it("opens every target by a full page load, a route of this app with its base path", () => {
+    expect(newWindowUrl("cvepilot/")).toBe("/cvepilot/");
+    expect(newWindowUrl("/react/calendar")).toBe("/react/calendar");
+    expect(newWindowUrl("https://www.projectforge.org")).toBe(
+      "https://www.projectforge.org"
+    );
+    expect(newWindowUrl("next/calendar")).toBe("/next/calendar");
+  });
+
+  it("has no url without a target", () => {
+    expect(newWindowUrl(undefined)).toBeNull();
+    expect(newWindowUrl("")).toBeNull();
   });
 });

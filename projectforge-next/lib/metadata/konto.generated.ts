@@ -66,6 +66,16 @@ export const KONTO_METADATA = {
       required: false,
       maxLength: 4000,
     },
+    discountPercent: {
+      dataType: "DECIMAL",
+      i18nKey: "fibu.konto.discountPercent",
+      required: false,
+    },
+    discountTermDays: {
+      dataType: "INT",
+      i18nKey: "fibu.konto.discountTermDays",
+      required: false,
+    },
     eInvoiceEmail: {
       dataType: "STRING",
       i18nKey: "fibu.konto.eInvoiceEmail",
@@ -93,6 +103,11 @@ export const KONTO_METADATA = {
       i18nKey: "fibu.konto.nummer",
       required: true,
     },
+    paymentTermDays: {
+      dataType: "INT",
+      i18nKey: "fibu.konto.paymentTermDays",
+      required: false,
+    },
     sellerBankAccountName: {
       dataType: "STRING",
       i18nKey: "fibu.konto.sellerBankAccountName",
@@ -119,6 +134,13 @@ export const KONTO_METADATA = {
       i18nKey: "fibu.konto.street",
       required: false,
       maxLength: 255,
+    },
+    supplierNumber: {
+      dataType: "STRING",
+      i18nKey: "fibu.konto.supplierNumber",
+      required: false,
+      maxLength: 100,
+      tooltipI18nKey: "fibu.konto.supplierNumber.tooltip",
     },
     vatId: {
       dataType: "STRING",

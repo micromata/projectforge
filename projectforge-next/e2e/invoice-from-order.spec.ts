@@ -77,21 +77,27 @@ test.describe("invoice from order", { tag: "@lane-order" }, () => {
     const order = await createOrder(page.request);
     try {
       await goto(page, `/order/${order.id}`);
-      await page
-        .getByRole("link", {
-          name: format.t("fibu.auftrag.createInvoice._"),
-          exact: true,
-        })
-        .first()
-        .click();
-      await expect(page).toHaveURL(
+      // The link opens the invoice in a new tab, the order stays in this one.
+      const [wholeTab] = await Promise.all([
+        page.context().waitForEvent("page"),
+        page
+          .getByRole("link", {
+            name: format.t("fibu.auftrag.createInvoice._"),
+            exact: true,
+          })
+          .first()
+          .click(),
+      ]);
+      await expect(wholeTab).toHaveURL(
         new RegExp(`/invoice/new\\?order=${order.id}$`)
       );
       await expect(
-        page.getByLabel(label(format, "fibu.rechnung.betreff"), {
+        wholeTab.getByLabel(label(format, "fibu.rechnung.betreff"), {
           exact: true,
         })
       ).toHaveValue(order.title);
+      await wholeTab.close();
+      await expect(page).toHaveURL(new RegExp(`/order/${order.id}$`));
 
       // The preset the page was filled with, as the backend builds it.
       const whole = (await (
@@ -108,25 +114,28 @@ test.describe("invoice from order", { tag: "@lane-order" }, () => {
       );
 
       // The link of the second position, inside its folded row.
-      await goto(page, `/order/${order.id}`);
       await page.getByText(`${order.title} operations`).first().click();
-      await page
-        .getByRole("link", {
-          name: format.t("fibu.auftrag.createInvoice._"),
-          exact: true,
-        })
-        .last()
-        .click();
-      await expect(page).toHaveURL(
+      const [positionTab] = await Promise.all([
+        page.context().waitForEvent("page"),
+        page
+          .getByRole("link", {
+            name: format.t("fibu.auftrag.createInvoice._"),
+            exact: true,
+          })
+          .last()
+          .click(),
+      ]);
+      await expect(positionTab).toHaveURL(
         new RegExp(
           `/invoice/new\\?order=${order.id}&orderPosition=${order.positionIds[1]}$`
         )
       );
       await expect(
-        page.getByLabel(label(format, "fibu.rechnung.betreff"), {
+        positionTab.getByLabel(label(format, "fibu.rechnung.betreff"), {
           exact: true,
         })
       ).toHaveValue(order.title);
+      await positionTab.close();
       const single = (await (
         await page.request.get(
           `/rs/outgoingInvoice/newEntry?order=${order.id}&orderPosition=${order.positionIds[1]}`,

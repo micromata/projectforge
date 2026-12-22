@@ -73,6 +73,13 @@ export interface TwoFactorState {
   expiryMessage?: string | null;
   /** The user is exempt from the second factor (app review): there is none to show. */
   exempt?: boolean;
+  /** Only if asked with `expiryMillis` (or `appLogin`): the last second factor of the session is younger, none needed now. */
+  fresh?: boolean | null;
+  /**
+   * Only if an SSO login counts as a second factor (`projectforge.2fa.ssoAmrValues`): the url starting it, so a silent
+   * SSO login may bring the second factor of the SSO server without asking the user.
+   */
+  ssoLoginUrl?: string | null;
 }
 
 export interface PasswordResetState {
@@ -129,11 +136,19 @@ export function cancelLogin(signal?: AbortSignal): Promise<ActionResult> {
 
 // --- Two-factor authentication (all three contexts) ---
 
+/**
+ * @param appLogin For the login of the app: `fresh` by the age the server accepts for it (`expiryMillis` capped at its
+ * maximum, by default the maximum).
+ */
 export function fetchTwoFactorState(
-  expiryMillis?: number,
-  signal?: AbortSignal
+  expiryMillis?: number | null,
+  signal?: AbortSignal,
+  appLogin = false
 ): Promise<TwoFactorState> {
-  const query = expiryMillis ? `?expiryMillis=${expiryMillis}` : "";
+  const params = new URLSearchParams();
+  if (expiryMillis) params.set("expiryMillis", String(expiryMillis));
+  if (appLogin) params.set("appLogin", "true");
+  const query = params.size > 0 ? `?${params}` : "";
   return request<TwoFactorState>(
     `${TWO_FACTOR_PATHS.session}/status${query}`,
     { method: "GET" },

@@ -1,6 +1,120 @@
 {
   "releases": [
     {
+      "id": "9-2-24",
+      "version": "9.2.24",
+      "date": "2026-12-21",
+      "title": "ProjectForge 9.2.24 released",
+      "tag": "9.2.24-RELEASE",
+      "published": false,
+      "summary": [
+        "**CVE-Pilot** as a service of its own with a new frontend",
+        "**CVE-Pilot:** scripts for software systems (also Windows), every vulnerability stored",
+        "**Accounts:** payment terms and supplier number",
+        "**Identity provider sync:** renamed and deleted groups",
+        "**Search** finds new entries by their references at once again"
+      ],
+      "overview": [
+        "**CVE-Pilot service:** all pages, imports, matching, cases and the API of the API keys are answered by the CVE-Pilot service, a process of its own with a PostgreSQL database of its own; its pages are a frontend of their own below `/cvepilot/` in a new design, cases and team checks have comments. The data of the former plugin is not taken over (inventory, cases and API keys are set up anew), Graylog and Dependency-Track are no longer connected.",
+        "**CVE-Pilot for administrators:** an external app `cvepilot` instead of the plugin `cveradar`, switched on anew; its settings moved to `projectforge.app.cvepilot.*` and to `apps/cvepilot/cvepilot.properties` of the base dir (database, imports); see the CVE-Pilot documentation, \"Update from an earlier version\". The backup script dumps its database separately.",
+        "**CVE-Pilot uploads and scripts:** a script for software systems (Linux, macOS and Windows) uploads the libraries of a checkout, build or CI job or checks them as the gate of a pipeline; one configuration file per API key; Go programs via `go version -m` without syft; incomplete or unreadable lists are refused instead of removing all libraries of a component; the API key never appears in a command.",
+        "**CVE-Pilot vulnerabilities:** every vulnerability is stored, whatever its score; the threshold (CVEPILOT_MATCH_MIN_CVSS) applies to uncertain matches, notifications and the defaults of the lists only. The NVD import reads the last 14 days again once a day.",
+        "**Accounts and e-invoice:** accounts have payment terms taken over by a new invoice and our supplier number at the customer (BT-29); an address of several lines keeps its lines in the e-invoice. \"Create invoice\" of an order opens a new tab.",
+        "**Identity provider sync (Authentik, Keycloak):** a group renamed in ProjectForge is renamed in the identity provider, groups deleted in ProjectForge are emptied (with a limit per run); groups not created by ProjectForge lose only users of ProjectForge.",
+        "**Improvements and fixes:** the search finds a new or changed entry by the fields of its references at once again; an invoice from an order with several positions shows the amounts of each position; a time sheet set back by a day keeps its length; the properties editor keeps line breaks and offers the SSO client; the second factor of an SSO login also counts when the browser was still logged in."
+      ],
+      "sections": [
+        {
+          "type": "added",
+          "items": [
+            "Accounts: payment terms (payment term, discount and discount period) that a new invoice of the account takes over where it has none of its own, and our supplier number at the customer, sent in the e-invoice as the seller identifier (BT-29) and available as a variable of the invoice template.",
+            "CVE-Pilot: a script for software systems (cve-pilot-project-sboms.sh, download in the dialog of the API key): it collects the libraries of a checkout, a build or a job of a CI (an SBOM by syft or cdxgen, otherwise the lockfiles and the lists of Maven, Gradle and Go; a component per project folder of a monorepo) and uploads them, or checks them as the gate of a pipeline (--fail-on, exit code 3). Linux and macOS. The scripts read their configuration from cve-pilot.env or cve-pilot.conf in the current directory, beside the script, in ~/.cvepilot, ~/.config/cve-pilot or /etc/cve-pilot (for servers also /etc/cve-pilot/upload.conf as before), tell which file they read, and no longer run it as shell."
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            "Administration guide: the backup script dumps the database of the CVE-Pilot service separately and keeps only the newest complete backups of the files, the data transfer files and the CVE-Pilot. New section on restoring the CVE-Pilot.",
+            "Properties editor: offers the OAuth2 client of the login via SSO (spring.security.oauth2.client.*) and server.forward-headers-strategy for a reverse proxy.",
+            "CVE-Pilot: an SBOM (CycloneDX, SPDX; also in a zip) uploaded in the dialog of a component may be as large as the limit of its area for SBOMs, as with the bulk import and an upload with an API key; before, the dialog took 5 MB per file and 10 MB per zip. Other lists (lockfiles, the output of Maven or Gradle) stay at 5 MB.",
+            "Orders: \"Create invoice\" opens the new invoice in a new tab, so order and invoice can be compared side by side.",
+            "E-invoice: an address of several lines keeps its lines, up to three address lines (BT-50, BT-51, BT-163); further lines are joined into the third. The street of an account is a box of several lines now, as the one of an invoice.",
+            "CVE-Pilot: the libraries of a Go program can be uploaded as the output of `go version -m`, without syft: exactly the modules linked into it (a replaced module with the version of its replacement) and the standard library with the version of Go it was built with, as an SBOM of syft lists them; several programs in one file. The upload dialog shows how to run syft as a container without installing it.",
+            "CVE-Pilot: the NVD import reads the last 14 days again once a day (CVEPILOT_NVD_DEEP_RESCAN_DAYS, 0 switches it off), so that a vulnerability the NVD delivers days after its last modification is found as well; besides the 48 hours read again by every run. A vulnerability found only this way is counted in the log of the import, and warned of when it was more than 24 hours late.",
+            "CVE-Pilot: the documentation explains how to create SBOMs with or without syft: with syft installed or as a container without installation (Go programs, images by their digest, directories, the build pipeline), or with the tools already there (go version -m, the package lists of an image, Gradle, Maven, npm sbom), and where other tools fit better (Gradle without a lockfile, npm workspaces); the dialogs for uploading libraries, the API keys and the bulk import link to it and to their own sections of the documentation.",
+            "CVE-Pilot: the examples of the tab API key never show the key in a command (where it would end up in the shell history, in ps and in the log of a pipeline). printf writes the header into a file only its owner can read, curl reads it with -H @file (curl 7.55 or later); in a CI the key comes from a protected, masked variable CVEPILOT_API_KEY, by hand read -rs reads it without showing it. A key just created is only shown in its field to copy, the examples have a placeholder. The tab is divided into collapsible sections with a title and a summary each (keys, pass the key, upload with curl, the scripts, read results). The documentation of the upload with an API key describes the several keys of a node, their validity, scopes and revocation, and the same examples. New: cve-pilot-project-sboms.ps1, the script for software systems on Windows (Windows PowerShell 5.1 or PowerShell 7), with the same options, configuration and gate; it sends the key itself, without curl. The examples of the scripts show the download, the configuration file (written in an editor, never pasted into a shell) and the runs as blocks of their own.",
+            "CVE-Pilot: several API keys on one machine (several systems or components): the tab API key and the documentation recommend one configuration file per key, e.g. ~/.cvepilot/system-42.env (on Windows $HOME\\.cvepilot\\system-42.env), given to the script with --config; without --config the scripts look for a cve-pilot.env as before. Without a configuration the scripts list the places searched one per line, and the error names --config."
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "title": "CVE-Pilot",
+              "items": [
+                "All pages, the imports of the sources (NVD, EUVD, KEV, OSV), the matching, the cases, team checks and reports and the API of the API keys (`/rsApiKey/cveradar/…`) are answered by the CVE-Pilot service, a process of its own that ProjectForge starts and forwards the requests to with the rights of the user.",
+                "The data of the former plugin is not taken over: the service starts with an empty database, the inventory and the cases are set up anew, the imports fetch the vulnerabilities again.",
+                "API keys of the inventory are not taken over and have to be created anew. Discussions of former cases and team checks and notification rules naming a former case don't find it any more: delete them or pick the case again.",
+                "Removed: the connection of a log server (Graylog) with the evidence from the devices, and the connection of Dependency-Track.",
+                "The imports are no longer listed in the job monitor; their runs and errors are logged in `logs/cvepilot.log` of the home directory.",
+                "The advisories of Debian for its kernels are imported completely; those of Ubuntu for its kernels are not imported for the time being."
+              ]
+            },
+            {
+              "title": "CVE-Pilot: a frontend of its own",
+              "items": [
+                "The pages of the CVE-Pilot are a frontend of their own in a new design, below `/cvepilot/`: the menu entry opens it in a new window, with its own navigation.",
+                "Switched off as a feature (`projectforge.features`), the CVE-Pilot answers its pages below `/cvepilot/` with 404 as well, not only its menu entry is gone.",
+                "Cases and team checks have comments in place of the discussions in the chat: Markdown, files attached (at most 25 MB each), edited and deleted by their author, deleted by the security team. The conversations of the chat are not taken over; a new comment sends no mail yet."
+              ]
+            },
+            "CVE-Pilot: the script for servers (cve-pilot-server-sboms.sh) names its settings CVEPILOT_API_URL, CVEPILOT_API_KEY, CVEPILOT_SYSTEM_ID, ... instead of PF_API_URL, PF_API_KEY, PF_SYSTEM_ID, ...; an existing configuration with the former names keeps working. A configuration with the new names needs the script downloaded again.",
+            "CVE-Pilot: every vulnerability is stored, whatever its score, also those not rated yet (before: new ones from CVSS 7.0 on only); what the former threshold left out is read once again (at most 10 years back). The threshold applies where noise arises: a match that is only possible or by a distribution makes a finding from 7.0 on (CVEPILOT_MATCH_MIN_CVSS, by the effective rating; a finding worked on keeps its match), the notification of new findings leaves out those not rated by default, and the lists of the vulnerabilities, the findings of a node and the dashboard show from High on (and known exploited ones) by default, switchable to all. A vulnerability the NVD hasn't rated yet is rated by the EUVD or OSV.dev. failOn=NEW of the machine API now also fails on new findings below High; use failOn=HIGH,KEV for the severe ones only. An explicit CVEPILOT_NVD_MIN_CVSS or CVEPILOT_EUVD_MIN_CVSS in the settings still applies; it no longer sets the threshold of the matches."
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            "Invoice from an order with several positions: an amount changed in one position is shown for that position again, until saving all positions showed the sums of the last one.",
+            "Search: a new or changed entry is found at once again by the fields of its references, e.g. leave and timesheets by the name of the employee or user, projects by their customer, timesheets by their project; before it was found only after the next re-index of the search.",
+            "Time sheets: a sheet whose start date is set back by a day (e.g. a clone) keeps its length instead of still ending on the original day.",
+            "The brand stripe below the logo shows the eight segments of the Micromata stripe.",
+            "CVE-Pilot: a list that starts as JSON but isn't complete (e.g. an SBOM cut off while it was written) is refused with its name, in the dialog of a component and in an upload with an API key, also in a zip; nothing is changed. Before, it counted as a list without libraries, and the upload removed all libraries of the component.",
+            "{app} Login: the second factor of an SSO login counts (projectforge.2fa.ssoAmrValues) also when the browser was still logged in to ProjectForge, e.g. after the login at an SSO proxy: the page asks the SSO server silently first instead of asking for a second factor of ProjectForge. A renewal for a page that is already fresh enough asks for none either. Each SSO login logs whether it counted as second factor (amr, auth_time).",
+            "Properties editor: values with line breaks, such as the explanation of the invoicing quota, are edited in a multi-line box and keep their paragraphs; before, a change in the editor joined them into one line. A new parameter takes a line break with Shift+Enter.",
+            {
+              "title": "Identity provider sync (Authentik, Keycloak): renamed and deleted groups",
+              "items": [
+                "Groups created by ProjectForge get the attribute `pfManaged` in addition to `pfId`. Such a group renamed in ProjectForge is renamed in the identity provider (same group, its bindings are kept); before, a second group was created and the old one kept its members.",
+                "Groups created by ProjectForge whose group is deleted, local or missing in ProjectForge, and old groups of a rename, are emptied: all members are removed, the group itself is kept and listed in the log. If more than `projectforge.idp.maxOrphanGroupsPerRun` (default 10) groups would be emptied in one run, they are only reported.",
+                "Groups with `pfId` but without `pfManaged` (written by older versions, also onto groups of the identity provider of the same name) are never renamed or emptied; the log lists them with their ids. After checking, the ids listed in `projectforge.idp.adoptLegacyGroupIds` are treated as created by ProjectForge; this cleans up the old groups of earlier renames. Admin groups of Authentik (superuser) are never renamed or emptied, and lose no members.",
+                "Groups not created by ProjectForge that have the name of a ProjectForge group lose only users of ProjectForge; users that exist only in the identity provider (e.g. service accounts) stay. Attributes not configured in `projectforge.idp.groupAttributes` are kept on an update.",
+                "LDAP master: LDAP groups of ProjectForge (`businessCategory` `pf-id-…`) without a group in ProjectForge are removed (at most 10 in one run, otherwise only reported).",
+                "Keycloak: the attributes and members of the groups are read from Keycloak. Members of ProjectForge no longer in the group of ProjectForge are removed there now (before, they stayed)."
+              ]
+            },
+            "CVE-Pilot: an upload with an API key whose lists are all in a format the CVE-Pilot doesn't read (e.g. CycloneDX as XML, SPDX as tag-value, an error page instead of the SBOM, a zip without lists) is refused with the names of the files, also in a check; nothing is changed. Before, such a file counted as a list without libraries, and the upload removed all libraries of the component. A known list without libraries (e.g. an empty SBOM) is still taken. findings= and failOn= on an upload to a system, an instance or an area are refused instead of ignored."
+          ]
+        },
+        {
+          "type": "admin",
+          "items": [
+            "CVE-Pilot: its service needs a PostgreSQL database of its own (`CVEPILOT_DATABASE_URL` in `apps/cvepilot/cvepilot.properties` of the base dir), also with the embedded database of ProjectForge; without it the pages of the CVE-Pilot show errors. See the CVE-Pilot documentation, \"Service and database\" and \"Update from an earlier version\".\n- Removed settings of `projectforge.plugin.cveradar`, ignored where still set: `graylog.*`, `deptrack.*`, `caseIdPrefix`, `clientActiveDays`, `deviceRetentionDays`, `teamCheckActiveDays`, `groupSetsFindingStatus`, `sbomImport.*`, `matching.maxVanishingPercent`, `service.shadowMatching`, all `cron` settings, `nvd.url`, `euvd.url`, `kev.url`, `nvd.rescanHours`, `euvd.rescanDays`, `euvd.pauseMillis`, `kev.createMissing`, `kev.nvdFetchesPerRun`, `osv.kernels` and the connections `projectforge.integration.clients.cveradar-*`.",
+            {
+              "title": "CVE-Pilot: an external app of ProjectForge (cvepilot); its settings moved",
+              "items": [
+                "Activation: the plugin administration lists the app `cvepilot` instead of the plugin `cveradar`; an activation of the plugin doesn't carry over, switch it on anew and restart (`projectforge.plugins.ensure-active=cvepilot`).",
+                "The settings `projectforge.plugin.cveradar.*` are gone (ignored where still set, not migrated): the roles are `projectforge.app.cvepilot.roles.READER`, `SECURITY_TEAM`, `SECURITY_OFFICER`, `MANAGEMENT` and the new `CVEPILOT_ADMIN` (the names of groups), the networks of the upload with an API key `projectforge.app.cvepilot.machine.allowedNetworks`, the service `projectforge.app.cvepilot.mode` (`managed`, `external`, `off`), `binary`, `url`, `tokenSecret`, `startTimeoutSeconds`.",
+                "The database and the imports (NVD, OSV, EUVD, KEV) are settings of the service in `apps/cvepilot/cvepilot.properties` of the base dir (owner only), e.g. `CVEPILOT_DATABASE_URL=…` and `CVEPILOT_NVD_IMPORT=true`; see the CVE-Pilot documentation, \"Update from an earlier version\".",
+                "The binary is unpacked to `apps/cvepilot/bin/` of the base dir, its log is `logs/apps/cvepilot.log`. Links to the former pages (`/next/plugin/cveradar/…`) are no longer redirected.",
+                "The script for servers comes from the CVE-Pilot service: `/rsApiKey/cveradar/scripts/cve-pilot-server-sboms.sh` (no key; the networks of `machine.allowedNetworks` apply), its address `PF_API_URL=https://projectforge.example.org/rsApiKey/cveradar` (the former `PF_URL` is still read). ProjectForge's own copy (`/rsPublic/scripts/cve-pilot-server-sboms.sh`, `misc/cve-pilot`) is removed."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "9-2-23",
       "version": "9.2.23",
       "date": "2026-12-09",

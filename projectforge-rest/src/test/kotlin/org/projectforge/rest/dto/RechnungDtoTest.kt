@@ -377,6 +377,125 @@ class RechnungDtoTest : AbstractTestBase() {
         }
     }
 
+    @Test
+    fun `the supplier number is filled from the account, a given one is kept`() {
+        val account = eInvoiceAccount().also { it.supplierNumber = "L-4711" }
+        Rechnung().also { dto ->
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(dto, account, BANK_ACCOUNTS)
+            assertEquals("L-4711", dto.customerSupplierNumber)
+        }
+        Rechnung().also { dto ->
+            dto.customerSupplierNumber = "L-0815"
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(dto, account, BANK_ACCOUNTS)
+            assertEquals("L-0815", dto.customerSupplierNumber)
+        }
+    }
+
+    @Test
+    fun `a new invoice without payment terms takes those of the account`() {
+        val today = LocalDate.of(2026, 12, 15)
+        val dto = Rechnung().also { it.datum = LocalDate.of(2026, 12, 1) }
+
+        OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(dto, paymentTermsAccount(), BANK_ACCOUNTS, today)
+
+        // From the invoice date, not from today.
+        assertEquals(30, dto.zahlungsZielInTagen)
+        assertEquals(LocalDate.of(2026, 12, 31), dto.faelligkeit)
+        assertEquals(BigDecimal("2.00"), dto.discountPercent)
+        assertEquals(10, dto.discountZahlungsZielInTagen)
+        assertEquals(LocalDate.of(2026, 12, 11), dto.discountMaturity)
+        // Without an invoice date, from today.
+        Rechnung().also {
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, paymentTermsAccount(), BANK_ACCOUNTS, today)
+            assertEquals(LocalDate.of(2027, 1, 14), it.faelligkeit)
+        }
+        // A clone of an invoice without a term is due on its date: that is no term either.
+        Rechnung().also {
+            it.datum = today
+            it.faelligkeit = today
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, paymentTermsAccount(), BANK_ACCOUNTS, today)
+            assertEquals(30, it.zahlungsZielInTagen)
+        }
+    }
+
+    @Test
+    fun `payment terms of the invoice, of a stored invoice and a half discount are left alone`() {
+        val today = LocalDate.of(2026, 12, 15)
+        // Given terms (e.g. from an invoice template) win.
+        Rechnung().also {
+            it.datum = today
+            it.zahlungsZielInTagen = 14
+            it.faelligkeit = today.plusDays(14)
+            it.discountPercent = BigDecimal("3")
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, paymentTermsAccount(), BANK_ACCOUNTS, today)
+            assertEquals(14, it.zahlungsZielInTagen)
+            assertEquals(today.plusDays(14), it.faelligkeit)
+            assertEquals(BigDecimal("3"), it.discountPercent)
+            assertNull(it.discountMaturity, "The discount only as a whole.")
+        }
+        // A due date without days counts as a term.
+        Rechnung().also {
+            it.datum = today
+            it.faelligkeit = today.plusDays(7)
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, paymentTermsAccount(), BANK_ACCOUNTS, today)
+            assertEquals(today.plusDays(7), it.faelligkeit)
+            assertNull(it.zahlungsZielInTagen)
+        }
+        // A stored invoice is judged by its dates.
+        Rechnung().also {
+            it.id = 42L
+            it.datum = today
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, paymentTermsAccount(), BANK_ACCOUNTS, today)
+            assertNull(it.faelligkeit)
+            assertNull(it.discountPercent)
+        }
+        // The account's discount without its period is none.
+        Rechnung().also {
+            val account = paymentTermsAccount().also { a -> a.discountTermDays = null }
+            OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(it, account, BANK_ACCOUNTS, today)
+            assertNull(it.discountPercent)
+            assertEquals(30, it.zahlungsZielInTagen)
+        }
+    }
+
+    @Test
+    fun `a clone of an invoice read from the database keeps its terms in days`() {
+        // The days are transient: an invoice read from the database carries only its dates.
+        val invoice = createInvoice()
+        invoice.faelligkeit = LocalDate.of(2026, 3, 15)
+        invoice.discountMaturity = LocalDate.of(2026, 3, 8)
+        val dto = Rechnung().also { it.copyFromWithCollections(invoice) }
+        assertNull(dto.zahlungsZielInTagen)
+
+        OutgoingInvoiceEntityRest.prepareInvoiceClone(dto, TODAY)
+
+        assertEquals(14, dto.zahlungsZielInTagen)
+        assertEquals(TODAY.plusDays(14), dto.faelligkeit)
+        assertEquals(7, dto.discountZahlungsZielInTagen)
+        // An account's term doesn't replace it.
+        OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(dto, paymentTermsAccount(), BANK_ACCOUNTS, TODAY)
+        assertEquals(TODAY.plusDays(14), dto.faelligkeit)
+    }
+
+    @Test
+    fun `a cancellation is due on its date, whatever the terms of the account`() {
+        val original = createInvoice()
+        val clone = clonedInvoice()
+        OutgoingInvoiceEntityRest.fillEInvoiceFieldsFromAccount(clone, paymentTermsAccount(), BANK_ACCOUNTS, TODAY)
+
+        val dto = OutgoingInvoiceEntityRest.prepareCancellation(clone, original, "Storno")
+
+        assertEquals(dto.datum, dto.faelligkeit)
+        assertNull(dto.zahlungsZielInTagen)
+        assertNull(dto.discountPercent)
+    }
+
+    private fun paymentTermsAccount() = eInvoiceAccount().also {
+        it.paymentTermDays = 30
+        it.discountPercent = BigDecimal("2.00")
+        it.discountTermDays = 10
+    }
+
     private fun eInvoiceAccount() = KontoDO().also {
         it.contactPerson = "Max Mustermann"
         it.contactDepartment = "Einkauf"

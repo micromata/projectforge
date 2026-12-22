@@ -47,6 +47,22 @@ class AppAuthServiceTest : AbstractTestBase() {
     private lateinit var serverProperties: ServerProperties
 
     @Test
+    fun `second factor of the app login - requested age capped, fresh only if younger`() {
+        val max = AppAuthService.MAX_2FA_AGE_MINUTES * TimeUnit.MINUTE.millis
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(null))
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(0))
+        Assertions.assertEquals(max, AppAuthService.max2FAAgeMillis(TimeUnit.DAY.millis), "Never older than the maximum.")
+        Assertions.assertEquals(TimeUnit.MINUTE.millis, AppAuthService.max2FAAgeMillis(TimeUnit.MINUTE.millis))
+
+        val now = 1_000_000_000L
+        val minute = TimeUnit.MINUTE.millis
+        Assertions.assertFalse(AppAuthService.is2FAFresh(null, minute, now), "No second factor at all.")
+        Assertions.assertTrue(AppAuthService.is2FAFresh(now - minute + 1, minute, now))
+        Assertions.assertFalse(AppAuthService.is2FAFresh(now - minute, minute, now), "Exactly the age: too old.")
+        Assertions.assertTrue(AppAuthService.is2FAFresh(now, minute, now))
+    }
+
+    @Test
     fun codeFlowTest() {
         val user = getUser(TEST_USER)
         appDeviceDao.deleteAll(user.id)
@@ -122,6 +138,44 @@ class AppAuthServiceTest : AbstractTestBase() {
         Assertions.assertNotNull(appDeviceDao.getValidDevice(otherToken), "The other user's app stays logged in.")
         Assertions.assertEquals(Date(0), appDeviceDao.getValidDevice(otherToken)!!.last2FA)
         appDeviceDao.deleteAll(user.id)
+        appDeviceDao.deleteAll(otherUser.id)
+    }
+
+    /**
+     * A connected app proves its token for a renewal: only the proof of the current token of the user's own,
+     * unexpired device for this challenge is accepted.
+     */
+    @Test
+    fun deviceProofTest() {
+        // The same vector is in the app's test (projectforge-app/src/core/auth/__tests__/appLogin.test.ts).
+        Assertions.assertEquals(
+            "pUsZd6wiSf1OLFH4HKQ_QvWlEMdZwknCVfPV0JG7VWI",
+            AppAuthService.deviceProof(StayLoggedInTokenDao.hash("test-token-0123456789"), CHALLENGE),
+        )
+        val user = getUser(TEST_USER)
+        val otherUser = getUser(TEST_USER2)
+        appDeviceDao.deleteAll(user.id)
+        appDeviceDao.deleteAll(otherUser.id)
+        val (device, token) = appDeviceDao.createDevice(user, "iPhone", "ios", Date(0), null)
+        val (otherDevice, otherToken) = appDeviceDao.createDevice(otherUser, "Pixel", "android", Date(0), null)
+        val proof = AppAuthService.deviceProof(StayLoggedInTokenDao.hash(token), CHALLENGE)
+        Assertions.assertTrue(appAuthService.isValidDeviceProof(user, device.id, CHALLENGE, proof))
+
+        val otherChallenge = AppAuthService.s256("another-verifier-0123456789-0123456789-0123")
+        Assertions.assertFalse(appAuthService.isValidDeviceProof(user, device.id, otherChallenge, proof), "Other challenge.")
+        Assertions.assertFalse(appAuthService.isValidDeviceProof(user, device.id, CHALLENGE, null))
+        Assertions.assertFalse(appAuthService.isValidDeviceProof(user, null, CHALLENGE, proof))
+        val foreignProof = AppAuthService.deviceProof(StayLoggedInTokenDao.hash(otherToken), CHALLENGE)
+        Assertions.assertFalse(
+            appAuthService.isValidDeviceProof(user, otherDevice.id, CHALLENGE, foreignProof),
+            "Not the device of another user, even with its token.",
+        )
+        Assertions.assertTrue(appAuthService.isValidDeviceProof(otherUser, otherDevice.id, CHALLENGE, foreignProof))
+
+        setLastAccess(device.id!!, Date(System.currentTimeMillis() - 100 * TimeUnit.DAY.millis))
+        Assertions.assertFalse(appAuthService.isValidDeviceProof(user, device.id, CHALLENGE, proof), "Expired.")
+        appDeviceDao.deleteAll(user.id)
+        Assertions.assertFalse(appAuthService.isValidDeviceProof(user, device.id, CHALLENGE, proof), "Logged out.")
         appDeviceDao.deleteAll(otherUser.id)
     }
 

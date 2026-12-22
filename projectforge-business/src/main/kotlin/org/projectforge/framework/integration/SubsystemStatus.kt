@@ -135,3 +135,11 @@ interface SubsystemStatusProvider {
     /** Null if the subsystem isn't active (not configured, not the login handler etc.). */
     fun status(): SubsystemStatus?
 }
+
+/**
+ * Several tiles of one bean, if their number is known at runtime only (e.g. one per external app,
+ * `projectforge-external-apps`); each of [providers] as a [SubsystemStatusProvider] bean.
+ */
+interface SubsystemStatusProviders {
+    val providers: List<SubsystemStatusProvider>
+}

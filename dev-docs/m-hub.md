@@ -126,7 +126,7 @@ the page of the role mapping, the app, the read-only user pages.
 
 State (2026-12-13): built and tested inside ProjectForge (`MHubPocTest`, the Hub simulated by `TestHub`); the run
 against the real Hub is open.
-- `V9.2.24.1__RELEASE-MHub.sql`: the tenant binding, the mirrored groups (a mapping table, `GroupDO` unchanged), the
+- `V9.2.25.1__RELEASE-MHub.sql` (planned for 9.2.24, renamed after its release): the tenant binding, the mirrored groups (a mapping table, `GroupDO` unchanged), the
   token ids seen, the logouts. Users by `PFUserDO.idpExternalId` (no IdP sync in the Hub mode).
 - `MHubProvisioningRest` (`/api/v1/platform/tenants/…`, excluded from the api keys: `ApiPaths.PLATFORM`,
   `ApiEndpointScopeTest` allows only this module there), `MHubLaunchRest` (`POST /auth/launch`), `MHubEventsRest`

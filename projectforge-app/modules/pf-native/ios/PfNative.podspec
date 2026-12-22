@@ -2,7 +2,7 @@ Pod::Spec.new do |s|
   s.name           = 'PfNative'
   s.version        = '1.0.0'
   s.summary        = 'The native parts of the ProjectForge app'
-  s.description    = 'Cookie jar and website data of the WebViews, the key chain of the Flutter app, the Wallet.'
+  s.description    = 'Cookie jar and website data of the WebViews, the Wallet.'
   s.author         = ''
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.platforms      = {

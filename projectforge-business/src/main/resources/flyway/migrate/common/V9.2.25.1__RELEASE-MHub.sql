@@ -77,4 +77,4 @@ CREATE INDEX idx_t_pf_m_hub_logout_user
 -- DROP TABLE T_PF_M_HUB_JTI;
 -- DROP TABLE T_PF_M_HUB_GROUP;
 -- DROP TABLE T_PF_M_HUB_TENANT;
--- DELETE FROM t_flyway_schema_version WHERE version = '9.2.24.1';
+-- DELETE FROM t_flyway_schema_version WHERE version = '9.2.25.1';

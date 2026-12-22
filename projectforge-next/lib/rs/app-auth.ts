@@ -18,6 +18,8 @@ export interface AppAuthorizeRequest {
   deviceId?: number | null;
   /** The second factor must be fresher than this (a page of the app asked for it); at most 10 minutes. */
   max2FAAgeMillis?: number | null;
+  /** The app connected as `deviceId` proves its token: no question. HTTP 409 if the server doesn't accept it. */
+  deviceProof?: string | null;
 }
 
 /** Mirror of `AppAuthRest.AuthorizeResponse`. */
@@ -27,7 +29,8 @@ export interface AppAuthorizeResponse {
 
 /**
  * Issues the one-time code. Requires a fresh second factor: the server's 403 opens the 2FA dialog and the
- * call is repeated (see `rawRequest`). HTTP 400 for a challenge or state the app didn't create.
+ * call is repeated (see `rawRequest`). HTTP 400 for a challenge or state the app didn't create, 409 for a
+ * `deviceProof` not accepted.
  */
 export function authorizeApp(
   body: AppAuthorizeRequest

@@ -47,7 +47,8 @@ public class ClassConverter implements IConverter<Class< ? >>
       return null;
     }
     try {
-      final Class< ? > clazz = Class.forName(str);
+      // Without the static initializer: the class is only named here, not used.
+      final Class< ? > clazz = Class.forName(str, false, ClassConverter.class.getClassLoader());
       return clazz;
     } catch (final ClassNotFoundException ex) {
       log.warn("Can't convert value '" + str + "' to class (no such class found).");

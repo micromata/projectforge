@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isSecondFactorRenewal, readAppLoginParams } from "./app-login-params";
+import {
+  appLoginView,
+  connectsWithProof,
+  isConnectedAppRenewal,
+  isSecondFactorRenewal,
+  readAppLoginParams,
+} from "./app-login-params";
 
 /** base64url without padding, as the app packs it. */
 function pack(json: object): string {
@@ -19,6 +25,7 @@ describe("readAppLoginParams", () => {
       platform: "ios",
       deviceId: 42,
       max2FAAge: 60000,
+      deviceProof: "proof",
     });
     expect(
       readAppLoginParams(new URLSearchParams(`login=${login}&challenge=c`))
@@ -29,6 +36,7 @@ describe("readAppLoginParams", () => {
       platform: "ios",
       deviceId: 42,
       max2FAAgeMillis: 60000,
+      deviceProof: "proof",
     });
   });
 
@@ -41,6 +49,7 @@ describe("readAppLoginParams", () => {
       platform: null,
       deviceId: null,
       max2FAAgeMillis: null,
+      deviceProof: null,
     });
     expect(
       readAppLoginParams(
@@ -69,6 +78,7 @@ describe("readAppLoginParams", () => {
       platform: "android",
       deviceId: null,
       max2FAAgeMillis: null,
+      deviceProof: null,
     });
   });
 
@@ -98,5 +108,67 @@ describe("isSecondFactorRenewal", () => {
     expect(isSecondFactorRenewal(params("challenge=c&state=s"))).toBe(false);
     expect(isSecondFactorRenewal(params("deviceId=42"))).toBe(false);
     expect(isSecondFactorRenewal(params("max2FAAge=60000"))).toBe(false);
+  });
+});
+
+describe("isConnectedAppRenewal", () => {
+  const params = (query: string) =>
+    readAppLoginParams(new URLSearchParams(query));
+
+  it("is the renewal of a connected app: device and proof", () => {
+    expect(isConnectedAppRenewal(params("deviceId=42&deviceProof=p"))).toBe(
+      true
+    );
+  });
+
+  it("asks the question without a proof and leaves the second factor renewal to its own page", () => {
+    expect(isConnectedAppRenewal(params("deviceId=42"))).toBe(false);
+    expect(isConnectedAppRenewal(params("deviceProof=p"))).toBe(false);
+    expect(
+      isConnectedAppRenewal(params("deviceId=42&deviceProof=p&max2FAAge=60000"))
+    ).toBe(false);
+  });
+});
+
+describe("appLoginView", () => {
+  const base = readAppLoginParams(
+    new URLSearchParams("challenge=c&state=s&device=d")
+  );
+  const pageRenewal = { ...base, deviceId: 42, max2FAAgeMillis: 60000 };
+  const view = (
+    status: Parameters<typeof appLoginView>[0]["status"],
+    params = base,
+    more: { pending?: boolean; fresh?: boolean; failed?: boolean } = {}
+  ) =>
+    appLoginView({
+      status,
+      params,
+      secondFactorPending: more.pending ?? false,
+      fresh: more.fresh ?? false,
+      authorizeFailed: more.failed ?? false,
+    });
+
+  it("shows nothing while the second factor is checked, never 'connecting' before the user agreed", () => {
+    expect(view("ask", base, { pending: true })).toBe("loading");
+    expect(view("ask")).toBe("question");
+  });
+
+  it("asks for the second factor of a page, unless it is fresh: then the proof, or the question without one", () => {
+    expect(view("ask", pageRenewal)).toBe("secondFactor");
+    expect(view("ask", pageRenewal, { fresh: true })).toBe("question");
+    const withProof = { ...pageRenewal, deviceProof: "p" };
+    expect(connectsWithProof("ask", withProof, true)).toBe(true);
+    expect(connectsWithProof("ask", withProof, false)).toBe(false);
+    expect(view("ask", withProof, { fresh: true })).toBe("connecting");
+    expect(view("ask", withProof, { fresh: true, failed: true })).toBe(
+      "question"
+    );
+  });
+
+  it("connects a connected app after the check, the end states as text", () => {
+    expect(view("connecting", base, { pending: true })).toBe("loading");
+    expect(view("connecting")).toBe("connecting");
+    expect(view("done")).toBe("status");
+    expect(view("cancelled", base, { pending: true })).toBe("status");
   });
 });

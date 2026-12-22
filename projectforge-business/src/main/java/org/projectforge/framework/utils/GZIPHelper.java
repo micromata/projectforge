@@ -66,7 +66,7 @@ public class GZIPHelper
       return base64ByteArray;
     }
     try {
-      final byte[] byteArray = (byte[]) Base64Helper.decodeObject(base64ByteArray);
+      final byte[] byteArray = Base64Helper.decodeByteArray(base64ByteArray);
       final ByteArrayInputStream in = new ByteArrayInputStream(byteArray);
       final GZIPInputStream gzip = new GZIPInputStream(in);
       final ByteArrayOutputStream out = new ByteArrayOutputStream();

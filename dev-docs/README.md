@@ -13,6 +13,7 @@ The documentation for users and administrators is on the website (`site/`, https
 | [notification-rules.md](notification-rules.md)        | Reference | Adding a rule type of the notification system (handler, params, texts, tests)          |
 | [external-plugins.md](external-plugins.md)            | Reference | Plugins built in a repository of their own and shipped as binary (CVE-Pilot)          |
 | [m-hub.md](m-hub.md)                                  | Plan      | ProjectForge as a product of the Micromata Hub: a Go connector on the Product Kit, ProjectForge behind it (plan C1 to C6); proof of concept inside ProjectForge, change requests |
+| [external-apps.md](external-apps.md)                  | Reference | Apps with a binary of their own, started, supervised and passed through by ProjectForge |
 | [file-store.md](file-store.md)                        | Reference | File store (`projectforge-files`), start-up guard for the former JCR; few open points |
 | [major-upgrades.md](major-upgrades.md)                | Plan      | Spring Boot 4 / Hibernate 7 done; Jackson 3 and the remaining majors open             |
 | [kost2-reallocation.md](kost2-reallocation.md)        | Plan      | Retroactive Kost2 reallocation of accounting records; phases 1–3 done (experimental), 4–5 open |

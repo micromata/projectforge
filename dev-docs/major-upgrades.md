@@ -18,14 +18,14 @@ version exists, it is in parentheses.
 
 | Area | Current (`develop`) | Target | Notes |
 |---|---|---|---|
-| Spring Boot | 4.1.3 | 4.1.1 | modularised auto-configuration, new packages |
-| Spring Framework | 7.0.11 | 7.0.9 | JSpecify null-safety, requires Kotlin 2.2+ |
-| Spring Security | 7.1.3 | 7.1.1 | lambda DSL only, `PathPatternRequestMatcher` |
-| Spring Data JPA | 4.1.3 | 4.1.x (train 2026.0.1) | |
-| Tomcat | 11.0.29 | 11.0.24 (11.0.26) | Jakarta EE 11, Servlet 6.1 |
-| Hibernate ORM | 7.4.17 | 7.4.5 (7.4.17) | Jakarta Persistence 3.2 |
+| Spring Boot | 4.1.4 | 4.1.1 | modularised auto-configuration, new packages |
+| Spring Framework | 7.0.12 | 7.0.9 | JSpecify null-safety, requires Kotlin 2.2+ |
+| Spring Security | 7.1.4 | 7.1.1 | lambda DSL only, `PathPatternRequestMatcher` |
+| Spring Data JPA | 4.1.4 | 4.1.x (train 2026.0.1) | |
+| Tomcat | 11.0.30 | 11.0.24 (11.0.26) | Jakarta EE 11, Servlet 6.1 |
+| Hibernate ORM | 7.4.18 | 7.4.5 (7.4.17) | Jakarta Persistence 3.2 |
 | Hibernate Search | 8.4.1 | 8.x (8.4.1) | needs ORM 7; Lucene 9.11 → 9.12 (no new major), old indexes need `lucene-backward-codecs` |
-| Hibernate Validator | 9.1.4 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
+| Hibernate Validator | 9.1.6 | 9.1.3 (9.1.4) | Jakarta Validation 3.1 |
 | jakarta.persistence-api | 3.2.0 | 3.2.0 | |
 | Jackson | 3.2.4 (`tools.jackson.*`), annotations 2.22 | 3.1.5 (3.2.3) | above the Boot BOM (3.1.x): webauthn4j 0.31 needs 3.2.3+. Jackson 2 (2.21.9) only for mpxj, mustang and ez-vcard (Flyway 12 uses Jackson 3) |
 | jackson-datatype-hibernate | hibernate7 3.2.4 | hibernate7 (2.22.x or 3.x) | |

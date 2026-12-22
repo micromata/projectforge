@@ -82,8 +82,8 @@ import org.projectforge.ui.filter.UIFilterListValue
 import org.projectforge.ui.filter.UIFilterObjectElement
 import org.projectforge.ui.filter.inGroup
 import org.projectforge.ui.filter.addLeading
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.context.annotation.Lazy
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -143,10 +143,13 @@ open class OrderEntityRest : // open: proxied by Spring.
   @Autowired
   private lateinit var rechnungDao: RechnungDao
 
-  /** Lazy: the invoice rest is no dependency of the order rest beyond the flag invoiceInsertAccess. */
-  @Lazy
+  /**
+   * Resolved on use: the invoice rest is no dependency of the order rest beyond the flag invoiceInsertAccess.
+   * ObjectProvider, not @Lazy: @Lazy injects a CGLIB proxy, which logs a warning for every final method at startup
+   * and would run those methods on the proxy with uninitialized fields.
+   */
   @Autowired
-  private lateinit var outgoingInvoiceEntityRest: OutgoingInvoiceEntityRest
+  private lateinit var outgoingInvoiceEntityRestProvider: ObjectProvider<OutgoingInvoiceEntityRest>
 
   @Autowired
   private lateinit var kontoCache: KontoCache
@@ -241,7 +244,7 @@ open class OrderEntityRest : // open: proxied by Spring.
     auftrag.invoicesSelectAccess = rechnungDao.hasLoggedInUserSelectAccess(throwException = false)
     // Whether the order form offers "create invoice" (whole order and per position): the insert right of invoices and
     // the access to a single invoice, see OutgoingInvoiceEntityRest.newBaseDTO, which checks both again.
-    auftrag.invoiceInsertAccess = editMode && outgoingInvoiceEntityRest.hasInvoiceInsertAccess()
+    auftrag.invoiceInsertAccess = editMode && outgoingInvoiceEntityRestProvider.getObject().hasInvoiceInsertAccess()
     if (obj.id == null) {
       return auftrag
     }

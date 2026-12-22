@@ -48,6 +48,10 @@ class KontoCustomerDataSheetPdfExportTest : AbstractTestBase() {
         it.eInvoiceEmail = "rechnung@example.com"
         it.leitwegId = "04011000-1234512345-12"
         it.costCenter = "4711"
+        it.supplierNumber = "L-0815"
+        it.paymentTermDays = 30
+        it.discountPercent = java.math.BigDecimal("2.00")
+        it.discountTermDays = 10
     }
 
     private fun isPdf(bytes: ByteArray) =
@@ -68,9 +72,17 @@ class KontoCustomerDataSheetPdfExportTest : AbstractTestBase() {
         val rows = export.sections(fullKonto()).flatMap { it.rows }
         assertTrue(rows.any { it.value == "Müller & Söhne GmbH" })
         assertTrue(rows.any { it.value == "04011000-1234512345-12" })
-        // Order number, contract number and payment target belong to the order: always blank here.
-        assertEquals(3, rows.count { it.value == null })
+        assertTrue(rows.any { it.value == "L-0815" })
+        // Order number and contract number belong to the order: always blank here.
+        assertEquals(2, rows.count { it.value == null })
         assertNull(export.sections(KontoDO()).flatMap { it.rows }.firstNotNullOfOrNull { it.value })
+    }
+
+    @Test
+    fun `the payment terms are one line, the discount only with its period`() {
+        val paymentTerms = export.paymentTermsOf(fullKonto())!!
+        assertTrue(paymentTerms.contains("30") && paymentTerms.contains("2 ") && paymentTerms.contains("10"), paymentTerms)
+        assertNull(export.paymentTermsOf(KontoDO().also { it.discountPercent = java.math.BigDecimal.ONE }))
     }
 
     @Test

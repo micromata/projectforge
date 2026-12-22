@@ -65,6 +65,12 @@ constructor(
      */
     var featureRestPaths: List<String> = emptyList()
 
+    /**
+     * Opens the page of [url] in a new window (tab) of the browser, by a full page load: e.g. a frontend of a plugin
+     * served by the server below a path of its own, next to the app (see `lib/menu-url.ts` of projectforge-next).
+     */
+    var newWindow: Boolean = false
+
     var menuItemDefId: MenuItemDefId? = null
         private set
 
@@ -146,6 +152,7 @@ constructor(
     internal fun createMenu(parentMenu: MenuItem?, menuCreatorContext: MenuCreatorContext): MenuItem {
         val title = if (menuCreatorContext.translate) translate(i18nKey) else i18nKey
         val menuItem = MenuItem(id, title = title, i18nKey = i18nKey, url = this.url)
+        menuItem.newWindow = if (newWindow) true else null
         if (parentMenu != null)
             menuItem.key = "${parentMenu.key}.$id"
         else

@@ -47,6 +47,12 @@ class MenuItem(
      */
     var type: MenuItemTargetType? = null
 ) : Serializable {
+    /**
+     * True: the client opens [url] in a new window by a full page load ([MenuItemDef.newWindow]); null otherwise (not
+     * sent).
+     */
+    var newWindow: Boolean? = null
+
     constructor(menuItemDef: MenuItemDef?) : this() {
         if (menuItemDef == null)
             return
@@ -55,6 +61,7 @@ class MenuItem(
         i18nKey = menuItemDef.i18nKey
         key = menuItemDef.id
         url = menuItemDef.url
+        newWindow = if (menuItemDef.newWindow) true else null
         if (menuItemDef.badgeCounter != null) {
             badge = MenuBadge(counter = menuItemDef.badgeCounter?.invoke())
         }

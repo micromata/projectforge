@@ -1,0 +1,5 @@
+{
+  "type": "fixed",
+  "en": "Security updates of the libraries Tomcat (11.0.30), Spring Boot (4.1.4) with Spring Framework 7.0.12, Spring Security (7.1.4), Spring Data (4.1.4), Hibernate ORM (7.4.18) and Hibernate Validator (9.1.6), and zip4j (2.12.0); the frontend is built with Node.js 26.15.1.",
+  "de": "Sicherheitsupdates der Bibliotheken Tomcat (11.0.30), Spring Boot (4.1.4) mit Spring Framework 7.0.12, Spring Security (7.1.4), Spring Data (4.1.4), Hibernate ORM (7.4.18) und Hibernate Validator (9.1.6) sowie zip4j (2.12.0); die Oberfläche wird mit Node.js 26.15.1 gebaut."
+}
