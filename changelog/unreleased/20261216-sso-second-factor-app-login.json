@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "{app} Login: the second factor of an SSO login counts (projectforge.2fa.ssoAmrValues) also when the browser was still logged in to ProjectForge, e.g. after the login at an SSO proxy: the page asks the SSO server silently first instead of asking for a second factor of ProjectForge. A renewal for a page that is already fresh enough asks for none either. Each SSO login logs whether it counted as second factor (amr, auth_time).",
-  "de": "{app} Login: Der zweite Faktor eines SSO-Logins zählt (projectforge.2fa.ssoAmrValues) auch, wenn der Browser noch bei ProjectForge angemeldet war, z. B. nach dem Login an einem SSO-Proxy: Die Seite fragt zuerst still den SSO-Server, statt einen zweiten Faktor von ProjectForge zu verlangen. Eine Erneuerung für eine Seite, die schon frisch genug ist, verlangt ebenfalls keinen. Jeder SSO-Login protokolliert, ob er als zweiter Faktor angerechnet wurde (amr, auth_time)."
-}

@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "Properties editor: values with line breaks, such as the explanation of the invoicing quota, are edited in a multi-line box and keep their paragraphs; before, a change in the editor joined them into one line. A new parameter takes a line break with Shift+Enter.",
-  "de": "Properties-Editor: Werte mit Zeilenumbrüchen, etwa die Erläuterung der Fakturaquote, werden in einem mehrzeiligen Feld bearbeitet und behalten ihre Absätze; bisher fügte eine Änderung im Editor sie zu einer Zeile zusammen. Ein neuer Parameter nimmt einen Zeilenumbruch mit Umschalt+Enter auf."
-}

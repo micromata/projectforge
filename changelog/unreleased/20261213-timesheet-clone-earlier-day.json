@@ -1,5 +1,0 @@
-{
-  "type": "fixed",
-  "en": "Time sheets: a sheet whose start date is set back by a day (e.g. a clone) keeps its length instead of still ending on the original day.",
-  "de": "Zeitberichte: Ein Eintrag, dessen Startdatum um einen Tag zurückgesetzt wird (z. B. eine Kopie), behält seine Dauer, statt weiterhin am ursprünglichen Tag zu enden."
-}

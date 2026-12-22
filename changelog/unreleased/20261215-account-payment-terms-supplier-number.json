@@ -1,5 +1,0 @@
-{
-  "type": "added",
-  "en": "Accounts: payment terms (payment term, discount and discount period) that a new invoice of the account takes over where it has none of its own, and our supplier number at the customer, sent in the e-invoice as the seller identifier (BT-29) and available as a variable of the invoice template.",
-  "de": "Konten: Zahlungskonditionen (Zahlungsziel, Skonto und Skontofrist), die eine neue Rechnung des Kontos übernimmt, wenn sie selbst keine hat, und unsere Lieferantennummer beim Kunden, die in der E-Rechnung als Kennung des Verkäufers (BT-29) übermittelt wird und als Variable der Rechnungsvorlage zur Verfügung steht."
-}
