@@ -277,6 +277,36 @@ public class XmlStreamTest extends AbstractTestBase {
   }
 
   @Test
+  public void testOnlyAllowedClassesAreInstantiated() {
+    final XmlObjectReader reader = new XmlObjectReader();
+    reader.initialize(TestObject2.class);
+    // A class of the JDK or a library named by the xml isn't instantiated:
+    assertNull(reader.read("<java.lang.ProcessBuilder><command><string>touch</string></command></java.lang.ProcessBuilder>"));
+    assertNull(reader.read("<java.util.HashMap/>"));
+    assertNull(reader.read("<org.projectforge.framework.xmlstream.TestObject3/>"));
+    // The types the reader was initialized for (TestObject2 and the types of its fields) stay allowed:
+    assertNotNull(reader.read("<org.projectforge.framework.xmlstream.TestObject/>"));
+
+    // Nor as an entry of a collection (a set calls hashCode/compareTo of its entries), while the allowed entries stay:
+    TestObject2 obj2 = new TestObject2();
+    obj2.set = new HashSet<>();
+    obj2.intSet = new HashSet<>();
+    final TestObject obj = new TestObject();
+    obj.s1 = "1";
+    obj2.set.add(obj);
+    obj2.intSet.add(42);
+    String xml = XmlObjectWriter.writeAsXml(obj2);
+    assertTrue(xml.contains("<set>"), xml);
+    // Instantiable by the old code (no-arg constructor): a JDK class, and a ProjectForge class this reader doesn't know.
+    xml = xml.replace("<set>", "<set><java.util.HashMap/><java.lang.Object/>"
+        + "<org.projectforge.framework.xmlstream.TestObject3/><java.lang.ProcessBuilder/>");
+    obj2 = (TestObject2) reader.read(xml);
+    assertEquals(1, obj2.set.size(), "Only the TestObject entry may be read: " + obj2.set);
+    assertEquals("1", obj2.set.iterator().next().s1);
+    assertEquals(42, obj2.intSet.iterator().next());
+  }
+
+  @Test
   public void testIgnoreEmptyCollections() {
     final XmlObjectReader reader = new XmlObjectReader();
     reader.initialize(TestObject2.class);

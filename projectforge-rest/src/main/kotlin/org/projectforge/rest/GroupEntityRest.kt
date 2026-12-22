@@ -144,11 +144,14 @@ class GroupEntityRest : AbstractDTOEntityRest<GroupDO, Group, GroupDao>(
         val groupDO = GroupDO()
         dto.copyTo(groupDO)
         //groupDao.setNestedGroups(getData(), form.nestedGroupsListHelper.getAssignedItems());
-        // As Wicket's GroupEditPage: only a given gid is written (merged into the loaded values); otherwise the
-        // ldapValues stay as loaded (copyTo), so a save without the LDAP field (posix not configured) or
+        // The ldapValues (xml) come from the stored group, never from the request: the client posts them back
+        // unchanged, but the xml is parsed by the server (XmlObjectReader) and written to LDAP.
+        groupDO.ldapValues = dto.id?.let { baseDao.find(it, checkAccess = false)?.ldapValues }
+        // As Wicket's GroupEditPage: only a given gid is written (merged into the stored values); otherwise the
+        // ldapValues stay as stored, so a save without the LDAP field (posix not configured) or
         // without a gid never wipes what the LDAP sync wrote. Clearing a set gid is refused by [validate].
         dto.gidNumber?.let { gidNumber ->
-            val values = groupDOConverter.readLdapGroupValues(dto.ldapValues) ?: LdapGroupValues()
+            val values = groupDOConverter.readLdapGroupValues(groupDO.ldapValues) ?: LdapGroupValues()
             values.gidNumber = gidNumber
             groupDO.ldapValues = groupDOConverter.getLdapValuesAsXml(values)
         }
@@ -265,9 +268,9 @@ class GroupEntityRest : AbstractDTOEntityRest<GroupDO, Group, GroupDao>(
         val gidNumber = dto.gidNumber
         if (gidNumber == null) {
             // Once a group is a posix group, its gid can't be removed again (Wicket's GroupEditForm validator).
-            if (dto.id != null && useLdapStuff &&
-                groupDOConverter.readLdapGroupValues(dto.ldapValues)?.isPosixValuesEmpty == false
-            ) {
+            // The stored values, not the posted ones (see transformForDB).
+            val storedLdapValues = dto.id?.let { baseDao.find(it, checkAccess = false)?.ldapValues }
+            if (useLdapStuff && groupDOConverter.readLdapGroupValues(storedLdapValues)?.isPosixValuesEmpty == false) {
                 validationErrors.add(
                     ValidationError(
                         translateMsg("validation.error.fieldRequired", translate("ldap.gidNumber")),
