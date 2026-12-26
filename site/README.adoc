@@ -43,6 +43,7 @@ only, it leads back to the last page read in the other language, or to its home 
 | `_data/<name>.yml` | `_data/de/<name>.yml` (same structure, German texts and `/de` urls)
 | `_data/translation.yml`, key `en` | same file, key `de` (texts of layouts and includes)
 | `_changelogs/`, `changelog-posts.adoc` | `_changelogs/de/`, `de/changelog-posts.adoc`, generated from `changelog/changelog.de.json`
+| `_docs/cve-pilot-changelog.adoc` | `_docs/de/cve-pilot-changelog.adoc`, both generated from `changelog/apps/cvepilot.json` (`dev-docs/external-apps.md`)
 |===
 
 * Every change of an English page goes into its German page in the same commit. `SiteTranslationTest`

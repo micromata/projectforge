@@ -81,6 +81,13 @@ class XStreamSecurityTest : AbstractTestBase() {
             )
         }
         assertThrows<ForbiddenClassException> { xstream.fromXML("<url>http://example.invalid/</url>") }
+        // CVE-2026-154294 (XStream <= 1.4.21, no fix yet): mutually referencing ArrayLists in a HashSet pin a CPU core in
+        // AbstractList.hashCode. The HashSet is refused before any element is added:
+        assertThrows<ForbiddenClassException> {
+            xstream.fromXML(
+                """<ReportObjective id="x"><kost1-include class="java.util.HashSet"><list id="a"><list><list reference="../.."/></list></list></kost1-include></ReportObjective>"""
+            )
+        }
         // ProjectForge types beyond the report objective aren't allowed here either:
         assertThrows<ForbiddenClassException> {
             xstream.fromXML("<org.projectforge.business.fibu.RechnungListFilter/>")
