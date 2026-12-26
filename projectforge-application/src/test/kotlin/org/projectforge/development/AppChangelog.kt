@@ -25,6 +25,7 @@ package org.projectforge.development
 
 import org.projectforge.common.json.PfJsonMapper
 import tools.jackson.core.JacksonException
+import tools.jackson.core.StreamReadFeature
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.JsonNodeFactory
 import tools.jackson.databind.node.ObjectNode
@@ -75,6 +76,10 @@ object AppChangelog {
   private const val MAX_ITEMS = 15
   private const val MAX_TEXT = 500
   private val DAY = DateTimeFormatter.ofPattern("yyyyMMdd")
+  private val TAG_REGEX = Regex("""[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*""")
+  private const val MAX_BYTES = 256 * 1024
+  /** A member twice is refused, as by the contract (Jackson would take the last one). */
+  private val STRICT_MAPPER = PfJsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build()
   private val SITE_LINK_REGEX = Regex("""(^|[\s(])(/[^\s\[]*)\[""", RegexOption.MULTILINE)
 
   /** A text in English and German, with its sub entries ([items], none for a sub entry itself). */
@@ -106,8 +111,9 @@ object AppChangelog {
    */
   internal fun parse(json: String, where: String): Changelog {
     val errors = mutableListOf<String>()
+    require(json.toByteArray(ENCODING).size <= MAX_BYTES) { "$where: more than 256 KiB." }
     val root = try {
-      PfJsonMapper.plain.readTree(json)
+      STRICT_MAPPER.readTree(json)
     } catch (ex: JacksonException) {
       throw IllegalArgumentException("$where: not JSON: ${ex.originalMessage}")
     }
@@ -174,6 +180,10 @@ object AppChangelog {
         return@mapIndexedNotNull null
       }
       val languages = entry.propertyNames().asSequence().filter { it != "items" }.toList()
+      // Another case of items is neither a language nor the items (the contract, section 17).
+      languages.filter { it.equals("items", ignoreCase = true) }.forEach { errors.add("$at: '$it' is not 'items'.") }
+      languages.filter { !it.equals("items", ignoreCase = true) && (it.length > 35 || !TAG_REGEX.matches(it)) }
+        .forEach { errors.add("$at: '$it' is no language tag.") }
       if (languages.size > 10) errors.add("$at: at most 10 languages.")
       if (languages.map { it.lowercase() }.toSet().size != languages.size) errors.add("$at: a language twice.")
       languages.forEach { language -> text(entry[language], "$at.$language", errors) }
@@ -199,9 +209,8 @@ object AppChangelog {
     val text = node.asString("")
     val length = text.codePointCount(0, text.length)
     if (length !in 1..MAX_TEXT) errors.add("$where: 1 to $MAX_TEXT characters, got $length.")
-    if (text.isBlank()) errors.add("$where: empty text.")
     // One line of plain text: no control character, no change of the direction (as the contract, its section 3.1).
-    if (text.codePoints().anyMatch { Character.isISOControl(it) || it in 0x2028..0x2029 || it in 0x202A..0x202E || it in 0x2066..0x2069 || it == 0xFFFD }) {
+    if (text.codePoints().anyMatch { Character.isISOControl(it) || Character.isSurrogate(it.toChar()) && it <= 0xFFFF || it in 0x2028..0x2029 || it in 0x202A..0x202E || it in 0x2066..0x2069 || it == 0xFFFD }) {
       errors.add("$where: control characters, line breaks and changes of the direction are not allowed.")
     }
   }

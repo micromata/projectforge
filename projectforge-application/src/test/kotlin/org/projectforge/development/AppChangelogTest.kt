@@ -123,6 +123,19 @@ class AppChangelogTest {
     val sixteen = (1..16).joinToString(",") { """{"en": "c$it", "de": "d$it"}""" }
     fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "items": [$sixteen]}]""")}]}""")
     assertTrue(AppChangelog.compareReleases("10.0.0", "9.99.99") > 0)
+    // Another case of items, as a language or as a list, in an entry or an item.
+    fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "Items": "x"}]""")}]}""")
+    fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "ITEMS": [{"en": "c", "de": "d"}]}]""")}]}""")
+    fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "items": [{"en": "c", "de": "d", "Items": "x"}]}]""")}]}""")
+    // A member twice, a language that is no tag, a lone surrogate.
+    fails("""{"releases": [${release(public = """[{"en": "a", "en": "b", "de": "c"}]""")}]}""")
+    fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "items": [{"en": "c", "de": "d"}], "items": [{"en": "e", "de": "f"}]}]""")}]}""")
+    fails("""{"releases": [${release(public = """[{"en": "a", "de": "b", "x_y": "c"}]""")}]}""")
+    fails("""{"releases": [${release(public = """[{"en": "a\ud800", "de": "b"}]""")}]}""")
+    // More than 256 KiB (padded with spaces, as the golden file of the contract).
+    fails("""{"releases": [${release()}]}""".padEnd(256 * 1024 + 1))
+    // As the contract: a text of spaces is a text, a further language with a valid tag is allowed.
+    AppChangelog.parse("""{"releases": [${release(public = """[{"en": " ", "de": "b", "fr-CH": "c"}]""")}]}""", "t")
   }
 
   @Test
