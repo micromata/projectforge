@@ -91,6 +91,9 @@ import kotlin.system.exitProcess
  * shows them as not yet released, and `bin/pfDev.sh app-release` moves them to `changelog/unreleased/` once the app
  * version is in the store, so the next server release publishes them.
  *
+ * The external apps with releases of their own (the CVE-Pilot) have a changelog of their own, imported from their
+ * jars into `changelog/apps/` and shown on a page of the website of its own, see [AppChangelog].
+ *
  * The generated files are never edited by hand — [GenerateChangelogMainTest] fails if they differ from
  * what [generate] produces.
  */
@@ -131,6 +134,8 @@ object GenerateChangelogMain {
     val snapshotBuild: String,
     val changesSince: String,
     val sha256Of: String,
+    /** The sentence before the link to the changelog of an app, `%s` its name. */
+    val ownChangelog: String,
   )
 
   internal val SITE_EN = SiteLanguage(
@@ -147,6 +152,7 @@ object GenerateChangelogMain {
     snapshotBuild = "snapshot build",
     changesSince = "changes since",
     sha256Of = "SHA-256 of",
+    ownChangelog = "each release of ProjectForge names the release of %s it contains",
   )
 
   internal val SITE_DE = SiteLanguage(
@@ -163,6 +169,7 @@ object GenerateChangelogMain {
     snapshotBuild = "Snapshot-Build",
     changesSince = "Änderungen seit",
     sha256Of = "SHA-256 von",
+    ownChangelog = "jedes Release von ProjectForge nennt das Release von %s, das es enthält",
   )
 
   /** Section types, the keys of `site/_data/tags.yml` (in the order they are expected to appear). */
@@ -230,6 +237,7 @@ object GenerateChangelogMain {
     option("--sha256")?.let { version ->
       sha256Main(rootDir, version)
     }
+    importAppsMain(rootDir, option("--import-app"), option("--app-id"), option("--app-name"))
     val files = generate(rootDir)
     files.forEach { (path, content) ->
       val file = File(rootDir, path)
@@ -250,6 +258,24 @@ object GenerateChangelogMain {
   }
 
   internal fun resolveRootDir(): File = SourcesUtils.getBasePath().toFile()
+
+  /**
+   * The changelogs of the external apps (see [AppChangelog]): of each jar of `pf.extraPluginJars` that has one, and
+   * with `--import-app <file> --app-id <id> --app-name <name>` of the file of an app's checkout.
+   */
+  private fun importAppsMain(rootDir: File, file: String?, id: String?, name: String?) {
+    val jars = System.getProperty(GenerateNextFieldMetadataMain.EXTERNAL_JARS_PROPERTY).orEmpty()
+      .split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { File(it) }
+    val written = AppChangelog.importJars(rootDir, jars, LocalDate.now()).toMutableList()
+    file?.let {
+      require(it.isNotBlank() && !id.isNullOrBlank() && !name.isNullOrBlank()) {
+        "Usage: --import-app <changelog.json> --app-id <id> --app-name <name>"
+      }
+      val source = File(it)
+      written += AppChangelog.importApp(rootDir, id, name, source.readText(ENCODING), LocalDate.now(), source.path)
+    }
+    written.forEach { println("Imported ${it.path}") }
+  }
 
   /** Writes the GitHub release notes of the tagged release [version] (`bin/pfDev.sh github-release`), 1 if there is none. */
   private fun releaseNotesMain(rootDir: File, version: String): Int {
@@ -595,6 +621,7 @@ object GenerateChangelogMain {
     val (nextRoot, nextTranslation) =
       withUnreleased(root, translation, readFragments(rootDir) + readAppFragments(rootDir), readReleaseSummary(rootDir))
     val result = linkedMapOf<String, String>()
+    val apps = AppChangelog.readApps(rootDir)
     listOf(SITE_EN to root, SITE_DE to translate(root, translation)).forEach { (language, siteRoot) ->
       val releases = siteRoot["releases"].toList()
       // Releases are sorted newest first, the rank keeps the order of majors on the website whose newest releases share a date.
@@ -602,8 +629,9 @@ object GenerateChangelogMain {
         val rank = releases.size - releases.indexOf(group.newest)
         result["${language.changelogsDir}/${groupFileName(group)}"] = groupToAdoc(group, rank, language)
       }
-      result[language.postsPage] = postsPage(releases.filter { it["tag"] != null }, language)
+      result[language.postsPage] = postsPage(releases.filter { it["tag"] != null }, language, apps)
     }
+    result.putAll(AppChangelog.pages(rootDir))
     result[NEXT_FILE] = nextJson(nextRoot)
     result[NEXT_FILE_DE] = nextJson(translate(nextRoot, nextTranslation))
     return result
@@ -885,6 +913,14 @@ object GenerateChangelogMain {
       val dir = language.changelogsDir
       File(rootDir, dir).listFiles()?.filter { it.isFile && "$dir/${it.name}" !in generated }?.sortedBy { it.name }
         ?: emptyList()
+    } + listOf("site/_docs", "site/_docs/de").flatMap { dir ->
+      // The pages of the changelogs of the apps (AppChangelog), the other docs are written by hand.
+      File(rootDir, dir).listFiles()
+        ?.filter {
+          it.isFile && it.name.endsWith("-changelog.adoc") && "$dir/${it.name}" !in generated &&
+            it.readText(ENCODING).contains(AppChangelog.GENERATED_MARK)
+        }
+        ?.sortedBy { it.name } ?: emptyList()
     }
 
   /**
@@ -1315,7 +1351,7 @@ object GenerateChangelogMain {
    * they come later with `pfDev.sh publish`, so `site/_includes/latest-binaries.html` looks them up in the data
    * fetched on each build of the website. The layout lists the majors of the collection below.
    */
-  internal fun postsPage(tagged: List<JsonNode>, language: SiteLanguage = SITE_EN): String {
+  internal fun postsPage(tagged: List<JsonNode>, language: SiteLanguage = SITE_EN, apps: List<AppChangelog.App> = emptyList()): String {
     val sb = StringBuilder()
     sb.appendLine("---")
     sb.appendLine("layout: changelog")
@@ -1338,6 +1374,14 @@ object GenerateChangelogMain {
       sb.appendLine("{% include latest-binaries.html tags=\"$tags\" %}")
       sb.appendLine("++++")
       sb.appendLine("--")
+    }
+    // The external apps with releases of their own (AppChangelog) have a changelog of their own.
+    apps.forEach { app ->
+      val german = language === SITE_DE
+      val url = AppChangelog.pageUrl(app, german).removePrefix(AppChangelog.SITE_URL)
+      sb.appendLine()
+      sb.appendLine("[.changelog-app-link]")
+      sb.appendLine("link:$url[${app.name} – Changelog] (${language.ownChangelog.format(app.name)})")
     }
     return sb.toString()
   }
