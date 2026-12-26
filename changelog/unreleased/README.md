@@ -79,3 +79,7 @@ English and German have the same number of entries. `bin/pfDev.sh release` needs
 `changelog.de.json` (it needs `id`, `version`, `date`, `title` and `tag`, in `changelog.de.json` the `title`; sections of
 its own are optional) and deletes the files, `release.json` included. `bin/pfDev.sh changelog-fold [id]` does the same by hand, e.g. for a
 snapshot entry.
+
+The changes of an external app with a changelog of its own (the CVE-Pilot) are not written here but in its
+repository; `<yyyyMMdd>-<id>-release.json` (e.g. `cvepilot`) is added by the import of its changelog and names the
+release of the app the next release of ProjectForge contains (`dev-docs/external-apps.md`).

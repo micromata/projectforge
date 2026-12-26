@@ -63,7 +63,8 @@ since it is an external app (`external-apps.md`, the app id `cvepilot`) the old 
 ## Development and release
 
 - Pages, texts and changelog entries (`changelog/unreleased/`, the feature is shipped) of a plugin change are made
-  here, its backend in its repository; one change may need commits in both.
+  here, its backend in its repository; one change may need commits in both. An external app with a changelog of its
+  own (the CVE-Pilot) writes its changes there instead, see [external-apps.md](external-apps.md#the-changelog-of-an-app).
 - **Test build** with a jar of your own (not yet released, no GitHub asset): `bin/pfDev.sh bootjar <path>.jar` (or
   `PF_EXTRA_PLUGINS`, or `bin/pf.sh bootjar` in the plugin repository, which builds the jar first). The boot jar is
   built without tests and its path printed; the jar replaces the pin of the same plugin, whatever its version.

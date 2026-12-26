@@ -33,6 +33,21 @@ machine.public=scripts/install.sh
 binary=myapp/bin/myapp
 ```
 
+## The changelog of an app
+
+An app with releases of its own (the CVE-Pilot) keeps its changelog in its own repository and ships it in its jar,
+`META-INF/projectforge/changelog.json` beside the descriptor, in the form of a product changelog of the platform
+contract (section 17: releases newest first, entries for `public` and `tenant`, each text in `en` and `de`, plain text;
+an entry may have `items`, one level of sub entries). `GenerateChangelogMain` (`bin/pfDev.sh release`, which builds
+the external apps; by hand `./gradlew :projectforge-application:developmentMainForRelease --args="--import-app
+<absolute path of changelog.json> --app-id <id> --app-name <name>"`) imports only its `public` entries into
+`changelog/apps/<id>.json` (its `intro` is written by hand there), never the `tenant` ones, and generates the page
+`/docs/<slug of the name>-changelog/` of the website (`site/_docs/`, German in `site/_docs/de/`, linked from the
+changelog page). An older changelog than the one imported (a checkout behind, an old jar) is refused. A newer release of the app adds the fragment `changelog/unreleased/<yyyyMMdd>-<id>-release.json`:
+the next release of ProjectForge names the release of the app it contains. The changes of such an app are not
+written as fragments of ProjectForge, only what concerns ProjectForge itself (e.g. its settings
+`projectforge.app.<id>.*`, the host).
+
 An invalid descriptor, a second one of the same id or the same `machine.prefix` is logged and left out. An app whose
 settings (below) are invalid isn't run: its paths answer 404.
 
