@@ -13,18 +13,22 @@
       "date": "2026-12-26",
       "public": [
         {
+          "type": "added",
           "en": "One inventory of areas, systems, instances and components; their libraries from SBOMs (CycloneDX or SPDX), lockfiles or the output of Maven and Gradle, delivered by the build with an API key of its own.",
           "de": "Ein Inventar der Bereiche, Systeme, Instanzen und Komponenten; ihre Bibliotheken aus SBOMs (CycloneDX oder SPDX), Lockfiles oder der Ausgabe von Maven und Gradle, geliefert vom Build mit einem eigenen API-Key."
         },
         {
+          "type": "added",
           "en": "New vulnerabilities from NVD, OSV.dev, EUVD and the catalog of actively exploited ones (CISA KEV), matched against the inventory automatically.",
           "de": "Neue Schwachstellen aus NVD, OSV.dev, EUVD und dem Katalog der aktiv ausgenutzten Schwachstellen (CISA KEV), automatisch mit dem Inventar abgeglichen."
         },
         {
+          "type": "added",
           "en": "Triage with priorities from P1 to P4, cases, notifications by mail to the teams responsible, and reports as PDF, Excel or JSON.",
           "de": "Triage mit Prioritäten von P1 bis P4, Fälle, Meldungen per Mail an die zuständigen Teams und Reports als PDF, Excel oder JSON."
         },
         {
+          "type": "improved",
           "en": "Far fewer false findings in the matching of vulnerabilities and libraries",
           "de": "Deutlich weniger falsche Findings beim Matching von Schwachstellen und Libraries",
           "items": [
@@ -63,6 +67,7 @@
           ]
         },
         {
+          "type": "added",
           "en": "VEX documents: findings a project states as not affected are assessed so",
           "de": "VEX-Dokumente: Findings, die ein Projekt als nicht betroffen erklärt, werden so bewertet",
           "items": [
@@ -77,10 +82,15 @@
             {
               "en": "The upload scripts for a software system (bash and PowerShell) take the VEX documents of a project along: vex.json, *.vex.json, openvex.json, *.openvex.json, *.vex.cdx.json.",
               "de": "Die Upload-Skripte für ein Softwaresystem (bash und PowerShell) nehmen die VEX-Dokumente eines Projekts mit: vex.json, *.vex.json, openvex.json, *.openvex.json, *.vex.cdx.json."
+            },
+            {
+              "en": "The check of a pipeline (failOn) applies them as well: a finding a VEX document of the check, or a stored one, states as not affected is ASSESSED with the reason of the document and fails no gate.",
+              "de": "Auch die Prüfung einer Pipeline (failOn) wendet sie an: Ein Finding, das ein VEX-Dokument der Prüfung oder ein gespeichertes als nicht betroffen ausweist, ist ASSESSED mit der Begründung des Dokuments und lässt kein Gate scheitern."
             }
           ]
         },
         {
+          "type": "added",
           "en": "The libraries of an upload: where they come from, products as one, outdated lists",
           "de": "Die Libraries eines Uploads: woher sie kommen, Produkte als eins, veraltete Listen",
           "items": [
@@ -107,6 +117,7 @@
           ]
         },
         {
+          "type": "improved",
           "en": "The finding report for an AI system: smaller, as a ZIP with a schema, a prompt made of the data, the role of a component",
           "de": "Der Finding-Report für ein KI-System: kleiner, als ZIP mit Schema, ein Prompt aus den Daten, die Rolle einer Komponente",
           "items": [
@@ -137,6 +148,7 @@
           ]
         },
         {
+          "type": "changed",
           "en": "The script for software systems (cve-pilot-project-sboms.sh and .ps1)",
           "de": "Das Script für Softwaresysteme (cve-pilot-project-sboms.sh und .ps1)",
           "items": [
@@ -163,6 +175,7 @@
           ]
         },
         {
+          "type": "security",
           "en": "Keeping the API key: the tab API key and the documentation show commands that write the configuration file of a script (file 600) and ask for the key last without echo, so that it goes neither into the shell history nor onto a command line (PowerShell: Read-Host -AsSecureString).",
           "de": "Den API-Key aufbewahren: Der Reiter API-Key und die Dokumentation zeigen Befehle, die die Konfigurationsdatei eines Scripts anlegen (Datei 600) und zuletzt ohne Echo nach dem Key fragen, sodass er weder in der History der Shell noch auf einer Befehlszeile landet (PowerShell: Read-Host -AsSecureString)."
         }

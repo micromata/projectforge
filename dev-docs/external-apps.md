@@ -37,13 +37,19 @@ binary=myapp/bin/myapp
 
 An app with releases of its own (the CVE-Pilot) keeps its changelog in its own repository and ships it in its jar,
 `META-INF/projectforge/changelog.json` beside the descriptor, in the form of a product changelog of the platform
-contract (section 17: releases newest first, entries for `public` and `tenant`, each text in `en` and `de`, plain text;
-an entry may have `items`, one level of sub entries). `GenerateChangelogMain` (`bin/pfDev.sh release`, which builds
+contract (section 17: releases newest first, entries for `public` and `tenant`, each with its `type`, the types of the
+changelog of ProjectForge, each text in `en` and `de`, plain text; an entry may have `items`, one level of sub entries;
+a release may have a `summary` and an `overview` by audience). Its rules are checked against a copy of the golden file
+of the contract (`projectforge-application/src/test/resources/platform-contract/changelog.json`, `AppChangelogTest`;
+replace it with a new version of the contract). `GenerateChangelogMain` (`bin/pfDev.sh release`, which builds
 the external apps; by hand `./gradlew :projectforge-application:developmentMainForRelease --args="--import-app
-<absolute path of changelog.json> --app-id <id> --app-name <name>"`) imports only its `public` entries into
-`changelog/apps/<id>.json` (its `intro` is written by hand there), never the `tenant` ones, and generates the page
-`/docs/<slug of the name>-changelog/` of the website (`site/_docs/`, German in `site/_docs/de/`, linked from the
-changelog page). An older changelog than the one imported (a checkout behind, an old jar) is refused. A newer release of the app adds the fragment `changelog/unreleased/<yyyyMMdd>-<id>-release.json`:
+<absolute path of changelog.json> --app-id <id> --app-name <name>"`) imports only what is `public` (the entries,
+`summary.public`, `overview.public`) into `changelog/apps/<id>.json` (its `intro` is written by hand there), never the
+`tenant` ones, and generates the page `/docs/<slug of the name>-changelog/` of the website (`site/_docs/`, German in
+`site/_docs/de/`, linked from the changelog page), its releases built like those of ProjectForge: the summary shown (as
+plain text), the overview and all changes collapsible, the changes grouped by type with their pills (a release without
+summary and overview shows its changes at once). An older changelog than the one imported (a checkout behind, an old jar) is refused. A newer release of the app adds the fragment `changelog/unreleased/<yyyyMMdd>-<id>-release.json` (of the first
+type of its public entries):
 the next release of ProjectForge names the release of the app it contains. The changes of such an app are not
 written as fragments of ProjectForge, only what concerns ProjectForge itself (e.g. its settings
 `projectforge.app.<id>.*`, the host).
