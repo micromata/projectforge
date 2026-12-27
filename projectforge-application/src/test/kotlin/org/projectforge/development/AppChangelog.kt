@@ -24,6 +24,7 @@
 package org.projectforge.development
 
 import org.projectforge.common.json.PfJsonMapper
+import org.yaml.snakeyaml.Yaml
 import tools.jackson.core.JacksonException
 import tools.jackson.core.StreamReadFeature
 import tools.jackson.databind.JsonNode
@@ -41,11 +42,12 @@ import java.util.zip.ZipFile
  * The changelogs of the external apps (`dev-docs/external-apps.md`), e.g. the CVE-Pilot: an app with releases of
  * its own keeps its changelog in its repository and ships it in its jar (`META-INF/projectforge/changelog.json`
  * beside `app.properties`), in the form of a changelog of a product of the platform contract (its section 17: the
- * releases newest first, each with its entries for the audiences `public` and `tenant`, every text in `en` and
- * `de`, plain text; an entry may have `items`, its sub entries).
+ * releases newest first, each with its entries for the audiences `public` and `tenant`, each entry of a [type] of
+ * [GenerateChangelogMain.TYPES], every text in `en` and `de`, plain text; an entry may have `items`, its sub entries;
+ * a release may have a `summary` and an `overview`, their texts by audience as well).
  *
- * [importApp] takes only the `public` entries (in English and German) into `changelog/apps/<id>.json` of this
- * repository, never the `tenant` ones (they are for the logged in users of a tenant of the platform only); a hand
+ * [importApp] takes only what is `public` (the entries, `summary.public` and `overview.public`, in English and German)
+ * into `changelog/apps/<id>.json` of this repository, never the `tenant` ones (they are for the logged in users of a tenant of the platform only); a hand
  * written `intro` there is kept. Run by [GenerateChangelogMain.main] for each jar of `pf.extraPluginJars` (so by
  * `bin/pfDev.sh release`, which builds the external apps) or by `--import-app <file> --app-id <id> --app-name <name>`.
  * A newer release of an app than the one imported before adds the fragment
@@ -54,8 +56,11 @@ import java.util.zip.ZipFile
  * written as fragments of ProjectForge (only what concerns ProjectForge itself, e.g. its settings of the app).
  *
  * [pages] generates the page of each app on the website, `site/_docs/<slug>-changelog.adoc` (the slug of its
- * name: `cve-pilot`) and the German one in `site/_docs/de/`. The texts of an app are plain text: they are written as
- * escaped HTML, never as AsciiDoc or Liquid.
+ * name: `cve-pilot`) and the German one in `site/_docs/de/`, its releases as those of `changelog-major-*.adoc`: the
+ * summary shown, the overview and all changes (grouped by type, each group with its pill) collapsible; a release
+ * without summary and overview shows its changes at once (as the contract recommends). The texts of an app are plain
+ * text: they are written as escaped HTML, never as AsciiDoc or Liquid (the page is rendered without Liquid, so the
+ * pills are written as HTML of `site/_data/tags.yml`, not by `tag.html`).
  */
 object AppChangelog {
   internal const val APPS_DIR = "changelog/apps"
@@ -69,11 +74,14 @@ object AppChangelog {
   private val ID_REGEX = Regex("""[a-z][a-z0-9]*""")
   /** The name of an app (`name` of its descriptor), used unescaped in front matter, headings, links and markdown. */
   private val NAME_REGEX = Regex("""[A-Za-z0-9][A-Za-z0-9 .-]{0,39}""")
-  private val RELEASE_FIELDS = setOf("release", "date", "public", "tenant")
+  private val RELEASE_FIELDS = setOf("release", "date", "summary", "overview", "public", "tenant")
+  private val AUDIENCES = listOf("public", "tenant")
   private val ENTRY_LANGUAGES = listOf("en", "de")
   private const val MAX_RELEASES = 100
   private const val MAX_ENTRIES = 30
   private const val MAX_ITEMS = 15
+  private const val MAX_SUMMARY = 10
+  private const val MAX_OVERVIEW = 15
   private const val MAX_TEXT = 500
   private val DAY = DateTimeFormatter.ofPattern("yyyyMMdd")
   private val TAG_REGEX = Regex("""[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*""")
@@ -82,17 +90,31 @@ object AppChangelog {
   private val STRICT_MAPPER = PfJsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build()
   private val SITE_LINK_REGEX = Regex("""(^|[\s(])(/[^\s\[]*)\[""", RegexOption.MULTILINE)
 
-  /** A text in English and German, with its sub entries ([items], none for a sub entry itself). */
-  internal class Entry(val en: String, val de: String, val items: List<Entry> = emptyList())
+  /** A text in English and German. */
+  internal open class Text(val en: String, val de: String) {
+    fun of(german: Boolean) = if (german) de else en
+  }
 
-  internal class Release(val release: String, val date: String, val entries: List<Entry>)
+  /** An entry: its [type] (one of [GenerateChangelogMain.TYPES]) and its sub entries ([items], without a type). */
+  internal class Entry(val type: String, en: String, de: String, val items: List<Text> = emptyList()) : Text(en, de)
+
+  /** A release with what is public of it: its summary, overview and entries. */
+  internal class Release(
+    val release: String,
+    val date: String,
+    val entries: List<Entry>,
+    val summary: List<Text> = emptyList(),
+    val overview: List<Text> = emptyList(),
+  ) {
+    val isEmpty: Boolean get() = entries.isEmpty() && summary.isEmpty() && overview.isEmpty()
+  }
 
   /** The imported changelog of an app, as in `changelog/apps/<id>.json`. */
   internal class Changelog(val newest: String, val releases: List<Release>)
 
   /**
    * The imported changelog of an app, as in `changelog/apps/<id>.json`: [newest] its newest release (also one without
-   * public entries), [releases] those with public entries.
+   * anything public), [releases] those with public entries, summary or overview.
    */
   internal class App(val id: String, val name: String, val intro: JsonNode?, val newest: String, val releases: List<Release>) {
     val slug: String get() = slugOf(name)
@@ -105,8 +127,8 @@ object AppChangelog {
   internal fun pageUrl(app: App, german: Boolean) = "$SITE_URL${if (german) "/de" else ""}/docs/${app.slug}-changelog/"
 
   /**
-   * The releases of the changelog [json] of an app with their `public` entries (only `en` and `de`, releases without
-   * any left out), checked by the rules of the contract (section 17 and the sub entries); throws
+   * The releases of the changelog [json] of an app with what is `public` of them (entries, summary and overview, only
+   * `en` and `de`; releases without any of it left out), checked by the rules of the contract (section 17); throws
    * [IllegalArgumentException] with every fault.
    */
   internal fun parse(json: String, where: String): Changelog {
@@ -154,51 +176,100 @@ object AppChangelog {
       }
       newer = (release ?: "") to date
       if (index == 0) newest = release
-      listOf("public", "tenant").forEach { audience ->
-        node[audience]?.let { entriesNode ->
-          val entries = entries(entriesNode, MAX_ENTRIES, "$at.$audience", errors, subEntries = true)
-          if (audience == "public" && entries.isNotEmpty() && release != null && date != null) {
-            result.add(Release(release, date.toString(), entries))
-          }
-        }
+      val summary = byAudience(node, "summary", MAX_SUMMARY, at, errors)
+      val overview = byAudience(node, "overview", MAX_OVERVIEW, at, errors)
+      val entries = AUDIENCES.associateWith { audience ->
+        node[audience]?.let { entries(it, "$at.$audience", errors) }.orEmpty()
+      }
+      if (release != null && date != null) {
+        Release(release, date.toString(), entries.getValue("public"), summary["public"].orEmpty(), overview["public"].orEmpty())
+          .takeUnless { it.isEmpty }?.let { result.add(it) }
       }
     }
     require(errors.isEmpty()) { errors.joinToString("\n") }
     return Changelog(newest!!, result)
   }
 
-  private fun entries(node: JsonNode, max: Int, where: String, errors: MutableList<String>, subEntries: Boolean): List<Entry> {
+  /**
+   * The `summary` or `overview` ([field]) of a release: an object of the audiences (at least one), each a list of 1 to
+   * [max] texts, by audience.
+   */
+  private fun byAudience(release: JsonNode, field: String, max: Int, where: String, errors: MutableList<String>): Map<String, List<Text>> {
+    val node = release[field] ?: return emptyMap()
+    val at = "$where.$field"
+    if (!node.isObject) {
+      errors.add("$at: not an object.")
+      return emptyMap()
+    }
+    node.propertyNames().asSequence().filter { it !in AUDIENCES }.forEach { errors.add("$at: unknown audience '$it'.") }
+    if (AUDIENCES.none { node.has(it) }) errors.add("$at: no audience.")
+    return AUDIENCES.filter { node.has(it) }.associateWith { audience ->
+      val list = node[audience]
+      val atAudience = "$at.$audience"
+      if (!list.isArray) {
+        errors.add("$atAudience: not an array.")
+        return@associateWith emptyList()
+      }
+      if (list.size() !in 1..max) errors.add("$atAudience: 1 to $max texts, got ${list.size()}.")
+      list.mapIndexedNotNull { index, text -> texts(text, "$atAudience[$index]", errors, nonLanguages = emptySet()) }
+    }
+  }
+
+  /** The entries of an audience: 1 to [MAX_ENTRIES], each with its type and its items. */
+  private fun entries(node: JsonNode, where: String, errors: MutableList<String>): List<Entry> {
     if (!node.isArray) {
       errors.add("$where: not an array.")
       return emptyList()
     }
-    if (node.size() !in 1..max) errors.add("$where: 1 to $max entries, got ${node.size()}.")
+    if (node.size() !in 1..MAX_ENTRIES) errors.add("$where: 1 to $MAX_ENTRIES entries, got ${node.size()}.")
     return node.mapIndexedNotNull { index, entry ->
       val at = "$where[$index]"
-      if (!entry.isObject) {
-        errors.add("$at: not an object.")
-        return@mapIndexedNotNull null
+      val text = texts(entry, at, errors, nonLanguages = setOf("type", "items")) ?: return@mapIndexedNotNull null
+      val type = entry["type"]?.takeIf { it.isString }?.asString("")
+      if (type == null || type !in GenerateChangelogMain.TYPES) {
+        errors.add("$at: 'type' must be one of ${GenerateChangelogMain.TYPES}.")
       }
-      val languages = entry.propertyNames().asSequence().filter { it != "items" }.toList()
-      // Another case of items is neither a language nor the items (the contract, section 17).
-      languages.filter { it.equals("items", ignoreCase = true) }.forEach { errors.add("$at: '$it' is not 'items'.") }
-      languages.filter { !it.equals("items", ignoreCase = true) && (it.length > 35 || !TAG_REGEX.matches(it)) }
-        .forEach { errors.add("$at: '$it' is no language tag.") }
-      if (languages.size > 10) errors.add("$at: at most 10 languages.")
-      if (languages.map { it.lowercase() }.toSet().size != languages.size) errors.add("$at: a language twice.")
-      languages.forEach { language -> text(entry[language], "$at.$language", errors) }
-      val texts = ENTRY_LANGUAGES.map { language ->
-        entry[language]?.takeIf { it.isString }?.asString("") ?: run {
-          errors.add("$at: '$language' is missing.")
-          ""
-        }
-      }
-      val items = entry["items"]?.let {
-        if (subEntries) entries(it, MAX_ITEMS, "$at.items", errors, subEntries = false)
-        else emptyList<Entry>().also { errors.add("$at: a sub entry has no items.") }
-      } ?: emptyList()
-      Entry(texts[0], texts[1], items)
+      val items = entry["items"]?.let { items(it, "$at.items", errors) }.orEmpty()
+      Entry(type.orEmpty(), text.en, text.de, items)
     }
+  }
+
+  /** The sub entries of an entry: 1 to [MAX_ITEMS] texts, without a type or items of their own. */
+  private fun items(node: JsonNode, where: String, errors: MutableList<String>): List<Text> {
+    if (!node.isArray) {
+      errors.add("$where: not an array.")
+      return emptyList()
+    }
+    if (node.size() !in 1..MAX_ITEMS) errors.add("$where: 1 to $MAX_ITEMS items, got ${node.size()}.")
+    return node.mapIndexedNotNull { index, item -> texts(item, "$where[$index]", errors, nonLanguages = emptySet()) }
+  }
+
+  /**
+   * A text by language (an entry, an item, a text of a summary or an overview): `en` and `de` required, at most 10
+   * languages, each by the rules of [text]. [nonLanguages] are its members that are no language (`type` and `items`
+   * of an entry); `type` or `items` otherwise, or another case of them, is refused.
+   */
+  private fun texts(node: JsonNode, where: String, errors: MutableList<String>, nonLanguages: Set<String>): Text? {
+    if (!node.isObject) {
+      errors.add("$where: not an object.")
+      return null
+    }
+    val members = node.propertyNames().asSequence().filter { it !in nonLanguages }.toList()
+    val reserved = members.filter { it.equals("type", ignoreCase = true) || it.equals("items", ignoreCase = true) }
+    // Another case of type or items is neither a language nor the member itself (the contract, section 17).
+    reserved.forEach { errors.add("$where: '$it' is not allowed here.") }
+    val languages = members - reserved.toSet()
+    languages.filter { it.length > 35 || !TAG_REGEX.matches(it) }.forEach { errors.add("$where: '$it' is no language tag.") }
+    if (languages.size > 10) errors.add("$where: at most 10 languages.")
+    if (languages.map { it.lowercase() }.toSet().size != languages.size) errors.add("$where: a language twice.")
+    languages.forEach { language -> text(node[language], "$where.$language", errors) }
+    val texts = ENTRY_LANGUAGES.map { language ->
+      node[language]?.takeIf { it.isString }?.asString("") ?: run {
+        errors.add("$where: '$language' is missing.")
+        ""
+      }
+    }
+    return Text(texts[0], texts[1])
   }
 
   private fun text(node: JsonNode?, where: String, errors: MutableList<String>) {
@@ -267,7 +338,7 @@ object AppChangelog {
     require(ID_REGEX.matches(id)) { "$where: the id '$id' of the app is invalid." }
     require(NAME_REGEX.matches(name)) { "$where: the name '$name' of the app $id must match $NAME_REGEX." }
     val changelog = parse(json, where)
-    require(changelog.releases.isNotEmpty()) { "$where: no release with public entries." }
+    require(changelog.releases.isNotEmpty()) { "$where: no release with public entries, summary or overview." }
     val file = appFile(rootDir, id)
     val before = file.takeIf { it.isFile }?.let { readApp(it) }
     // An older changelog (a checkout behind, an old jar of build/external-plugins) never replaces a newer one.
@@ -325,27 +396,43 @@ object AppChangelog {
       val node = releases.addObject()
       node.put("release", release.release)
       node.put("date", release.date)
-      val entries = node.putArray("public")
-      release.entries.forEach { entryNode(entries.addObject(), it) }
+      listOf("summary" to release.summary, "overview" to release.overview).filter { it.second.isNotEmpty() }
+        .forEach { (field, texts) ->
+          val list = node.putObject(field).putArray("public")
+          texts.forEach { textNode(list.addObject(), it) }
+        }
+      if (release.entries.isNotEmpty()) {
+        val entries = node.putArray("public")
+        release.entries.forEach { entry ->
+          val entryNode = entries.addObject()
+          entryNode.put("type", entry.type)
+          textNode(entryNode, entry)
+          if (entry.items.isNotEmpty()) {
+            val items = entryNode.putArray("items")
+            entry.items.forEach { textNode(items.addObject(), it) }
+          }
+        }
+      }
     }
     return GenerateChangelogMain.sourceJson(root)
   }
 
-  private fun entryNode(node: ObjectNode, entry: Entry) {
-    node.put("en", entry.en)
-    node.put("de", entry.de)
-    if (entry.items.isNotEmpty()) {
-      val items = node.putArray("items")
-      entry.items.forEach { entryNode(items.addObject(), it) }
-    }
+  private fun textNode(node: ObjectNode, text: Text) {
+    node.put("en", text.en)
+    node.put("de", text.de)
   }
 
-  /** The fragment naming the newest release of [app], linked to its entries (to the page, if it has no public ones). */
+  /**
+   * The fragment naming the newest release of [app], linked to its entries (to the page, if it has nothing public).
+   * Its type is the first of [GenerateChangelogMain.TYPES] of the public entries of the release (`improved` without).
+   */
   internal fun fragmentJson(app: App): String {
     val release = app.newest
-    val anchor = if (app.releases.first().release == release) "#${releaseAnchor(release)}" else ""
+    val newest = app.releases.first().takeIf { it.release == release }
+    val anchor = if (newest != null) "#${releaseAnchor(release)}" else ""
+    val type = GenerateChangelogMain.TYPES.firstOrNull { type -> newest?.entries?.any { it.type == type } == true } ?: "improved"
     val root = JsonNodeFactory.instance.objectNode()
-    root.put("type", "improved")
+    root.put("type", type)
     root.put("en", "**${app.name} $release**, see [its changelog](${pageUrl(app, false)}$anchor)")
     root.put("de", "**${app.name} $release**, siehe [den Changelog](${pageUrl(app, true)}$anchor)")
     return GenerateChangelogMain.sourceJson(root)
@@ -354,14 +441,46 @@ object AppChangelog {
   /** The pages of the website of the imported apps: path to content. */
   internal fun pages(rootDir: File): Map<String, String> {
     val result = linkedMapOf<String, String>()
+    val tags = Tags.read(rootDir)
     readApps(rootDir).forEach { app ->
-      result["site/_docs/${app.slug}-changelog.adoc"] = page(app, german = false)
-      result["site/_docs/de/${app.slug}-changelog.adoc"] = page(app, german = true)
+      result["site/_docs/${app.slug}-changelog.adoc"] = page(app, german = false, tags)
+      result["site/_docs/de/${app.slug}-changelog.adoc"] = page(app, german = true, tags)
     }
     return result
   }
 
-  internal fun page(app: App, german: Boolean): String {
+  /**
+   * The pills of the types as `site/_includes/tag.html` renders them (the page has no Liquid): the color of
+   * `site/_data/tags.yml`, the text of it or of `site/_data/de/tags.yml`.
+   */
+  internal class Tags(private val colors: Map<String, String>, private val texts: Map<String, String>, private val textsDe: Map<String, String>) {
+    fun pill(type: String, german: Boolean): String {
+      val text = (if (german) textsDe[type] else null) ?: texts[type] ?: type
+      return "<span class=\"pf-tag\" style=\"background-color: ${html(colors[type].orEmpty())}\">${html(text)}</span>"
+    }
+
+    companion object {
+      private val COLOR_REGEX = Regex("""#[0-9a-fA-F]{3,8}""")
+
+      fun read(rootDir: File): Tags {
+        fun load(path: String): Map<String, Map<String, Any?>> {
+          val file = File(rootDir, path)
+          if (!file.isFile) return emptyMap()
+          @Suppress("UNCHECKED_CAST")
+          return (Yaml().load<Any?>(file.readText(ENCODING)) as? Map<String, Map<String, Any?>>).orEmpty()
+        }
+        val en = load("site/_data/tags.yml")
+        val de = load("site/_data/de/tags.yml")
+        val colors = en.mapValues { it.value["color"]?.toString().orEmpty() }
+        colors.filterValues { !COLOR_REGEX.matches(it) }.keys.forEach { type ->
+          throw IllegalArgumentException("site/_data/tags.yml: the color of '$type' is no color.")
+        }
+        return Tags(colors, en.mapValues { it.value["text"]?.toString().orEmpty() }, de.mapValues { it.value["text"]?.toString().orEmpty() })
+      }
+    }
+  }
+
+  internal fun page(app: App, german: Boolean, tags: Tags): String {
     val sb = StringBuilder()
     sb.appendLine("---")
     sb.appendLine("title: \"${app.name} – Changelog\"")
@@ -380,6 +499,7 @@ object AppChangelog {
       val intro = GenerateChangelogMain.blockToAdoc(it[if (german) "de" else "en"].asString(""))
       sb.appendLine(SITE_LINK_REGEX.replace(intro) { match -> "${match.groupValues[1]}link:${match.groupValues[2]}[" })
     }
+    val language = if (german) GenerateChangelogMain.SITE_DE else GenerateChangelogMain.SITE_EN
     app.releases.forEach { release ->
       sb.appendLine()
       sb.appendLine("[[${releaseAnchor(release.release)}]]")
@@ -387,25 +507,64 @@ object AppChangelog {
       sb.appendLine()
       sb.appendLine("[.changelog-source]")
       sb.appendLine("__${release.date}__")
-      sb.appendLine()
-      sb.appendLine("++++")
-      sb.appendLine("<ul>")
-      release.entries.forEach { entry ->
-        val text = html(if (german) entry.de else entry.en)
-        if (entry.items.isEmpty()) {
-          sb.appendLine("<li>$text</li>")
-        } else {
-          sb.appendLine("<li>$text")
-          sb.appendLine("<ul>")
-          entry.items.forEach { sb.appendLine("<li>${html(if (german) it.de else it.en)}</li>") }
-          sb.appendLine("</ul>")
-          sb.appendLine("</li>")
-        }
+      // The summary is plain text, shown as it is (without the bold keywords of the summaries of ProjectForge).
+      if (release.summary.isNotEmpty()) {
+        sb.appendLine()
+        htmlList(sb, release.summary.map { html(it.of(german)) })
       }
-      sb.appendLine("</ul>")
-      sb.appendLine("++++")
+      if (release.overview.isNotEmpty()) {
+        collapsible(sb, language.overview) { htmlList(sb, release.overview.map { html(it.of(german)) }) }
+      }
+      if (release.entries.isNotEmpty()) {
+        val sections: () -> Unit = {
+          GenerateChangelogMain.TYPES.forEach { type ->
+            val entries = release.entries.filter { it.type == type }
+            if (entries.isEmpty()) return@forEach
+            sb.appendLine()
+            sb.appendLine("++++")
+            sb.appendLine(tags.pill(type, german))
+            sb.appendLine("<ul>")
+            entries.forEach { entry ->
+              val text = html(entry.of(german))
+              if (entry.items.isEmpty()) {
+                sb.appendLine("<li>$text</li>")
+              } else {
+                sb.appendLine("<li>$text")
+                sb.appendLine("<ul>")
+                entry.items.forEach { sb.appendLine("<li>${html(it.of(german))}</li>") }
+                sb.appendLine("</ul>")
+                sb.appendLine("</li>")
+              }
+            }
+            sb.appendLine("</ul>")
+            sb.appendLine("++++")
+          }
+        }
+        // As the contract recommends: a release without summary and overview shows its changes at once.
+        if (release.summary.isEmpty() && release.overview.isEmpty()) sections()
+        else collapsible(sb, language.allChanges) { sections() }
+      }
     }
     return sb.toString()
+  }
+
+  /** A collapsible block of [title] (as the releases of `changelog-major-*.adoc`), its content by [content]. */
+  private fun collapsible(sb: StringBuilder, title: String, content: () -> Unit) {
+    sb.appendLine()
+    sb.appendLine(".$title")
+    sb.appendLine("[%collapsible]")
+    sb.appendLine("====")
+    content()
+    sb.appendLine("====")
+  }
+
+  /** A list of HTML [items] (escaped already) as a passthrough block. */
+  private fun htmlList(sb: StringBuilder, items: List<String>) {
+    sb.appendLine("++++")
+    sb.appendLine("<ul>")
+    items.forEach { sb.appendLine("<li>$it</li>") }
+    sb.appendLine("</ul>")
+    sb.appendLine("++++")
   }
 
   /** [text] as HTML text: `&`, `<`, `>`, quotes and the braces of Liquid escaped. */

@@ -1,0 +1,5303 @@
+{
+  "description": "Changelogs of a product (platform-contract.md, section 17) and how a platform takes them: the changelog (or bodyRaw, the bytes of an answer not JSON; with bodySize, the changelog serialized and padded with spaces at its end to that many bytes), and either accepted (what the platform takes: the releases in their order, the number of the entries of each audience in all, of their items, the sub entries, and of the texts of the summaries and of the overviews, both audiences in all; with types, the type of each entry, public before tenant, release by release) or the class of the refusal. A refusal refuses the changelog as a whole: the platform keeps the one taken before. Classes (a changelog of several faults: the class of any): malformed (not JSON, not an object, a member of the top level twice, more than 256 KiB), member (an unknown member of a release, an unknown audience included, also of a summary or an overview), limit (a count beyond its bound: no release or more than 100, an audience empty or of more than 30 entries, a summary or an overview without an audience, an audience of it empty or of more than 10 texts (summary) or 15 (overview), the items of an entry empty or more than 15), value (a required member missing, null or not of its type, a member of a release or an entry twice, a language twice without regard to case, an entry without a type or of a type not one of the contract, an item or a text of a summary or an overview with items or a type, a member another case of items or of type, a release, a date, a language or a text against the rules), order (a release twice, the releases not strictly descending by Semantic Versioning, a day after the day of the newer release before it). A product checks its own changelog by the same rules before it serves it.",
+  "contractVersion": "1.0",
+  "cases": [
+    {
+      "name": "releases with both audiences, one, none",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "changed",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "removed",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.4.0",
+          "1.3.10",
+          "1.3.9",
+          "0.9.0"
+        ],
+        "public": 2,
+        "tenant": 3
+      }
+    },
+    {
+      "name": "an unknown member of the top level of a later minor version: ignored",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "security",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "privacy",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "technology",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ],
+        "product": "x"
+      },
+      "accepted": {
+        "releases": [
+          "1.4.0",
+          "1.3.10",
+          "1.3.9",
+          "0.9.0"
+        ],
+        "public": 2,
+        "tenant": 3
+      }
+    },
+    {
+      "name": "a text of a further language",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche.",
+                "fr": "Recherche dans tous les espaces."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "added",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "improved",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.4.0",
+          "1.3.10",
+          "1.3.9",
+          "0.9.0"
+        ],
+        "public": 2,
+        "tenant": 3
+      }
+    },
+    {
+      "name": "one release only",
+      "changelog": {
+        "releases": [
+          {
+            "release": "0.1.0",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "0.1.0"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "two releases of the same day",
+      "changelog": {
+        "releases": [
+          {
+            "release": "2.0.0",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.99.0",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "2.0.0",
+          "1.99.0"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "a text of 500 characters",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "de": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "30 entries and 100 releases",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.99",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.98",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.97",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.96",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.95",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.94",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.93",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.92",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.91",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.90",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.89",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.88",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.87",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.86",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.85",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.84",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.83",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.82",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.81",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.80",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.79",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.78",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.77",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.76",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.75",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.74",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.73",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.72",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.71",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.70",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.69",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.68",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.67",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.66",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.65",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.64",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.63",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.62",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.61",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.60",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.59",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.58",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.57",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.56",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.55",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.54",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.53",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.52",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.51",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.50",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.49",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.48",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.47",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.46",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.45",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.44",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.43",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.42",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.41",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.40",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.39",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.38",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.37",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.36",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.35",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.34",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.33",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.32",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.31",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.30",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.29",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.28",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.27",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.26",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.25",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.24",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.23",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.22",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.21",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.20",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.19",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.18",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.17",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.16",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.15",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.14",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.13",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.12",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.11",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.10",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.9",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.8",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.7",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.6",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.5",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.4",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.3",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.2",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.1",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          },
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.99",
+          "1.0.98",
+          "1.0.97",
+          "1.0.96",
+          "1.0.95",
+          "1.0.94",
+          "1.0.93",
+          "1.0.92",
+          "1.0.91",
+          "1.0.90",
+          "1.0.89",
+          "1.0.88",
+          "1.0.87",
+          "1.0.86",
+          "1.0.85",
+          "1.0.84",
+          "1.0.83",
+          "1.0.82",
+          "1.0.81",
+          "1.0.80",
+          "1.0.79",
+          "1.0.78",
+          "1.0.77",
+          "1.0.76",
+          "1.0.75",
+          "1.0.74",
+          "1.0.73",
+          "1.0.72",
+          "1.0.71",
+          "1.0.70",
+          "1.0.69",
+          "1.0.68",
+          "1.0.67",
+          "1.0.66",
+          "1.0.65",
+          "1.0.64",
+          "1.0.63",
+          "1.0.62",
+          "1.0.61",
+          "1.0.60",
+          "1.0.59",
+          "1.0.58",
+          "1.0.57",
+          "1.0.56",
+          "1.0.55",
+          "1.0.54",
+          "1.0.53",
+          "1.0.52",
+          "1.0.51",
+          "1.0.50",
+          "1.0.49",
+          "1.0.48",
+          "1.0.47",
+          "1.0.46",
+          "1.0.45",
+          "1.0.44",
+          "1.0.43",
+          "1.0.42",
+          "1.0.41",
+          "1.0.40",
+          "1.0.39",
+          "1.0.38",
+          "1.0.37",
+          "1.0.36",
+          "1.0.35",
+          "1.0.34",
+          "1.0.33",
+          "1.0.32",
+          "1.0.31",
+          "1.0.30",
+          "1.0.29",
+          "1.0.28",
+          "1.0.27",
+          "1.0.26",
+          "1.0.25",
+          "1.0.24",
+          "1.0.23",
+          "1.0.22",
+          "1.0.21",
+          "1.0.20",
+          "1.0.19",
+          "1.0.18",
+          "1.0.17",
+          "1.0.16",
+          "1.0.15",
+          "1.0.14",
+          "1.0.13",
+          "1.0.12",
+          "1.0.11",
+          "1.0.10",
+          "1.0.9",
+          "1.0.8",
+          "1.0.7",
+          "1.0.6",
+          "1.0.5",
+          "1.0.4",
+          "1.0.3",
+          "1.0.2",
+          "1.0.1",
+          "1.0.0"
+        ],
+        "public": 0,
+        "tenant": 129
+      }
+    },
+    {
+      "name": "exactly 256 KiB",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "bodySize": 262144,
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "not JSON",
+      "refused": "malformed",
+      "bodyRaw": "{\"releases\":"
+    },
+    {
+      "name": "an array, not an object",
+      "refused": "malformed",
+      "changelog": []
+    },
+    {
+      "name": "more than 256 KiB",
+      "refused": "malformed",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "bodySize": 262145
+    },
+    {
+      "name": "releases missing",
+      "refused": "value",
+      "changelog": {}
+    },
+    {
+      "name": "releases empty",
+      "refused": "limit",
+      "changelog": {
+        "releases": []
+      }
+    },
+    {
+      "name": "releases not an array",
+      "refused": "value",
+      "changelog": {
+        "releases": {}
+      }
+    },
+    {
+      "name": "101 releases",
+      "refused": "limit",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.100",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.99",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.98",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.97",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.96",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.95",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.94",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.93",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.92",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.91",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.90",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.89",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.88",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.87",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.86",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.85",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.84",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.83",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.82",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.81",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.80",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.79",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.78",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.77",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.76",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.75",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.74",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.73",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.72",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.71",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.70",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.69",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.68",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.67",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.66",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.65",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.64",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.63",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.62",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.61",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.60",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.59",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.58",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.57",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.56",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.55",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.54",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.53",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.52",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.51",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.50",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.49",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.48",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.47",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.46",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.45",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.44",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.43",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.42",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.41",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.40",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.39",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.38",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.37",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.36",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.35",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.34",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.33",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.32",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.31",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.30",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.29",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.28",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.27",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.26",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.25",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.24",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.23",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.22",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.21",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.20",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.19",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.18",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.17",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.16",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.15",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.14",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.13",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.12",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.11",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.10",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.9",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.8",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.7",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.6",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.5",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.4",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.3",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.2",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.1",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "31 entries",
+      "refused": "limit",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "added",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "improved",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "changed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "fixed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "removed",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "deprecated",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "security",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "privacy",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "admin",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "technology",
+                "en": "x",
+                "de": "y"
+              },
+              {
+                "type": "docker",
+                "en": "x",
+                "de": "y"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an audience empty",
+      "refused": "limit",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown audience",
+      "refused": "member",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "improved",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "changed",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ],
+            "internal": [
+              {
+                "en": "Migration 79.",
+                "de": "Migration 79."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "fixed",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "removed",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown member of a release",
+      "refused": "member",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "security",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "privacy",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "admin",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ],
+            "commit": "09a431f8"
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "technology",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release missing",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "added",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "improved",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "date": "2026-12-20",
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date missing",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "deprecated",
+                "en": "Admins set the default language of the tenant.",
+                "de": "Admins legen die Standardsprache des Mandanten fest."
+              },
+              {
+                "type": "security",
+                "en": "Please sign in again after the update.",
+                "de": "Bitte nach dem Update neu anmelden."
+              }
+            ]
+          },
+          {
+            "release": "1.3.10",
+            "tenant": [
+              {
+                "type": "privacy",
+                "en": "Exports keep the order of the pages.",
+                "de": "Exporte behalten die Reihenfolge der Seiten."
+              }
+            ]
+          },
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "0.9.0",
+            "date": "2026-11-02",
+            "public": [
+              {
+                "type": "admin",
+                "en": "First release.",
+                "de": "Erste Version."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release with a v",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "v1.4.0",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release with a leading zero",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.04.0",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release of two numbers",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release with a pre-release part",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0-rc.1",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release with a build part",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.4.0+09a431f8",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release of 33 characters",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.11111111111111111111111111111",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release not a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": 140,
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date not a day",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-02-30"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date with a time",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26T10:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date of another form",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "26.12.2026"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release twice",
+      "refused": "order",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "releases not newest first",
+      "refused": "order",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.3.9",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "1.3.10",
+            "date": "2026-12-20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a day after the day of the newer release",
+      "refused": "order",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.1.0",
+            "date": "2026-12-20"
+          },
+          {
+            "release": "1.0.0",
+            "date": "2026-12-21"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry without de",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "technology",
+                "en": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry empty",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "",
+                "de": "y"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry of 501 characters",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with a control character",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "improved",
+                "en": "a\u0007b",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with a line feed",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "changed",
+                "en": "a\nb",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with a change of the direction",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "a\u202eb",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry not a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "en": 1,
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a language tag against the rules",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "a",
+                "de": "b",
+                "f_r": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "11 languages",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "security",
+                "en": "a",
+                "de": "b",
+                "xa": "c",
+                "xb": "c",
+                "xc": "c",
+                "xd": "c",
+                "xe": "c",
+                "xf": "c",
+                "xg": "c",
+                "xh": "c",
+                "xi": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "500 characters outside the basic plane",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "privacy",
+                "en": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "501 characters outside the basic plane",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "admin",
+                "en": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "characters of a markup, taken as they are",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "technology",
+                "en": "<b>New</b> & [x](y) *z*",
+                "de": "<i>Neu</i> & [x](y)"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "a format character (U+200B)",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "a\u200bb",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "a release of 32 characters",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.1111111111111111111111111111",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.1111111111111111111111111111"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "numbers beyond 2^64, by their digits",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.18446744073709551617",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.18446744073709551616",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.18446744073709551617",
+          "1.0.18446744073709551616"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "the minor and the major numbers as numbers",
+      "changelog": {
+        "releases": [
+          {
+            "release": "10.0.0",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "9.10.0",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "9.9.0",
+            "date": "2026-12-26"
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "10.0.0",
+          "9.10.0",
+          "9.9.0"
+        ],
+        "public": 0,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "numbers beyond 2^64 not newest first",
+      "refused": "order",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.18446744073709551616",
+            "date": "2026-12-26"
+          },
+          {
+            "release": "1.0.18446744073709551617",
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an audience null",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "an audience an object",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "an audience a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              "New"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          "1.0.0"
+        ]
+      }
+    },
+    {
+      "name": "a date null",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release null",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": null,
+            "date": "2026-12-26"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with U+007F",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "ab",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with U+0085",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "improved",
+                "en": "ab",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with U+2066",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "changed",
+                "en": "a\u2066b",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with U+FFFD",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "a�b",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with a lone surrogate (read as U+FFFD)",
+      "refused": "value",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"public\":[{\"type\":\"fixed\",\"en\":\"a\\ud800b\",\"de\":\"b\"}]}]}"
+    },
+    {
+      "name": "a member of a release twice",
+      "refused": "value",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"public\":[{\"type\":\"fixed\",\"en\":\"a\",\"de\":\"b\"}],\"public\":[{\"en\":\"c\",\"de\":\"d\"}]}]}"
+    },
+    {
+      "name": "a language twice",
+      "refused": "value",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"public\":[{\"type\":\"fixed\",\"en\":\"a\",\"de\":\"b\",\"en\":\"c\"}]}]}"
+    },
+    {
+      "name": "an entry with U+2028",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "en": "a\u2028b",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry with U+2029",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "a\u2029b",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a member of the top level twice",
+      "refused": "malformed",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\"}],\"releases\":[{\"release\":\"2.0.0\",\"date\":\"2026-12-26\"}]}"
+    },
+    {
+      "name": "a language tag of 35 characters",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "security",
+                "en": "a",
+                "de": "b",
+                "ab-abcdefgh-abcdefgh-abcdefgh-abcde": "c"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0
+      }
+    },
+    {
+      "name": "a language tag of 36 characters",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "privacy",
+                "en": "a",
+                "de": "b",
+                "ab-abcdefgh-abcdefgh-abcdefgh-abcdef": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a language tag not of ASCII",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "admin",
+                "en": "a",
+                "de": "b",
+                "fr-ç": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry of EN and DE only",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "technology",
+                "EN": "a",
+                "DE": "b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a language twice by its case",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "a",
+                "de": "b",
+                "EN": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "entries with items, and one without",
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 2,
+        "tenant": 1,
+        "items": 3
+      },
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "Ranges of versions",
+                    "de": "Bereiche von Versionen"
+                  },
+                  {
+                    "en": "Lists of versions",
+                    "de": "Listen von Versionen"
+                  }
+                ]
+              },
+              {
+                "type": "improved",
+                "en": "Reports as PDF",
+                "de": "Reports als PDF"
+              }
+            ],
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "Sign in again",
+                    "de": "Neu anmelden",
+                    "fr": "Reconnectez-vous"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "15 items",
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0,
+        "items": 15
+      },
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "Item 0",
+                    "de": "Punkt 0"
+                  },
+                  {
+                    "en": "Item 1",
+                    "de": "Punkt 1"
+                  },
+                  {
+                    "en": "Item 2",
+                    "de": "Punkt 2"
+                  },
+                  {
+                    "en": "Item 3",
+                    "de": "Punkt 3"
+                  },
+                  {
+                    "en": "Item 4",
+                    "de": "Punkt 4"
+                  },
+                  {
+                    "en": "Item 5",
+                    "de": "Punkt 5"
+                  },
+                  {
+                    "en": "Item 6",
+                    "de": "Punkt 6"
+                  },
+                  {
+                    "en": "Item 7",
+                    "de": "Punkt 7"
+                  },
+                  {
+                    "en": "Item 8",
+                    "de": "Punkt 8"
+                  },
+                  {
+                    "en": "Item 9",
+                    "de": "Punkt 9"
+                  },
+                  {
+                    "en": "Item 10",
+                    "de": "Punkt 10"
+                  },
+                  {
+                    "en": "Item 11",
+                    "de": "Punkt 11"
+                  },
+                  {
+                    "en": "Item 12",
+                    "de": "Punkt 12"
+                  },
+                  {
+                    "en": "Item 13",
+                    "de": "Punkt 13"
+                  },
+                  {
+                    "en": "Item 14",
+                    "de": "Punkt 14"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item of 500 characters",
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0,
+        "items": 1
+      },
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "de": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "items null",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "items empty",
+      "refused": "limit",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "security",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "16 items",
+      "refused": "limit",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "privacy",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "Item 0",
+                    "de": "Punkt 0"
+                  },
+                  {
+                    "en": "Item 1",
+                    "de": "Punkt 1"
+                  },
+                  {
+                    "en": "Item 2",
+                    "de": "Punkt 2"
+                  },
+                  {
+                    "en": "Item 3",
+                    "de": "Punkt 3"
+                  },
+                  {
+                    "en": "Item 4",
+                    "de": "Punkt 4"
+                  },
+                  {
+                    "en": "Item 5",
+                    "de": "Punkt 5"
+                  },
+                  {
+                    "en": "Item 6",
+                    "de": "Punkt 6"
+                  },
+                  {
+                    "en": "Item 7",
+                    "de": "Punkt 7"
+                  },
+                  {
+                    "en": "Item 8",
+                    "de": "Punkt 8"
+                  },
+                  {
+                    "en": "Item 9",
+                    "de": "Punkt 9"
+                  },
+                  {
+                    "en": "Item 10",
+                    "de": "Punkt 10"
+                  },
+                  {
+                    "en": "Item 11",
+                    "de": "Punkt 11"
+                  },
+                  {
+                    "en": "Item 12",
+                    "de": "Punkt 12"
+                  },
+                  {
+                    "en": "Item 13",
+                    "de": "Punkt 13"
+                  },
+                  {
+                    "en": "Item 14",
+                    "de": "Punkt 14"
+                  },
+                  {
+                    "en": "Item 15",
+                    "de": "Punkt 15"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "items an object",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "admin",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": {
+                  "en": "a",
+                  "de": "b"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "items a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "technology",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": "a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with items (no further nesting)",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "docker",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "Faster matching",
+                    "de": "Schnelleres Matching",
+                    "items": [
+                      {
+                        "en": "a",
+                        "de": "b"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item without de",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item of 501 characters",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "improved",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item a string",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "changed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  "a"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with a line feed",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a\nb",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry of items only, without its texts",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "removed",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "items twice",
+      "refused": "value",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"public\":[{\"type\":\"fixed\",\"en\":\"a\",\"de\":\"b\",\"items\":[{\"en\":\"c\",\"de\":\"d\"}],\"items\":[{\"en\":\"e\",\"de\":\"f\"}]}]}]}"
+    },
+    {
+      "name": "10 languages and items",
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0,
+        "items": 1
+      },
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "deprecated",
+                "en": "a",
+                "de": "b",
+                "fr": "c",
+                "it": "d",
+                "es": "e",
+                "nl": "f",
+                "pl": "g",
+                "cs": "h",
+                "da": "i",
+                "sv": "j",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "11 languages and items",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "security",
+                "en": "a",
+                "de": "b",
+                "fr": "c",
+                "it": "d",
+                "es": "e",
+                "nl": "f",
+                "pl": "g",
+                "cs": "h",
+                "da": "i",
+                "sv": "j",
+                "fi": "k",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with a language twice by its case",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "privacy",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b",
+                    "EN": "c"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with a language tag against the rules",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "admin",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b",
+                    "e_n": "c"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with U+2028",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "technology",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a\u2028b",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with a change of the direction",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "docker",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a\u202eb",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Items, another case of items, as a language",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "a",
+                "de": "b",
+                "Items": "c"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ITEMS, another case of items, as a list",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "improved",
+                "en": "a",
+                "de": "b",
+                "ITEMS": [
+                  {
+                    "en": "c",
+                    "de": "d"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item with Items",
+      "refused": "value",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "changed",
+                "en": "Faster matching",
+                "de": "Schnelleres Matching",
+                "items": [
+                  {
+                    "en": "a",
+                    "de": "b",
+                    "Items": "c"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "every type, in the order of the contract",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "added",
+                "de": "added"
+              },
+              {
+                "type": "improved",
+                "en": "improved",
+                "de": "improved"
+              },
+              {
+                "type": "changed",
+                "en": "changed",
+                "de": "changed"
+              },
+              {
+                "type": "fixed",
+                "en": "fixed",
+                "de": "fixed"
+              },
+              {
+                "type": "removed",
+                "en": "removed",
+                "de": "removed"
+              },
+              {
+                "type": "deprecated",
+                "en": "deprecated",
+                "de": "deprecated"
+              },
+              {
+                "type": "security",
+                "en": "security",
+                "de": "security"
+              },
+              {
+                "type": "privacy",
+                "en": "privacy",
+                "de": "privacy"
+              },
+              {
+                "type": "admin",
+                "en": "admin",
+                "de": "admin"
+              },
+              {
+                "type": "technology",
+                "en": "technology",
+                "de": "technology"
+              },
+              {
+                "type": "docker",
+                "en": "docker",
+                "de": "docker"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 11,
+        "tenant": 0,
+        "types": [
+          "added",
+          "improved",
+          "changed",
+          "fixed",
+          "removed",
+          "deprecated",
+          "security",
+          "privacy",
+          "admin",
+          "technology",
+          "docker"
+        ]
+      }
+    },
+    {
+      "name": "a summary and an overview of both audiences",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "Search",
+                  "de": "Suche"
+                },
+                {
+                  "en": "Exports",
+                  "de": "Exporte"
+                }
+              ],
+              "tenant": [
+                {
+                  "en": "Default language",
+                  "de": "Standardsprache"
+                }
+              ]
+            },
+            "overview": {
+              "public": [
+                {
+                  "en": "Search across all spaces.",
+                  "de": "Suche über alle Bereiche."
+                }
+              ],
+              "tenant": [
+                {
+                  "en": "Admins set the default language.",
+                  "de": "Admins legen die Standardsprache fest."
+                }
+              ]
+            },
+            "public": [
+              {
+                "type": "added",
+                "en": "Search across all spaces.",
+                "de": "Suche über alle Bereiche."
+              }
+            ],
+            "tenant": [
+              {
+                "type": "changed",
+                "en": "Admins set the default language.",
+                "de": "Admins legen die Standardsprache fest."
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 1,
+        "summary": 3,
+        "overview": 2,
+        "types": [
+          "added",
+          "changed"
+        ]
+      }
+    },
+    {
+      "name": "a summary of one audience, without entries",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "tenant": [
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 0,
+        "tenant": 0,
+        "summary": 1
+      }
+    },
+    {
+      "name": "10 texts of a summary and 15 of an overview",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            },
+            "overview": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ],
+              "tenant": [
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 0,
+        "tenant": 0,
+        "summary": 10,
+        "overview": 30
+      }
+    },
+    {
+      "name": "a text of a summary of 500 characters and a further language",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "de": "b",
+                  "fr": "c"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 0,
+        "tenant": 0,
+        "summary": 1
+      }
+    },
+    {
+      "name": "an entry without a type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a type null",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": null,
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a type not a string",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": 1,
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "an unknown type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "feature",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a type in another case",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "Added",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "Type, another case of type, beside type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "Type": "fixed",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "TYPE, another case of type, as a language",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "tenant": [
+              {
+                "type": "added",
+                "TYPE": "x",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "an item with a type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "added",
+                "en": "a",
+                "de": "b",
+                "items": [
+                  {
+                    "type": "fixed",
+                    "en": "a",
+                    "de": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a summary null",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": null
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a summary an array",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": [
+              {
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a summary without an audience",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {}
+          }
+        ]
+      },
+      "refused": "limit"
+    },
+    {
+      "name": "a summary of an unknown audience",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "internal": [
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "member"
+    },
+    {
+      "name": "a summary of an audience null",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": null
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a summary of an audience empty",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            },
+            "summary": {
+              "tenant": []
+            }
+          }
+        ]
+      },
+      "refused": "limit"
+    },
+    {
+      "name": "11 texts of a summary",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "limit"
+    },
+    {
+      "name": "16 texts of an overview",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "tenant": [
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                },
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "limit"
+    },
+    {
+      "name": "a text of a summary a string",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                "a"
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of a summary without de",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "a"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of an overview of 501 characters",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "public": [
+                {
+                  "en": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of an overview with a line feed",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "public": [
+                {
+                  "en": "a\nb",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of an overview with U+2028",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "tenant": [
+                {
+                  "en": "a\u2028b",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of a summary with items",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b",
+                  "items": [
+                    {
+                      "en": "a",
+                      "de": "b"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of a summary with a type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "type": "added",
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of an overview with Items",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b",
+                  "Items": "x"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "an audience of a summary twice",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"summary\":{\"public\":[{\"en\":\"a\",\"de\":\"b\"}],\"public\":[{\"en\":\"c\",\"de\":\"d\"}]}}]}",
+      "refused": "value"
+    },
+    {
+      "name": "type twice",
+      "bodyRaw": "{\"releases\":[{\"release\":\"1.0.0\",\"date\":\"2026-12-26\",\"public\":[{\"type\":\"added\",\"en\":\"a\",\"de\":\"b\",\"type\":\"fixed\"}]}]}",
+      "refused": "value"
+    },
+    {
+      "name": "an overview null",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": null
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "an overview an array",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": [
+              {
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "an overview without an audience",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {}
+          }
+        ]
+      },
+      "refused": "limit"
+    },
+    {
+      "name": "an overview of an unknown audience",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "overview": {
+              "Public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "member"
+    },
+    {
+      "name": "a type empty",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a type with a space",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": " added",
+                "en": "a",
+                "de": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of a summary of 11 languages",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b",
+                  "fr": "c",
+                  "it": "d",
+                  "es": "e",
+                  "nl": "f",
+                  "pl": "g",
+                  "cs": "h",
+                  "da": "i",
+                  "sv": "j",
+                  "no": "k"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "a text of a summary with Type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "summary": {
+              "tenant": [
+                {
+                  "en": "a",
+                  "de": "b",
+                  "Type": "added"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "value"
+    },
+    {
+      "name": "Summary, another case of summary, as a member of a release",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "Summary": {
+              "public": [
+                {
+                  "en": "a",
+                  "de": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "member"
+    },
+    {
+      "name": "an entry of 10 languages and a type",
+      "changelog": {
+        "releases": [
+          {
+            "release": "1.0.0",
+            "date": "2026-12-26",
+            "public": [
+              {
+                "type": "fixed",
+                "en": "a",
+                "de": "b",
+                "fr": "c",
+                "it": "d",
+                "es": "e",
+                "nl": "f",
+                "pl": "g",
+                "cs": "h",
+                "da": "i",
+                "sv": "j"
+              }
+            ]
+          }
+        ]
+      },
+      "accepted": {
+        "releases": [
+          "1.0.0"
+        ],
+        "public": 1,
+        "tenant": 0,
+        "types": [
+          "fixed"
+        ]
+      }
+    }
+  ]
+}
