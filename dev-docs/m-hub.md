@@ -94,7 +94,7 @@ for the ticket there) or the connector wraps the kit's launch route.
 | # | Content | Where |
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
-| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.x), roles (the system groups, `PF_Admin` the admin role), conformance A and B | connector |
+| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.x), roles (the system groups, `PROJECTFORGE_ADMIN` = `PF_Admin` the admin role), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`): skeleton done 2026-12-22; open: the section 14.x, the product in the Hub, its module path in the lists of `internal/enforce` of the Hub and the kit (H41), conformance |
 | C3 | Launch and login handover (ticket, `POST /auth/m-hub/enter`), events to the internal interface, the daily reconciliation pushing the mirror | both |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
@@ -177,8 +177,13 @@ be excluded from it (phase 2).
 ## Change requests to the contract and the Hub
 
 **Contract**
-- **A. Section 14.2 ProjectForge:** id `projectforge`, its `typ` values and scopes (`provision`, `outbox`), the roles
-  (the system groups), session cookie and base path, no bundle, one tenant per deployment.
+- **A. A section 14.x ProjectForge** (14.1 to 14.7 are taken): id `projectforge`, its `typ` values and scopes
+  (`provision`, `outbox`), the roles `PROJECTFORGE_ADMIN`, `_FINANCE`, `_CONTROLLING`, `_HR`, `_MARKETING`,
+  `_ORGANIZATION`, `_PROJECT_MANAGER`, `_PROJECT_ASSISTANT` (ProjectForge's system groups, none including another),
+  session cookie and base path, an instance per tenant (`url`, `instance`), no bundle. To be written down: the id
+  `projectforge` is on purpose the same as the issuer and the tenant of the CVE-Pilot's bundle (3.6, 14.1); the
+  profiles keep them apart (`aud` `projectforge` and the `typ` of the platform's profiles here, `iss` `projectforge`
+  with `aud` `cvepilot` there).
 - **B. A product deployed per tenant:** a second tenant refused with 409; "purged" means the operator deletes the
   deployment (the product can't purge its own database).
 - **C. Listing the users and groups of a tenant** (a minor version, e.g. `GET /directory/v1/users?cursor=` and
