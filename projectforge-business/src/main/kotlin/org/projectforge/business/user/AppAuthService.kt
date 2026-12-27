@@ -337,6 +337,8 @@ class AppAuthService {
             DEFAULT_SESSION_COOKIE,
             CookieService.COOKIE_NAME_FOR_STAY_LOGGED_IN,
             CookieService.COOKIE_NAME_FOR_LAST_2FA,
+            // The ticket of the handover of a launch of the Micromata Hub (contract 14.8): never passed on to the app.
+            "__Host-pf_handover",
         )
 
         /** Open codes of a user at a time (e.g. several attempts in the browser). */

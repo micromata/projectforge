@@ -193,6 +193,33 @@ class LoginServiceTest : AbstractTestBase() {
         }
     }
 
+    /** The Hub mode logs in by the Hub only (contract 14.8): a stay-logged-in cookie of before is not taken. */
+    @Test
+    fun stayLoggedInCookieRefusedInHubModeTest() {
+        val userId = getUser(TEST_USER).id!!
+        stayLoggedInTokenDao.deleteAll(userId)
+        try {
+            val response = Mockito.mock(HttpServletResponse::class.java)
+            loginService.authenticate(
+                mockRequest(),
+                response,
+                LoginData(TEST_USER, TEST_USER_PASSWORD.copyOf(), stayLoggedIn = true),
+            )
+            val cookie = stayLoggedInCookie(response)!!
+            fun withCookie(): HttpServletRequest =
+                mockRequest().also { Mockito.`when`(it.cookies).thenReturn(arrayOf(Cookie(cookie.name, cookie.value))) }
+            Assertions.assertNotNull(
+                loginService.checkLogin(withCookie(), Mockito.mock(HttpServletResponse::class.java)),
+                "Without the Hub mode the cookie logs in.",
+            )
+            ssoLoginConfig.hubMode = true
+            Assertions.assertNull(loginService.checkLogin(withCookie(), Mockito.mock(HttpServletResponse::class.java)))
+        } finally {
+            ssoLoginConfig.hubMode = false
+            stayLoggedInTokenDao.deleteAll(userId)
+        }
+    }
+
     /** Empty credentials are a failed login, not an exception (a 500 before). */
     @Test
     fun emptyCredentialsTest() {

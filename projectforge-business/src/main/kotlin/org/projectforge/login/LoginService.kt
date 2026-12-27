@@ -328,7 +328,7 @@ open class LoginService {
             // answered and counted like a wrong password, so the users of the emergency access (passwordLoginUsers)
             // can't be told from the others.
             LoginHandler.clearPassword(loginData.password)
-            log.warn { "Password login refused for '${logSafe(loginData.username)}': only SSO logs in (projectforge.login.sso.passwordLogin=false)." }
+            log.warn { "Password login refused for '${logSafe(loginData.username)}': only SSO logs in (projectforge.login.sso.passwordLogin=false or the Hub mode)." }
             loginProtection.incrementFailedLoginTimeOffset(
                 loginData.username, clientIpAddress, passwordKey = passwordKey
             )
@@ -389,6 +389,10 @@ open class LoginService {
     }
 
     private fun checkStayLoggedIn(request: HttpServletRequest, response: HttpServletResponse): UserContext? {
+        if (ssoLoginConfig.hubMode) {
+            // The Hub mode logs in by the Hub only (contract 14.8): a stay-logged-in cookie of before is never taken.
+            return null
+        }
         val userContext = cookieService.checkStayLoggedIn(request, response) ?: return null
         val userId = userContext.user?.id
         val lastSuccessfulFA = if (userId != null) cookieService.getLast2FA(request, userId) else null
@@ -401,7 +405,7 @@ open class LoginService {
         log.info { "User's stay logged-in cookie found: ${request.requestURI}$last2FAText" }
         if (log.isDebugEnabled()) {
             request.cookies?.forEach { cookie ->
-                log.debug { "Cookie found: ${cookie.name}, path=${cookie.path}, value=${cookie.value}, secure=${cookie.secure}, maxAge=${cookie.maxAge}, domain=${cookie.domain}" }
+                log.debug { "Cookie found: ${cookie.name}, path=${cookie.path}, secure=${cookie.secure}, maxAge=${cookie.maxAge}, domain=${cookie.domain}" }
             }
         }
         internalLogin(request, userContext)

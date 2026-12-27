@@ -1,0 +1,5 @@
+{
+  "type": "security",
+  "en": "The log of a failed request no longer contains the values of its cookies (sessions, stay-logged-in), only their names",
+  "de": "Das Log einer fehlgeschlagenen Anfrage enthält die Werte ihrer Cookies (Sessions, Angemeldet bleiben) nicht mehr, nur noch ihre Namen"
+}

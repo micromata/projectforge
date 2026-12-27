@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertDoesNotThrow
+import org.junit.jupiter.api.assertThrows
 
 class SsoLoginConfigTest {
     private fun config(clientId: String, autoLogin: Boolean, passwordLogin: Boolean, users: String = "") =
@@ -65,5 +67,34 @@ class SsoLoginConfigTest {
         assertFalse(both.autoLogin)
         assertTrue(both.passwordLogin)
         assertTrue(both.isPasswordLoginAllowed("user"))
+    }
+
+    @Test
+    fun `the Hub mode has no password login, not even an emergency access`() {
+        val hub = config(clientId = "", autoLogin = true, passwordLogin = true).also { it.hubMode = true }
+        assertTrue(hub.ssoEnabled)
+        assertFalse(hub.passwordLogin)
+        assertFalse(hub.autoLogin)
+        assertFalse(hub.isPasswordLoginAllowed("admin"))
+        assertDoesNotThrow { hub.checkHubMode() }
+
+        val emergency = config(clientId = "", autoLogin = false, passwordLogin = false, users = "admin")
+            .also { it.hubMode = true }
+        assertFalse(emergency.isPasswordLoginAllowed("admin"))
+        assertThrows<IllegalStateException> { emergency.checkHubMode() }
+        // Without the Hub mode the emergency access stays.
+        val sso = config(clientId = "pf", autoLogin = false, passwordLogin = false, users = "admin")
+        assertTrue(sso.isPasswordLoginAllowed("admin"))
+        assertDoesNotThrow { sso.checkHubMode() }
+        // Nor another login beside the Hub: an OAuth2 client of its own, the gateway; both fine without the Hub mode.
+        val client = config(clientId = "pf", autoLogin = false, passwordLogin = false).also { it.hubMode = true }
+        assertThrows<IllegalStateException> { client.checkHubMode() }
+        val gateway = config(clientId = "", autoLogin = false, passwordLogin = false).also {
+            it.hubMode = true
+            it.gatewayEnabled = true
+        }
+        assertThrows<IllegalStateException> { gateway.checkHubMode() }
+        gateway.hubMode = false
+        assertDoesNotThrow { gateway.checkHubMode() }
     }
 }

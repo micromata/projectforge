@@ -56,7 +56,8 @@ open class SsoLoginConfig {
 
     /**
      * The Hub mode (module projectforge-m-hub, `projectforge.m-hub.*`): users log in at the Micromata Hub only, which
-     * launches them into ProjectForge. The login page leads to the Hub; no password login but for [passwordLoginUsers].
+     * launches them into ProjectForge. The login page leads to the Hub; no password login at all, not even for
+     * [passwordLoginUsers] (only the Hub's users, contract 14.8): ProjectForge refuses to start with them.
      */
     @Value("\${projectforge.m-hub.enabled:false}")
     internal var hubMode: Boolean = false
@@ -97,8 +98,12 @@ open class SsoLoginConfig {
     /**
      * Whether the given user may log in with username and password. Always, unless SSO is configured and the password
      * login is switched off; then only the users of `projectforge.login.sso.passwordLoginUsers` (emergency access).
+     * Never in the Hub mode.
      */
     open fun isPasswordLoginAllowed(username: String?): Boolean {
+        if (hubMode) {
+            return false
+        }
         if (passwordLogin) {
             return true
         }
@@ -108,6 +113,7 @@ open class SsoLoginConfig {
 
     @PostConstruct
     private fun postConstruct() {
+        checkHubMode()
         if (!ssoEnabled) {
             if (autoLoginProperty || !passwordLoginProperty) {
                 log.warn { "projectforge.login.sso.* ignored: no OAuth2 client configured (spring.security.oauth2.client.registration.authentik.client-id)." }
@@ -118,6 +124,28 @@ open class SsoLoginConfig {
         if (!passwordLoginProperty && passwordLoginUsersProperty.isBlank()) {
             log.warn { "Password login switched off without projectforge.login.sso.passwordLoginUsers: no emergency access, if the SSO server is down." }
         }
+    }
+
+    /** The gateway (an instance in front of another): it logs its users in by its own OIDC client. */
+    @Value("\${projectforge.gateway.enabled:false}")
+    internal var gatewayEnabled: Boolean = false
+
+    /**
+     * The Hub mode has no login outside the Hub (contract 14.8): an emergency access by password, an OAuth2 client of
+     * its own (an IdP's `sub` would be matched against the Hub's ids in `idpExternalId`) and the gateway refuse the
+     * start.
+     */
+    internal fun checkHubMode() {
+        if (!hubMode) {
+            return
+        }
+        check(passwordLoginUsersProperty.isBlank()) {
+            "projectforge.login.sso.passwordLoginUsers must be empty with projectforge.m-hub.enabled: only the users of the Hub log in."
+        }
+        check(clientId.isBlank()) {
+            "No OAuth2 client (spring.security.oauth2.client.registration.authentik.client-id) with projectforge.m-hub.enabled: only the users of the Hub log in."
+        }
+        check(!gatewayEnabled) { "projectforge.gateway.enabled and projectforge.m-hub.enabled exclude each other." }
     }
 
     companion object {

@@ -29,13 +29,13 @@ blocked admin routes):
   deactivate, delete, memberships, the system groups of the role mapping), the handover of a login, the end of
   sessions, the mails as outbox entries. ProjectForge stays the master of nothing but its own data and authorization
   (user rights, access of the structure tree).
-- **The browser talks to ProjectForge directly** after the login, not through a proxy: the app, api keys, the CalDAV
-  and WebSockets keep working. Only the paths of the contract (`<url>/auth/launch` and what the kit serves) are routed
+- **The browser talks to ProjectForge directly** after the login, not through a proxy: the app, api keys, CardDAV,
+  the calendar subscriptions and WebSockets keep working. Only the paths of the contract (`<url>/auth/launch` and what the kit serves) are routed
   to the connector, on the origin of the instance.
 - **The login:** the Hub's launch reaches the connector (`/auth/launch`, checked by the kit); the connector mirrors the
   user into ProjectForge (internal interface), asks it for a one-time ticket (single use, 30 s, bound to the user) and
-  answers a page posting the ticket to ProjectForge (`POST /auth/m-hub/enter`, same origin); ProjectForge redeems it
-  and makes its session (`LoginService.internalLogin`). A logout or deactivation at the Hub reaches the connector as
+  answers a `303` to ProjectForge's `GET /auth/m-hub/enter` with the ticket in a cookie (contract 14.8; the C1 code
+  still takes a form `POST`, see the list for C3); ProjectForge redeems it and makes its session (`LoginService.internalLogin`). A logout or deactivation at the Hub reaches the connector as
   an event, which ends the user's sessions in ProjectForge (internal interface, `SessionValidityCheck`).
 
 What of the proof of concept stays: the Hub mode (`MHubConfig`, the login page leading to the Hub, no password
@@ -60,12 +60,13 @@ else there.
   id 409); sessions and logins only while it is active.
 - `PUT /users/{id}` `{"name", "email", "active", "groups": [{"id", "name"}], "roles": ["PF_Admin", …]}`: the user
   created or updated (`HubUser`, `MHubMirrorService.syncUser`), its mirrored groups and its system groups set to those
-  given (the roles are the connector's, from the kit's role mapping); a deleted user stays deleted; deactivated: its
+  given (the roles are the connector's, from the platform's role mapping, `projectforge_roles`); a deleted user stays deleted; deactivated: its
   sessions end. `DELETE /users/{id}`: pseudonymized, its sessions end.
 - `PUT /groups/{id}` `{"name"}`, `DELETE /groups/{id}`.
 - `POST /sessions/end` `{"user"}` or `{"sid"}`.
 - `POST /tickets` `{"user", "sid", "target"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
-  their hash in memory, single use, 30 s); the connector's page posts it to `POST /auth/m-hub/enter` (`MHubEnterRest`:
+  their hash in memory, single use, 30 s); built in C1 as a page of the connector posting it to `POST /auth/m-hub/enter` (to be replaced
+  by the `303` and the cookie of 14.8, see C3) (`MHubEnterRest`:
   `Sec-Fetch-Site: same-origin` or an `Origin` of the request's host, a form, the ticket once; a new session, 303 to the
   target by the rule of 6.1).
 - The login page leads to `/auth/login` (the kit's, on to the Hub).
@@ -74,8 +75,8 @@ else there.
   (development only). The secret is checked at the start; as a Kubernetes Secret mounted with `defaultMode: 0400`
   and without `fsGroup` (0644 or 0440 are refused).
 - The Hub owns the memberships of every system group (`PF_Admin`, `PF_Finance`, …) and of the mirrored groups, and
-  whether a user is active: an assignment or a deactivation by an admin of ProjectForge is undone by the next sync
-  (for the admin guide). The rights of a user (`UserRightDO`) and the access of the structure tree stay ProjectForge's.
+  whether a user is active: an assignment or a deactivation by an admin of ProjectForge is undone by the next push of
+  that user (a launch or the connector's sync; refused at once with C3, see there; for the admin guide). The rights of a user (`UserRightDO`) and the access of the structure tree stay ProjectForge's.
 - The logout of the Hub ends every session of its user (`MHubSessionCheck` by `idpExternalId`), not only those of a
   ticket. A deleted user stays deleted (marked deleted, out of the Hub's groups; a later `PUT` changes nothing).
 
@@ -87,15 +88,50 @@ start), a warning logged for every refused call (now debug), a logout row at eve
 the change only), a session of another login of a Hub user surviving its logout (now by `idpExternalId`).
 
 Open for C3: whether the kit lets a product run its own step after the launch (the connector mirrors the user and asks
-for the ticket there) or the connector wraps the kit's launch route.
+for the ticket there) or the connector wraps the kit's launch route. And what contract 14.8 asks of ProjectForge (from
+the review of 2026-12-27; not built yet):
+- **The handover by a `303`, not a page posting the ticket:** behind a gate of the platform (6.4) a `POST` without its
+  grant is refused, a navigation after a launch's `303` is led through it. So the connector answers the launch with a
+  `303` to `GET /auth/m-hub/enter` and the ticket in the cookie `__Host-pf_handover` (`HttpOnly`, `Secure`,
+  `SameSite=Lax`, `Path` `/`, which the prefix requires, `Max-Age` at most 60; never `__Secure-` with a path: another
+  tenant's host of the site could set that one); `MHubEnterRest` reads and deletes it with the same attributes at every
+  answer (`no-store`, `no-referrer`), without the check of the origin of today (the `GET` after the launch is
+  cross-site), the `target` the ticket's, `400` for every refusal as 14.8 lists them (today a form `POST`, 30 s).
+- **The session by 6.3:** the cookie `__Host-pf_session` (`server.servlet.session.cookie.name` of the instance), idle
+  30 minutes, absolute 10 hours (`MHubSessionCheck` by the login time); the refresh every 5 minutes: the internal
+  interface lists the Hub users with an open session, the connector reads them from the directory and pushes a change
+  at once; fail closed: a session whose last confirmation by the connector is older than 15 minutes ends (a dead
+  connector must not leave sessions running for 10 hours); a request with two such cookies refused, a login ending
+  the sessions of all of them; the CSRF token ProjectForge's own (`RestCsrfProtection`). The sessions stay in the
+  memory of the one replica (14.8 says so, an exception of 6.3).
+- **The memberships are the Hub's:** in the Hub mode `GroupDao`/`UserDao` refuse a change of the memberships of the
+  system groups and the mirrored groups and of a user's active state by ProjectForge's own users (the mirror only),
+  with a test of both halves (today only undone by the next push of that user).
+- **The routes:** the paths of the connector at the instance's host (14.8, "Base path") never answered by ProjectForge;
+  ProjectForge's routes without a session listed by its baseline of the access checks; the routes of its API keys
+  (machine API, app, calendar subscriptions, CardDAV) listed in 14.8 before a gate is put in front of it. The machine
+  API below `/api/v1/` lies over `/api/v1/platform/` and the connector's `/api/v1/me`: a prefix of its own first
+  (change request H, or ProjectForge's API moved).
+- **Off in the Hub mode:** the scripts (Groovy, Kotlin; `ScriptDao` lets `PF_Finance` and `PF_Controlling` run them,
+  code in the instance that could read the secret of the internal interface: so they would include `ADMIN`), the
+  setup of an empty database (a public `POST` making an admin), the password reset, the password login and the second
+  factor without a session (`404`, no handler; today refused by `SsoLoginConfig`); the other public routes as 14.8
+  lists them (the system status, the app's code exchange, the external access of the data transfer). With C4: the
+  start refused with the CVE-Pilot's plugin (14.8, bundle).
+- **Done 2026-12-27** (from the reviews of 14.8): no password login and no emergency access, no OAuth2 client and no
+  gateway beside the Hub (the start refused, `SsoLoginConfig.checkHubMode`), no stay-logged-in cookie taken
+  (`LoginService`), the cookies never logged with their values (`RequestLog`), the handover cookie never passed on to
+  the app (`AppAuthService`).
+- **`tenant_admin`** gives no `PF_Admin` (decided 2026-12-27 by the user): the connector passes only the roles of the
+  role mapping (`projectforge_roles`).
 
 ### Plan of the connector
 
 | # | Content | Where |
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
-| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.x), roles (the system groups, `PROJECTFORGE_ADMIN` = `PF_Admin` the admin role), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`): skeleton done 2026-12-22; open: the section 14.x, the product in the Hub, its module path in the lists of `internal/enforce` of the Hub and the kit (H41), conformance |
-| C3 | Launch and login handover (ticket, `POST /auth/m-hub/enter`), events to the internal interface, the daily reconciliation pushing the mirror | both |
+| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
+| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the daily reconciliation pushing the mirror | both |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
@@ -106,7 +142,7 @@ for the ticket there) or the connector wraps the kit's launch route.
   exactly one tenant of the Hub. A second tenant is refused (409).
 - **Users and groups are mirrored**, the Hub is their master; in ProjectForge they are read-only. **Hub users only:**
   no password login in this mode.
-- **Login by launch (6.1) and by OIDC (6.2)**, both.
+- **Login by launch (6.1) and by OIDC (6.2)**, both; OIDC after change request E (14.8 says so).
 - **Authorization stays ProjectForge's** ("the product authorizes"): the system groups (`PF_Admin`, `PF_Finance`, …)
   are the roles, mapped to groups of the Hub (role mapping, 5.3); the admin group of the provisioning gets `PF_Admin`.
   User rights and the access of the structure tree are given to the mirrored users and groups.
@@ -132,8 +168,9 @@ against the real Hub is open.
   `ApiEndpointScopeTest` allows only this module there), `MHubLaunchRest` (`POST /auth/launch`), `MHubEventsRest`
   (`POST /platform/v1/events`), `MHubMirrorService` (as the system admin pseudo user: the history of a group
   assignment needs a user), `MHubSessionCheck` (a `SessionValidityCheck` of `LoginService`, new in the core).
-- The login page leads to the Hub (`SsoLoginConfig`: the Hub's url as the SSO url, no password login but for
-  `passwordLoginUsers`); the Hub mode refuses to start with LDAP or IdP as `login.handlerClass`.
+- The login page leads to the Hub (`SsoLoginConfig`: the Hub's url as the SSO url, no password login at all; with
+  `passwordLoginUsers` the start fails, decided 2026-12-27 by the user: no emergency access outside the Hub); the Hub
+  mode refuses to start with LDAP or IdP as `login.handlerClass`.
 - Hints of events (`user.changed`, `user.reactivated`, `group.renamed`, `membership.changed`) are taken at the next
   launch of the user: no directory client yet.
 
@@ -168,8 +205,10 @@ be excluded from it (phase 2).
   - `projectforge.properties`: paths (`logoFile`, resource directories), the mail server, external urls (SSRF), the
     CSP and the security headers, `login.handlerClass`, the 2FA exemptions (`exemptUsers`), `m-hub.*` itself;
   - the configuration in the database (the admin page "Configuration");
-  - what gives a `PF_Admin` code or access on the server: scripting (Groovy/Kotlin), plugins, the file store, imports
-    and exports.
+  - what gives a `PF_Admin` code or access on the server: scripting (Groovy/Kotlin; `ScriptDao` lets `PF_Finance` and
+    `PF_Controlling` run scripts, code in the tenant's instance; an admin only by making itself a member; off in the
+    Hub mode with C3), plugins, the file store, imports and
+    exports.
 
   Proposal: in the Hub mode everything of `projectforge.properties` is the operator's; the customer changes only what
   is released explicitly; scripting off or in a sandbox.
@@ -177,13 +216,13 @@ be excluded from it (phase 2).
 ## Change requests to the contract and the Hub
 
 **Contract**
-- **A. A section 14.x ProjectForge** (14.1 to 14.7 are taken): id `projectforge`, its `typ` values and scopes
-  (`provision`, `outbox`), the roles `PROJECTFORGE_ADMIN`, `_FINANCE`, `_CONTROLLING`, `_HR`, `_MARKETING`,
-  `_ORGANIZATION`, `_PROJECT_MANAGER`, `_PROJECT_ASSISTANT` (ProjectForge's system groups, none including another),
-  session cookie and base path, an instance per tenant (`url`, `instance`), no bundle. To be written down: the id
-  `projectforge` is on purpose the same as the issuer and the tenant of the CVE-Pilot's bundle (3.6, 14.1); the
-  profiles keep them apart (`aud` `projectforge` and the `typ` of the platform's profiles here, `iss` `projectforge`
-  with `aud` `cvepilot` there).
+- **A. Section 14.8 ProjectForge** (written 2026-12-27 as [Entwurf], branch `projectforge` of the Hub): id
+  `projectforge`, its `typ` values and scopes (`provision`, `outbox`), the roles `ADMIN`, `FINANCE`, `CONTROLLING`,
+  `HR`, `MARKETING`, `ORGANIZATION`, `PROJECT_MANAGER`, `PROJECT_ASSISTANT` (ProjectForge's system groups, none
+  including another; short ids as OpenProject's, `projectforge_roles` names the product), the role mapping the
+  platform's (admin manifest, 16), an instance per tenant (`url`, `instance`), ProjectForge's own API keys, no MCP, no
+  bundle; the id `projectforge` on purpose the same as the issuer and the tenant of the CVE-Pilot's bundle (3.6, 14.1),
+  kept apart by the profiles.
 - **B. A product deployed per tenant:** a second tenant refused with 409; "purged" means the operator deletes the
   deployment (the product can't purge its own database).
 - **C. Listing the users and groups of a tenant** (a minor version, e.g. `GET /directory/v1/users?cursor=` and

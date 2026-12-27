@@ -29,7 +29,6 @@ import org.projectforge.web.rest.BasicAuthenticationData
 import org.projectforge.web.rest.RestAuthenticationUtils
 import java.security.Principal
 import java.util.*
-import jakarta.servlet.http.Cookie
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.Part
 
@@ -100,7 +99,8 @@ class RequestData(request: HttpServletRequest, longForm: Boolean = false) {
   val contentLength: Int? = if (longForm) request.contentLength else null
   val contentType: String? = if (longForm) request.contentType else null
   val contextPath: String? = if (longForm) request.contextPath else null
-  val cookies: Array<Cookie>? = if (longForm) request.cookies else null
+  /** The names of the cookies only: their values (sessions, tickets) are never logged. */
+  val cookies: List<String>? = if (longForm) request.cookies?.map { it.name } else null
   val isAsyncStarted: Boolean? = if (longForm) request.isAsyncStarted else null
   val isRequestedSessionIdFromCookie: Boolean? = if (longForm) request.isRequestedSessionIdFromCookie else null
   val isRequestedSessionIdFromURL: Boolean? = if (longForm) request.isRequestedSessionIdFromURL else null
@@ -168,7 +168,7 @@ class RequestData(request: HttpServletRequest, longForm: Boolean = false) {
         return basicAuthenticationData.toString()
       }
     }
-    return if (name.lowercase() == "authorization" ||
+    return if (name.lowercase() in SECRET_HEADERS ||
       RestAuthenticationUtils.REQUEST_PARAMS_TOKEN.contains(name)
     ) {
       "***"
@@ -177,6 +177,9 @@ class RequestData(request: HttpServletRequest, longForm: Boolean = false) {
     }
   }
 }
+
+/** Headers never logged with their values: the credentials and the cookies (sessions, tickets of a login). */
+private val SECRET_HEADERS = setOf("authorization", "cookie", "set-cookie")
 
 class PartInfo(part: Part) {
   val headers = mutableMapOf<String, String>()
