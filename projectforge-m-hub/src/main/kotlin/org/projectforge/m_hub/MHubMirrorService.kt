@@ -76,6 +76,7 @@ class MHubMirrorService {
         store.findGroupByExternalId(ref.id)?.let { mapping ->
             val group = groupDao.find(mapping.groupId, checkAccess = false)
                 ?: throw IllegalStateException("group #${mapping.groupId} of the Hub group ${ref.id} not found")
+            if (group.deleted) return group // deleted stays deleted, not renamed either (the callers skip it)
             if (group.name != name && group.name != uniqueGroupName(name, ref.id, group.id)) {
                 group.name = uniqueGroupName(name, ref.id, group.id)
                 groupDao.update(group, checkAccess = false)
@@ -131,7 +132,11 @@ class MHubMirrorService {
         managedRoles: Set<ProjectForgeGroup> = ROLES,
         refuseInactive: Boolean = false,
         asOf: Instant? = null,
+        unknown: (() -> Unit)? = null,
     ): PFUserDO {
+        // A user unknown: [unknown] decides under the lock of the mirror (it throws to make none), so no deletion or
+        // newer push of the user comes between its check and the user made.
+        if (unknown != null && userDao.getUserByIdpExternalId(hubUser.externalId) == null) unknown()
         if (asOf == null) return asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
         val now = Instant.now()
         if (now.isAfter(pruned.plus(PRUNE_EVERY))) {
@@ -147,6 +152,16 @@ class MHubMirrorService {
         val user = asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
         pushed[hubUser.externalId] = asOf
         return user
+    }
+
+    /**
+     * Keeps [asOf] as the time of the last push of the user [externalId] (a push of a user unknown, not made): a later
+     * one older than it changes nothing, of a user unknown is refused ([syncUser]).
+     */
+    @Synchronized
+    fun order(externalId: String, asOf: Instant) {
+        val last = pushed[externalId]
+        if (last == null || asOf.isAfter(last)) pushed[externalId] = asOf
     }
 
     /** The time (of the Hub) of the last push taken by user (its external id), for [ORDER_WINDOW]; by the monitor. */
@@ -175,7 +190,8 @@ class MHubMirrorService {
             }
             if (modified) userDao.update(found, checkAccess = false)
         } ?: createUser(hubUser)
-        val desired = hubUser.groups.map { ensureGroup(it).id!! }.toMutableSet()
+        // A group deleted stays deleted: a push naming it (a launch token of before) assigns nobody to it.
+        val desired = hubUser.groups.mapNotNull { ref -> ensureGroup(ref).takeUnless { it.deleted }?.id }.toMutableSet()
         val roleGroups = managedRoles.associateWith { groupDao.getByName(it.key) }
         hubUser.roles.filter { it in managedRoles }.forEach { role -> roleGroups[role]?.id?.let { desired.add(it) } }
         val managed = store.mirroredGroupIds() + roleGroups.values.mapNotNull { it?.id }
@@ -190,9 +206,32 @@ class MHubMirrorService {
         return userDao.find(user.id, checkAccess = false)!!
     }
 
-    /** Deactivates the user of the Hub [externalId] (event user.deactivated); false if it isn't mirrored. */
+    /**
+     * Deactivates the user of the Hub [externalId] (event user.deactivated); false if it isn't mirrored. [asOf] (the
+     * Hub's time of the deactivation, the connector's events) orders it with the pushes of [syncUser]: older than the
+     * last push taken, nothing changes (the user was active again since); else it is the last one, so a launch token
+     * issued before it never activates the user again. Never refused by [ORDER_WINDOW]: a deactivation too old to be
+     * ordered is taken (fail closed; the next push of an active user activates it again).
+     */
     @Synchronized
-    fun deactivateUser(externalId: String): Boolean = asHub { deactivateUserInternal(externalId) }
+    fun deactivateUser(externalId: String, asOf: Instant? = null, onUnknown: () -> Unit = {}): Deactivation? = asHub {
+        val user = userDao.getUserByIdpExternalId(externalId) ?: run {
+            onUnknown() // under the lock (see syncUser)
+            return@asHub null
+        }
+        val last = pushed[externalId]
+        if (asOf != null && last != null && asOf.isBefore(last)) {
+            log.info { "Hub user $externalId: a deactivation older than the last push taken, the user left as it is." }
+            return@asHub Deactivation(changed = false)
+        }
+        val wasActive = !user.deleted && !user.deactivated
+        deactivateUserInternal(externalId)
+        if (asOf != null) pushed[externalId] = asOf
+        Deactivation(changed = wasActive)
+    }
+
+    /** What [deactivateUser] did: [changed] whether the user was active before (a logout row written then). */
+    class Deactivation(val changed: Boolean)
 
     private fun deactivateUserInternal(externalId: String): Boolean {
         val user = userDao.getUserByIdpExternalId(externalId) ?: return false
@@ -210,7 +249,9 @@ class MHubMirrorService {
      * deactivated, name and email replaced by a pseudonym, marked deleted; its entries stay with the pseudonym.
      */
     @Synchronized
-    fun deleteUser(externalId: String): Boolean = asHub { deleteUserInternal(externalId) }
+    fun deleteUser(externalId: String, onUnknown: () -> Unit = {}): Boolean = asHub {
+        deleteUserInternal(externalId).also { known -> if (!known) onUnknown() } // under the lock (see syncUser)
+    }
 
     private fun deleteUserInternal(externalId: String): Boolean {
         val user = userDao.getUserByIdpExternalId(externalId) ?: return false
@@ -237,7 +278,7 @@ class MHubMirrorService {
 
     private fun deleteGroupInternal(externalId: String): Boolean {
         val mapping = store.findGroupByExternalId(externalId) ?: return false
-        groupDao.find(mapping.groupId, checkAccess = false)?.let { group ->
+        groupDao.find(mapping.groupId, checkAccess = false)?.takeUnless { it.deleted }?.let { group ->
             groupDao.setAssignedUsers(group, emptyList())
             groupDao.update(group, checkAccess = false)
             groupDao.markAsDeleted(group, checkAccess = false)
@@ -263,6 +304,9 @@ class MHubMirrorService {
         val ORDER_WINDOW: Duration = Duration.ofMinutes(10)
 
         private val PRUNE_EVERY: Duration = Duration.ofMinutes(1)
+
+        /** How long the members of a group deleted are answered again ([deleteGroupOf]). */
+        val DELETED_KEPT: Duration = Duration.ofHours(1)
     }
 
     private fun <T> asHub(block: () -> T): T {
@@ -323,6 +367,47 @@ class MHubMirrorService {
         val existing = groupDao.getByName(name)
         return if (existing == null || existing.id == ownId) name else "$name (Hub ${externalId.take(12)})"
     }
+
+    /**
+     * Deletes the mirrored group [externalId] ([deleteGroup]) and gives its users of the Hub before (the external ids of
+     * its members as ProjectForge had them), whose state the connector pushes again; a group not mirrored is made as
+     * deleted (none). Under
+     * the lock of the mirror (no push adds a member meanwhile); a repeat within [DELETED_KEPT] gives them again (an
+     * answer lost), later none.
+     */
+    @Synchronized
+    fun deleteGroupOf(externalId: String): List<String> = asHub {
+        val mapping = store.findGroupByExternalId(externalId) ?: run {
+            // Not mirrored yet: made as deleted (a tombstone), so a push naming it later (a launch token issued
+            // before the deletion) never makes it.
+            ensureGroupInternal(GroupRef(externalId, ""))
+            deleteGroupInternal(externalId)
+            log.info { "Hub group $externalId deleted before it was mirrored: kept as deleted." }
+            return@asHub emptyList()
+        }
+        val now = Instant.now()
+        deletedMembers.entries.removeIf { it.value.at.isBefore(now.minus(DELETED_KEPT)) }
+        // Kept before the deletion: a deletion failing halfway (its members out, the group not yet marked) is finished
+        // by the repeat, which answers them all the same.
+        val users = deletedMembers[externalId]?.users ?: persistenceService.executeQuery(
+            "select u.idpExternalId from GroupDO g join g.assignedUsers u where g.id = :id and u.idpExternalId is not null",
+            String::class.java,
+            Pair("id", mapping.groupId),
+        ).also { deletedMembers[externalId] = DeletedMembers(it, now) }
+        deleteGroupInternal(externalId)
+        users
+    }
+
+    /** Whether the mirrored group [externalId] is deleted (a deletion at the Hub is final). */
+    fun isDeletedGroup(externalId: String): Boolean {
+        val mapping = store.findGroupByExternalId(externalId) ?: return false
+        return groupDao.find(mapping.groupId, checkAccess = false)?.deleted != false
+    }
+
+    private class DeletedMembers(val users: List<String>, val at: Instant)
+
+    /** The members of the groups deleted lately ([deleteGroupOf]), by the monitor. */
+    private val deletedMembers = HashMap<String, DeletedMembers>()
 
     private fun groupIdsOf(userId: Long): List<Long> = persistenceService.executeQuery(
         "select g.id from GroupDO g join g.assignedUsers u where u.id = :userId and g.deleted = false",

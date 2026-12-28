@@ -70,9 +70,33 @@ else there.
   before a change of the Hub never gives back a group, a role or the activity the change took. Only times of the Hub
   are compared: a push without `as_of` is taken and leaves the order; the events and the refresh of the connector
   (C3, open) must send the Hub's time of the change.
+  `"known_only": true` (the connector's events and refresh): `404` for a user unknown, none made (the kit's mirror
+  knows users of events who never launched ProjectForge); its `as_of` is kept for the order all the same, so a launch
+  token issued before it is refused (`409 stale`) instead of giving a role the change took away. A user unknown
+  logged out at the Hub since the state pushed (less 5 s of skew; a deletion or deactivation of a user unknown writes
+  such a row, none again for one at its time or later) is not made; both decided under the lock of the mirror, as
+  the deletion and the deactivation, (`409 session_ended`): a first launch racing a deletion makes no
+  account.
+  `POST /users/{id}/deactivate` `{"as_of"}`: deactivated without the rest of its state (the event `user.deactivated`,
+  the directory not asked), its sessions ended and its tickets revoked; older than the last push taken nothing
+  changes, else it is the last one (a launch token issued before it doesn't activate the user again); never refused as
+  too old (fail closed). A user unknown (`404`, of this endpoint and of `DELETE /users`) gets a logout row all the
+  same: a first launch racing the event gets no ticket. Older than a push taken since (the user active again), what logged in or got a ticket before
+  it ends all the same. The `as_of` of a push and of a deactivation counts at most 5 s (the skew) after its receipt. `404` for a user unknown.
   `DELETE /users/{id}`: pseudonymized, its sessions end.
-- `PUT /groups/{id}` `{"name"}`, `DELETE /groups/{id}`.
-- `POST /sessions/end` `{"user"}` or `{"sid"}`.
+- `PUT /groups/{id}` `{"name", "known_only"}` (`known_only`: `404` for a group not mirrored, none made),
+  `DELETE /groups/{id}`: answers `{"users"}`, its members of the Hub before (read with the deletion under the lock
+  of the mirror; a repeat within an hour answers them again), whom the connector pushes again (their roles by the
+  mapping without the group, ordered after a launch token issued before). A group deleted stays deleted: a push
+  naming it assigns nobody to it, `PUT /groups` answers `404`; the members are kept before the deletion, so a
+  repeat finishes one failed halfway; a group not mirrored yet is kept as deleted (a tombstone, answer `{"users": []}`),
+  so a launch token naming it never makes it. The connector's handover refuses a launch token naming a group the
+  kit's mirror has deleted since (a token lives up to a minute; its roles may be those of the group's mapping): the
+  user launches again; one deleted while it was pushed refuses it too and pushes the user again as the directory
+  says it.
+- `POST /sessions/end` `{"user"}` or `{"sid"}`, `"as_of"` (optional, the Hub's time of the logout, at most an hour
+  back (the connector's retries), never after the receipt; none: the receipt): of a user only the sessions and tickets of a login at that time
+  or before end (a login after a logout survives its event delivered late), of a sid all.
 - `POST /tickets` `{"user", "sid", "target", "as_of"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
   their hash in memory, single use, 30 s); redeemed by `GET /auth/m-hub/enter` with the ticket in a cookie (`MHubEnterRest`, since C3, see there).
 - The login page leads to `/auth/login` (the kit's, on to the Hub).
@@ -170,10 +194,33 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 - **One instance** until C4: `PROJECTFORGE_INSTANCE_URL`, `PROJECTFORGE_INSTANCE_SECRET_FILE` and
   `PROJECTFORGE_INSTANCE_TENANT`, the tenant it serves (the connector's README): the first tenant pushed doesn't
   bind the instance, the configuration does.
-- Open: the events to the internal interface, the refresh of the sessions every 5 minutes, the daily reconciliation.
-  With them: every push of a user with the Hub's time of the change (`as_of`); `/sessions/end` with the Hub's time
-  of the logout (today the time of its receipt is compared with the launch token's `iat`, 5 s of skew allowed); the
-  pin of the tenant by the issuer too, once a deployment knows more than one platform.
+- **The events** (`events.go` of the connector, the kit's `Config.Applied`, built 2026-12-28): the kit applies an
+  event to its mirror, the connector queues it (in memory, one task per kind and id with the newer time of both, the
+  end of sessions first and with a reserve of the queue) and one worker brings it to ProjectForge; a task failed is
+  tried again (10 s doubled up to 5 minutes, about 35 minutes, given up after 12 attempts, logged). `session.logout` ends the sessions of the sid or the user as of the logout; `user.deactivated`
+  deactivates without the directory; `user.deleted` deletes; `user.reactivated`, `user.changed` and
+  `membership.changed` of a user push it as the directory says it now (its groups, its roles by `projectforge_roles`;
+  not active there: deactivated; `known_only`, no account made); `membership.changed` of a group pushes its members
+  of the mirror (one taken out among them; pushed even when the directory fails) and of the directory (at most 5000,
+  more logged); `group.renamed` renames a group of the mirror and of ProjectForge only (`known_only`); `group.deleted`
+  deletes and pushes its members as ProjectForge had them (the kit dropped them from the mirror); `roles.changed`
+  pushes every user of the mirror, a page at a time (its next page once the queue has room); a task whose pushes
+  didn't all fit into the queue is tried again. Only events of the tenant of
+  the instance. Every push carries the Hub's time: an event's `iat` at the end of its second (a launch token of the
+  same second counts as before it, fail closed), a state read of the directory the time of the call less 5 s of
+  skew, never before the event. A session of a token login (the app, DAV) counts from its creation less the 5 s of
+  skew when a logout of the Hub's time is compared with it.
+- Required of the operation: the clocks of the Hub and ProjectForge differ by at most 5 s (`CLOCK_SKEW`, NTP); beyond
+  it the order of logouts and launch tokens fails open.
+- Accepted: a deactivation whose event was lost (also one the connector queued and lost by a restart) and that only a sweep of the connector sees (`known_only`, no logout
+  row of a user unknown) lets a first launch already in flight through until the next push of the user; a logout row
+  at every sweep couldn't be deduplicated safely (the rows have no kind).
+- Open: a role-mapping change waiting for room in a full queue waits as long as the queue stays full (a page every
+  100 ms tried, nothing lost); the tombstones of groups deleted before ProjectForge mirrored them stay.
+- Open: the refresh of the sessions every 5 minutes and the daily reconciliation (the same worker; until then a task
+  given up or lost by a restart waits for the next event or launch, a session in ProjectForge ends 15 minutes after
+  its last confirmation anyway); the pin of the tenant by the issuer too, once a deployment knows more than one
+  platform; with more than one replica of the connector each has its own queue (an event reaches one of them).
 - For the kit (with change request E or the next kit change): `tenant_set_status` stamps `status_changed = now()`,
   the start of its transaction, so two status changes at once (a suspension and a resumption within microseconds)
   may be stamped in the other order than they took the row lock; `clock_timestamp()` after the lock, or a revision
@@ -186,7 +233,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
-| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27; the connector's handover and provisioning 2026-12-28, see above) |
+| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27; the connector's handover, provisioning and events 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |

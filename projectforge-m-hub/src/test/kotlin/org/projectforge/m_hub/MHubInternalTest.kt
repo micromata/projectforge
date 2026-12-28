@@ -44,6 +44,7 @@ import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.mock.web.MockHttpSession
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -433,11 +434,230 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(200 to false, push(lea, false))
         assertEquals(200 to false, push(lea, true, asOf = now))
         assertEquals(200 to true, push(lea, true, asOf = now.plusMillis(2)))
+        // An as_of ahead of the clock counts as the receipt plus the skew: it doesn't refuse the pushes after that.
+        assertEquals(200 to false, push(lea, false, asOf = Instant.now().plusSeconds(3600)))
+        assertEquals(200 to true, push(lea, true, asOf = Instant.now().plus(MHubInternalRest.CLOCK_SKEW).plusSeconds(1)))
         // Older than the order is kept: nothing changed, of a user unknown refused.
         val old = Instant.now().minus(MHubMirrorService.ORDER_WINDOW).minusSeconds(1)
         assertEquals(200 to true, push(lea, false, asOf = old))
         assertEquals(409, push("u-new-$run", true, asOf = old).first)
         assertNull(userDao.getUserByIdpExternalId("u-new-$run"))
+    }
+
+    @Test
+    fun `a logout as of the Hub's time ends the sessions and tickets of a login before it only`() {
+        val oli = "u-oli-$run"
+        assertEquals(200, push(oli, true).first)
+        val now = Instant.now()
+        val early = enter(ticket(oli, "sid-oli1-$run", null, now.minusSeconds(60)))
+        val late = enter(ticket(oli, "sid-oli2-$run", null, now.minusSeconds(10)))
+        assertEquals(303, early.response.status)
+        assertEquals(303, late.response.status)
+        val earlySession = early.request.getSession(false) as MockHttpSession
+        val lateSession = late.request.getSession(false) as MockHttpSession
+        val earlyTicket = ticket(oli, null, null, now.minusSeconds(60))
+        val lateTicket = ticket(oli, null, null, now.minusSeconds(10))
+        // Logged out at the Hub 30 s ago, the event received now: the login of 10 s ago was after it.
+        val logout = now.minusSeconds(30).toEpochMilli()
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"$oli","as_of":$logout}""").status)
+        assertTrue(earlySession.isInvalid, "logged in before the logout")
+        assertFalse(lateSession.isInvalid, "logged in after the logout")
+        assertTrue(sessionCheck.isValid(lateSession, LoginService.getUserContext(late.request)!!))
+        assertNull(tickets.redeem(earlyTicket), "issued before the logout")
+        assertNotNull(tickets.redeem(lateTicket), "issued after the logout")
+        assertEquals(409, ticketCall(oli, null, null, now.minusSeconds(40)).status, "a launch before the logout")
+        assertEquals(200, ticketCall(oli, null, null, now.minusSeconds(10)).status, "a launch after the logout")
+        // as_of ahead of the clock: the receipt; every login before it ends.
+        val ahead = Instant.now().plusSeconds(3600).toEpochMilli()
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"$oli","as_of":$ahead}""").status)
+        assertTrue(lateSession.isInvalid, "as_of ahead: the receipt")
+        Thread.sleep(5) // A ticket in the millisecond of the logout counts as before it.
+        assertEquals(200, ticketCall(oli, null, null, Instant.now().plusSeconds(60)).status, "the logout not in the future")
+        // A sid logged out: all of it ends, whatever as_of says.
+        val bySid = enter(ticket(oli, "sid-oli3-$run", null, Instant.now().plusSeconds(10)))
+        assertEquals(303, bySid.response.status)
+        val sidSession = bySid.request.getSession(false) as MockHttpSession
+        val old = Instant.now().minusSeconds(3600).toEpochMilli()
+        assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-oli3-$run","as_of":$old}""").status)
+        assertTrue(sidSession.isInvalid, "the sid logged out")
+        // At most MAX_LOGOUT_AGE back: a logout as of a day ago counts as of an hour ago.
+        val oto = "u-oto-$run"
+        val dayAgo = Instant.now().minus(Duration.ofDays(1)).toEpochMilli()
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"$oto","as_of":$dayAgo}""").status)
+        val bound = Instant.now().minus(MHubInternalRest.MAX_LOGOUT_AGE)
+        assertTrue(store.isLoggedOut(null, oto, bound.minusSeconds(5)))
+        assertFalse(store.isLoggedOut(null, oto, bound.plusSeconds(5)))
+    }
+
+    @Test
+    fun `a deactivation of an event ends the sessions at once, ordered with the pushes by its as_of`() {
+        val pia = "u-pia-$run"
+        val now = Instant.now()
+        fun deactivate(asOf: Instant?): Pair<Int, Boolean?> {
+            val response = call("POST", "/users/$pia/deactivate", asOf?.let { """{"as_of":${it.toEpochMilli()}}""" } ?: "{}")
+            return response.status to Regex("\"active\":(true|false)").find(response.contentAsString)?.groupValues?.get(1)?.toBoolean()
+        }
+        assertEquals(404, call("POST", "/users/u-pia0-$run/deactivate", "{}").status, "a user unknown")
+        val knownOnly = """{"name":"N","email":"$pia@acme.example","active":true,"known_only":true}"""
+        assertEquals(404, call("PUT", "/users/$pia", knownOnly).status, "known_only: none made")
+        assertNull(userDao.getUserByIdpExternalId(pia))
+        assertEquals(200 to true, push(pia, true, asOf = now.minusSeconds(5)))
+        val session = enter(ticket(pia, null, null)).request.getSession(false) as MockHttpSession
+        val inFlight = ticket(pia, null, null)
+        // Older than the last push: the user was active again since; what logged in before the deactivation ends.
+        val before = enter(ticket(pia, null, null, now.minusSeconds(60))).request.getSession(false) as MockHttpSession
+        val ticketBefore = ticket(pia, null, null, now.minusSeconds(60))
+        assertEquals(200 to true, deactivate(now.minusSeconds(10)))
+        assertFalse(session.isInvalid, "logged in after the deactivation")
+        assertTrue(before.isInvalid, "logged in before the deactivation")
+        assertNull(tickets.redeem(ticketBefore), "issued before the deactivation")
+        assertEquals(200 to false, deactivate(now))
+        assertTrue(session.isInvalid, "its sessions ended")
+        assertNull(tickets.redeem(inFlight), "its tickets revoked")
+        assertTrue(store.isLoggedOut(null, pia, now.minusSeconds(1)))
+        // A launch token of before doesn't activate it again, one of after does.
+        assertEquals(200 to false, push(pia, true, asOf = now.minusSeconds(1)))
+        assertEquals(200 to true, push(pia, true, asOf = now.plusMillis(1)))
+        // Without as_of: taken.
+        assertEquals(200 to false, deactivate(null))
+        assertEquals(200, call("PUT", "/users/$pia", knownOnly).status, "known_only: a user known pushed")
+        // An as_of ahead of the clock counts as the receipt plus the skew: a push after that is taken.
+        assertEquals(200 to false, deactivate(Instant.now().plusSeconds(3600)))
+        assertEquals(200 to false, push(pia, true, asOf = Instant.now()), "within the skew after the receipt")
+        assertEquals(200 to true, push(pia, true, asOf = Instant.now().plus(MHubInternalRest.CLOCK_SKEW).plusSeconds(1)))
+    }
+
+    @Test
+    fun `a group deleted answers its members of the Hub, a group renamed known_only is never made`() {
+        val group = "g-del-$run"
+        fun member(id: String) = call(
+            "PUT", "/users/$id",
+            """{"name":"N","email":"$id@acme.example","active":true,"groups":[{"id":"$group","name":"Del $run"}]}""",
+        ).status
+        assertEquals(200, member("u-quin-$run"))
+        assertEquals(200, member("u-rae-$run"))
+        assertEquals(404, call("PUT", "/groups/g-none-$run", """{"name":"None","known_only":true}""").status)
+        assertNull(store.findGroupByExternalId("g-none-$run"), "none made")
+        assertEquals(200, call("PUT", "/groups/$group", """{"name":"Del2 $run","known_only":true}""").status)
+        val deleted = call("DELETE", "/groups/$group", null)
+        assertEquals(200, deleted.status)
+        val users = Regex("\"users\":\\[([^\\]]*)\\]").find(deleted.contentAsString)!!.groupValues[1]
+            .split(',').map { it.trim('"') }.toSet()
+        assertEquals(setOf("u-quin-$run", "u-rae-$run"), users)
+        // A repeat (the answer lost): its members again.
+        val again = call("DELETE", "/groups/$group", null)
+        assertEquals(200, again.status)
+        assertTrue(again.contentAsString.contains("u-quin-$run") && again.contentAsString.contains("u-rae-$run"), again.contentAsString)
+        // Deleted stays deleted: neither renamed nor given members by a push naming it.
+        assertEquals(404, call("PUT", "/groups/$group", """{"name":"Back $run"}""").status)
+        assertEquals(200, member("u-quin-$run"))
+        val quin = userDao.getUserByIdpExternalId("u-quin-$run")!!
+        val deletedId = store.findGroupByExternalId(group)!!.groupId
+        val assigned = persistenceService.executeQuery(
+            "select u.id from GroupDO g join g.assignedUsers u where g.id = :g", Long::class.javaObjectType, Pair("g", deletedId),
+        )
+        assertFalse(quin.id in assigned, "assigned to a deleted group")
+        val name = persistenceService.executeQuery(
+            "select g.name from GroupDO g where g.id = :g", String::class.java, Pair("g", deletedId),
+        ).single()
+        assertEquals("Del2 $run", name, "a deleted group renamed by a push")
+        // A group deleted before ProjectForge mirrored it: kept as deleted, a launch token naming it never makes it.
+        val early = "g-early-$run"
+        val none = call("DELETE", "/groups/$early", null)
+        assertEquals(200, none.status)
+        assertTrue(none.contentAsString.contains("\"users\":[]"), none.contentAsString)
+        assertEquals(200, call(
+            "PUT", "/users/u-quin-$run",
+            """{"name":"N","email":"u-quin-$run@acme.example","active":true,"groups":[{"id":"$early","name":"Early"}]}""",
+        ).status)
+        val earlyId = store.findGroupByExternalId(early)!!.groupId
+        assertTrue(persistenceService.executeQuery(
+            "select u.id from GroupDO g join g.assignedUsers u where g.id = :g", Long::class.javaObjectType, Pair("g", earlyId),
+        ).isEmpty(), "a member of a group deleted before it was mirrored")
+    }
+
+    @Test
+    fun `a deletion or deactivation of a user unknown yet refuses the ticket of a launch racing it`() {
+        for (how in listOf("DELETE", "deactivate")) {
+            val vic = "u-vic-$how-$run"
+            val launch = Instant.now().minusSeconds(10) // the launch token, checked by the kit before the event
+            val status = if (how == "DELETE") call("DELETE", "/users/$vic", null).status
+            else call("POST", "/users/$vic/deactivate", "{}").status
+            assertEquals(404, status)
+            assertNull(userDao.getUserByIdpExternalId(vic), "none made")
+            // The handover's push of the launch, just after: not made, no ticket.
+            assertEquals(409, push(vic, true, asOf = launch).first, "$how: the account of the launch")
+            assertNull(userDao.getUserByIdpExternalId(vic), "$how: none made, so no ticket")
+        }
+        // A deactivation as of a minute ago (active again since): a launch after it is made and gets its ticket.
+        val wes = "u-wes-$run"
+        val ago = Instant.now().minusSeconds(60).toEpochMilli()
+        assertEquals(404, call("POST", "/users/$wes/deactivate", """{"as_of":$ago}""").status)
+        val launch = Instant.now().minusSeconds(10)
+        assertEquals(200 to true, push(wes, true, asOf = launch))
+        assertEquals(200, ticketCall(wes, null, null, launch).status)
+    }
+
+    @Test
+    fun `a push of a user unknown with known_only orders the pushes after it`() {
+        val xia = "u-xia-$run"
+        val now = Instant.now()
+        val known = """{"name":"N","email":"$xia@acme.example","active":true,"roles":[],"known_only":true,"as_of":${now.toEpochMilli()}}"""
+        assertEquals(404, call("PUT", "/users/$xia", known).status)
+        // A launch token issued before that state (its role taken away since): refused, none made.
+        assertEquals(409, push(xia, true, "\"PF_Admin\"", now.minusSeconds(5)).first)
+        assertNull(userDao.getUserByIdpExternalId(xia))
+        assertEquals(200 to true, push(xia, true, asOf = now.plusMillis(1)), "a launch after it")
+    }
+
+    @Test
+    fun `a deletion told again writes no logout row again`() {
+        val una = "u-una-$run"
+        assertEquals(200, push(una, true).first)
+        fun rows() = persistenceService.executeQuery(
+            "select count(l) from MHubLogoutDO l where l.userExternalId = :u", Long::class.javaObjectType, Pair("u", una),
+        ).single()
+        assertEquals(204, call("DELETE", "/users/$una", null).status)
+        assertEquals(1L, rows())
+        assertEquals(204, call("DELETE", "/users/$una", null).status)
+        assertEquals(1L, rows(), "a repeat")
+        // A deactivation of a user unknown told again (an event retried): one row; a newer one another row.
+        val yan = "u-yan-$run"
+        fun unknownRows() = persistenceService.executeQuery(
+            "select count(l) from MHubLogoutDO l where l.userExternalId = :u", Long::class.javaObjectType, Pair("u", yan),
+        ).single()
+        val at = Instant.now().minusSeconds(30).toEpochMilli()
+        repeat(3) { assertEquals(404, call("POST", "/users/$yan/deactivate", """{"as_of":$at}""").status) }
+        assertEquals(1L, unknownRows())
+        assertEquals(404, call("POST", "/users/$yan/deactivate", """{"as_of":${at + 10_000}}""").status)
+        assertEquals(2L, unknownRows(), "a newer deactivation")
+        assertEquals(404, call("POST", "/users/$yan/deactivate", """{"as_of":${at + 5_000}}""").status)
+        assertEquals(2L, unknownRows(), "an older one after it")
+        // The connector's sweeps (known_only): no row.
+        assertEquals(404, call("POST", "/users/$yan/deactivate", """{"as_of":${at + 20_000},"known_only":true}""").status)
+        assertEquals(2L, unknownRows(), "a sweep")
+        // A deletion of a user unknown with a logout of before (another one, then active again): a row of its own, so a
+        // first launch racing the deletion is not made.
+        val zoe = "u-zoe-$run"
+        val before = Instant.now().minusSeconds(60).toEpochMilli()
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"$zoe","as_of":$before}""").status)
+        assertEquals(404, call("DELETE", "/users/$zoe", null).status)
+        assertEquals(409, push(zoe, true, asOf = Instant.now().minusSeconds(10)).first, "the launch racing the deletion")
+        assertNull(userDao.getUserByIdpExternalId(zoe))
+    }
+
+    @Test
+    fun `a session of a token login counts from its creation less the skew`() {
+        val user = userDao.getUserByIdpExternalId("u-sal-$run")
+            ?: run { assertEquals(200, push("u-sal-$run", true).first); userDao.getUserByIdpExternalId("u-sal-$run")!! }
+        val request = MockHttpServletRequest("GET", "/next/")
+        LoginService.internalLogin(request, org.projectforge.framework.persistence.user.api.UserContext(user))
+        val session = request.getSession(false) as MockHttpSession
+        sessions.register(session)
+        // ProjectForge's clock ahead within the skew: a logout of the Hub's clock a moment before the creation ends it.
+        val logout = session.creationTime - MHubInternalRest.CLOCK_SKEW.toMillis() / 2
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"u-sal-$run","as_of":$logout}""").status)
+        assertTrue(session.isInvalid)
     }
 
     @Test
@@ -763,6 +983,7 @@ class MHubInternalTest : AbstractTestBase() {
         val id = path.split('/').getOrNull(2) ?: ""
         when {
             path == "/tenant" -> internal.putTenant(request, response)
+            path.startsWith("/users/") && path.endsWith("/deactivate") -> internal.deactivateUser(id, request, response)
             path.startsWith("/users/") && method == "PUT" -> internal.putUser(id, request, response)
             path.startsWith("/users/") && method == "DELETE" -> internal.deleteUser(id, request, response)
             path.startsWith("/groups/") && method == "PUT" -> internal.putGroup(id, request, response)

@@ -65,11 +65,22 @@ private val log = KotlinLogging.logger {}
  *   "as_of"}`: a user of the Hub created or updated, its groups and roles (the system groups) set; answers `{"username",
  *   "active", "deleted"}`. `as_of` (optional, epoch milliseconds, the Hub's clock): the time of the state pushed (a
  *   launch token's `iat`); one older than the last push taken with one changes nothing ([MHubMirrorService.syncUser]; of a user
- *   unknown 409 `stale`).
+ *   unknown 409 `stale`). `"known_only": true` (the connector's events and refresh): 404 for a user unknown, none made (its
+ *   `as_of` kept for the order). A user unknown logged out since `as_of` (less [CLOCK_SKEW]) isn't made either (409
+ *   `session_ended`: a first launch racing its deletion or deactivation).
+ * - `POST /internal/m-hub/users/{id}/deactivate` `{"as_of", "known_only"}` (`known_only`: the connector's sweeps, a
+ *   user unknown gets no logout row): deactivated, its sessions ended and its tickets revoked,
+ *   without the rest of its state (the connector's event user.deactivated, without asking the directory); answers as
+ *   the `PUT`. `as_of` (optional, the Hub's time of the deactivation) orders it with the pushes: older than the last
+ *   one taken, nothing changes; 404 for a user unknown.
  * - `DELETE /internal/m-hub/users/{id}`: deleted (pseudonymized), its sessions ended.
- * - `PUT  /internal/m-hub/groups/{id}` `{"name"}`, `DELETE /internal/m-hub/groups/{id}`.
- * - `POST /internal/m-hub/sessions/end` `{"user"}` or `{"sid"}`: the sessions of a user or of a session of the Hub end,
- *   its tickets not yet redeemed are revoked.
+ * - `PUT  /internal/m-hub/groups/{id}` `{"name", "known_only"}` (`known_only`: 404 for a group not mirrored, none made),
+ *   `DELETE /internal/m-hub/groups/{id}`: answers `{"users": [id, …]}`, its members of the Hub before (the connector
+ *   pushes them again).
+ * - `POST /internal/m-hub/sessions/end` `{"user"}` or `{"sid"}`, `"as_of"`: the sessions of a user or of a session of
+ *   the Hub end, its tickets not yet redeemed are revoked. `as_of` (optional, epoch milliseconds, the Hub's time of
+ *   the logout; at most [MAX_LOGOUT_AGE] back, never after the receipt; none: the receipt) is the time of the logout:
+ *   of a user only the sessions and tickets of a login at it or before end, a launch after it is taken.
  *   Ended at once ([MHubSessions.end]), as are those of a user deactivated or deleted and all while the tenant isn't
  *   active.
  * - `GET  /internal/m-hub/sessions`: the users of the Hub with an open session (`{"users": [id, …]}`), for the
@@ -166,8 +177,24 @@ class MHubInternalRest {
                 val key = (value as? JsonValue.Str)?.value ?: throw BadRequest("roles")
                 ProjectForgeGroup.entries.firstOrNull { it.key == key } ?: throw BadRequest("role ${Rules.short(key)}")
             }.toSet()
+            // At most CLOCK_SKEW after the receipt (as /deactivate): an as_of ahead would refuse every push until then.
             val asOf = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it) }
+                ?.coerceAtMost(Instant.now().plus(CLOCK_SKEW))
             val before = userDao.getUserByIdpExternalId(externalId)
+            val knownOnly = (body.raw("known_only") as? JsonValue.Bool)?.value == true
+            // A user unknown, decided under the lock of the mirror: known_only (the connector's events and refresh) makes
+            // none (it never launched), its time kept all the same, so a launch token issued before it gives no role it
+            // took away; one logged out (deleted, deactivated) since the state pushed (a first launch racing the event)
+            // isn't made either (409 session_ended).
+            val unknown = {
+                if (knownOnly) {
+                    asOf?.let { mirror.order(externalId, it) }
+                    throw UnknownUserException()
+                }
+                if (store.isLoggedOut(null, externalId, (asOf ?: Instant.now()).minus(CLOCK_SKEW))) {
+                    throw LoggedOutException()
+                }
+            }
             val wasActive = before != null && !before.deleted && !before.deactivated
             val user = try {
                 mirror.syncUser(
@@ -180,9 +207,14 @@ class MHubInternalRest {
                         roles = roles,
                     ),
                     asOf = asOf,
+                    unknown = unknown,
                 )
             } catch (ex: StalePushException) {
                 return@handle MHubHttp.error(response, 409, "stale")
+            } catch (ex: UnknownUserException) {
+                return@handle MHubHttp.error(response, 404, "not_found")
+            } catch (ex: LoggedOutException) {
+                return@handle MHubHttp.error(response, 409, "session_ended")
             }
             if (wasActive && (user.deactivated || user.deleted)) {
                 // Only at the change: a periodic sync of an inactive user writes no row each time.
@@ -202,8 +234,15 @@ class MHubInternalRest {
     @DeleteMapping("/users/{externalId}")
     fun deleteUser(@PathVariable externalId: String, request: HttpServletRequest, response: HttpServletResponse) =
         handle(request, response, externalId, body = false) { _ ->
-            if (!mirror.deleteUser(externalId)) return@handle MHubHttp.error(response, 404, "not_found")
-            store.insertLogout(null, externalId)
+            val wasDeleted = userDao.getUserByIdpExternalId(externalId)?.deleted == true
+            // Unknown yet (a first launch racing the deletion): logged out all the same (under the lock of the
+            // mirror), so it is never made.
+            // A row at every deletion of a user unknown: a row of before (another logout, a deactivation) doesn't cover a
+            // launch racing this one (bounded: the connector's sweeps, a row a day kept).
+            if (!mirror.deleteUser(externalId) { Instant.now().let { endUnknown(externalId, it, since = it) } }) {
+                return@handle MHubHttp.error(response, 404, "not_found")
+            }
+            if (!wasDeleted) store.insertLogout(null, externalId) // a repeat writes no row each time
             sessionCheck.invalidateCache()
             tickets.revoke(userExternalId = externalId)
             sessions.end(user = externalId)
@@ -214,6 +253,12 @@ class MHubInternalRest {
     fun putGroup(@PathVariable externalId: String, request: HttpServletRequest, response: HttpServletResponse) =
         handle(request, response, externalId) { body ->
             val name = body.text("name").ifEmpty { throw BadRequest("name") }
+            // known_only (the connector's group.renamed): a group not mirrored is not made.
+            if ((body.raw("known_only") as? JsonValue.Bool)?.value == true && store.findGroupByExternalId(externalId) == null) {
+                return@handle MHubHttp.error(response, 404, "not_found")
+            }
+            // A group deleted stays deleted (a deletion at the Hub is final): not renamed, not made again.
+            if (mirror.isDeletedGroup(externalId)) return@handle MHubHttp.error(response, 404, "not_found")
             val group = mirror.ensureGroup(GroupRef(externalId, name))
             MHubHttp.json(response, 200, mapOf("name" to group.name))
         }
@@ -221,8 +266,11 @@ class MHubInternalRest {
     @DeleteMapping("/groups/{externalId}")
     fun deleteGroup(@PathVariable externalId: String, request: HttpServletRequest, response: HttpServletResponse) =
         handle(request, response, externalId, body = false) { _ ->
-            if (!mirror.deleteGroup(externalId)) return@handle MHubHttp.error(response, 404, "not_found")
-            MHubHttp.json(response, 204, null)
+            // Its members before (read with the deletion, under the lock of the mirror; a repeat answers them again
+            // for an hour): the connector pushes them again (the roles of the group, an order after stale launch tokens).
+            // A group not mirrored yet is kept as deleted (a tombstone): a launch token naming it never makes it.
+            val members = mirror.deleteGroupOf(externalId)
+            MHubHttp.json(response, 200, mapOf("users" to members))
         }
 
     @PostMapping("/sessions/end")
@@ -230,12 +278,54 @@ class MHubInternalRest {
         val user = body.id("user")
         val sid = body.text("sid").ifEmpty { null }
         if ((user == null) == (sid == null)) throw BadRequest("a user or a sid, exactly one")
-        store.insertLogout(sid, user)
+        // The time of the logout at the Hub (as_of, the event's), so a login after it survives an event delivered late;
+        // at most MAX_LOGOUT_AGE back (an event lives 5 minutes at the kit), never after its receipt. None: its receipt.
+        val now = Instant.now()
+        val at = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it) }?.coerceIn(now.minus(MAX_LOGOUT_AGE), now)
+            ?: now
+        store.insertLogout(sid, user, at)
         sessionCheck.invalidateCache()
-        tickets.revoke(userExternalId = user, sid = sid)
-        sessions.end(user = user, sid = sid)
+        // A sid is never logged in again: all of it ends; a user only as far as it logged in before.
+        tickets.revoke(userExternalId = user, sid = sid, issuedBefore = at)
+        sessions.end(user = user, sid = sid, loggedInBefore = at)
         MHubHttp.json(response, 204, null)
     }
+
+    @PostMapping("/users/{externalId}/deactivate")
+    fun deactivateUser(@PathVariable externalId: String, request: HttpServletRequest, response: HttpServletResponse) =
+        handle(request, response, externalId) { body ->
+            // At most CLOCK_SKEW after the receipt, as the pushes it is ordered with (PUT /users): an as_of ahead would
+            // refuse every push of the user until then; capped at the receipt alone a deactivation of a Hub clock
+            // ahead of ProjectForge's would lose to the push just before it.
+            val asOf = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it) }
+                ?.coerceAtMost(Instant.now().plus(CLOCK_SKEW))
+            // known_only (the connector's sweeps, not an event): a user unknown gets no row (no launch races it).
+            val knownOnly = (body.raw("known_only") as? JsonValue.Bool)?.value == true
+            val result = mirror.deactivateUser(externalId, asOf) {
+                val at = asOf?.coerceAtMost(Instant.now()) ?: Instant.now()
+                if (!knownOnly) endUnknown(externalId, at, since = at) // as by DELETE, at its time
+            } ?: return@handle MHubHttp.error(response, 404, "not_found")
+            val user = userDao.getUserByIdpExternalId(externalId)!!
+            if (result.changed) {
+                store.insertLogout(null, externalId)
+                sessionCheck.invalidateCache()
+            }
+            if (user.deactivated || user.deleted) {
+                tickets.revoke(userExternalId = externalId)
+                sessions.end(user = externalId)
+            } else if (asOf != null) {
+                // Older than a push taken since (active again): what logged in before the deactivation ends all the
+                // same, as by a logout at its time.
+                store.insertLogout(null, externalId, asOf.coerceAtMost(Instant.now()))
+                sessionCheck.invalidateCache()
+                tickets.revoke(userExternalId = externalId, issuedBefore = asOf)
+                sessions.end(user = externalId, loggedInBefore = asOf)
+            }
+            MHubHttp.json(
+                response, 200,
+                mapOf("username" to user.username, "active" to !user.deactivated, "deleted" to user.deleted),
+            )
+        }
 
     @GetMapping("/sessions")
     fun openSessions(request: HttpServletRequest, response: HttpServletResponse) =
@@ -274,7 +364,25 @@ class MHubInternalRest {
         MHubHttp.json(response, 200, mapOf("ticket" to tickets.issue(externalId, sid, target, issued = since, now = requested)))
     }
 
+    /**
+     * A user unknown deleted or deactivated at the Hub (404) at [at]: a logout row, so a first launch racing it is
+     * neither made ([putUser]) nor gets a ticket. None if one since [since] is there (a deactivation told again: one at
+     * its time or later covers every launch it races; the rows have no kind, so nothing earlier does).
+     */
+    private fun endUnknown(externalId: String, at: Instant, since: Instant) {
+        if (store.isLoggedOut(null, externalId, since)) return
+        store.insertLogout(null, externalId, at)
+        sessionCheck.invalidateCache()
+        tickets.revoke(userExternalId = externalId)
+    }
+
     private class BadRequest(message: String) : Exception(message)
+
+    /** [putUser]: a user unknown not made (known_only). */
+    private class UnknownUserException : Exception()
+
+    /** [putUser]: a user unknown logged out since the state pushed, not made. */
+    private class LoggedOutException : Exception()
 
     /**
      * The checks of every call: the connector's secret (404 else: the interface isn't there for anybody else), an id of
@@ -340,6 +448,12 @@ class MHubInternalRest {
 
         /** A launch counts from at most so long before its ticket (the kit takes a launch token 60 s, plus skew). */
         val MAX_LAUNCH_AGE: Duration = Duration.ofSeconds(90)
+
+        /**
+         * A logout counts from at most so long before its receipt (`as_of` of `/sessions/end`): the kit takes an event
+         * 5 minutes after its issue, the connector tries a call again for about 35 minutes.
+         */
+        val MAX_LOGOUT_AGE: Duration = Duration.ofHours(1)
 
         /** The groups of a user: those of the Hub's directory (contract 7.1 allows more than a token's 200). */
         private const val MAX_GROUPS = 10_000

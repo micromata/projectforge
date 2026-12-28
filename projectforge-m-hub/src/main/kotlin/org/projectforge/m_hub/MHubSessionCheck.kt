@@ -66,7 +66,7 @@ class MHubSessionCheck : SessionValidityCheck {
         val now = sessions.clock()
         cache[session.id]?.let { if (now - it.at < CACHE_MILLIS) return it.valid }
         val sid = session.getAttribute(SID) as? String
-        val loginAt = session.getAttribute(LOGIN_AT) as? Long ?: session.creationTime
+        val loginAt = loginAt(session)
         val valid = !sessions.expired(session, now) &&
                 store.currentTenant()?.status == TenantStatus.ACTIVE &&
                 !store.isLoggedOut(sid, null, null) &&
@@ -83,6 +83,15 @@ class MHubSessionCheck : SessionValidityCheck {
         const val SID = "MHub.sid"
         const val USER = "MHub.user"
         const val LOGIN_AT = "MHub.loginAt"
+
+        /**
+         * The time of the login of [session], to compare with a logout of the Hub: [LOGIN_AT] (a handover of the mode
+         * connector: the Hub's clock less the skew; a launch of the mode direct: ProjectForge's clock, its logouts at
+         * their receipt), else its creation (a token login, the app or DAV: ProjectForge's clock) less
+         * [MHubInternalRest.CLOCK_SKEW], so a logout of the Hub's clock ends it all the same (fail closed).
+         */
+        fun loginAt(session: HttpSession): Long =
+            session.getAttribute(LOGIN_AT) as? Long ?: (session.creationTime - MHubInternalRest.CLOCK_SKEW.toMillis())
         private const val CACHE_MILLIS = 10_000L
         private const val MAX_CACHED = 10_000
     }

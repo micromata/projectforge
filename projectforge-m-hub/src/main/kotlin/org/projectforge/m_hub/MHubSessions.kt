@@ -33,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 private val log = KotlinLogging.logger {}
@@ -130,16 +131,28 @@ class MHubSessions : HttpSessionListener, HttpSessionIdListener {
         if (ended > 0) log.info { "$ended session(s) over (not confirmed by the connector, or the absolute timeout)." }
     }
 
-    /** Ends at once every session of the user [user] or of the session [sid] of the Hub. */
-    fun end(user: String? = null, sid: String? = null) {
+    /**
+     * Ends at once every session of the user [user] (those logged in at [loggedInBefore] or earlier: a logout of the
+     * Hub at that time; null: all) or of the session [sid] of the Hub.
+     */
+    fun end(user: String? = null, sid: String? = null, loggedInBefore: Instant? = null) {
         var ended = 0
         sessions.values.forEach { session ->
-            if (user != null && hubUser(session) == user || sid != null && attribute(session, MHubSessionCheck.SID) == sid) {
+            if (user != null && hubUser(session) == user && loggedInBy(session, loggedInBefore) ||
+                sid != null && attribute(session, MHubSessionCheck.SID) == sid
+            ) {
                 invalidate(session)
                 ended++
             }
         }
         if (ended > 0) log.info { "$ended session(s) ended by the connector." }
+    }
+
+    /** Whether [session] logged in at [before] or earlier (null: any); an invalidated one did. */
+    private fun loggedInBy(session: HttpSession, before: Instant?): Boolean = before == null || try {
+        MHubSessionCheck.loginAt(session) <= before.toEpochMilli()
+    } catch (ex: IllegalStateException) {
+        true // invalidated meanwhile
     }
 
     /** Ends the session of the id [id], if it lives. */

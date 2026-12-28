@@ -80,12 +80,14 @@ class MHubTicketService {
 
     /**
      * Revokes the tickets not yet redeemed of the user [userExternalId] and of the session [sid] of the Hub (either
-     * null: none of it): a logout, a deactivation or a deletion in the ticket's window ends it at once. A ticket issued
+     * null: none of it; of the user only those issued at [issuedBefore] or earlier, a logout of the Hub at that time,
+     * null: all): a logout, a deactivation or a deletion in the ticket's window ends it at once. A ticket issued
      * concurrently is refused at its redemption all the same ([MHubEnterRest]: a logout since [Ticket.issued]).
      */
-    fun revoke(userExternalId: String? = null, sid: String? = null) {
+    fun revoke(userExternalId: String? = null, sid: String? = null, issuedBefore: Instant? = null) {
         tickets.entries.removeIf { (_, t) ->
-            (userExternalId != null && t.userExternalId == userExternalId) || (sid != null && t.sid == sid)
+            (userExternalId != null && t.userExternalId == userExternalId && (issuedBefore == null || !t.issued.isAfter(issuedBefore))) ||
+                (sid != null && t.sid == sid)
         }
     }
 
