@@ -644,6 +644,17 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(404, call("DELETE", "/users/$zoe", null).status)
         assertEquals(409, push(zoe, true, asOf = Instant.now().minusSeconds(10)).first, "the launch racing the deletion")
         assertNull(userDao.getUserByIdpExternalId(zoe))
+        // The connector's sweeps of a user deleted (known_only): 404, no row.
+        val ada = "u-ada-$run"
+        val rowsOf = {
+            persistenceService.executeQuery(
+                "select count(l) from MHubLogoutDO l where l.userExternalId = :u", Long::class.javaObjectType, Pair("u", ada),
+            ).single()
+        }
+        repeat(2) { assertEquals(404, call("DELETE", "/users/$ada?known_only=true", null).status) }
+        assertEquals(0L, rowsOf(), "a sweep: no row")
+        assertEquals(404, call("DELETE", "/users/$ada", null).status)
+        assertEquals(1L, rowsOf(), "the event's deletion: a row")
     }
 
     @Test
@@ -847,13 +858,41 @@ class MHubInternalTest : AbstractTestBase() {
         val entered = enter(ticket("u-kim-$run", null, null))
         assertEquals(listOf("u-kim-$run"), openUsers())
         assertEquals(204, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"]}""").status)
-        assertTrue(entered.request.getSession(false)!!.getAttribute(MHubSessions.CONFIRMED_AT) != null)
+        val kim = entered.request.getSession(false)!!
+        assertTrue(kim.getAttribute(MHubSessions.CONFIRMED_AT) != null)
+        // The sessions of the Hub of each user (a logout the connector lost, sent again).
+        val sid = enter(ticket("u-kim-$run", "sid-kim-$run", null)).request.getSession(false)!!
+        assertTrue(call("GET", "/sessions", null).contentAsString.contains(""""sids":{"u-kim-$run":["sid-kim-$run"]}"""),
+            call("GET", "/sessions", null).contentAsString)
+        sessions.sessionDestroyed(jakarta.servlet.http.HttpSessionEvent(sid))
+        sid.invalidate()
+        // At most MAX_SIDS of a user (the answer bounded).
+        val many = (0..MHubSessions.MAX_SIDS).map { i ->
+            MockHttpSession().also {
+                it.setAttribute(MHubSessionCheck.USER, "u-many-$run")
+                it.setAttribute(MHubSessionCheck.SID, "sid-$i")
+                sessions.register(it)
+            }
+        }
+        assertEquals(MHubSessions.MAX_SIDS, sessions.openSids()["u-many-$run"]!!.size)
+        many.forEach { sessions.sessionDestroyed(jakarta.servlet.http.HttpSessionEvent(it)) }
+        // as_of: the confirmation counts from the connector's read, never later than its receipt, a later one kept.
+        val now = System.currentTimeMillis()
+        assertEquals(204, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"],"as_of":${now + 3_600_000}}""").status)
+        val capped = kim.getAttribute(MHubSessions.CONFIRMED_AT) as Long
+        assertTrue(capped <= System.currentTimeMillis(), "an as_of ahead counts as the receipt")
+        assertEquals(204, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"],"as_of":${now - 120_000}}""").status)
+        assertEquals(capped, kim.getAttribute(MHubSessions.CONFIRMED_AT), "an older confirmation delivered late: the later kept")
+        kim.setAttribute(MHubSessions.CONFIRMED_AT, now - 600_000)
+        assertEquals(204, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"],"as_of":${now - 120_000}}""").status)
+        assertEquals(now - 120_000, kim.getAttribute(MHubSessions.CONFIRMED_AT), "as of the read, not of the receipt")
+        assertEquals(400, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"],"as_of":"soon"}""").status)
         assertEquals(400, call("POST", "/sessions/confirm", """{"users":["bad id"]}""").status)
         assertEquals(400, call("POST", "/sessions/confirm", """{}""").status)
         assertEquals(404, call("GET", "/sessions", null, token = "wrong").status)
         assertEquals(404, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"]}""", token = "wrong").status)
         // A session that ends (its timeout) isn't listed any more.
-        val session = entered.request.getSession(false)!!
+        val session = kim
         sessions.sessionDestroyed(jakarta.servlet.http.HttpSessionEvent(session))
         session.invalidate()
         assertEquals(emptyList<String>(), openUsers())
@@ -971,8 +1010,13 @@ class MHubInternalTest : AbstractTestBase() {
             .split(',').map { it.trim('"') }.filter { it.isNotEmpty() }
     }
 
-    private fun call(method: String, path: String, body: String?, token: String? = secret, localPort: Int = 80): MockHttpServletResponse {
+    private fun call(method: String, url: String, body: String?, token: String? = secret, localPort: Int = 80): MockHttpServletResponse {
+        val path = url.substringBefore('?')
         val request = MockHttpServletRequest(method, MHubInternalRest.PATH + path)
+        url.substringAfter('?', "").takeIf { it.isNotEmpty() }?.let { query ->
+            request.queryString = query
+            query.split('&').forEach { request.addParameter(it.substringBefore('='), it.substringAfter('=')) }
+        }
         request.localPort = localPort
         token?.let { request.addHeader("Authorization", "Bearer $it") }
         body?.let {

@@ -73,7 +73,8 @@ private val log = KotlinLogging.logger {}
  *   without the rest of its state (the connector's event user.deactivated, without asking the directory); answers as
  *   the `PUT`. `as_of` (optional, the Hub's time of the deactivation) orders it with the pushes: older than the last
  *   one taken, nothing changes; 404 for a user unknown.
- * - `DELETE /internal/m-hub/users/{id}`: deleted (pseudonymized), its sessions ended.
+ * - `DELETE /internal/m-hub/users/{id}`: deleted (pseudonymized), its sessions ended; a user unknown gets a logout row
+ *   (a first launch racing the deletion), not with `?known_only=true` (the connector's sweeps): `404` only.
  * - `PUT  /internal/m-hub/groups/{id}` `{"name", "known_only"}` (`known_only`: 404 for a group not mirrored, none made),
  *   `DELETE /internal/m-hub/groups/{id}`: answers `{"users": [id, …]}`, its members of the Hub before (the connector
  *   pushes them again).
@@ -83,10 +84,13 @@ private val log = KotlinLogging.logger {}
  *   of a user only the sessions and tickets of a login at it or before end, a launch after it is taken.
  *   Ended at once ([MHubSessions.end]), as are those of a user deactivated or deleted and all while the tenant isn't
  *   active.
- * - `GET  /internal/m-hub/sessions`: the users of the Hub with an open session (`{"users": [id, …]}`), for the
+ * - `GET  /internal/m-hub/sessions`: the users of the Hub with an open session (`{"users": [id, …], "sids": {id: [sid,
+ *   …]}}`, the sessions of the Hub of each, so the connector ends one the platform logged out again), for the
  *   connector's refresh every 5 minutes (contract 14.8): it reads them from the directory and pushes a change at once,
- * - `POST /internal/m-hub/sessions/confirm` `{"users": [id, …]}`: then confirms them; a session whose user wasn't
- *   confirmed for 15 minutes ends (fail closed, [MHubSessionCheck]).
+ * - `POST /internal/m-hub/sessions/confirm` `{"users": [id, …], "as_of"}`: then confirms them; a session whose user
+ *   wasn't confirmed for 15 minutes ends (fail closed, [MHubSessionCheck]). `as_of` (optional, epoch milliseconds, the
+ *   connector's time of its read; at most the receipt; none: the receipt): the confirmation counts from it, so one
+ *   delivered late extends a session no further than its read.
  * - `POST /internal/m-hub/tickets` `{"user", "sid", "target", "as_of"}`: a ticket of the login handover (`{"ticket"}`);
  *   `as_of` (optional, epoch milliseconds) the time of the launch: a logout of the user since then ([CLOCK_SKEW]
  *   earlier) refuses it (409
@@ -172,7 +176,7 @@ class MHubInternalRest {
 
     @PutMapping("/users/{externalId}")
     fun putUser(@PathVariable externalId: String, request: HttpServletRequest, response: HttpServletResponse) =
-        handle(request, response, externalId) { body ->
+        handle(request, response, externalId, maxBody = MAX_USER_BODY) { body ->
             val roles = (body.array("roles") ?: emptyList()).map { value ->
                 val key = (value as? JsonValue.Str)?.value ?: throw BadRequest("roles")
                 ProjectForgeGroup.entries.firstOrNull { it.key == key } ?: throw BadRequest("role ${Rules.short(key)}")
@@ -238,8 +242,13 @@ class MHubInternalRest {
             // Unknown yet (a first launch racing the deletion): logged out all the same (under the lock of the
             // mirror), so it is never made.
             // A row at every deletion of a user unknown: a row of before (another logout, a deactivation) doesn't cover a
-            // launch racing this one (bounded: the connector's sweeps, a row a day kept).
-            if (!mirror.deleteUser(externalId) { Instant.now().let { endUnknown(externalId, it, since = it) } }) {
+            // launch racing this one. Not so with ?known_only=true (the connector's sweeps of a user the platform deleted
+            // before, whose event made its row): 404 only.
+            val knownOnly = request.getParameter("known_only") == "true"
+            if (!mirror.deleteUser(externalId) {
+                    if (!knownOnly) Instant.now().let { endUnknown(externalId, it, since = it) }
+                }
+            ) {
                 return@handle MHubHttp.error(response, 404, "not_found")
             }
             if (!wasDeleted) store.insertLogout(null, externalId) // a repeat writes no row each time
@@ -330,7 +339,10 @@ class MHubInternalRest {
     @GetMapping("/sessions")
     fun openSessions(request: HttpServletRequest, response: HttpServletResponse) =
         handle(request, response, body = false) { _ ->
-            MHubHttp.json(response, 200, mapOf("users" to sessions.openUsers().toList()))
+            MHubHttp.json(
+                response, 200,
+                mapOf("users" to sessions.openUsers().toList(), "sids" to sessions.openSids().mapValues { it.value.toList() }),
+            )
         }
 
     @PostMapping("/sessions/confirm")
@@ -338,7 +350,7 @@ class MHubInternalRest {
         val users = (body.array("users") ?: throw BadRequest("users")).map { value ->
             (value as? JsonValue.Str)?.value?.takeIf { Rules.validId(it) } ?: throw BadRequest("a user")
         }
-        sessions.confirm(users)
+        sessions.confirm(users, at = body.numericDate("as_of") ?: Long.MAX_VALUE) // at most now
         MHubHttp.json(response, 204, null)
     }
 
@@ -393,6 +405,7 @@ class MHubInternalRest {
         response: HttpServletResponse,
         externalId: String? = null,
         body: Boolean = true,
+        maxBody: Int = MAX_BODY,
         block: (ClaimSet) -> Unit,
     ) {
         val requestId = MHubHttp.requestId(request, response)
@@ -405,7 +418,7 @@ class MHubInternalRest {
         if (externalId != null && !Rules.validId(externalId)) return MHubHttp.error(response, 400, "invalid_request")
         try {
             val claims = if (body) {
-                val bytes = MHubHttp.body(request, MAX_BODY) ?: return MHubHttp.error(response, 413, "invalid_request")
+                val bytes = MHubHttp.body(request, maxBody) ?: return MHubHttp.error(response, 413, "invalid_request")
                 ClaimSet(StrictJson.parseObject(bytes, StrictJson.TOKEN_MAX_DEPTH).members)
             } else ClaimSet(emptyMap())
             block(claims)
@@ -442,6 +455,12 @@ class MHubInternalRest {
         /** The issuer of the tenant binding in the mode connector: the connector holds the binding to the Hub. */
         const val ISSUER = "connector"
         private const val MAX_BODY = 64 * 1024
+
+        /**
+         * A user pushed with up to [MAX_GROUPS] groups: ids of up to 128 bytes, names of up to 320 characters (as JSON
+         * of the connector, `<`, `>` and `&` escaped as six bytes each), about 5 MB at most.
+         */
+        private const val MAX_USER_BODY = 8 * 1024 * 1024
 
         /** The clocks of the Hub and of ProjectForge may differ so much: a logout so long before a launch refuses it. */
         val CLOCK_SKEW: Duration = Duration.ofSeconds(5)

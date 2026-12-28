@@ -83,10 +83,28 @@ class MHubSessions : HttpSessionListener, HttpSessionIdListener {
     fun openUsers(): Set<String> = sessions.values.mapNotNullTo(sortedSetOf()) { hubUser(it) }
 
     /**
-     * The sessions of the users [users] confirmed by the connector at [now]: it read them from the directory and passed
-     * on a change. A session expired already ends instead: a confirmation never brings one back.
+     * The sessions of the Hub (its sid) of the users of the Hub with an open session, by user, at most [MAX_SIDS] each
+     * (the answer bounded), others at each call (shuffled: each is listed sooner or later): the connector ends those the
+     * platform logged out again (a logout it lost).
      */
-    fun confirm(users: Collection<String>, now: Long = clock()) {
+    fun openSids(): Map<String, Set<String>> {
+        val result = sortedMapOf<String, MutableSet<String>>()
+        sessions.values.shuffled().forEach { session ->
+            val user = hubUser(session) ?: return@forEach
+            val sid = attribute(session, MHubSessionCheck.SID)?.takeIf { it.isNotEmpty() } ?: return@forEach
+            val sids = result.getOrPut(user) { sortedSetOf() }
+            if (sids.size < MAX_SIDS) sids.add(sid)
+        }
+        return result
+    }
+
+    /**
+     * The sessions of the users [users] confirmed by the connector as of [at] (when it read them from the directory, at
+     * most [now]; a later confirmation of the session kept) and passed on a change. A session expired already at [now]
+     * ends instead: a confirmation never brings one back.
+     */
+    fun confirm(users: Collection<String>, now: Long = clock(), at: Long = now) {
+        val confirmedAt = minOf(at, now)
         val given = users.toSet()
         sessions.values.forEach { session ->
             if (hubUser(session) !in given) return@forEach
@@ -94,7 +112,12 @@ class MHubSessions : HttpSessionListener, HttpSessionIdListener {
                 invalidate(session)
             } else {
                 try {
-                    session.setAttribute(CONFIRMED_AT, now)
+                    // Per session: two confirmations at once (two replicas of the connector) never lower it.
+                    synchronized(session) {
+                        if (confirmedAt > (session.getAttribute(CONFIRMED_AT) as? Long ?: 0L)) {
+                            session.setAttribute(CONFIRMED_AT, confirmedAt)
+                        }
+                    }
                 } catch (ex: IllegalStateException) {
                     // invalidated meanwhile
                 }
@@ -186,6 +209,9 @@ class MHubSessions : HttpSessionListener, HttpSessionIdListener {
     companion object {
         /** The attribute of a session with its last confirmation by the connector, in millis. */
         const val CONFIRMED_AT = "MHub.confirmedAt"
+
+        /** The most sids of a user [openSids] lists. */
+        const val MAX_SIDS = 20
 
         /** The idle timeout of a session (contract 6.3). */
         val IDLE: Duration = Duration.ofMinutes(30)

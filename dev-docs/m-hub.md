@@ -141,7 +141,8 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   hours; a session of a Hub user ends when not confirmed by the connector for 15 minutes (fail closed, per session: a
   late confirmation ends it instead, a sweep every minute ends those without a request); a session without a Hub user
   (the external access of the data transfer) has the timeouts only; a session of a local user is refused. Internal
-  interface: `GET /sessions` (the Hub users with an open session), `POST /sessions/confirm` `{"users"}`; a logout, a
+  interface: `GET /sessions` (the Hub users with an open session, the sids of each), `POST /sessions/confirm` `{"users", "as_of"}` (the
+  confirmation counts from the connector's read, at most from its receipt, a later one kept); a logout, a
   deactivation, a deletion and a tenant not active end the sessions at once. Two session cookies: `400` (except at
   the handover). Open: no test with a real Tomcat that the listener is registered (Boot does it for a listener bean).
 - **Tokens** (`MHubTokenLoginPolicy`, `TokenLoginPolicy` of the core): the api keys, the app, the calendar
@@ -217,10 +218,35 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   at every sweep couldn't be deduplicated safely (the rows have no kind).
 - Open: a role-mapping change waiting for room in a full queue waits as long as the queue stays full (a page every
   100 ms tried, nothing lost); the tombstones of groups deleted before ProjectForge mirrored them stay.
-- Open: the refresh of the sessions every 5 minutes and the daily reconciliation (the same worker; until then a task
-  given up or lost by a restart waits for the next event or launch, a session in ProjectForge ends 15 minutes after
-  its last confirmation anyway); the pin of the tenant by the issuer too, once a deployment knows more than one
-  platform; with more than one replica of the connector each has its own queue (an event reaches one of them).
+- **The refresh and the reconciliation** (`refresh.go` of the connector, built 2026-12-28): two tasks of the same
+  queue, queued at the start, each due again 5 minutes (a day) after the start of its round, never given up (a failed
+  round tried again with the backoff of the events). The refresh goes before every task but the end of sessions, a
+  page at a time (50 users, at most 15 s; other tasks waiting get a fifth of the worker): for each user of
+  `GET /sessions` a logout the kit keeps (10 minutes, of the user or of one of its sids, at most 20 sids a user listed)
+  is told again (`/sessions/end` as of the logout as the kit keeps it, the later of its `iat` and the kit's receipt: a
+  login between them ends too, fail closed; one the queue lost by a restart), then the user is pushed as the directory says it (`known_only`, as of the read less the skew; not
+  active there deactivated, deleted in the mirror deleted with `?known_only=true`), then `POST /sessions/confirm` of
+  those active in the directory and in ProjectForge (`stale`, a newer state there, counts as active: its sessions are
+  as that one left them, a state not active ended them), as of the first read of their page less the skew. Fail
+  closed: a user unknown to the directory or to the mirror, an answer of it refused, a `4xx` of ProjectForge: not
+  confirmed, the round goes on; the directory, ProjectForge or the database down (`5xx`, `408`, `429`): the page again
+  after 10 s (a user failing so three times in a row passed over, in the rounds after after once); the directory missing (`PLATFORM_DIRECTORY_URL`), the tenant unknown to the kit or
+  not active: nobody confirmed. A session ends 15 minutes after its last confirmation, so a round must stay below 10
+  minutes (logged beyond; about 3000 users with an open session). The reconciliation, at the start (once the tenant is
+  at the kit) and then daily: every user of the mirror pushed so (a page of 1000 at a time, once the queue has room),
+  so what a restart lost of the queue, an event dropped or a task given up comes in step within a day.
+- Open: the pin of the tenant by the issuer too, once a deployment knows more than one platform (until then a kit
+  with two tenants of the pinned id refreshes neither); with more than one replica of the connector each has its own
+  queue (an event reaches one of them) and each refreshes and reconciles (the same pushes twice); a user ProjectForge
+  has but the mirror lost (purged by the kit) isn't reconciled (its sessions aren't confirmed); ProjectForge's members
+  of a group deleted (answered by `DELETE /groups` for an hour, in memory) are lost by a restart of ProjectForge; a
+  logout the queue lost (a restart, the queue full beyond its reserve, a task given up) and the kit no longer keeps
+  (10 minutes after it: the connector down so long, or a round longer than about 5 minutes) isn't told again: its
+  sessions in ProjectForge stay until their timeouts (30 minutes idle, 10 hours) while the directory has the user active
+  (for the kit: keep the logouts longer, or give the connector the logouts since a time); a deletion whose event was
+  lost (or of the kit's own reconciliation) is swept with `known_only`, so a first launch racing it isn't refused by a
+  row: its session lasts until the next refresh deletes the user (5 to 10 minutes, never confirmed); with more than
+  about 3000 users with an open session a round takes longer than 10 minutes, and sessions end unconfirmed (logged).
 - For the kit (with change request E or the next kit change): `tenant_set_status` stamps `status_changed = now()`,
   the start of its transaction, so two status changes at once (a suspension and a resumption within microseconds)
   may be stamped in the other order than they took the row lock; `clock_timestamp()` after the lock, or a revision
@@ -233,7 +259,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
-| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27; the connector's handover, provisioning and events 2026-12-28, see above) |
+| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | done (ProjectForge's part 2026-12-27; the connector's handover, provisioning, events, refresh and reconciliation 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
