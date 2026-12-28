@@ -144,3 +144,30 @@ open class MHubLogoutDO {
     @get:Column(name = "logged_out_at", nullable = false)
     open var loggedOutAt: Date? = null
 }
+
+/**
+ * The setup of the instance by its connector (internal interface `POST /setup`, C4): what it sets up (`EMPTY_DATABASE`
+ * or `TEST_DATA`, [org.projectforge.business.admin.SetupTarget]), when it started and when it finished (null: failed
+ * or interrupted, or running). One row at most, [ID]: a second setup is refused by the key.
+ */
+@Entity
+@Table(name = "T_PF_M_HUB_SETUP")
+open class MHubSetupDO {
+    @get:Id
+    @get:Column(name = "pk")
+    open var id: Long? = null
+
+    @get:Column(length = 20, nullable = false)
+    open var target: String? = null
+
+    @get:Column(nullable = false)
+    open var started: Date? = null
+
+    @get:Column
+    open var finished: Date? = null
+
+    companion object {
+        /** The key of the one row. */
+        const val ID = 1L
+    }
+}

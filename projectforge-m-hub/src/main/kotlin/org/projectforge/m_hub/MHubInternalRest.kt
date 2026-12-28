@@ -28,6 +28,9 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import java.time.Duration
 import java.time.Instant
+import java.util.TimeZone
+import org.projectforge.ProjectForgeVersion
+import org.projectforge.business.admin.SetupTarget
 import org.projectforge.business.user.ProjectForgeGroup
 import org.projectforge.business.user.UserDao
 import org.projectforge.m_hub.contract.ClaimException
@@ -40,6 +43,7 @@ import org.projectforge.m_hub.contract.StrictJson
 import org.projectforge.m_hub.contract.TenantStatus
 import org.projectforge.m_hub.persistence.MHubStore
 import org.projectforge.m_hub.persistence.MHubTenantDO
+import org.projectforge.framework.configuration.Configuration
 import org.projectforge.rest.core.AccessChecked
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -95,6 +99,18 @@ private val log = KotlinLogging.logger {}
  *   `as_of` (optional, epoch milliseconds) the time of the launch: a logout of the user since then ([CLOCK_SKEW]
  *   earlier) refuses it (409
  *   `session_ended`, also at its redemption).
+ * - `GET  /internal/m-hub/setup`: the setup of the instance (C4, [MHubSetupService]), `{"state", "target", "percent",
+ *   "version"}`: `required` (the database empty), `running`, `done` (set up by the connector; `target` `empty` or
+ *   `test_data`), `failed` (a setup started and never finished: failed or interrupted) or `unknown` (a database with entries the connector
+ *   didn't set up, or a setup interrupted); `version` ProjectForge's.
+ * - `POST /internal/m-hub/setup` `{"target", "time_zone", "domain"}`: starts the setup of an empty database (`202`):
+ *   `target` `empty` or `test_data`, `time_zone` the default time zone (an IANA id), `domain` the calendar domain (the
+ *   host of the instance). `409` `setup_running` while one runs, `not_empty` for a database with entries or set up,
+ *   `setup_failed` after a setup failed or was interrupted (a new database needed).
+ *
+ * While the setup is due or runs, every other call is refused (`409` `setup_required`): a user mirrored before would
+ * make the database one with entries, which can't be set up any more; after a setup failed or was interrupted too
+ * (`409` `setup_failed`, kept by the record of its start).
  */
 @RestController
 @RequestMapping(MHubInternalRest.PATH)
@@ -126,6 +142,40 @@ class MHubInternalRest {
 
     @Autowired
     private lateinit var tenantOrder: MHubTenantOrder
+
+    @Autowired
+    private lateinit var setup: MHubSetupService
+
+    @GetMapping("/setup")
+    fun setupStatus(request: HttpServletRequest, response: HttpServletResponse) =
+        handle(request, response, body = false, whileSetup = true) { _ ->
+            val status = setup.status()
+            MHubHttp.json(
+                response, 200,
+                listOfNotNull(
+                    "state" to status.state.json,
+                    status.target?.let { "target" to targetJson(it) },
+                    status.percent?.let { "percent" to it },
+                    "version" to ProjectForgeVersion.VERSION_STRING,
+                ).toMap(),
+            )
+        }
+
+    @PostMapping("/setup")
+    fun startSetup(request: HttpServletRequest, response: HttpServletResponse) =
+        handle(request, response, whileSetup = true) { body ->
+            val target = SetupTarget.entries.firstOrNull { targetJson(it) == body.str("target") }
+                ?: throw BadRequest("target")
+            val zone = body.str("time_zone")?.takeIf { ianaZone(it) } ?: throw BadRequest("time_zone")
+            val domain = body.str("domain")?.takeIf { it.length <= MAX_DOMAIN && Configuration.isDomainValid(it) }
+                ?: throw BadRequest("domain")
+            when (setup.start(target, TimeZone.getTimeZone(zone), domain)) {
+                MHubSetupService.Start.STARTED -> MHubHttp.json(response, 202, mapOf("state" to "running"))
+                MHubSetupService.Start.RUNNING -> MHubHttp.error(response, 409, "setup_running")
+                MHubSetupService.Start.NOT_EMPTY -> MHubHttp.error(response, 409, "not_empty")
+                MHubSetupService.Start.FAILED -> MHubHttp.error(response, 409, "setup_failed")
+            }
+        }
 
     @PutMapping("/tenant")
     fun putTenant(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
@@ -406,6 +456,7 @@ class MHubInternalRest {
         externalId: String? = null,
         body: Boolean = true,
         maxBody: Int = MAX_BODY,
+        whileSetup: Boolean = false,
         block: (ClaimSet) -> Unit,
     ) {
         val requestId = MHubHttp.requestId(request, response)
@@ -417,6 +468,8 @@ class MHubInternalRest {
         }
         if (externalId != null && !Rules.validId(externalId)) return MHubHttp.error(response, 400, "invalid_request")
         try {
+            // An error of the database reading it: 503 below, never taken for an empty one.
+            if (!whileSetup) setup.refusal()?.let { return MHubHttp.error(response, 409, it) }
             val claims = if (body) {
                 val bytes = MHubHttp.body(request, maxBody) ?: return MHubHttp.error(response, 413, "invalid_request")
                 ClaimSet(StrictJson.parseObject(bytes, StrictJson.TOKEN_MAX_DEPTH).members)
@@ -451,6 +504,27 @@ class MHubInternalRest {
 
     companion object {
         const val PATH = "/internal/m-hub"
+
+        /** A target of the setup as JSON: `empty`, `test_data`. */
+        private fun targetJson(target: SetupTarget) = when (target) {
+            SetupTarget.EMPTY_DATABASE -> "empty"
+            SetupTarget.TEST_DATA -> "test_data"
+        }
+
+        /** The longest time zone id taken (the IANA ids are shorter). */
+        private const val MAX_ZONE = 64
+
+        /**
+         * An IANA time zone of a region (`Area/Location`, e.g. `Europe/Berlin`, `Etc/UTC`): no legacy id (`EST`,
+         * `SystemV/AST4`), none [TimeZone.getTimeZone] would take for GMT.
+         */
+        internal fun ianaZone(id: String): Boolean = id.length <= MAX_ZONE && IANA_ZONE.matches(id) &&
+            !id.startsWith("SystemV/") && id in java.time.ZoneId.getAvailableZoneIds() && id in TimeZone.getAvailableIDs()
+
+        private val IANA_ZONE = Regex("^[A-Z][A-Za-z_]+(/[A-Za-z0-9_+-]+)+$")
+
+        /** The longest calendar domain taken (a host name). */
+        private const val MAX_DOMAIN = 253
 
         /** The issuer of the tenant binding in the mode connector: the connector holds the binding to the Hub. */
         const val ISSUER = "connector"

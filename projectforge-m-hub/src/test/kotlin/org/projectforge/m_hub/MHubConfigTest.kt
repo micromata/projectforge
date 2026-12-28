@@ -35,6 +35,13 @@ class MHubConfigTest {
     }
 
     @Test
+    fun `the CVE-Pilot's plugin refuses the start, the plugins of ProjectForge don't`() {
+        assertEquals(1, MHubService.pluginErrors(listOf("banking", "cveradar", "todo")).size)
+        assertEquals(1, MHubService.pluginErrors(listOf("banking", "cvepilot")).size, "the external app of its jar")
+        assertTrue(MHubService.pluginErrors(listOf("banking", "datatransfer", "liquidityplanning")).isEmpty())
+    }
+
+    @Test
     fun `the mode connector needs the secret of the instance`() {
         val config = MHubConfig().apply { enabled = true }
         assertEquals(listOf("projectforge.m-hub.internal-secret-file: required"), config.errors())

@@ -173,8 +173,8 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   the app (`AppAuthService`).
 - **`tenant_admin`** gives no `PF_Admin` (decided 2026-12-27 by the user): the connector passes only the roles of the
   role mapping (`projectforge_roles`).
-- With C4: the start refused with the CVE-Pilot's plugin (14.8, bundle); the setup of an empty database by the
-  operator or the connector (the public one is off).
+- Built with C4 (see below): the start refused with the CVE-Pilot's plugin (14.8, bundle); the setup of an empty
+  database by the connector (the public one is off).
 
 ### C3, the connector's part (begun 2026-12-28)
 
@@ -253,6 +253,49 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   of the status, would order them. The connector reports `pending` when ProjectForge answers another status than
   the one pushed, so such a case shows.
 
+### C4, instances per tenant (begun 2026-12-28)
+
+- **The routing** (decided 2026-12-28 by the user): the kit refuses an Ingress in a tenant's namespace
+  (`tenantns.Kinds`), and an Ingress elsewhere can't reach a Service there. So `https://<slug>.<domain>/` reaches the
+  connector's wildcard ingress, as with OpenProject and XWiki, and a **thin proxy** of the connector passes every
+  request on to the tenant's ProjectForge: no session and no cookie of its own (ProjectForge's cookies go to the
+  browser), WebSockets and bodies streamed, the routes of the contract (`/auth/launch`, what the kit serves) the
+  connector's, the internal port never reached through it. The app, the API keys, CardDAV and the calendar
+  subscriptions keep working.
+- **Blocks:**
+  1. ProjectForge's part (built 2026-12-28): the setup by the connector, the CVE-Pilot refused, an image without the
+     pinned plugins (below).
+  2. The connector's instances: the store (a row and the secrets per tenant), the objects of an instance (the
+     namespace, ProjectForge with its home on a claim, Postgres by CloudNativePG, the backups, the NetworkPolicies,
+     `projectforge.properties` of the operator from a Secret), the reconciler (template OpenProject: phases, upgrades
+     with a backup before, the purge), a client of the internal interface per tenant (the events, the refresh and the
+     reconciliation per tenant).
+  3. The thin proxy.
+  4. The chart of the connector and ProjectForge's image for the Hub.
+- **The setup** (`MHubSetupService`, block 1): `GET /internal/m-hub/setup` (`required`, `running`, `done` with its
+  target, `failed`, `unknown`; ProjectForge's version) and `POST /internal/m-hub/setup` `{"target": "empty" |
+  "test_data", "time_zone", "domain"}` (`202`, in the background: test data takes minutes); `SetupService.finish`
+  without a password (the admin and the sample users are local users, who can't log in in the Hub mode), the regional
+  settings the operator's (`projectforge.properties`). A setup is recorded when it starts and when it finished
+  (`T_PF_M_HUB_SETUP`, one row, key 1: a second setup, of another process too, is refused by the key): one started and
+  never finished failed or was interrupted (`failed`, also after a restart: a new database needed); a database with
+  entries but no record wasn't set up by the connector (`unknown`: a development instance, it keeps working; the
+  connector drives only an instance it set up). Until the setup finished, the interface takes nothing else (`409`
+  `setup_required`): a user mirrored before would make the database one with entries; after a failure neither
+  (`setup_failed`). An error of the database reading whether it is empty: `503`, never taken for empty. The setup
+  runs in a thread of its own (it leaves the admin as the user of its thread). One replica per instance (another
+  process sees a setup running as `failed`). Open: `TestDataSeeder` passes over a contributor failing, so `done` with
+  test data may mean some of it; a failure recording the end of a setup that succeeded leaves it `failed` (a new
+  database, or the record by hand).
+- **The CVE-Pilot** (`MHubService.pluginErrors`): its plugin (`cveradar`, since 9.2.24 the external app `cvepilot`
+  of its jar) refuses the start in the Hub mode, a product
+  of its own at the Hub (14.8, its bundle). The image for the Hub is built without the pinned plugins
+  (`-Ppf.pinnedPlugins=false`). Open: a denylist (an external app of another id would pass; an allowlist of the
+  plugins of the Hub mode would close it); a Hub image never runs in the development mode (its e2e accounts), not
+  refused at the start since the local slot servers of C6 use it.
+- Open: ProjectForge's mark of an instance with test data (a banner, the open point below); the time zone and the
+  domain of the setup from the provisioning (the regional settings of a tenant aren't in the contract).
+
 ### Plan of the connector
 
 | # | Content | Where |
@@ -260,7 +303,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
 | C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | done (ProjectForge's part 2026-12-27; the connector's handover, provisioning, events, refresh and reconciliation 2026-12-28, see above) |
-| C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector |
+| C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant, the thin proxy; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector; begun 2026-12-28 (ProjectForge's part built, see above) |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
 
@@ -349,7 +392,7 @@ be excluded from it (phase 2).
 - **An instance with test data** (2026-12-28, the user): the setup of an instance offers "with test data" beside
   "empty"; the test data can be dropped at any time and replaced by a production instance. Proposal (C4):
   - The setup by the connector runs the existing setup of ProjectForge (`SetupService`, `SetupTarget.TEST_DATA` or
-    `EMPTY_DATABASE`), the regional settings from the provisioning; no password for the sample users (they are local
+    `EMPTY_DATABASE`; built with C4, `POST /internal/m-hub/setup`); no password for the sample users (they are local
     users, who can't log in in the Hub mode; they own the sample timesheets, leaves, orders). The Hub users log in as
     always and see the data by their roles.
   - **Replaced, not cleaned up:** "to production" means a new database (dropped, created, set up empty), then the

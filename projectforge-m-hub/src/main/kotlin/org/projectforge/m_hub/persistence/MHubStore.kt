@@ -196,6 +196,44 @@ class MHubStore {
         ).isNotEmpty()
     }
 
+    // The setup by the connector
+
+    /** The setup of the instance by its connector, started (finished or not); null: none (or never by the connector). */
+    fun setupRecord(): MHubSetupDO? = persistenceService.executeQuery(
+        "from MHubSetupDO s where s.id = :id", MHubSetupDO::class.java, Pair("id", MHubSetupDO.ID), maxResults = 1,
+    ).firstOrNull()
+
+    /**
+     * Records the setup of [target] started; false if one is recorded already (of another process too: the key of
+     * the one row).
+     */
+    fun insertSetupStarted(target: String, at: Instant = Instant.now()): Boolean = try {
+        persistenceService.runInTransaction { context ->
+            if (context.em.find(MHubSetupDO::class.java, MHubSetupDO.ID) != null) return@runInTransaction false
+            context.em.persist(MHubSetupDO().also {
+                it.id = MHubSetupDO.ID
+                it.target = target
+                it.started = Date.from(at)
+            })
+            context.em.flush()
+            true
+        }
+    } catch (ex: jakarta.persistence.PersistenceException) {
+        // The key taken by a process at the same moment: false; any other error of the database thrown (503).
+        if (generateSequence(ex as Throwable) { it.cause }.any { it is org.hibernate.exception.ConstraintViolationException }) false
+        else throw ex
+    }
+
+    /** Records the setup started finished. */
+    fun finishSetup(at: Instant = Instant.now()) {
+        persistenceService.runInTransaction { context ->
+            context.executeUpdate(
+                "update MHubSetupDO s set s.finished = :at where s.id = :id",
+                Pair("at", Date.from(at)), Pair("id", MHubSetupDO.ID),
+            )
+        }
+    }
+
     companion object {
         /**
          * A logout is kept a day: longer than the session of the Hub it ends lasts (10 h at most). A session of

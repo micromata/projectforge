@@ -378,7 +378,9 @@ tasks.named<BootJar>("bootJar") {
     from(nextAppJarProvider) {
         into("BOOT-INF/lib") // Insert the next.js app jar into the boot jar.
     }
-    if (pinFileList.isNotEmpty()) {
+    // -Ppf.pinnedPlugins=false: a boot jar without them (the image for the Micromata Hub, which refuses the CVE-Pilot's
+    // plugin: a product of its own there, dev-docs/m-hub.md).
+    if (pinFileList.isNotEmpty() && providers.gradleProperty("pf.pinnedPlugins").orNull != "false") {
         dependsOn(downloadPinnedPlugins)
         from(pinnedPluginsDir) {
             include("*.jar")

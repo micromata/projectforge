@@ -28,6 +28,7 @@ import jakarta.annotation.PostConstruct
 import org.projectforge.business.scripting.ScriptExecutor
 import org.projectforge.m_hub.contract.PlatformVerifier
 import org.projectforge.m_hub.persistence.MHubStore
+import org.projectforge.plugins.core.PluginAdminService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.web.server.autoconfigure.ServerProperties
@@ -49,6 +50,9 @@ class MHubService {
 
     @Autowired
     private lateinit var serverProperties: ServerProperties
+
+    @Autowired
+    private lateinit var pluginAdminService: PluginAdminService
 
     @Value("\${projectforge.login.handlerClass:}")
     private var loginHandlerClass: String = ""
@@ -88,6 +92,7 @@ class MHubService {
             // The Hub is the master of the users: no LDAP or IdP sync beside it.
             errors += "projectforge.login.handlerClass=$loginHandlerClass: not with the Hub mode (LoginDefaultHandler only)"
         }
+        errors += pluginErrors(pluginAdminService.availablePlugins.map { it.id })
         if (errors.isNotEmpty()) {
             throw IllegalStateException("The configuration of the Hub mode is invalid:\n${errors.joinToString("\n")}")
         }
@@ -115,6 +120,19 @@ class MHubService {
         const val SESSION_COOKIE = "__Host-pf_session"
 
         private const val DEFAULT_SESSION_COOKIE = "JSESSIONID"
+
+        /**
+         * The plugins refused in the Hub mode: the CVE-Pilot is a product of its own at the Hub (contract 14.8, its
+         * bundle), never a plugin of the tenant's ProjectForge; `cveradar` its plugin up to 9.2.23, `cvepilot` the
+         * external app of its jar since (`ExternalAppRegistry`, a `PluginProvider`).
+         */
+        internal val REFUSED_PLUGINS = setOf("cveradar", "cvepilot")
+
+        /** The errors of the plugins [ids] on the class path in the Hub mode: one for each of [REFUSED_PLUGINS]. */
+        internal fun pluginErrors(ids: Collection<String>): List<String> = ids.filter { it in REFUSED_PLUGINS }.map {
+            "the plugin $it: not with the Hub mode, a product of its own there (a boot jar without the pinned " +
+                "plugins: -Ppf.pinnedPlugins=false)"
+        }
 
         /**
          * The errors of the session cookie in the mode connector: named [SESSION_COOKIE], secure, of the path `/` (the

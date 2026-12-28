@@ -102,6 +102,9 @@ class MHubInternalTest : AbstractTestBase() {
     @Autowired
     private lateinit var tenantOrder: MHubTenantOrder
 
+    @Autowired
+    private lateinit var setup: MHubSetupService
+
     private val secret = "s-" + UUID.randomUUID() + UUID.randomUUID()
 
     /** The test database is kept between runs: the ids of the users of this run are its own. */
@@ -110,7 +113,7 @@ class MHubInternalTest : AbstractTestBase() {
     @BeforeEach
     fun setUpConnector() {
         persistenceService.runInTransaction { context ->
-            listOf("MHubLogoutDO", "MHubJtiDO", "MHubTenantDO").forEach { context.executeUpdate("delete from $it") }
+            listOf("MHubLogoutDO", "MHubJtiDO", "MHubTenantDO", "MHubSetupDO").forEach { context.executeUpdate("delete from $it") }
         }
         synchronized(tenantOrder) { tenantOrder.last = null } // a singleton: no order of another test
         val file = Files.createTempFile("m-hub", ".secret")
@@ -1010,6 +1013,121 @@ class MHubInternalTest : AbstractTestBase() {
             .split(',').map { it.trim('"') }.filter { it.isNotEmpty() }
     }
 
+    @Test
+    fun `the connector sets up an empty database, and nothing else is taken before`() {
+        val runner = setup.runner
+        val empty = setup.empty
+        setup.clearForTest()
+        try {
+            val body = """{"target":"test_data","time_zone":"Europe/Berlin","domain":"acme.hub.example"}"""
+            // The test database has entries, set up by nobody: never set up again.
+            assertTrue(call("GET", "/setup", null).contentAsString.contains("\"state\":\"unknown\""))
+            assertEquals("not_empty", errorOf(call("POST", "/setup", body)))
+            // Only the connector.
+            assertEquals(404, call("GET", "/setup", null, token = null).status)
+            assertEquals(404, call("POST", "/setup", body, token = "wrong").status)
+
+            // An empty database: the setup is due, nothing else is taken (refused after the check of the secret).
+            val dbEmpty = java.util.concurrent.atomic.AtomicBoolean(true) // set by the setup's thread
+            setup.empty = { dbEmpty.get() }
+            setup.clearForTest() // the database known with entries before
+            assertTrue(call("GET", "/setup", null).contentAsString.contains("\"state\":\"required\""))
+            assertEquals("setup_required", errorOf(call("PUT", "/users/u-early-$run", """{"name":"Early","active":true}""")))
+            assertEquals("setup_required", errorOf(call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""")))
+            assertEquals("setup_required", errorOf(call("GET", "/sessions", null)))
+            assertEquals(404, call("PUT", "/users/u-early-$run", """{"name":"Early","active":true}""", token = null).status)
+            assertEquals(null, userDao.getUserByIdpExternalId("u-early-$run"))
+            // Malformed: refused.
+            assertEquals(400, call("POST", "/setup", body.replace("test_data", "TEST_DATA")).status, "a target")
+            assertEquals(400, call("POST", "/setup", body.replace("Europe/Berlin", "Mars/Olympus")).status, "a time zone")
+            assertEquals(400, call("POST", "/setup", body.replace("acme.hub.example", "acme hub")).status, "a domain")
+            assertEquals(400, call("POST", "/setup", """{"target":"empty","domain":"acme.hub.example"}""").status, "no time zone")
+            listOf("EST", "PST", "SystemV/AST4", "GMT", "europe/berlin", "Europe/Atlantis").forEach {
+                assertEquals(400, call("POST", "/setup", body.replace("Europe/Berlin", it)).status, it)
+            }
+            listOf("Europe/Berlin", "Etc/UTC", "America/Argentina/Buenos_Aires", "Etc/GMT+1").forEach {
+                assertTrue(MHubInternalRest.ianaZone(it), it)
+            }
+
+            // Started: runs in the background, once.
+            val release = java.util.concurrent.CountDownLatch(1)
+            val taken = java.util.concurrent.atomic.AtomicReference<Triple<org.projectforge.business.admin.SetupTarget, java.util.TimeZone, String>>()
+            val thread = java.util.concurrent.atomic.AtomicReference<String>()
+            setup.runner = { target, zone, domain ->
+                taken.set(Triple(target, zone, domain))
+                thread.set(Thread.currentThread().name) // a thread of its own: never a pooled one with the admin left
+                release.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                dbEmpty.set(false)
+            }
+            assertEquals(202, call("POST", "/setup", body).status)
+            assertTrue(call("GET", "/setup", null).contentAsString.contains("\"state\":\"running\""))
+            assertEquals("setup_running", errorOf(call("POST", "/setup", body)))
+            assertEquals("setup_required", errorOf(call("PUT", "/users/u-early-$run", """{"name":"Early","active":true}""")))
+            release.countDown()
+            val done = waitForState("done")
+            assertTrue(done.contains("\"target\":\"test_data\""), done)
+            assertEquals(org.projectforge.business.admin.SetupTarget.TEST_DATA, taken.get().first)
+            assertEquals("Europe/Berlin", taken.get().second.id)
+            assertEquals("acme.hub.example", taken.get().third)
+            assertEquals("m-hub-setup", thread.get())
+            // Done: never again, and the rest is taken.
+            assertEquals("not_empty", errorOf(call("POST", "/setup", body)))
+            assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
+
+            // A setup failing: failed, and still nothing else taken.
+            persistenceService.runInTransaction { it.executeUpdate("delete from MHubSetupDO") }
+            dbEmpty.set(true)
+            setup.clearForTest()
+            setup.runner = { _, _, _ ->
+                dbEmpty.set(false) // the rows written before the failure
+                throw IllegalStateException("broken")
+            }
+            assertEquals(202, call("POST", "/setup", body.replace("test_data", "empty")).status)
+            waitForState("failed")
+            assertEquals("setup_failed", errorOf(call("POST", "/setup", body)))
+            assertEquals("setup_failed", errorOf(call("PUT", "/users/u-early-$run", """{"name":"Early","active":true}""")))
+            assertEquals(null, userDao.getUserByIdpExternalId("u-early-$run"))
+            // After a restart (the cache forgotten): still failed, by the record of its start.
+            setup.clearForTest()
+            waitForState("failed")
+            assertEquals("setup_failed", errorOf(call("PUT", "/users/u-early-$run", """{"name":"Early","active":true}""")))
+            assertEquals("setup_failed", errorOf(call("POST", "/setup", body)))
+            // Without a record (a database the connector didn't set up): unknown, the rest taken.
+            persistenceService.runInTransaction { it.executeUpdate("delete from MHubSetupDO") }
+            setup.clearForTest()
+            waitForState("unknown")
+            assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
+
+            // An error of the database reading whether it is empty: 503, never taken for an empty one.
+            setup.empty = { throw IllegalStateException("database down") }
+            setup.clearForTest()
+            assertEquals(503, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
+            assertEquals(503, call("GET", "/setup", null).status)
+            assertEquals(503, call("POST", "/setup", body).status)
+        } finally {
+            setup.runner = runner
+            setup.empty = empty
+            setup.clearForTest()
+        }
+    }
+
+    private fun waitForState(state: String): String {
+        val until = System.currentTimeMillis() + 10_000
+        while (true) {
+            val answer = call("GET", "/setup", null).contentAsString
+            if (answer.contains("\"state\":\"$state\"") || System.currentTimeMillis() > until) {
+                assertTrue(answer.contains("\"state\":\"$state\""), answer)
+                return answer
+            }
+            Thread.sleep(20)
+        }
+    }
+
+    private fun errorOf(response: MockHttpServletResponse): String? {
+        assertEquals(409, response.status, response.contentAsString)
+        return Regex("\"error\":\"([^\"]+)\"").find(response.contentAsString)?.groupValues?.get(1)
+    }
+
     private fun call(method: String, url: String, body: String?, token: String? = secret, localPort: Int = 80): MockHttpServletResponse {
         val path = url.substringBefore('?')
         val request = MockHttpServletRequest(method, MHubInternalRest.PATH + path)
@@ -1036,6 +1154,8 @@ class MHubInternalTest : AbstractTestBase() {
             path == "/sessions" -> internal.openSessions(request, response)
             path == "/sessions/confirm" -> internal.confirmSessions(request, response)
             path == "/tickets" -> internal.ticket(request, response)
+            path == "/setup" && method == "GET" -> internal.setupStatus(request, response)
+            path == "/setup" && method == "POST" -> internal.startSetup(request, response)
         }
         return response
     }
