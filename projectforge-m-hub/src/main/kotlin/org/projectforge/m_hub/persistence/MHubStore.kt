@@ -164,7 +164,7 @@ class MHubStore {
     // Logouts
 
     /** Records the logout of the session [sid] of the Hub, or of every session of the user [userExternalId]. */
-    fun insertLogout(sid: String?, userExternalId: String?) {
+    fun insertLogout(sid: String?, userExternalId: String?, at: Instant = Instant.now()) {
         require(sid.isNullOrEmpty() != userExternalId.isNullOrEmpty()) { "a sid or a user, exactly one" }
         persistenceService.runInTransaction { context ->
             context.executeUpdate(
@@ -174,7 +174,7 @@ class MHubStore {
             context.em.persist(MHubLogoutDO().also {
                 it.sid = sid?.ifEmpty { null }
                 it.userExternalId = userExternalId?.ifEmpty { null }
-                it.loggedOutAt = Date()
+                it.loggedOutAt = Date.from(at)
             })
         }
     }

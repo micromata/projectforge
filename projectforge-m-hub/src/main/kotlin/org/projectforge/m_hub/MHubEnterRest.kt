@@ -111,6 +111,8 @@ class MHubEnterRest {
         val ticket = tickets.redeem(values[0].value) ?: return refused("the ticket unknown, used or expired")
         if (store.currentTenant()?.status != TenantStatus.ACTIVE) return refused("the tenant not active")
         if (ticket.sid != null && store.isLoggedOut(ticket.sid, null, null)) return refused("the session of the Hub ended")
+        // A logout of the user since the ticket was asked for (one racing its issue or this redemption).
+        if (store.isLoggedOut(null, ticket.userExternalId, ticket.issued)) return refused("the user logged out")
         val user = userDao.getUserByIdpExternalId(ticket.userExternalId)
         if (user == null || user.deleted || user.deactivated) return refused("the user not active")
         // The sessions the browser has end here, of all its session cookies (14.8), and the new one gets a new id
@@ -121,7 +123,9 @@ class MHubEnterRest {
         request.getSession(false)?.let { session ->
             session.setAttribute(MHubSessionCheck.USER, ticket.userExternalId)
             ticket.sid?.let { session.setAttribute(MHubSessionCheck.SID, it) }
-            session.setAttribute(MHubSessionCheck.LOGIN_AT, System.currentTimeMillis())
+            // The login counts from the ticket's request: a logout of the user after it ends this session (one racing
+            // this redemption, before the session had its attributes, isn't ended by MHubSessions.end).
+            session.setAttribute(MHubSessionCheck.LOGIN_AT, ticket.issued.toEpochMilli())
         }
         log.info { "Hub user ${ticket.userExternalId} logged in as '${user.username}' by the connector." }
         return LaunchRules.target("/", ticket.target)

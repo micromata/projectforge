@@ -26,6 +26,8 @@ package org.projectforge.m_hub
 import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -34,6 +36,7 @@ import org.projectforge.business.user.UserDao
 import org.projectforge.business.user.UserGroupCache
 import org.projectforge.framework.persistence.user.api.UserContext
 import org.projectforge.login.LoginService
+import org.projectforge.m_hub.contract.TenantStatus
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockFilterChain
 import org.springframework.mock.web.MockHttpServletRequest
@@ -41,6 +44,7 @@ import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.mock.web.MockHttpSession
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -89,7 +93,13 @@ class MHubInternalTest : AbstractTestBase() {
     private lateinit var userDao: UserDao
 
     @Autowired
+    private lateinit var store: org.projectforge.m_hub.persistence.MHubStore
+
+    @Autowired
     private lateinit var userGroupCache: UserGroupCache
+
+    @Autowired
+    private lateinit var tenantOrder: MHubTenantOrder
 
     private val secret = "s-" + UUID.randomUUID() + UUID.randomUUID()
 
@@ -101,6 +111,7 @@ class MHubInternalTest : AbstractTestBase() {
         persistenceService.runInTransaction { context ->
             listOf("MHubLogoutDO", "MHubJtiDO", "MHubTenantDO").forEach { context.executeUpdate("delete from $it") }
         }
+        synchronized(tenantOrder) { tenantOrder.last = null } // a singleton: no order of another test
         val file = Files.createTempFile("m-hub", ".secret")
         Files.writeString(file, secret + "\n")
         Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"))
@@ -216,7 +227,7 @@ class MHubInternalTest : AbstractTestBase() {
     @Test
     fun `a ticket expires after its lifetime`() {
         val now = java.time.Instant.now()
-        val ticket = tickets.issue("u-x-$run", "sid", null, now)
+        val ticket = tickets.issue("u-x-$run", "sid", null, now = now)
         assertTrue(MHubTicketService.LIFETIME <= java.time.Duration.ofSeconds(60), "at most 60 s (14.8)")
         assertEquals(null, tickets.redeem(ticket, now.plus(MHubTicketService.LIFETIME)))
         val other = tickets.issue("u-x-$run", "sid", "/t", now)
@@ -291,7 +302,8 @@ class MHubInternalTest : AbstractTestBase() {
         // No open redirect by the target of a ticket.
         assertEquals("/", enter(ticket("u-eve-$run", null, "//evil.example/")).response.getHeader("Location"))
         assertEquals("/", enter(ticket("u-eve-$run", null, "/\\\\evil.example")).response.getHeader("Location"))
-        // Between the ticket and its redemption: the tenant suspended, the sid logged out, the user deactivated, deleted.
+        // Between the ticket and its redemption: the tenant suspended, the sid or the user logged out, the user
+        // deactivated, deleted.
         val suspended = ticket("u-eve-$run", null, null)
         assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"suspended"}""").status)
         assertEquals(400, enter(suspended).response.status, "the tenant suspended")
@@ -300,6 +312,34 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-eve-$run"}""").status)
         assertEquals(400, enter(loggedOut).response.status, "the sid logged out")
         assertEquals(303, enter(ticket("u-eve-$run", "sid-eve2-$run", null)).response.status, "another sid")
+        // The user logged out at the Hub (everywhere): its tickets in flight revoked, of every sid; a later one taken.
+        val userOut = ticket("u-eve-$run", "sid-eve3-$run", null)
+        val userOutNoSid = ticket("u-eve-$run", null, null)
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"u-eve-$run"}""").status)
+        assertEquals(400, enter(userOut).response.status, "the user logged out")
+        assertEquals(400, enter(userOutNoSid).response.status, "the user logged out, a ticket without a sid")
+        assertEquals(303, enter(ticket("u-eve-$run", "sid-eve4-$run", null)).response.status, "after the logout")
+        // A logout racing the ticket (written after its request, its revocation missed): refused at the redemption all
+        // the same, by the time of its request; one before the request not.
+        val raced = ticket("u-eve-$run", null, null)
+        store.insertLogout(null, "u-eve-$run")
+        assertEquals(400, enter(raced).response.status, "a logout after the ticket's request")
+        Thread.sleep(5) // Another millisecond: a logout in the same one counts as after (fail closed).
+        val later = enter(ticket("u-eve-$run", null, null))
+        assertEquals(303, later.response.status, "a logout before the ticket's request")
+        // The session counts from the ticket's request: a logout after it (one racing the redemption) ends it.
+        val session = later.request.getSession(false)!!
+        assertTrue(sessionCheck.isValid(session, LoginService.getUserContext(later.request)!!))
+        Thread.sleep(5)
+        store.insertLogout(null, "u-eve-$run")
+        sessionCheck.invalidateCache()
+        assertFalse(sessionCheck.isValid(session, LoginService.getUserContext(later.request)!!))
+        // ... as its login time is that of the ticket's request, not of the redemption.
+        assertEquals(200, call("PUT", "/users/u-gus-$run", """{"name":"Gus G","email":"gus-$run@acme.example","active":true}""").status)
+        val issued = java.time.Instant.now().minusSeconds(5)
+        val early = enter(tickets.issue("u-gus-$run", null, null, issued))
+        assertEquals(303, early.response.status)
+        assertEquals(issued.toEpochMilli(), early.request.getSession(false)!!.getAttribute(MHubSessionCheck.LOGIN_AT))
         val deactivated = ticket("u-eve-$run", null, null)
         assertEquals(200, call("PUT", "/users/u-eve-$run", """{"name":"Eve E","email":"eve-$run@acme.example","active":false}""").status)
         assertEquals(400, enter(deactivated).response.status, "the user deactivated")
@@ -308,6 +348,114 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(204, call("DELETE", "/users/u-eve-$run", null).status)
         assertEquals(400, enter(deleted).response.status, "the user deleted")
         assertEquals(400, enter(tickets.issue("u-unknown-$run", null, null)).response.status, "the user unknown")
+    }
+
+    @Test
+    fun `a logout, a deactivation and a deletion revoke the tickets in flight at once, only those of the user or sid`() {
+        assertEquals(200, push("u-ivy-$run", true).first)
+        assertEquals(200, push("u-jon-$run", true).first)
+        val jon = ticket("u-jon-$run", "sid-jon-$run", null)
+        val byUser = ticket("u-ivy-$run", "sid-ivy-$run", null)
+        assertEquals(204, call("POST", "/sessions/end", """{"user":"u-ivy-$run"}""").status)
+        assertNull(tickets.redeem(byUser), "the user logged out")
+        Thread.sleep(5) // A ticket in the millisecond of the logout counts as before it.
+        val bySid = ticket("u-ivy-$run", "sid-ivy2-$run", null)
+        val otherSid = ticket("u-ivy-$run", "sid-ivy3-$run", null)
+        assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-ivy2-$run"}""").status)
+        assertNull(tickets.redeem(bySid), "the sid logged out")
+        val deactivated = ticket("u-ivy-$run", null, null)
+        assertEquals(true to false, push("u-ivy-$run", false).let { (it.first == 200) to it.second })
+        assertNull(tickets.redeem(deactivated), "the user deactivated")
+        assertEquals(200, push("u-ivy-$run", true).first)
+        val deleted = ticket("u-ivy-$run", null, null)
+        assertEquals(204, call("DELETE", "/users/u-ivy-$run", null).status)
+        assertNull(tickets.redeem(deleted), "the user deleted")
+        // Of another sid of the user (until the user's deactivation), of another user: not revoked.
+        assertNotNull(tickets.redeem(jon), "another user's ticket")
+        val jon2 = ticket("u-jon-$run", "sid-jon2-$run", null)
+        assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-other-$run"}""").status)
+        assertNotNull(tickets.redeem(jon2), "a ticket of another sid")
+        assertNull(tickets.redeem(otherSid), "revoked by the deactivation of its user")
+    }
+
+    @Test
+    fun `a ticket counts from the launch, as_of, a logout of the user since then refuses it`() {
+        val skew = MHubInternalRest.CLOCK_SKEW
+        fun loginAt(e: Entered) = e.request.getSession(false)!!.getAttribute(MHubSessionCheck.LOGIN_AT) as Long
+        assertEquals(200, push("u-kim-$run", true).first)
+        val launch = Instant.now().minusSeconds(10)
+        // A logout between the kit's check of the launch and the ticket's request.
+        store.insertLogout(null, "u-kim-$run")
+        Thread.sleep(5)
+        assertEquals(409, ticketCall("u-kim-$run", null, null, launch).status, "a logout since the launch")
+        assertEquals(200, ticketCall("u-kim-$run", null, null, null).status, "without as_of: since its request")
+        // Within the skew of the clocks after the logout: refused (fail closed).
+        assertEquals(409, ticketCall("u-kim-$run", null, null, Instant.now()).status, "within the clock skew")
+        // A launch more than the skew after a logout: taken, the login counting from the launch less the skew.
+        assertEquals(200, push("u-max-$run", true).first)
+        store.insertLogout(null, "u-max-$run", Instant.now().minusSeconds(60))
+        val after = Instant.now().minusSeconds(10)
+        val entered = enter(ticket("u-max-$run", null, null, after))
+        assertEquals(303, entered.response.status)
+        assertEquals(after.minus(skew).toEpochMilli(), loginAt(entered))
+        // A launch 40 s old (the kit takes a token until 60 s after its iat): the ticket lives its 30 s from its request.
+        val old = Instant.now().minusSeconds(40)
+        val late = ticket("u-max-$run", null, null, old)
+        assertEquals(old.minus(skew).toEpochMilli(), loginAt(enter(late).also { assertEquals(303, it.response.status) }))
+        // At most MAX_LAUNCH_AGE back; an as_of ahead of the clock counts as the request.
+        assertEquals(200, push("u-ned-$run", true).first) // no logout
+        val before = System.currentTimeMillis()
+        val ancient = enter(ticket("u-ned-$run", null, null, Instant.now().minusSeconds(3600)))
+        assertEquals(303, ancient.response.status)
+        assertTrue(loginAt(ancient) >= before - MHubInternalRest.MAX_LAUNCH_AGE.toMillis())
+        val ahead = enter(ticket("u-max-$run", null, null, Instant.now().plusSeconds(3600)))
+        assertEquals(303, ahead.response.status)
+        assertTrue(loginAt(ahead) <= System.currentTimeMillis())
+    }
+
+    @Test
+    fun `a push of a user older than the last one taken changes nothing`() {
+        val now = Instant.now()
+        val lea = "u-lea-$run"
+        assertEquals(200 to true, push(lea, true, "\"PF_Finance\"", now.minusSeconds(5)))
+        assertEquals(200 to true, push(lea, true, "", now.minusSeconds(1)))
+        // A launch token issued before the role was taken away: the role not given back.
+        assertEquals(200 to true, push(lea, true, "\"PF_Admin\",\"PF_Finance\"", now.minusSeconds(3)))
+        val user = userDao.getUserByIdpExternalId(lea)!!
+        userGroupCache.forceReload()
+        assertFalse(userGroupCache.isUserMemberOfAdminGroup(user.id))
+        assertFalse(userGroupCache.isUserMemberOfFinanceGroup(user.id))
+        // Deactivated (an event of the Hub); a launch token of before doesn't activate it again, one of after does.
+        assertEquals(200 to false, push(lea, false, asOf = now))
+        assertEquals(200 to false, push(lea, true, asOf = now.minusMillis(500)))
+        assertEquals(200 to true, push(lea, true, asOf = now.plusMillis(1)))
+        // Without as_of: taken, the order left as it is (only times of the Hub are compared).
+        assertEquals(200 to false, push(lea, false))
+        assertEquals(200 to false, push(lea, true, asOf = now))
+        assertEquals(200 to true, push(lea, true, asOf = now.plusMillis(2)))
+        // Older than the order is kept: nothing changed, of a user unknown refused.
+        val old = Instant.now().minus(MHubMirrorService.ORDER_WINDOW).minusSeconds(1)
+        assertEquals(200 to true, push(lea, false, asOf = old))
+        assertEquals(409, push("u-new-$run", true, asOf = old).first)
+        assertNull(userDao.getUserByIdpExternalId("u-new-$run"))
+    }
+
+    @Test
+    fun `a push of the tenant older than the last one taken changes nothing`() {
+        val now = Instant.now().toEpochMilli()
+        fun tenant(status: String, asOf: Long?) = call(
+            "PUT", "/tenant",
+            """{"id":"t-acme","name":"Acme","status":"$status"""" + (asOf?.let { ""","as_of":$it""" } ?: "") + "}",
+        ).contentAsString
+        assertTrue(tenant("suspended", now).contains("\"suspended\""))
+        // The push of a launch read before the suspension, delivered after it.
+        assertTrue(tenant("active", now - 1).contains("\"suspended\""), "an older push")
+        assertEquals(TenantStatus.SUSPENDED, store.currentTenant()!!.status)
+        assertTrue(tenant("active", now).contains("\"active\""), "a push of the same time")
+        assertTrue(tenant("suspended", now + 1).contains("\"suspended\""))
+        assertTrue(tenant("active", null).contains("\"active\""), "without as_of: taken")
+        assertTrue(tenant("suspended", now).contains("\"active\""), "the order kept")
+        assertTrue(tenant("active", now + 2).contains("\"active\""))
     }
 
     @Test
@@ -627,16 +775,31 @@ class MHubInternalTest : AbstractTestBase() {
         return response
     }
 
-    private fun ticket(user: String, sid: String?, target: String?): String {
+    private fun ticket(user: String, sid: String?, target: String?, asOf: Instant? = null): String {
+        val response = ticketCall(user, sid, target, asOf)
+        assertEquals(200, response.status, response.contentAsString)
+        return Regex("\"ticket\":\"([^\"]+)\"").find(response.contentAsString)!!.groupValues[1]
+    }
+
+    private fun ticketCall(user: String, sid: String?, target: String?, asOf: Instant?): MockHttpServletResponse {
         val body = buildString {
             append("""{"user":"$user"""")
             sid?.let { append(""","sid":"$it"""") }
             target?.let { append(""","target":"$it"""") }
+            asOf?.let { append(""","as_of":${it.toEpochMilli()}""") }
             append("}")
         }
-        val response = call("POST", "/tickets", body)
-        assertEquals(200, response.status, response.contentAsString)
-        return Regex("\"ticket\":\"([^\"]+)\"").find(response.contentAsString)!!.groupValues[1]
+        return call("POST", "/tickets", body)
+    }
+
+    /** PUT /users/[id] active or not, of [roles], at [asOf]; its answer's active. */
+    private fun push(id: String, active: Boolean, roles: String = "", asOf: Instant? = null): Pair<Int, Boolean?> {
+        val response = call(
+            "PUT", "/users/$id", """{"name":"N $id","email":"$id@acme.example","active":$active,"roles":[$roles]""" +
+                    (asOf?.let { ""","as_of":${it.toEpochMilli()}""" } ?: "") + "}"
+        )
+        val answer = Regex("\"active\":(true|false)").find(response.contentAsString)?.groupValues?.get(1)?.toBoolean()
+        return response.status to answer
     }
 
     private class Entered(val request: MockHttpServletRequest, val response: MockHttpServletResponse)

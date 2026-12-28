@@ -26,6 +26,8 @@ package org.projectforge.m_hub
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import java.time.Duration
+import java.time.Instant
 import org.projectforge.business.user.ProjectForgeGroup
 import org.projectforge.business.user.UserDao
 import org.projectforge.m_hub.contract.ClaimException
@@ -56,20 +58,28 @@ private val log = KotlinLogging.logger {}
  * reaches it (the secret of the instance, [MHubInternalAuth]; the internal port, [MHubInternalPortFilter]). JSON, the
  * ids and texts by the rules of contract 3.1; errors `{"error": code}`.
  *
- * - `PUT  /internal/m-hub/tenant` `{"id", "name", "status"}`: the tenant of the instance and its state (`active`,
- *   `suspended`, `deleting`); every session ends while it isn't active.
- * - `PUT  /internal/m-hub/users/{id}` `{"name", "email", "active", "groups": [{"id", "name"}], "roles": ["PF_Admin", …]}`:
- *   a user of the Hub created or updated, its groups and roles (the system groups) set; answers `{"username", "active", "deleted"}`.
+ * - `PUT  /internal/m-hub/tenant` `{"id", "name", "status", "as_of"}`: the tenant of the instance and its state
+ *   (`active`, `suspended`, `deleting`); every session ends while it isn't active. `as_of` (optional, epoch
+ *   milliseconds, the time of the status at the connector): a push older than the last one taken changes nothing.
+ * - `PUT  /internal/m-hub/users/{id}` `{"name", "email", "active", "groups": [{"id", "name"}], "roles": ["PF_Admin", …],
+ *   "as_of"}`: a user of the Hub created or updated, its groups and roles (the system groups) set; answers `{"username",
+ *   "active", "deleted"}`. `as_of` (optional, epoch milliseconds, the Hub's clock): the time of the state pushed (a
+ *   launch token's `iat`); one older than the last push taken with one changes nothing ([MHubMirrorService.syncUser]; of a user
+ *   unknown 409 `stale`).
  * - `DELETE /internal/m-hub/users/{id}`: deleted (pseudonymized), its sessions ended.
  * - `PUT  /internal/m-hub/groups/{id}` `{"name"}`, `DELETE /internal/m-hub/groups/{id}`.
- * - `POST /internal/m-hub/sessions/end` `{"user"}` or `{"sid"}`: the sessions of a user or of a session of the Hub end.
+ * - `POST /internal/m-hub/sessions/end` `{"user"}` or `{"sid"}`: the sessions of a user or of a session of the Hub end,
+ *   its tickets not yet redeemed are revoked.
  *   Ended at once ([MHubSessions.end]), as are those of a user deactivated or deleted and all while the tenant isn't
  *   active.
  * - `GET  /internal/m-hub/sessions`: the users of the Hub with an open session (`{"users": [id, …]}`), for the
  *   connector's refresh every 5 minutes (contract 14.8): it reads them from the directory and pushes a change at once,
  * - `POST /internal/m-hub/sessions/confirm` `{"users": [id, …]}`: then confirms them; a session whose user wasn't
  *   confirmed for 15 minutes ends (fail closed, [MHubSessionCheck]).
- * - `POST /internal/m-hub/tickets` `{"user", "sid", "target"}`: a ticket of the login handover (`{"ticket"}`).
+ * - `POST /internal/m-hub/tickets` `{"user", "sid", "target", "as_of"}`: a ticket of the login handover (`{"ticket"}`);
+ *   `as_of` (optional, epoch milliseconds) the time of the launch: a logout of the user since then ([CLOCK_SKEW]
+ *   earlier) refuses it (409
+ *   `session_ended`, also at its redemption).
  */
 @RestController
 @RequestMapping(MHubInternalRest.PATH)
@@ -99,6 +109,9 @@ class MHubInternalRest {
     @Autowired
     private lateinit var userDao: UserDao
 
+    @Autowired
+    private lateinit var tenantOrder: MHubTenantOrder
+
     @PutMapping("/tenant")
     fun putTenant(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
         val id = body.id("id") ?: throw BadRequest("id")
@@ -109,28 +122,41 @@ class MHubInternalRest {
             "deleting" -> TenantStatus.DELETING
             else -> throw BadRequest("status")
         }
-        val current = store.currentTenant()
-        when {
-            current == null -> store.insertTenant(MHubTenantDO().also {
-                it.issuer = ISSUER
-                it.externalId = id
-                it.name = name
-                it.status = status
-            })
-
-            current.externalId != id -> {
-                log.warn { "Tenant ${Rules.short(id)} refused: the instance serves ${Rules.short(current.externalId ?: "")}." }
-                return@handle MHubHttp.error(response, 409, "tenant_conflict")
+        val asOf = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it) }
+        // Serialized, and ordered by as_of: a push of an older status (one delayed) never undoes a newer one.
+        synchronized(tenantOrder) {
+            val current = store.currentTenant()
+            if (current != null && current.externalId == id && asOf != null && tenantOrder.last?.isAfter(asOf) == true) {
+                log.info { "Tenant ${Rules.short(id)}: a push older than the last one taken, nothing changed." }
+                return@handle MHubHttp.json(response, 200, mapOf("id" to id, "status" to current.status!!.name.lowercase()))
             }
+            val changed = current == null || current.name != name || current.status != status
+            when {
+                current == null -> store.insertTenant(MHubTenantDO().also {
+                    it.issuer = ISSUER
+                    it.externalId = id
+                    it.name = name
+                    it.status = status
+                })
 
-            else -> store.updateTenant(current.id!!) {
-                it.name = name
-                it.status = status
+                current.externalId != id -> {
+                    log.warn { "Tenant ${Rules.short(id)} refused: the instance serves ${Rules.short(current.externalId ?: "")}." }
+                    return@handle MHubHttp.error(response, 409, "tenant_conflict")
+                }
+
+                // Unchanged (a launch pushes it every time): nothing written, the cache of the sessions kept.
+                !changed -> {}
+
+                else -> store.updateTenant(current.id!!) {
+                    it.name = name
+                    it.status = status
+                }
             }
+            if (asOf != null) tenantOrder.last = asOf
+            if (changed) sessionCheck.invalidateCache()
+            if (status != TenantStatus.ACTIVE) sessions.endAll()
+            MHubHttp.json(response, 200, mapOf("id" to id, "status" to status.name.lowercase()))
         }
-        sessionCheck.invalidateCache()
-        if (status != TenantStatus.ACTIVE) sessions.endAll()
-        MHubHttp.json(response, 200, mapOf("id" to id, "status" to status.name.lowercase()))
     }
 
     @PutMapping("/users/{externalId}")
@@ -140,24 +166,33 @@ class MHubInternalRest {
                 val key = (value as? JsonValue.Str)?.value ?: throw BadRequest("roles")
                 ProjectForgeGroup.entries.firstOrNull { it.key == key } ?: throw BadRequest("role ${Rules.short(key)}")
             }.toSet()
+            val asOf = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it) }
             val before = userDao.getUserByIdpExternalId(externalId)
             val wasActive = before != null && !before.deleted && !before.deactivated
-            val user = mirror.syncUser(
-                HubUser(
-                    externalId = externalId,
-                    name = body.text("name"),
-                    email = body.text("email"),
-                    active = (body.raw("active") as? JsonValue.Bool)?.value ?: throw BadRequest("active"),
-                    groups = groupsOf(body),
-                    roles = roles,
+            val user = try {
+                mirror.syncUser(
+                    HubUser(
+                        externalId = externalId,
+                        name = body.text("name"),
+                        email = body.text("email"),
+                        active = (body.raw("active") as? JsonValue.Bool)?.value ?: throw BadRequest("active"),
+                        groups = groupsOf(body),
+                        roles = roles,
+                    ),
+                    asOf = asOf,
                 )
-            )
+            } catch (ex: StalePushException) {
+                return@handle MHubHttp.error(response, 409, "stale")
+            }
             if (wasActive && (user.deactivated || user.deleted)) {
                 // Only at the change: a periodic sync of an inactive user writes no row each time.
                 store.insertLogout(null, externalId)
                 sessionCheck.invalidateCache()
             }
-            if (user.deactivated || user.deleted) sessions.end(user = externalId)
+            if (user.deactivated || user.deleted) {
+                tickets.revoke(userExternalId = externalId)
+                sessions.end(user = externalId)
+            }
             MHubHttp.json(
                 response, 200,
                 mapOf("username" to user.username, "active" to !user.deactivated, "deleted" to user.deleted),
@@ -170,6 +205,7 @@ class MHubInternalRest {
             if (!mirror.deleteUser(externalId)) return@handle MHubHttp.error(response, 404, "not_found")
             store.insertLogout(null, externalId)
             sessionCheck.invalidateCache()
+            tickets.revoke(userExternalId = externalId)
             sessions.end(user = externalId)
             MHubHttp.json(response, 204, null)
         }
@@ -196,6 +232,7 @@ class MHubInternalRest {
         if ((user == null) == (sid == null)) throw BadRequest("a user or a sid, exactly one")
         store.insertLogout(sid, user)
         sessionCheck.invalidateCache()
+        tickets.revoke(userExternalId = user, sid = sid)
         sessions.end(user = user, sid = sid)
         MHubHttp.json(response, 204, null)
     }
@@ -217,7 +254,14 @@ class MHubInternalRest {
 
     @PostMapping("/tickets")
     fun ticket(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
+        // Before the checks: a logout from now on refuses the ticket at its redemption (a race with /sessions/end).
+        val requested = Instant.now()
         val externalId = body.id("user") ?: throw BadRequest("user")
+        // The login counts from the launch (as_of, the launch token's iat, as the Product Kit checks it): a logout of
+        // the user since then refuses it, one between the kit's check and this request too. The iat is of the Hub's
+        // clock, a logout of this one: CLOCK_SKEW earlier (fail closed); at most MAX_LAUNCH_AGE back.
+        val since = body.numericDate("as_of")?.let { Instant.ofEpochMilli(it).minus(CLOCK_SKEW) }
+            ?.coerceIn(requested.minus(MAX_LAUNCH_AGE), requested) ?: requested
         val sid = body.text("sid").ifEmpty { null }
         val target = body.str("target")?.take(LaunchRules.MAX_TARGET + 1)
         if (store.currentTenant()?.status != TenantStatus.ACTIVE) {
@@ -226,7 +270,8 @@ class MHubInternalRest {
         val user = userDao.getUserByIdpExternalId(externalId)
         if (user == null || user.deleted || user.deactivated) return@handle MHubHttp.error(response, 404, "not_found")
         if (sid != null && store.isLoggedOut(sid, null, null)) return@handle MHubHttp.error(response, 409, "session_ended")
-        MHubHttp.json(response, 200, mapOf("ticket" to tickets.issue(externalId, sid, target)))
+        if (store.isLoggedOut(null, externalId, since)) return@handle MHubHttp.error(response, 409, "session_ended")
+        MHubHttp.json(response, 200, mapOf("ticket" to tickets.issue(externalId, sid, target, issued = since, now = requested)))
     }
 
     private class BadRequest(message: String) : Exception(message)
@@ -289,6 +334,12 @@ class MHubInternalRest {
         /** The issuer of the tenant binding in the mode connector: the connector holds the binding to the Hub. */
         const val ISSUER = "connector"
         private const val MAX_BODY = 64 * 1024
+
+        /** The clocks of the Hub and of ProjectForge may differ so much: a logout so long before a launch refuses it. */
+        val CLOCK_SKEW: Duration = Duration.ofSeconds(5)
+
+        /** A launch counts from at most so long before its ticket (the kit takes a launch token 60 s, plus skew). */
+        val MAX_LAUNCH_AGE: Duration = Duration.ofSeconds(90)
 
         /** The groups of a user: those of the Hub's directory (contract 7.1 allows more than a token's 200). */
         private const val MAX_GROUPS = 10_000

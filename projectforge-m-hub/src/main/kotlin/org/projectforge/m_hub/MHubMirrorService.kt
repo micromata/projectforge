@@ -39,6 +39,8 @@ import org.projectforge.m_hub.contract.Identity
 import org.projectforge.m_hub.persistence.MHubStore
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
+import java.time.Duration
+import java.time.Instant
 
 private val log = KotlinLogging.logger {}
 
@@ -115,13 +117,42 @@ class MHubMirrorService {
      * directory and its role mapping): created or updated, activated or deactivated, its memberships in the mirrored
      * groups and in the system groups of [managedRoles] set to those of [hubUser]. A deleted user stays deleted: it is
      * neither created nor changed again (contract 5.1); it is answered as it is.
+     *
+     * [asOf] is the time of the state of [hubUser] by the Hub's clock (a launch token: its `iat`; the connector's
+     * events and refresh their time of the Hub): a push older than the last one taken with one of the user changes
+     * nothing (the user is answered as it is), so a launch token issued before a change of the Hub never brings back
+     * what the change took away (a group, a role, the activity). Only times of the Hub are compared: a push without
+     * [asOf] is taken and leaves the order as it is. Older than [ORDER_WINDOW] (the times taken are kept so long) it
+     * changes nothing either, and of a user unknown it is refused ([StalePushException]).
      */
     @Synchronized
     fun syncUser(
         hubUser: HubUser,
         managedRoles: Set<ProjectForgeGroup> = ROLES,
         refuseInactive: Boolean = false,
-    ): PFUserDO = asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
+        asOf: Instant? = null,
+    ): PFUserDO {
+        if (asOf == null) return asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
+        val now = Instant.now()
+        if (now.isAfter(pruned.plus(PRUNE_EVERY))) {
+            pushed.entries.removeIf { it.value.isBefore(now.minus(ORDER_WINDOW)) }
+            pruned = now
+        }
+        val last = pushed[hubUser.externalId]
+        if (asOf.isBefore(now.minus(ORDER_WINDOW)) || (last != null && asOf.isBefore(last))) {
+            log.info { "Hub user ${hubUser.externalId}: a push older than the last one taken, nothing changed." }
+            return userDao.getUserByIdpExternalId(hubUser.externalId)
+                ?: throw StalePushException("user ${hubUser.externalId}: a push too old")
+        }
+        val user = asHub { syncUserInternal(hubUser, managedRoles, refuseInactive) }
+        pushed[hubUser.externalId] = asOf
+        return user
+    }
+
+    /** The time (of the Hub) of the last push taken by user (its external id), for [ORDER_WINDOW]; by the monitor. */
+    private val pushed = HashMap<String, Instant>()
+
+    private var pruned = Instant.EPOCH
 
     private fun syncUserInternal(
         hubUser: HubUser,
@@ -224,6 +255,14 @@ class MHubMirrorService {
     companion object {
         /** The system groups of ProjectForge, its roles towards the Hub (contract 5.3); `PF_Admin` the admin role. */
         val ROLES: Set<ProjectForgeGroup> = ProjectForgeGroup.entries.toSet()
+
+        /**
+         * How long the order of the pushes of a user is kept ([syncUser]): longer than a launch token lives (60 s at
+         * most, contract 3.4) and than the connector takes from the token to its push.
+         */
+        val ORDER_WINDOW: Duration = Duration.ofMinutes(10)
+
+        private val PRUNE_EVERY: Duration = Duration.ofMinutes(1)
     }
 
     private fun <T> asHub(block: () -> T): T {
@@ -307,3 +346,6 @@ data class HubUser(
 
 /** The mirror refuses a user (deactivated or deleted at the Hub): no login. */
 class MirrorRefusedException(message: String) : Exception(message)
+
+/** A push of a user unknown, older than [MHubMirrorService.ORDER_WINDOW]: refused. */
+class StalePushException(message: String) : Exception(message)

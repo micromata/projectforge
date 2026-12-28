@@ -40,18 +40,34 @@ import org.springframework.stereotype.Service
  */
 @Service
 class MHubTicketService {
-    data class Ticket(val userExternalId: String, val sid: String?, val target: String?, val expires: Instant)
+    /** A ticket: [issued] the start of its login (the launch, [MHubInternalRest.ticket]), [expires] its end. */
+    data class Ticket(
+        val userExternalId: String,
+        val sid: String?,
+        val target: String?,
+        val issued: Instant,
+        val expires: Instant,
+    )
 
     private val tickets = ConcurrentHashMap<String, Ticket>()
     private val random = SecureRandom()
 
-    /** A new ticket of the user [userExternalId], the session [sid] of the Hub, the [target] of the launch. */
-    fun issue(userExternalId: String, sid: String?, target: String?, now: Instant = Instant.now()): String {
+    /**
+     * A new ticket of the user [userExternalId], the session [sid] of the Hub, the [target] of the launch, its login
+     * counting from [issued] (a logout from then on refuses it), living [LIFETIME] from [now] (its request).
+     */
+    fun issue(
+        userExternalId: String,
+        sid: String?,
+        target: String?,
+        issued: Instant = Instant.now(),
+        now: Instant = Instant.now(),
+    ): String {
         tickets.entries.removeIf { !it.value.expires.isAfter(now) }
         if (tickets.size >= MAX_TICKETS) throw IllegalStateException("too many tickets in flight")
         val bytes = ByteArray(32).also { random.nextBytes(it) }
         val ticket = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
-        tickets[hash(ticket)] = Ticket(userExternalId, sid, target, now.plus(LIFETIME))
+        tickets[hash(ticket)] = Ticket(userExternalId, sid, target, issued, now.plus(LIFETIME))
         return ticket
     }
 
@@ -60,6 +76,17 @@ class MHubTicketService {
         if (ticket.length > 100) return null
         val found = tickets.remove(hash(ticket)) ?: return null
         return found.takeIf { it.expires.isAfter(now) }
+    }
+
+    /**
+     * Revokes the tickets not yet redeemed of the user [userExternalId] and of the session [sid] of the Hub (either
+     * null: none of it): a logout, a deactivation or a deletion in the ticket's window ends it at once. A ticket issued
+     * concurrently is refused at its redemption all the same ([MHubEnterRest]: a logout since [Ticket.issued]).
+     */
+    fun revoke(userExternalId: String? = null, sid: String? = null) {
+        tickets.entries.removeIf { (_, t) ->
+            (userExternalId != null && t.userExternalId == userExternalId) || (sid != null && t.sid == sid)
+        }
     }
 
     private fun hash(ticket: String): String =

@@ -56,15 +56,24 @@ authenticated by the secret of the instance (`internal-secret-file`, at least 32
 bearer token of the connector, compared in constant time; anybody else gets 404); with `internal-port` a Tomcat
 connector of its own (`TomcatConfig`), and `MHubInternalPortFilter` lets the interface answer there only and nothing
 else there.
-- `PUT /tenant` `{"id", "name", "status"}` (`active`, `suspended`, `deleting`): the one tenant of the instance (another
-  id 409); sessions and logins only while it is active.
+- `PUT /tenant` `{"id", "name", "status", "as_of"}` (`active`, `suspended`, `deleting`): the one tenant of the
+  instance (another id 409); sessions and logins only while it is active. `as_of` (optional, epoch milliseconds, the
+  kit's `status_changed`): a push older than the last one taken changes nothing (in memory, `MHubTenantOrder`), so a
+  push delayed (a launch read before a suspension) never undoes a newer status. Written only when the name or the
+  status changed.
 - `PUT /users/{id}` `{"name", "email", "active", "groups": [{"id", "name"}], "roles": ["PF_Admin", …]}`: the user
   created or updated (`HubUser`, `MHubMirrorService.syncUser`), its mirrored groups and its system groups set to those
   given (the roles are the connector's, from the platform's role mapping, `projectforge_roles`); a deleted user stays deleted; deactivated: its
-  sessions end. `DELETE /users/{id}`: pseudonymized, its sessions end.
+  sessions end. `"as_of"` (optional, epoch milliseconds, the Hub's clock): the time of the state pushed (a launch
+  token's `iat`); a push older than the last one taken with one of the user changes nothing (kept 10 minutes, longer
+  than a launch token lives; older than that: nothing changed, a user unknown `409 stale`), so a launch token issued
+  before a change of the Hub never gives back a group, a role or the activity the change took. Only times of the Hub
+  are compared: a push without `as_of` is taken and leaves the order; the events and the refresh of the connector
+  (C3, open) must send the Hub's time of the change.
+  `DELETE /users/{id}`: pseudonymized, its sessions end.
 - `PUT /groups/{id}` `{"name"}`, `DELETE /groups/{id}`.
 - `POST /sessions/end` `{"user"}` or `{"sid"}`.
-- `POST /tickets` `{"user", "sid", "target"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
+- `POST /tickets` `{"user", "sid", "target", "as_of"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
   their hash in memory, single use, 30 s); redeemed by `GET /auth/m-hub/enter` with the ticket in a cookie (`MHubEnterRest`, since C3, see there).
 - The login page leads to `/auth/login` (the kit's, on to the Hub).
 - Operation: `internal-port` with `internal-address` `127.0.0.1` when the connector runs as a sidecar in the pod of
@@ -86,16 +95,22 @@ the change only), a session of another login of a Hub user surviving its logout 
 
 ### C3, ProjectForge's part (built 2026-12-27)
 
-What contract 14.8 asks of ProjectForge; the connector's part (launch, events, refresh, reconciliation) follows. Open
-for that: whether the kit lets a product run its own step after the launch (the connector mirrors the user and asks
-for the ticket there) or the connector serves the launch at the instance's host itself (as the OpenProject proxy).
+What contract 14.8 asks of ProjectForge; the connector's part follows (below). Decided 2026-12-28 by the user: the
+kit lets a product take over a launch it checked (`kit.Config.Handover`, Hub branch `projectforge`), the connector
+doesn't serve the launch itself (as the OpenProject proxy does).
 - **The handover** (`MHubEnterRest`): the connector answers the launch with a `303` to `GET /auth/m-hub/enter` and
   the ticket in the cookie `__Host-pf_handover` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age` at most
   60). ProjectForge deletes it at every answer (every method; only a `GET` redeems, `405` else), `no-store`,
   `no-referrer`, no check of the origin (cross-site after the launch; the `__Host-` cookie can't be set by another
   origin), the `target` the ticket's, `400` for every refusal. It ends the sessions of all session cookies of the
   browser and makes one with a new id. The ticket lives 30 s, by its hash in memory; `sid` is optional as in the
-  contract (bound when given). The path is known to `LoggingFilter` (no "suspicious request" at every launch).
+  contract (bound when given). A logout of the user at the Hub since the launch refuses it: the login counts from the
+  launch (`as_of` of `POST /tickets`, the launch token's `iat`, as the kit checks it, less 5 s for the skew of the
+  clocks of the Hub and ProjectForge, at most 90 s back; none: the ticket's request; the ticket lives 30 s from its
+  request), `/tickets` refuses a user logged out since then (`409 session_ended`), `/sessions/end`, a deactivation and a
+  deletion revoke the tickets in flight, and the redemption refuses a ticket whose user logged out since its login
+  time (a race with its issue); the session's login time is that one too (a logout racing the redemption ends it). The path is known to `LoggingFilter` (no "suspicious request" at every
+  launch).
 - **The sessions** (`MHubSessions`, `MHubSessionCheck`, `MHubSessionCookieFilter`): the start is refused unless
   `server.servlet.session.cookie.name=__Host-pf_session`, `…secure=true`, no other path, no domain. Every session is
   registered (an `HttpSessionListener`, re-keyed at a new id), its idle timeout at most 30 minutes, absolute 10
@@ -136,13 +151,42 @@ for the ticket there) or the connector serves the launch at the instance's host 
 - With C4: the start refused with the CVE-Pilot's plugin (14.8, bundle); the setup of an empty database by the
   operator or the connector (the public one is off).
 
+### C3, the connector's part (begun 2026-12-28)
+
+- **The handover** (`instance.go` of the connector, the kit's `Config.Handover`): the kit checks the launch as always
+  (origin, token, `jti` once, the user in its mirror, a logout) and ends its own session in the browser; the
+  connector reads the tenant's status from the kit (refused unless active), pushes the tenant (`PUT /tenant`, `as_of`
+  its `status_changed`) and the user (`PUT
+  /users/{id}`, its groups of the token, its roles by `projectforge_roles` alone, `tenant_admin` none, `as_of` the
+  token's `iat`), asks for a ticket (`POST /tickets` with the `sid`, the target and `as_of`) and answers the `303`
+  to `/auth/m-hub/enter` with the cookie; 10 s for all of it. A tenant not the instance's (before ProjectForge is
+  asked), a user ProjectForge keeps inactive or a push older than its own, and a ticket refused: `400`; ProjectForge
+  not reached or refusing a call as malformed (a fault of the connector): `503`.
+- **The provisioning** (`tenants.Instances`): the tenant pushed at every answer (a suspension, a resumption and a
+  deletion are told only so), as of its `status_changed`: ProjectForge keeps the newest (a launch racing a suspension
+  leaves it suspended). `url` (`PROJECTFORGE_PUBLIC_URL`) and the phase
+  (`ready`, `stopped`, `pending` while ProjectForge isn't reached, `failed` for another tenant, never pushed); another
+  tenant refused (`400`); an error of the kit's database `503`.
+- **One instance** until C4: `PROJECTFORGE_INSTANCE_URL`, `PROJECTFORGE_INSTANCE_SECRET_FILE` and
+  `PROJECTFORGE_INSTANCE_TENANT`, the tenant it serves (the connector's README): the first tenant pushed doesn't
+  bind the instance, the configuration does.
+- Open: the events to the internal interface, the refresh of the sessions every 5 minutes, the daily reconciliation.
+  With them: every push of a user with the Hub's time of the change (`as_of`); `/sessions/end` with the Hub's time
+  of the logout (today the time of its receipt is compared with the launch token's `iat`, 5 s of skew allowed); the
+  pin of the tenant by the issuer too, once a deployment knows more than one platform.
+- For the kit (with change request E or the next kit change): `tenant_set_status` stamps `status_changed = now()`,
+  the start of its transaction, so two status changes at once (a suspension and a resumption within microseconds)
+  may be stamped in the other order than they took the row lock; `clock_timestamp()` after the lock, or a revision
+  of the status, would order them. The connector reports `pending` when ProjectForge answers another status than
+  the one pushed, so such a case shows.
+
 ### Plan of the connector
 
 | # | Content | Where |
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
-| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27, see above) |
+| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27; the connector's handover and provisioning 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
