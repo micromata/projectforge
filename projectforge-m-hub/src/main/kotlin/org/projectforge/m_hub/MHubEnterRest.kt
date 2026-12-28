@@ -33,20 +33,25 @@ import org.projectforge.m_hub.contract.TenantStatus
 import org.projectforge.m_hub.persistence.MHubStore
 import org.projectforge.rest.core.AccessChecked
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.http.ResponseCookie
+import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.net.URI
-import java.util.Collections
 
 private val log = KotlinLogging.logger {}
 
 /**
- * The end of the login handover (mode connector): the page of the connector posts the ticket of the user here, on the
- * same origin (`POST /auth/m-hub/enter`, a form with `ticket`); ProjectForge redeems it once and logs the user in with
- * a new session, then 303 to the target of the launch.
+ * The end of the login handover (mode connector, contract 14.8): the connector answers the Hub's launch with a 303 to
+ * `GET /auth/m-hub/enter` and the ticket of the user in the cookie [COOKIE] (`HttpOnly`, `Secure`, `SameSite=Lax`,
+ * `Path=/`); ProjectForge redeems it once, ends a session the browser already has and logs the user in with a new
+ * one, then 303 to the target of the launch (the ticket's, never one of the request).
+ *
+ * A GET, not a form: it follows the 303 of the launch, which is cross-site, so the origin isn't checked. A login CSRF
+ * isn't possible by it all the same: the ticket is only in a `__Host-` cookie, which no other origin can set, and it
+ * belongs to the user whose browser launched it. The cookie is deleted at every answer, nothing is cached, no referrer
+ * is sent; every refusal is a 400 (the reason in the log only).
  */
 @RestController
-@AccessChecked("PUBLIC: a ticket of the connector, single use, posted from the same origin (MHubEnterRest.enter)")
+@AccessChecked("PUBLIC: a ticket of the connector in a __Host- cookie, single use (MHubEnterRest.enter)")
 class MHubEnterRest {
     @Autowired
     private lateinit var service: MHubService
@@ -60,11 +65,22 @@ class MHubEnterRest {
     @Autowired
     private lateinit var userDao: UserDao
 
-    @PostMapping(PATH)
+    @Autowired
+    private lateinit var sessions: MHubSessions
+
+    /** Every method, so that every answer deletes the cookie: only a GET redeems (not a HEAD, 405 like the others). */
+    @RequestMapping(PATH)
     fun enter(request: HttpServletRequest, response: HttpServletResponse) {
+        // Before anything else: the cookie never outlives this answer, whatever it is.
+        response.addHeader("Set-Cookie", DELETE_COOKIE)
+        response.setHeader("Cache-Control", "no-store")
+        response.setHeader("Referrer-Policy", "no-referrer")
         val requestId = MHubHttp.requestId(request, response)
         if (!service.connector) return MHubHttp.error(response, 404, "not_found")
-        response.setHeader("Referrer-Policy", "no-referrer")
+        if (request.method != "GET") {
+            response.setHeader("Allow", "GET")
+            return page(response, HttpServletResponse.SC_METHOD_NOT_ALLOWED)
+        }
         val target = try {
             enter(request)
         } catch (ex: Exception) {
@@ -89,19 +105,18 @@ class MHubEnterRest {
 
     /** The target, or null if refused (the reason logged). */
     private fun enter(request: HttpServletRequest): String? {
-        if (!sameOrigin(request)) return refused("not posted from the same origin")
-        if (LaunchRules.queryHas(request.queryString, "ticket")) return refused("the ticket in the url")
-        val type = request.contentType?.substringBefore(';')?.trim()
-        if (!type.equals("application/x-www-form-urlencoded", ignoreCase = true)) return refused("not a form")
-        val bytes = MHubHttp.body(request, LaunchRules.MAX_BODY) ?: return refused("a body of more than 8 KB")
-        val form = LaunchRules.parseForm(String(bytes, Charsets.US_ASCII)) ?: return refused("the form malformed")
-        val values = form["ticket"].orEmpty()
-        if (values.size != 1) return refused("${values.size} tickets")
-        val ticket = tickets.redeem(values[0]) ?: return refused("the ticket unknown, used or expired")
+        if (!request.queryString.isNullOrEmpty()) return refused("a query in the url")
+        val values = request.cookies.orEmpty().filter { it.name == COOKIE }
+        if (values.size != 1) return refused("${values.size} cookies of the ticket")
+        val ticket = tickets.redeem(values[0].value) ?: return refused("the ticket unknown, used or expired")
         if (store.currentTenant()?.status != TenantStatus.ACTIVE) return refused("the tenant not active")
         if (ticket.sid != null && store.isLoggedOut(ticket.sid, null, null)) return refused("the session of the Hub ended")
         val user = userDao.getUserByIdpExternalId(ticket.userExternalId)
         if (user == null || user.deleted || user.deactivated) return refused("the user not active")
+        // The sessions the browser has end here, of all its session cookies (14.8), and the new one gets a new id
+        // (internalLogin invalidates the session of the request unless it is new).
+        val sessionCookie = service.sessionCookieName
+        request.cookies.orEmpty().filter { it.name == sessionCookie }.forEach { sessions.endSession(it.value) }
         LoginService.internalLogin(request, UserContext(user))
         request.getSession(false)?.let { session ->
             session.setAttribute(MHubSessionCheck.USER, ticket.userExternalId)
@@ -120,22 +135,11 @@ class MHubEnterRest {
     companion object {
         const val PATH = "/auth/m-hub/enter"
 
-        /**
-         * Whether the form comes from a page of the same origin: `Sec-Fetch-Site: same-origin`, or, without it, an
-         * `Origin` whose host and port are those of the request (`Host`); never without both (login CSRF: a ticket of
-         * another's account posted from another site).
-         */
-        fun sameOrigin(request: HttpServletRequest): Boolean {
-            val site = request.getHeader("Sec-Fetch-Site")
-            if (site != null) return site == "same-origin"
-            val origins = Collections.list(request.getHeaders("Origin") ?: Collections.emptyEnumeration())
-            val origin = origins.singleOrNull() ?: return false
-            val host = request.getHeader("Host") ?: return false
-            return try {
-                URI(origin).rawAuthority.equals(host, ignoreCase = true)
-            } catch (ex: Exception) {
-                false
-            }
-        }
+        /** The cookie of the ticket (contract 14.8), set by the connector. */
+        const val COOKIE = "__Host-pf_handover"
+
+        /** Deletes [COOKIE]: the attributes the connector sets it with. */
+        val DELETE_COOKIE = ResponseCookie.from(COOKIE, "").path("/").maxAge(0).httpOnly(true).secure(true)
+            .sameSite("Lax").build().toString()
     }
 }

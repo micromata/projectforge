@@ -144,6 +144,7 @@ class LoggingFilter : Filter {
       "/assets/", // Vite build artifacts of the React app (js, css, fonts, images)
       "/export/", // ProjectForge.ics
       "/apple-touch-icon", // Requested by Safari
+      "/auth/m-hub/", // The login handover of the Micromata Hub's connector (every launch, without a session)
     )
     private val KNOWN_URLS = arrayOf(
       "/",

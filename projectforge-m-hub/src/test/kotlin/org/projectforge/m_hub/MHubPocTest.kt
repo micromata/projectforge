@@ -201,8 +201,9 @@ class MHubPocTest : AbstractTestBase() {
     @Test
     fun `the login handover of the connector is off in the mode direct`() {
         val response = MockHttpServletResponse()
-        enterRest.enter(MockHttpServletRequest("POST", MHubEnterRest.PATH), response)
+        enterRest.enter(MockHttpServletRequest("GET", MHubEnterRest.PATH), response)
         assertEquals(404, response.status)
+        assertTrue(response.getHeaders("Set-Cookie").any { it.startsWith("${MHubEnterRest.COOKIE}=;") }, "the cookie deleted")
     }
 
     // Calls

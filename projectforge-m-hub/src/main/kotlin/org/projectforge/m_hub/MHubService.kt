@@ -25,10 +25,12 @@ package org.projectforge.m_hub
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.annotation.PostConstruct
+import org.projectforge.business.scripting.ScriptExecutor
 import org.projectforge.m_hub.contract.PlatformVerifier
 import org.projectforge.m_hub.persistence.MHubStore
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.web.server.autoconfigure.ServerProperties
 import org.springframework.stereotype.Service
 
 private val log = KotlinLogging.logger {}
@@ -45,6 +47,9 @@ class MHubService {
     @Autowired
     private lateinit var store: MHubStore
 
+    @Autowired
+    private lateinit var serverProperties: ServerProperties
+
     @Value("\${projectforge.login.handlerClass:}")
     private var loginHandlerClass: String = ""
 
@@ -57,6 +62,10 @@ class MHubService {
 
     /** The mode connector: the connector of the instance drives ProjectForge by the internal interface. */
     val connector: Boolean get() = config.enabled && config.mode == MHubConfig.Mode.CONNECTOR
+
+    /** The name of the session cookie of ProjectForge (`server.servlet.session.cookie.name`). */
+    val sessionCookieName: String
+        get() = serverProperties.servlet.session.cookie.name ?: DEFAULT_SESSION_COOKIE
 
     /** The verifier of the Hub's tokens; only in the Hub mode. */
     val verifier: PlatformVerifier
@@ -82,6 +91,8 @@ class MHubService {
         if (errors.isNotEmpty()) {
             throw IllegalStateException("The configuration of the Hub mode is invalid:\n${errors.joinToString("\n")}")
         }
+        // No script runs in the Hub mode (contract 14.8): it runs as code in the instance, beyond any role.
+        ScriptExecutor.disabled = true
         if (config.mode == MHubConfig.Mode.DIRECT) {
             verifierInstance = config.createVerifier { issuer, externalId -> store.tenantStatus(issuer, externalId) }
             log.info { "Hub mode direct: ProjectForge is the product projectforge of the issuer ${config.issuer}." }
@@ -89,10 +100,33 @@ class MHubService {
             // The secret checked at the start: a file the connector can't use (missing, short, open to others, as a
             // Kubernetes Secret mounted without defaultMode 0400) would refuse every call with 404 only.
             MHubInternalAuth.readSecret(java.nio.file.Path.of(config.internalSecretFile))
+            sessionCookieErrors(serverProperties.servlet.session.cookie).takeIf { it.isNotEmpty() }?.let {
+                throw IllegalStateException("The session cookie of the Hub mode is invalid:\n${it.joinToString("\n")}")
+            }
             if (config.internalPort == 0) {
                 log.warn { "Hub mode connector: the internal interface on the application's port, protected by the secret only (projectforge.m-hub.internal-port=0): for development only." }
             }
             log.info { "Hub mode connector: ProjectForge is driven by the connector of its instance." }
+        }
+    }
+
+    companion object {
+        /** The session cookie of ProjectForge in the Hub mode (contract 14.8). */
+        const val SESSION_COOKIE = "__Host-pf_session"
+
+        private const val DEFAULT_SESSION_COOKIE = "JSESSIONID"
+
+        /**
+         * The errors of the session cookie in the mode connector: named [SESSION_COOKIE], secure, of the path `/` (the
+         * prefix `__Host-` needs both; another tenant's host of the site can't set it then).
+         */
+        internal fun sessionCookieErrors(cookie: org.springframework.boot.web.server.Cookie): List<String> {
+            val errors = mutableListOf<String>()
+            if (cookie.name != SESSION_COOKIE) errors += "server.servlet.session.cookie.name=$SESSION_COOKIE required"
+            if (cookie.secure != true) errors += "server.servlet.session.cookie.secure=true required"
+            if (cookie.path != null && cookie.path != "/") errors += "server.servlet.session.cookie.path: / or none"
+            if (cookie.domain != null) errors += "server.servlet.session.cookie.domain: none (a __Host- cookie)"
+            return errors
         }
     }
 }

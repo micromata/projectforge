@@ -134,6 +134,10 @@ class MHubMirrorService {
         if (existing != null && existing.deactivated && refuseInactive) return existing
         val user = existing?.also { found ->
             var modified = copyClaims(hubUser, found)
+            if (found.localUser) {
+                found.localUser = false // a user of the Hub, never a local one
+                modified = true
+            }
             if (found.deactivated == hubUser.active) {
                 found.deactivated = !hubUser.active
                 modified = true
@@ -148,7 +152,7 @@ class MHubMirrorService {
         val assign = desired - current
         val unassign = current - desired
         if (assign.isNotEmpty() || unassign.isNotEmpty()) {
-            groupDao.assignGroupByIds(user, assign, unassign)
+            groupDao.assignGroupByIds(user, assign, unassign, checkManaged = false)
             log.info { "Hub user ${hubUser.externalId}: ${assign.size} groups assigned, ${unassign.size} unassigned." }
         }
         userGroupCache.setExpired()
@@ -184,7 +188,7 @@ class MHubMirrorService {
         // deleted user is never active again (contract 5.1; syncUser leaves a deleted one as it is).
         val managed = store.mirroredGroupIds() + ROLES.mapNotNull { groupDao.getByName(it.key)?.id }
         val current = groupIdsOf(user.id!!).filter { it in managed }
-        if (current.isNotEmpty()) groupDao.assignGroupByIds(user, emptyList(), current)
+        if (current.isNotEmpty()) groupDao.assignGroupByIds(user, emptyList(), current, checkManaged = false)
         user.deactivated = true
         user.firstname = "Deleted"
         user.lastname = "user ${externalId.take(8)}"

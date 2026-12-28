@@ -23,6 +23,7 @@
 
 package org.projectforge.m_hub
 
+import jakarta.servlet.http.Cookie
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -31,11 +32,13 @@ import org.junit.jupiter.api.Test
 import org.projectforge.business.test.AbstractTestBase
 import org.projectforge.business.user.UserDao
 import org.projectforge.business.user.UserGroupCache
+import org.projectforge.framework.persistence.user.api.UserContext
 import org.projectforge.login.LoginService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.mock.web.MockFilterChain
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.mock.web.MockHttpSession
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.UUID
@@ -57,6 +60,18 @@ class MHubInternalTest : AbstractTestBase() {
 
     @Autowired
     private lateinit var sessionCheck: MHubSessionCheck
+
+    @Autowired
+    private lateinit var tickets: MHubTicketService
+
+    @Autowired
+    private lateinit var sessions: MHubSessions
+
+    @Autowired
+    private lateinit var cookieFilter: MHubSessionCookieFilter
+
+    @Autowired
+    private lateinit var offRoutesFilter: MHubOffRoutesFilter
 
     @Autowired
     private lateinit var portFilter: MHubInternalPortFilter
@@ -96,6 +111,8 @@ class MHubInternalTest : AbstractTestBase() {
             internalPort = 0
         }, null)
         assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
+        sessions.clearForTest()
+        sessionCheck.invalidateCache()
     }
 
     @Test
@@ -131,12 +148,17 @@ class MHubInternalTest : AbstractTestBase() {
     }
 
     @Test
-    fun `a ticket logs the user in once, from the same origin`() {
+    fun `a ticket in the cookie logs the user in once, cross-site`() {
         assertEquals(200, call("PUT", "/users/u-bob-$run", """{"name":"Bob Other","email":"bob-$run@acme.example","active":true}""").status)
         val ticket = ticket("u-bob-$run", "sid-$run", "/next/calendar")
-        assertEquals(400, enter(ticket, site = "cross-site").response.status)
-        // Refused before the ticket is redeemed: it isn't used up.
-        val entered = enter(ticket)
+        // Refused before the ticket is redeemed (it isn't used up): two cookies of it, a query, none.
+        assertEquals(400, enter(ticket, ticket).response.status, "two cookies of the ticket")
+        assertEquals(400, enter(ticket, query = "x=1").response.status, "a query")
+        assertEquals(400, enter().response.status, "no cookie")
+        // The ticket in the query is never taken, only the cookie.
+        assertEquals(400, enter(query = "ticket=$ticket").response.status, "the ticket in the query")
+        // The GET after the launch's 303 is cross-site: no check of the origin.
+        val entered = enter(ticket, site = "cross-site")
         assertEquals(303, entered.response.status)
         assertEquals("/next/calendar", entered.response.getHeader("Location"))
         assertEquals(userDao.getUserByIdpExternalId("u-bob-$run")!!.id, LoginService.getUser(entered.request)?.id)
@@ -144,11 +166,61 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(400, enter("forged").response.status)
 
         // The session of the Hub ends: the session of ProjectForge too, and no new ticket of it.
-        val session = entered.request.getSession(false)!!
-        assertTrue(sessionCheck.isValid(session, LoginService.getUserContext(entered.request)!!))
+        val session = entered.request.getSession(false)!! as MockHttpSession
+        val copy = copyOf(session)
+        val userContext = LoginService.getUserContext(entered.request)!!
+        assertTrue(sessionCheck.isValid(session, userContext))
         assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-$run"}""").status)
-        assertFalse(sessionCheck.isValid(session, LoginService.getUserContext(entered.request)!!))
+        assertTrue(session.isInvalid, "ended at once")
+        assertFalse(sessionCheck.isValid(copy, userContext), "and refused by the check besides")
         assertEquals(409, call("POST", "/tickets", """{"user":"u-bob-$run","sid":"sid-$run"}""").status)
+    }
+
+    @Test
+    fun `every answer of enter deletes the cookie and is neither cached nor referred`() {
+        assertEquals(200, call("PUT", "/users/u-finn-$run", """{"name":"Finn F","email":"finn-$run@acme.example","active":true}""").status)
+        for ((name, entered) in listOf(
+            "a login" to enter(ticket("u-finn-$run", null, null)),
+            "a refusal" to enter("forged"),
+            "no cookie" to enter(),
+        )) {
+            val cookie = entered.response.getHeaders("Set-Cookie").single { it.startsWith("${MHubEnterRest.COOKIE}=") }
+            assertEquals(
+                setOf("${MHubEnterRest.COOKIE}=", "Path=/", "Max-Age=0", "Secure", "HttpOnly", "SameSite=Lax"),
+                cookie.split(";").map { it.trim() }.filterNot { it.startsWith("Expires=") }.toSet(), name,
+            )
+            assertEquals("no-store", entered.response.getHeader("Cache-Control"), name)
+            assertEquals("no-referrer", entered.response.getHeader("Referrer-Policy"), name)
+        }
+    }
+
+    @Test
+    fun `enter ends the session the browser has, of whatever user`() {
+        assertEquals(200, call("PUT", "/users/u-gil-$run", """{"name":"Gil G","email":"gil-$run@acme.example","active":true}""").status)
+        assertEquals(200, call("PUT", "/users/u-hal-$run", """{"name":"Hal H","email":"hal-$run@acme.example","active":true}""").status)
+        val first = enter(ticket("u-hal-$run", null, null))
+        val old = first.request.getSession(false) as MockHttpSession
+        old.setNew(false)
+        val entered = enter(ticket("u-gil-$run", null, null), session = old)
+        assertEquals(303, entered.response.status)
+        assertTrue(old.isInvalid, "the session of the other user ended")
+        assertEquals(userDao.getUserByIdpExternalId("u-gil-$run")!!.id, LoginService.getUser(entered.request)?.id)
+        assertTrue(entered.request.getSession(false)!!.id != old.id, "a new id")
+        // A refusal leaves the session as it is.
+        val kept = enter(ticket("u-gil-$run", null, null)).request.getSession(false) as MockHttpSession
+        kept.setNew(false)
+        assertEquals(400, enter("forged", session = kept).response.status)
+        assertFalse(kept.isInvalid)
+    }
+
+    @Test
+    fun `a ticket expires after its lifetime`() {
+        val now = java.time.Instant.now()
+        val ticket = tickets.issue("u-x-$run", "sid", null, now)
+        assertTrue(MHubTicketService.LIFETIME <= java.time.Duration.ofSeconds(60), "at most 60 s (14.8)")
+        assertEquals(null, tickets.redeem(ticket, now.plus(MHubTicketService.LIFETIME)))
+        val other = tickets.issue("u-x-$run", "sid", "/t", now)
+        assertEquals("u-x-$run", tickets.redeem(other, now.plus(MHubTicketService.LIFETIME).minusSeconds(1))?.userExternalId)
     }
 
     @Test
@@ -157,16 +229,19 @@ class MHubInternalTest : AbstractTestBase() {
         val entered = enter(ticket("u-cara-$run", "sid-cara", null))
         assertEquals(303, entered.response.status)
         assertEquals("/", entered.response.getHeader("Location"))
-        val session = entered.request.getSession(false)!!
+        // Copies of the session: the connector ends the session itself at once, the check refuses it besides.
+        val session = copyOf(entered.request.getSession(false)!!)
+        val userContext = LoginService.getUserContext(entered.request)!!
 
         assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"suspended"}""").status)
-        assertFalse(sessionCheck.isValid(session, LoginService.getUserContext(entered.request)!!))
+        assertFalse(sessionCheck.isValid(session, userContext))
         assertEquals(409, call("POST", "/tickets", """{"user":"u-cara-$run"}""").status)
         assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
 
         assertEquals(200, call("PUT", "/users/u-cara-$run", """{"name":"Cara C","email":"cara-$run@acme.example","active":false}""").status)
         assertTrue(userDao.getUserByIdpExternalId("u-cara-$run")!!.deactivated)
-        assertFalse(sessionCheck.isValid(session, LoginService.getUserContext(entered.request)!!))
+        sessionCheck.invalidateCache()
+        assertFalse(sessionCheck.isValid(copyOf(session), userContext))
         assertEquals(404, call("POST", "/tickets", """{"user":"u-cara-$run"}""").status)
 
         assertEquals(204, call("DELETE", "/users/u-cara-$run", null).status)
@@ -209,20 +284,43 @@ class MHubInternalTest : AbstractTestBase() {
     }
 
     @Test
-    fun `enter checks the origin, the user at the redemption and the target`() {
+    fun `enter checks the user at the redemption and the target`() {
         assertEquals(200, call("PUT", "/users/u-eve-$run", """{"name":"Eve E","email":"eve-$run@acme.example","active":true}""").status)
-        // Without Sec-Fetch-Site: the Origin of the request's host only.
-        assertEquals(400, enter(ticket("u-eve-$run", null, null), site = null).response.status, "no headers")
-        assertEquals(400, enter(ticket("u-eve-$run", null, null), site = null, origin = "https://evil.example", host = "pf.acme.example").response.status)
-        assertEquals(400, enter(ticket("u-eve-$run", null, null), site = null, origin = "null", host = "pf.acme.example").response.status)
-        assertEquals(303, enter(ticket("u-eve-$run", null, null), site = null, origin = "https://pf.acme.example", host = "pf.acme.example").response.status)
+        // Neither Sec-Fetch-Site nor an Origin needed.
+        assertEquals(303, enter(ticket("u-eve-$run", null, null), site = null).response.status)
         // No open redirect by the target of a ticket.
         assertEquals("/", enter(ticket("u-eve-$run", null, "//evil.example/")).response.getHeader("Location"))
         assertEquals("/", enter(ticket("u-eve-$run", null, "/\\\\evil.example")).response.getHeader("Location"))
-        // Deactivated between the ticket and its redemption.
-        val ticket = ticket("u-eve-$run", null, null)
+        // Between the ticket and its redemption: the tenant suspended, the sid logged out, the user deactivated, deleted.
+        val suspended = ticket("u-eve-$run", null, null)
+        assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"suspended"}""").status)
+        assertEquals(400, enter(suspended).response.status, "the tenant suspended")
+        assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
+        val loggedOut = ticket("u-eve-$run", "sid-eve-$run", null)
+        assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-eve-$run"}""").status)
+        assertEquals(400, enter(loggedOut).response.status, "the sid logged out")
+        assertEquals(303, enter(ticket("u-eve-$run", "sid-eve2-$run", null)).response.status, "another sid")
+        val deactivated = ticket("u-eve-$run", null, null)
         assertEquals(200, call("PUT", "/users/u-eve-$run", """{"name":"Eve E","email":"eve-$run@acme.example","active":false}""").status)
-        assertEquals(400, enter(ticket).response.status)
+        assertEquals(400, enter(deactivated).response.status, "the user deactivated")
+        assertEquals(200, call("PUT", "/users/u-eve-$run", """{"name":"Eve E","email":"eve-$run@acme.example","active":true}""").status)
+        val deleted = ticket("u-eve-$run", null, null)
+        assertEquals(204, call("DELETE", "/users/u-eve-$run", null).status)
+        assertEquals(400, enter(deleted).response.status, "the user deleted")
+        assertEquals(400, enter(tickets.issue("u-unknown-$run", null, null)).response.status, "the user unknown")
+    }
+
+    @Test
+    fun `enter redeems by GET only, and deletes the cookie at every method`() {
+        assertEquals(200, call("PUT", "/users/u-ivy-$run", """{"name":"Ivy I","email":"ivy-$run@acme.example","active":true}""").status)
+        val ticket = ticket("u-ivy-$run", null, null)
+        for (method in listOf("HEAD", "POST")) {
+            val entered = enter(ticket, method = method)
+            assertEquals(405, entered.response.status, method)
+            assertTrue(entered.response.getHeaders("Set-Cookie").any { it.startsWith("${MHubEnterRest.COOKIE}=;") }, method)
+            assertEquals(null, LoginService.getUser(entered.request), method)
+        }
+        assertEquals(303, enter(ticket).response.status, "not used up by them")
     }
 
     @Test
@@ -266,6 +364,245 @@ class MHubInternalTest : AbstractTestBase() {
 
     // Calls
 
+    // The sessions (contract 6.3, 14.8)
+
+    @Test
+    fun `the session cookie of the mode connector is __Host-pf_session, secure, of the path slash`() {
+        val cookie = org.springframework.boot.web.server.Cookie()
+        assertEquals(2, MHubService.sessionCookieErrors(cookie).size, "the default JSESSIONID, not secure")
+        cookie.name = MHubService.SESSION_COOKIE
+        cookie.secure = true
+        assertEquals(emptyList<String>(), MHubService.sessionCookieErrors(cookie))
+        cookie.path = "/"
+        assertEquals(emptyList<String>(), MHubService.sessionCookieErrors(cookie))
+        cookie.path = "/next"
+        assertEquals(1, MHubService.sessionCookieErrors(cookie).size, "another path")
+        cookie.path = null
+        cookie.domain = "acme.example"
+        assertEquals(1, MHubService.sessionCookieErrors(cookie).size, "a domain")
+    }
+
+    @Test
+    fun `a session ends after 10 hours and, without the connector's confirmation, after 15 minutes`() {
+        val minute = 60_000L
+        assertEquals(200, call("PUT", "/users/u-jo-$run", """{"name":"Jo J","email":"jo-$run@acme.example","active":true}""").status)
+        fun login(): Triple<MockHttpSession, UserContext, Long> {
+            val entered = enter(ticket("u-jo-$run", null, null))
+            val session = entered.request.getSession(false) as MockHttpSession
+            return Triple(session, LoginService.getUserContext(entered.request)!!, session.getAttribute(MHubSessionCheck.LOGIN_AT) as Long)
+        }
+        fun MockHttpSession.validAt(at: Long, user: UserContext): Boolean {
+            sessions.clock = { at }
+            sessionCheck.invalidateCache()
+            return sessionCheck.isValid(this, user)
+        }
+        val (session, user, login) = login()
+        assertTrue(session.validAt(login + 14 * minute, user), "the login counts as a confirmation")
+        assertFalse(session.validAt(login + 15 * minute, user), "not confirmed for 15 minutes: fail closed")
+        sessions.confirm(listOf("u-jo-$run"), login + 10 * minute)
+        assertTrue(session.validAt(login + 24 * minute, user))
+        assertFalse(session.validAt(login + 25 * minute, user))
+        // A confirmation after the grace doesn't bring it back: the session ends.
+        sessions.confirm(listOf("u-jo-$run"), login + 26 * minute)
+        assertTrue(session.isInvalid, "a late confirmation ends it")
+
+        // Another user's confirmation confirms nothing.
+        val (other, otherUser, otherLogin) = login()
+        sessions.confirm(listOf("u-other-$run"), otherLogin + 10 * minute)
+        assertFalse(other.validAt(otherLogin + 16 * minute, otherUser))
+
+        // Confirmed all along, a session still ends after 10 hours.
+        val (long, longUser, longLogin) = login()
+        long.setAttribute(MHubSessions.CONFIRMED_AT, longLogin + 599 * minute)
+        assertTrue(long.validAt(longLogin + 599 * minute, longUser))
+        assertFalse(long.validAt(longLogin + 600 * minute, longUser), "the absolute timeout")
+
+        // The sweep ends the sessions that are over without a request.
+        val (idle, _, idleLogin) = login()
+        val (fresh, _, _) = login()
+        fresh.setAttribute(MHubSessions.CONFIRMED_AT, idleLogin + 15 * minute)
+        // A session without a user of the Hub (the external access of the data transfer): the timeouts only.
+        val anonymous = MockHttpSession().also { sessions.register(it) }
+        sessions.clock = { idleLogin + 16 * minute }
+        sessions.sweep()
+        assertTrue(idle.isInvalid, "not confirmed: ended by the sweep")
+        assertFalse(fresh.isInvalid, "confirmed: kept")
+        assertFalse(anonymous.isInvalid, "no user of the Hub: no confirmation needed")
+        sessions.clock = { anonymous.creationTime + 600 * minute }
+        sessions.sweep()
+        assertTrue(anonymous.isInvalid, "the absolute timeout")
+
+        // The mode direct has no connector to confirm, and nothing to sweep.
+        val (direct, directUser, directLogin) = login()
+        service.enableForTest({ mode = MHubConfig.Mode.DIRECT }, null)
+        try {
+            assertTrue(direct.validAt(directLogin + 60 * minute, directUser))
+            sessions.sweep()
+            assertFalse(direct.isInvalid)
+            assertFalse(direct.validAt(directLogin + 600 * minute, directUser), "the absolute timeout in both modes")
+        } finally {
+            service.enableForTest({ mode = MHubConfig.Mode.CONNECTOR }, null)
+        }
+    }
+
+    @Test
+    fun `in the mode connector only users of the Hub have a session`() {
+        val local = UserContext(userDao.getInternalByName(AbstractTestBase.TEST_USER)!!)
+        assertFalse(sessionCheck.isValid(MockHttpSession(), local), "a local user in the mode connector")
+        service.enableForTest({ mode = MHubConfig.Mode.DIRECT }, null)
+        try {
+            assertTrue(sessionCheck.isValid(MockHttpSession(), local), "a local user in the mode direct (the proof of concept)")
+        } finally {
+            service.enableForTest({ mode = MHubConfig.Mode.CONNECTOR }, null)
+        }
+    }
+
+    @Test
+    fun `a new id of a session keeps it in the registry`() {
+        assertEquals(200, call("PUT", "/users/u-quinn-$run", """{"name":"Quinn Q","email":"quinn-$run@acme.example","active":true}""").status)
+        val entered = enter(ticket("u-quinn-$run", null, null))
+        val session = entered.request.getSession(false) as MockHttpSession
+        val oldId = session.id
+        val newId = entered.request.changeSessionId()
+        sessions.sessionIdChanged(jakarta.servlet.http.HttpSessionEvent(session), oldId)
+        assertEquals(null, sessions.get(oldId))
+        assertTrue(sessions.get(newId) === session)
+        sessions.endSession(newId)
+        assertTrue(session.isInvalid)
+        assertEquals(emptyList<String>(), openUsers())
+    }
+
+    @Test
+    fun `the connector lists and confirms the users with an open session`() {
+        assertEquals(200, call("PUT", "/users/u-kim-$run", """{"name":"Kim K","email":"kim-$run@acme.example","active":true}""").status)
+        assertEquals(emptyList<String>(), openUsers())
+        val entered = enter(ticket("u-kim-$run", null, null))
+        assertEquals(listOf("u-kim-$run"), openUsers())
+        assertEquals(204, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"]}""").status)
+        assertTrue(entered.request.getSession(false)!!.getAttribute(MHubSessions.CONFIRMED_AT) != null)
+        assertEquals(400, call("POST", "/sessions/confirm", """{"users":["bad id"]}""").status)
+        assertEquals(400, call("POST", "/sessions/confirm", """{}""").status)
+        assertEquals(404, call("GET", "/sessions", null, token = "wrong").status)
+        assertEquals(404, call("POST", "/sessions/confirm", """{"users":["u-kim-$run"]}""", token = "wrong").status)
+        // A session that ends (its timeout) isn't listed any more.
+        val session = entered.request.getSession(false)!!
+        sessions.sessionDestroyed(jakarta.servlet.http.HttpSessionEvent(session))
+        session.invalidate()
+        assertEquals(emptyList<String>(), openUsers())
+    }
+
+    @Test
+    fun `the connector ends sessions at once`() {
+        for (u in listOf("lea", "max", "ned")) {
+            assertEquals(200, call("PUT", "/users/u-$u-$run", """{"name":"$u X","email":"$u-$run@acme.example","active":true}""").status)
+        }
+        val lea = enter(ticket("u-lea-$run", "sid-lea-$run", null)).request.getSession(false) as MockHttpSession
+        val max = enter(ticket("u-max-$run", null, null)).request.getSession(false) as MockHttpSession
+        val ned = enter(ticket("u-ned-$run", null, null)).request.getSession(false) as MockHttpSession
+        assertEquals(204, call("POST", "/sessions/end", """{"sid":"sid-lea-$run"}""").status)
+        assertTrue(lea.isInvalid, "by the sid")
+        assertFalse(max.isInvalid)
+        assertEquals(200, call("PUT", "/users/u-max-$run", """{"name":"max X","email":"max-$run@acme.example","active":false}""").status)
+        assertTrue(max.isInvalid, "deactivated")
+        assertFalse(ned.isInvalid)
+        assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"suspended"}""").status)
+        assertTrue(ned.isInvalid, "the tenant suspended")
+        assertEquals(emptyList<String>(), openUsers())
+    }
+
+    @Test
+    fun `a session's idle timeout is at most 30 minutes`() {
+        val long = MockHttpSession().also { it.maxInactiveInterval = 14400 }
+        sessions.sessionCreated(jakarta.servlet.http.HttpSessionEvent(long))
+        assertEquals(1800, long.maxInactiveInterval)
+        val short = MockHttpSession().also { it.maxInactiveInterval = 600 }
+        sessions.sessionCreated(jakarta.servlet.http.HttpSessionEvent(short))
+        assertEquals(600, short.maxInactiveInterval)
+        val unlimited = MockHttpSession().also { it.maxInactiveInterval = 0 }
+        sessions.sessionCreated(jakarta.servlet.http.HttpSessionEvent(unlimited))
+        assertEquals(1800, unlimited.maxInactiveInterval)
+        assertTrue(sessions.get(long.id) === long, "registered")
+        // The mode direct keeps neither the registry nor the cap.
+        service.enableForTest({ mode = MHubConfig.Mode.DIRECT }, null)
+        try {
+            val direct = MockHttpSession().also { it.maxInactiveInterval = 14400 }
+            sessions.sessionCreated(jakarta.servlet.http.HttpSessionEvent(direct))
+            assertEquals(14400, direct.maxInactiveInterval)
+            assertEquals(null, sessions.get(direct.id))
+        } finally {
+            service.enableForTest({ mode = MHubConfig.Mode.CONNECTOR }, null)
+        }
+    }
+
+    @Test
+    fun `two session cookies are refused, but the login ends the sessions of all of them`() {
+        val name = service.sessionCookieName
+        fun filtered(path: String, vararg values: String): Int {
+            val request = MockHttpServletRequest("GET", path)
+            request.setCookies(*values.map { Cookie(name, it) }.toTypedArray())
+            val response = MockHttpServletResponse()
+            cookieFilter.doFilter(request, response, MockFilterChain())
+            return response.status
+        }
+        assertEquals(400, filtered("/next/", "a", "b"))
+        assertEquals(200, filtered("/next/", "a"))
+        assertEquals(200, filtered(MHubEnterRest.PATH, "a", "b"))
+        // The handover's raw path only: another spelling of it gets no exemption (fails closed).
+        assertEquals(400, filtered(MHubEnterRest.PATH + ";x", "a", "b"))
+        assertEquals(400, filtered("/auth/m-hub/%65nter", "a", "b"))
+        service.enableForTest({ enabled = false }, null)
+        try {
+            assertEquals(200, filtered("/next/", "a", "b"), "the Hub mode off")
+        } finally {
+            service.enableForTest({ enabled = true }, null)
+        }
+        assertEquals(200, call("PUT", "/users/u-ola-$run", """{"name":"Ola O","email":"ola-$run@acme.example","active":true}""").status)
+        assertEquals(200, call("PUT", "/users/u-pat-$run", """{"name":"Pat P","email":"pat-$run@acme.example","active":true}""").status)
+        val first = enter(ticket("u-pat-$run", null, null)).request.getSession(false) as MockHttpSession
+        val second = enter(ticket("u-pat-$run", null, null)).request.getSession(false) as MockHttpSession
+        val request = MockHttpServletRequest("GET", MHubEnterRest.PATH)
+        request.setCookies(Cookie(MHubEnterRest.COOKIE, ticket("u-ola-$run", null, null)), Cookie(name, first.id), Cookie(name, second.id))
+        val response = MockHttpServletResponse()
+        enterRest.enter(request, response)
+        assertEquals(303, response.status)
+        assertTrue(first.isInvalid && second.isInvalid, "both sessions ended")
+    }
+
+    /** A copy of the attributes of the Hub of [session], in a session of another id. */
+    private fun copyOf(session: jakarta.servlet.http.HttpSession): MockHttpSession = MockHttpSession().also { copy ->
+        listOf(MHubSessionCheck.USER, MHubSessionCheck.SID, MHubSessionCheck.LOGIN_AT)
+            .forEach { copy.setAttribute(it, session.getAttribute(it)) }
+    }
+
+    @Test
+    fun `the routes off in the Hub mode answer 404, the others pass`() {
+        fun filtered(method: String, path: String): Int {
+            val request = MockHttpServletRequest(method, path)
+            request.servletPath = path
+            val response = MockHttpServletResponse()
+            offRoutesFilter.doFilter(request, response, MockFilterChain())
+            return response.status
+        }
+        assertEquals(404, filtered("POST", "/rsPublic/nextLogin"))
+        assertEquals(404, filtered("POST", "/rsPublic/setup"))
+        assertEquals(404, filtered("GET", "/rsPublic/nextPasswordReset/status"))
+        assertEquals(200, filtered("GET", "/rsPublic/nextLogin/status"))
+        assertEquals(200, filtered("GET", "/rsPublic/heartbeat"))
+        service.enableForTest({ enabled = false }, null)
+        try {
+            assertEquals(200, filtered("POST", "/rsPublic/nextLogin"), "the Hub mode off")
+        } finally {
+            service.enableForTest({ enabled = true }, null)
+        }
+    }
+
+    private fun openUsers(): List<String> {
+        val response = call("GET", "/sessions", null)
+        assertEquals(200, response.status)
+        return Regex("\"users\":\\[([^\\]]*)\\]").find(response.contentAsString)!!.groupValues[1]
+            .split(',').map { it.trim('"') }.filter { it.isNotEmpty() }
+    }
+
     private fun call(method: String, path: String, body: String?, token: String? = secret, localPort: Int = 80): MockHttpServletResponse {
         val request = MockHttpServletRequest(method, MHubInternalRest.PATH + path)
         request.localPort = localPort
@@ -283,6 +620,8 @@ class MHubInternalTest : AbstractTestBase() {
             path.startsWith("/groups/") && method == "PUT" -> internal.putGroup(id, request, response)
             path.startsWith("/groups/") && method == "DELETE" -> internal.deleteGroup(id, request, response)
             path == "/sessions/end" -> internal.endSessions(request, response)
+            path == "/sessions" -> internal.openSessions(request, response)
+            path == "/sessions/confirm" -> internal.confirmSessions(request, response)
             path == "/tickets" -> internal.ticket(request, response)
         }
         return response
@@ -302,15 +641,21 @@ class MHubInternalTest : AbstractTestBase() {
 
     private class Entered(val request: MockHttpServletRequest, val response: MockHttpServletResponse)
 
-    private fun enter(ticket: String, site: String? = "same-origin", origin: String? = null, host: String? = null): Entered {
-        val request = MockHttpServletRequest("POST", MHubEnterRest.PATH)
+    private fun enter(
+        vararg cookies: String,
+        site: String? = "cross-site",
+        query: String? = null,
+        session: MockHttpSession? = null,
+        method: String = "GET",
+    ): Entered {
+        val request = MockHttpServletRequest(method, MHubEnterRest.PATH)
         site?.let { request.addHeader("Sec-Fetch-Site", it) }
-        origin?.let { request.addHeader("Origin", it) }
-        host?.let { request.addHeader("Host", it) }
-        request.contentType = "application/x-www-form-urlencoded"
-        request.setContent("ticket=${java.net.URLEncoder.encode(ticket, Charsets.UTF_8)}".toByteArray())
+        query?.let { request.queryString = it }
+        if (cookies.isNotEmpty()) request.setCookies(*cookies.map { Cookie(MHubEnterRest.COOKIE, it) }.toTypedArray())
+        session?.let { request.setSession(it) }
         val response = MockHttpServletResponse()
         enterRest.enter(request, response)
+        request.getSession(false)?.let { sessions.register(it) } // as the listener of the container does
         return Entered(request, response)
     }
 

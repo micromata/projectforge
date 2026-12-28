@@ -45,6 +45,7 @@ class LoggingFilterTest {
       "/next",
       "/next/mypage/dynamic",
       "/rsApiKey/cveradar/component/1/libraries",
+      "/auth/m-hub/enter",
     )
     var counter = 0
     Mockito.`when`(request.requestURI).thenAnswer { knownUris[counter] }
@@ -53,7 +54,7 @@ class LoggingFilterTest {
       ++counter
     }
 
-    val unknownUris = arrayOf("/wa/../ini.php", "cmd.exe", "/secure/Logo.png")
+    val unknownUris = arrayOf("/wa/../ini.php", "cmd.exe", "/secure/Logo.png", "/auth/m-hub", "/auth/other")
     counter = 0
     Mockito.`when`(request.requestURI).thenAnswer { unknownUris[counter] }
     TestUtils.suppressErrorLogs {

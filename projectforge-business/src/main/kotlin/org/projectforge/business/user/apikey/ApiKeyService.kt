@@ -25,6 +25,7 @@
 package org.projectforge.business.user.apikey
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.projectforge.business.user.TokenLoginPolicy
 import org.projectforge.business.user.UserGroupCache
 import org.projectforge.framework.access.AccessChecker
 import org.projectforge.framework.i18n.translate
@@ -55,6 +56,9 @@ class ApiKeyService {
 
     @Autowired
     private lateinit var apiKeyDao: ApiKeyDao
+
+    @Autowired(required = false)
+    private var tokenLoginPolicy: TokenLoginPolicy? = null
 
     @Value("\${projectforge.apiKeys.maxValidityDays:365}")
     var maxValidityDays: Long = DEFAULT_MAX_VALIDITY_DAYS
@@ -186,6 +190,9 @@ class ApiKeyService {
             ?: return AuthResult.Failure("User #${entry.user?.id} of api key #${entry.id} not found.", entry)
         if (!user.hasSystemAccess()) {
             return AuthResult.Failure("User #${user.id} '${user.username}' of api key #${entry.id} is deactivated or deleted.", entry)
+        }
+        if (tokenLoginPolicy?.allows(user, TokenLoginPolicy.API_KEY) == false) {
+            return AuthResult.Failure("User #${user.id} '${user.username}' of api key #${entry.id} may not log in by a token.", entry)
         }
         if (user.restrictedUser) {
             // May only log in and change the password, nothing an api key could be good for.

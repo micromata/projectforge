@@ -101,6 +101,8 @@ public class GroovyExecutor {
      * @return
      */
     public Script compileGroovy(final ScriptExecutionResult result, final String script, final boolean bindScriptResult) {
+        // Compiling runs code already (AST transformations): nothing of it while scripts are off (the Hub mode).
+        ScriptExecutor.Companion.checkEnabled();
         securityChecks(script);
         final GroovyClassLoader gcl = new GroovyClassLoader() {
             @SuppressWarnings("rawtypes")
@@ -155,6 +157,7 @@ public class GroovyExecutor {
     }
 
     public ScriptExecutionResult execute(ScriptExecutionResult result, final Script groovyScript, final Map<String, Object> variables, final ScriptLogger scriptLogger) {
+        ScriptExecutor.Companion.checkEnabled();
         if (variables != null) {
             final Binding binding = groovyScript.getBinding();
             for (final Map.Entry<String, Object> entry : variables.entrySet()) {

@@ -100,7 +100,7 @@ open class UserTestDataContributor : TestDataContributor {
             ctx.password?.let { userPasswordDao.encryptAndSavePassword(user.id!!, it.toCharArray(), false) }
             val groupIds = u.groups.mapNotNull { userGroupCache.getGroup(it)?.id }
             if (groupIds.isNotEmpty()) {
-                groupDao.assignGroupByIds(user, groupIds, null, false)
+                groupDao.assignGroupByIds(user, groupIds, null, false, checkManaged = false)
             }
         }
         // With the administrator: members of the same group see each other's vacations and availability entries, so

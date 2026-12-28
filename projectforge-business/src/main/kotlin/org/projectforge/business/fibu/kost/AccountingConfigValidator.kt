@@ -25,6 +25,7 @@
 package org.projectforge.business.fibu.kost
 
 import org.projectforge.business.scripting.GroovyExecutor
+import org.projectforge.business.scripting.ScriptExecutor
 import org.projectforge.framework.i18n.translateMsg
 import org.projectforge.framework.utils.IntRanges
 
@@ -65,7 +66,8 @@ object AccountingConfigValidator {
             val value = row.valueConfig?.trim()?.ifEmpty { null }
             if (value != null && value != "=") {
                 val script = if (value.startsWith("=")) "return ${value.substring(1)}" else value
-                val compiled = try {
+                // While scripts are off (the Hub mode) a formula is refused unseen: compiling it runs code already.
+                val compiled = if (ScriptExecutor.disabled) null else try {
                     GroovyExecutor().compileGroovy(script, false)
                 } catch (ex: Exception) {
                     null

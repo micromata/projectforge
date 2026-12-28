@@ -361,7 +361,7 @@ class E2ETestAccountsService {
         val extra = extraGroupIds(account, user, changes)
         if (missing.isNotEmpty() || extra.isNotEmpty()) {
             // The cache is reloaded once at the end of ensureAccounts, hence updateUserGroupCache = false.
-            groupDao.assignGroupByIds(user, missing + extra, null, false)
+            groupDao.assignGroupByIds(user, missing + extra, null, false, checkManaged = false)
             changes.any = true
         }
     }

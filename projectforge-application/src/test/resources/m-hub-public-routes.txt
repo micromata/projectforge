@@ -1,0 +1,78 @@
+# The routes of ProjectForge without a session and their state in the Hub mode (contract 14.8, "Routes without a
+# session"), pinned by MHubPublicRoutesTest against every endpoint below /rsPublic or /export or declared PUBLIC.
+#   on      served in the Hub mode
+#   off     404 in the Hub mode, no handler run (MHubOffRoutes)
+#   direct  an endpoint of the Hub mode direct (the proof of concept), 404 in the mode connector by itself
+# Not here (no @RestController): CardDAV (its token, the row "API keys" of 14.8), the pages and assets of the frontend.
+#
+# METHOD    path                                                state   what
+# The login handover and the login page
+*           /auth/m-hub/enter                                   on      the handover of a launch (a ticket in a cookie; a GET only)
+GET         /rsPublic/nextLogin/status                          on      the login page: its status, leading to the launch
+POST        /rsPublic/nextLogin/cancel                          on      the logout of the own session
+POST        /rsPublic/nextLogin                                 off     the password login
+GET         /rsPublic/next2FALogin/webAuthn                     off     the second factor of the password login
+POST        /rsPublic/next2FALogin/cancel                       off     the second factor of the password login
+POST        /rsPublic/next2FALogin/checkOTP                     off     the second factor of the password login
+POST        /rsPublic/next2FALogin/sendMailCode                 off     the second factor of the password login
+POST        /rsPublic/next2FALogin/sendSmsCode                  off     the second factor of the password login
+POST        /rsPublic/next2FALogin/webAuthnFinish               off     the second factor of the password login
+GET         /rsPublic/nextPasswordReset/status                  off     the password reset
+GET         /rsPublic/nextPasswordReset/webAuthn                off     the password reset
+POST        /rsPublic/nextPasswordReset                         off     the password reset
+POST        /rsPublic/nextPasswordReset/cancel                  off     the password reset
+POST        /rsPublic/nextPasswordReset/checkOTP                off     the password reset
+POST        /rsPublic/nextPasswordReset/requestMail             off     the password reset
+POST        /rsPublic/nextPasswordReset/sendSmsCode             off     the password reset
+POST        /rsPublic/nextPasswordReset/webAuthnFinish          off     the password reset
+# The setup of an empty database
+GET         /rsPublic/setup/progress                            off     the setup of an empty database
+GET         /rsPublic/setup/status                              off     the setup of an empty database
+POST        /rsPublic/setup                                     off     the setup of an empty database (a public POST making an admin)
+# Health, status and assets
+GET         /rsPublic/heartbeat                                 on      its health
+GET         /rsPublic/systemStatus                              on      the status of the system, read by its app before a login
+GET         /rsPublic/i18nCustomerOverrides                     on      the texts of the frontend
+GET         /rsPublic/logo.gif                                  on      its logo
+GET         /rsPublic/logo.jpg                                  on      its logo
+GET         /rsPublic/logo.png                                  on      its logo
+GET         /rsPublic/logoDark.gif                              on      its logo
+GET         /rsPublic/logoDark.jpg                              on      its logo
+GET         /rsPublic/logoDark.png                              on      its logo
+GET         /favicon.ico                                        on      its favicon
+GET         /favicon.png                                        on      its favicon
+GET         /apple-touch-icon-precomposed.png                   on      its favicon
+GET         /apple-touch-icon.png                               on      its favicon
+GET         /icon-192.png                                       on      its favicon
+GET         /icon-512.png                                       on      its favicon
+# The app, CardDAV and the calendar subscriptions (their own keys, 14.8 "API keys")
+POST        /rsPublic/appAuth/token                             on      the exchange of a code of its app for the app's key (the code made in a session)
+GET         /rsPublic/contactImage/{token}                      on      the images of addresses by a token of CardDAV
+GET         /export/ProjectForge.ics                            on      the calendar subscriptions by their key
+GET         /rsPublic/authenticationCredentials                 off     the token of a REST client by a code of the old app
+# The external access of the data transfer (a link with a token and a password of its own)
+GET         /rsPublic/datatransfer/download/{category}/{id}     on      the external access of the data transfer
+GET         /rsPublic/datatransfer/downloadAll/{category}/{id}  on      the external access of the data transfer
+GET         /rsPublic/datatransfer/multiDownload/{category}/{id} on     the external access of the data transfer
+GET         /rsPublic/datatransfer/next/state                   on      the external access of the data transfer
+POST        /rsPublic/datatransfer/delete                       on      the external access of the data transfer
+POST        /rsPublic/datatransfer/encrypt                      on      the external access of the data transfer
+POST        /rsPublic/datatransfer/modify                       on      the external access of the data transfer
+POST        /rsPublic/datatransfer/multiDelete                  on      the external access of the data transfer
+POST        /rsPublic/datatransfer/next/login                   on      the external access of the data transfer
+POST        /rsPublic/datatransfer/next/logout                  on      the external access of the data transfer
+POST        /rsPublic/datatransfer/testDecryption               on      the external access of the data transfer
+POST        /rsPublic/datatransfer/upload/{category}/{id}/{listId} on   the external access of the data transfer
+# By a key of the operator, not listed by 14.8
+GET         /rsPublic/phoneLookup                               off     the lookup of callers (telephony)
+GET         /export/sms/send                                    off     the SMS gateway
+POST        /export/sms/post                                    off     the SMS gateway
+# The mode direct (the proof of concept): the paths of the connector in the mode connector
+DELETE      /api/v1/platform/tenants/{externalId}               direct  the provisioning
+GET         /api/v1/platform/tenants/{externalId}               direct  the provisioning
+PUT         /api/v1/platform/tenants/{externalId}               direct  the provisioning
+PUT         /api/v1/platform/tenants/{externalId}/admin-group   direct  the provisioning
+POST        /api/v1/platform/tenants/{externalId}/resume        direct  the provisioning
+POST        /api/v1/platform/tenants/{externalId}/suspend       direct  the provisioning
+POST        /auth/launch                                        direct  the launch
+POST        /platform/v1/events                                 direct  the events

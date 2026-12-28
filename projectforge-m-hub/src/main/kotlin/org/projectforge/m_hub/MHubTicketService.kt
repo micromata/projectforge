@@ -33,9 +33,9 @@ import java.util.concurrent.ConcurrentHashMap
 import org.springframework.stereotype.Service
 
 /**
- * The tickets of the login handover (mode connector): the connector, having checked the Hub's launch, asks for a
- * ticket of the user; the browser posts it to `POST /auth/m-hub/enter` on the same origin, which redeems it once
- * within [LIFETIME]. Kept by their hash, in memory (one instance of ProjectForge; a restart only fails the logins in
+ * The tickets of the login handover (mode connector, contract 14.8): the connector, having checked the Hub's launch,
+ * asks for a ticket of the user and gives it to the browser in a cookie with its 303 to `GET /auth/m-hub/enter`
+ * ([MHubEnterRest]), which redeems it once within [LIFETIME] (at most 60 s by the contract). Kept by their hash, in memory (one instance of ProjectForge; a restart only fails the logins in
  * flight).
  */
 @Service

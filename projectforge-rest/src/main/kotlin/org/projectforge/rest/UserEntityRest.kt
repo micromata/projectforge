@@ -578,8 +578,22 @@ class UserEntityRest : AbstractDTOEntityRest<PFUserDO, User, UserDao>(
         return super.onAfterSave(request, obj, postData)
     }
 
+    /** Before the save of a new user: a membership kept outside ProjectForge (the Micromata Hub) is refused. */
+    override fun onBeforeSave(request: HttpServletRequest, obj: PFUserDO, postData: PostData<User>) {
+        super.onBeforeSave(request, obj, postData)
+        postData.data.assignedGroups?.mapNotNull { it.id }?.takeIf { it.isNotEmpty() }?.let { groups ->
+            groupDao.checkManagedChange(obj, groups, null)
+        }
+    }
+
     override fun onBeforeUpdate(request: HttpServletRequest, obj: PFUserDO, postData: PostData<User>) {
         accessChecker.checkIsLoggedInUserMemberOfAdminGroup()
+        // Before the save: a membership kept outside ProjectForge (the Micromata Hub) is refused, nothing saved.
+        val newAssignedGroups = postData.data.assignedGroups?.map { it.id } ?: emptyList()
+        val dbAssignedGroups = userGroupCache.getUserGroups(obj) ?: emptyList()
+        groupDao.checkManagedChange(
+            obj, newAssignedGroups.subtract(dbAssignedGroups), dbAssignedGroups.subtract(newAssignedGroups),
+        )
     }
 
     override val autoCompleteSearchFields =

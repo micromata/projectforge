@@ -32,6 +32,7 @@ import groovy.lang.Script;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
 import org.projectforge.business.scripting.GroovyExecutor;
+import org.projectforge.business.scripting.ScriptExecutor;
 import org.projectforge.common.i18n.Priority;
 import org.projectforge.framework.utils.IntRanges;
 import org.projectforge.framework.xmlstream.XmlField;
@@ -141,6 +142,10 @@ public class BusinessAssessmentRowConfig implements Serializable
    */
   Script getValueScript()
   {
+    if (ScriptExecutor.getDisabled()) {
+      // No script runs while scripts are off (the Hub mode): the row has no computed value.
+      return null;
+    }
     if (valueScript == null && !StringUtils.isBlank(this.valueConfig)) {
       String scr = this.valueConfig.trim();
       if (scr.startsWith("=")) {

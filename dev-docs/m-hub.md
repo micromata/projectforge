@@ -34,8 +34,8 @@ blocked admin routes):
   to the connector, on the origin of the instance.
 - **The login:** the Hub's launch reaches the connector (`/auth/launch`, checked by the kit); the connector mirrors the
   user into ProjectForge (internal interface), asks it for a one-time ticket (single use, 30 s, bound to the user) and
-  answers a `303` to ProjectForge's `GET /auth/m-hub/enter` with the ticket in a cookie (contract 14.8; the C1 code
-  still takes a form `POST`, see the list for C3); ProjectForge redeems it and makes its session (`LoginService.internalLogin`). A logout or deactivation at the Hub reaches the connector as
+  answers a `303` to ProjectForge's `GET /auth/m-hub/enter` with the ticket in a cookie (contract 14.8, built
+  with C3); ProjectForge redeems it and makes its session (`LoginService.internalLogin`). A logout or deactivation at the Hub reaches the connector as
   an event, which ends the user's sessions in ProjectForge (internal interface, `SessionValidityCheck`).
 
 What of the proof of concept stays: the Hub mode (`MHubConfig`, the login page leading to the Hub, no password
@@ -65,10 +65,7 @@ else there.
 - `PUT /groups/{id}` `{"name"}`, `DELETE /groups/{id}`.
 - `POST /sessions/end` `{"user"}` or `{"sid"}`.
 - `POST /tickets` `{"user", "sid", "target"}`: a ticket of the login (`MHubTicketService`: 32 random bytes, kept by
-  their hash in memory, single use, 30 s); built in C1 as a page of the connector posting it to `POST /auth/m-hub/enter` (to be replaced
-  by the `303` and the cookie of 14.8, see C3) (`MHubEnterRest`:
-  `Sec-Fetch-Site: same-origin` or an `Origin` of the request's host, a form, the ticket once; a new session, 303 to the
-  target by the rule of 6.1).
+  their hash in memory, single use, 30 s); redeemed by `GET /auth/m-hub/enter` with the ticket in a cookie (`MHubEnterRest`, since C3, see there).
 - The login page leads to `/auth/login` (the kit's, on to the Hub).
 - Operation: `internal-port` with `internal-address` `127.0.0.1` when the connector runs as a sidecar in the pod of
   the instance, else a NetworkPolicy lets only the connector in; without a port ProjectForge warns at the start
@@ -76,7 +73,7 @@ else there.
   and without `fsGroup` (0644 or 0440 are refused).
 - The Hub owns the memberships of every system group (`PF_Admin`, `PF_Finance`, …) and of the mirrored groups, and
   whether a user is active: an assignment or a deactivation by an admin of ProjectForge is undone by the next push of
-  that user (a launch or the connector's sync; refused at once with C3, see there; for the admin guide). The rights of a user (`UserRightDO`) and the access of the structure tree stay ProjectForge's.
+  that user (a launch or the connector's sync); since C3 refused at once (`MHubManagedDirectory`). The rights of a user (`UserRightDO`) and the access of the structure tree stay ProjectForge's.
 - The logout of the Hub ends every session of its user (`MHubSessionCheck` by `idpExternalId`), not only those of a
   ticket. A deleted user stays deleted (marked deleted, out of the Hub's groups; a later `PUT` changes nothing).
 
@@ -87,43 +84,57 @@ the endpoints as well, `internal-address`, the filter first), the secret checked
 start), a warning logged for every refused call (now debug), a logout row at every sync of an inactive user (now at
 the change only), a session of another login of a Hub user surviving its logout (now by `idpExternalId`).
 
-Open for C3: whether the kit lets a product run its own step after the launch (the connector mirrors the user and asks
-for the ticket there) or the connector wraps the kit's launch route. And what contract 14.8 asks of ProjectForge (from
-the review of 2026-12-27; not built yet):
-- **The handover by a `303`, not a page posting the ticket:** behind a gate of the platform (6.4) a `POST` without its
-  grant is refused, a navigation after a launch's `303` is led through it. So the connector answers the launch with a
-  `303` to `GET /auth/m-hub/enter` and the ticket in the cookie `__Host-pf_handover` (`HttpOnly`, `Secure`,
-  `SameSite=Lax`, `Path` `/`, which the prefix requires, `Max-Age` at most 60; never `__Secure-` with a path: another
-  tenant's host of the site could set that one); `MHubEnterRest` reads and deletes it with the same attributes at every
-  answer (`no-store`, `no-referrer`), without the check of the origin of today (the `GET` after the launch is
-  cross-site), the `target` the ticket's, `400` for every refusal as 14.8 lists them (today a form `POST`, 30 s).
-- **The session by 6.3:** the cookie `__Host-pf_session` (`server.servlet.session.cookie.name` of the instance), idle
-  30 minutes, absolute 10 hours (`MHubSessionCheck` by the login time); the refresh every 5 minutes: the internal
-  interface lists the Hub users with an open session, the connector reads them from the directory and pushes a change
-  at once; fail closed: a session whose last confirmation by the connector is older than 15 minutes ends (a dead
-  connector must not leave sessions running for 10 hours); a request with two such cookies refused, a login ending
-  the sessions of all of them; the CSRF token ProjectForge's own (`RestCsrfProtection`). The sessions stay in the
-  memory of the one replica (14.8 says so, an exception of 6.3).
-- **The memberships are the Hub's:** in the Hub mode `GroupDao`/`UserDao` refuse a change of the memberships of the
-  system groups and the mirrored groups and of a user's active state by ProjectForge's own users (the mirror only),
-  with a test of both halves (today only undone by the next push of that user).
-- **The routes:** the paths of the connector at the instance's host (14.8, "Base path") never answered by ProjectForge;
-  ProjectForge's routes without a session listed by its baseline of the access checks; the routes of its API keys
-  (machine API, app, calendar subscriptions, CardDAV) listed in 14.8 before a gate is put in front of it. The machine
-  API below `/api/v1/` lies over `/api/v1/platform/` and the connector's `/api/v1/me`: a prefix of its own first
-  (change request H, or ProjectForge's API moved).
-- **Off in the Hub mode:** the scripts (Groovy, Kotlin; `ScriptDao` lets `PF_Finance` and `PF_Controlling` run them,
-  code in the instance that could read the secret of the internal interface: so they would include `ADMIN`), the
-  setup of an empty database (a public `POST` making an admin), the password reset, the password login and the second
-  factor without a session (`404`, no handler; today refused by `SsoLoginConfig`); the other public routes as 14.8
-  lists them (the system status, the app's code exchange, the external access of the data transfer). With C4: the
-  start refused with the CVE-Pilot's plugin (14.8, bundle).
-- **Done 2026-12-27** (from the reviews of 14.8): no password login and no emergency access, no OAuth2 client and no
+### C3, ProjectForge's part (built 2026-12-27)
+
+What contract 14.8 asks of ProjectForge; the connector's part (launch, events, refresh, reconciliation) follows. Open
+for that: whether the kit lets a product run its own step after the launch (the connector mirrors the user and asks
+for the ticket there) or the connector serves the launch at the instance's host itself (as the OpenProject proxy).
+- **The handover** (`MHubEnterRest`): the connector answers the launch with a `303` to `GET /auth/m-hub/enter` and
+  the ticket in the cookie `__Host-pf_handover` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age` at most
+  60). ProjectForge deletes it at every answer (every method; only a `GET` redeems, `405` else), `no-store`,
+  `no-referrer`, no check of the origin (cross-site after the launch; the `__Host-` cookie can't be set by another
+  origin), the `target` the ticket's, `400` for every refusal. It ends the sessions of all session cookies of the
+  browser and makes one with a new id. The ticket lives 30 s, by its hash in memory; `sid` is optional as in the
+  contract (bound when given). The path is known to `LoggingFilter` (no "suspicious request" at every launch).
+- **The sessions** (`MHubSessions`, `MHubSessionCheck`, `MHubSessionCookieFilter`): the start is refused unless
+  `server.servlet.session.cookie.name=__Host-pf_session`, `…secure=true`, no other path, no domain. Every session is
+  registered (an `HttpSessionListener`, re-keyed at a new id), its idle timeout at most 30 minutes, absolute 10
+  hours; a session of a Hub user ends when not confirmed by the connector for 15 minutes (fail closed, per session: a
+  late confirmation ends it instead, a sweep every minute ends those without a request); a session without a Hub user
+  (the external access of the data transfer) has the timeouts only; a session of a local user is refused. Internal
+  interface: `GET /sessions` (the Hub users with an open session), `POST /sessions/confirm` `{"users"}`; a logout, a
+  deactivation, a deletion and a tenant not active end the sessions at once. Two session cookies: `400` (except at
+  the handover). Open: no test with a real Tomcat that the listener is registered (Boot does it for a listener bean).
+- **Tokens** (`MHubTokenLoginPolicy`, `TokenLoginPolicy` of the core): the api keys, the app, the calendar
+  subscriptions and CardDAV only for a Hub user in the mode connector; the token of the old REST clients never in the
+  Hub mode (not listed by 14.8).
+- **The memberships are the Hub's** (`MHubManagedDirectory`, `ManagedDirectory` of the core): an admin of ProjectForge
+  can't change the members of a system group or a mirrored group, delete a mirrored group, or deactivate or delete a
+  Hub user (`GroupDao`, `UserDao`; the mirror by `checkManaged = false`); its own groups and local users stay its
+  own. Open: the pages show these memberships still as editable (the save is refused); a user saved with a changed
+  managed group is saved without that change, with the error.
+- **The routes without a session** (`MHubOffRoutes`): off in the Hub mode (`404`, a filter before everything): the
+  password login, its second factor, the password reset, the setup of an empty database, the token exchange of the
+  old app, the phone lookup and the SMS gateway (keys of the operator, not listed by 14.8). Every route without a
+  session is listed with its state in `projectforge-application/src/test/resources/m-hub-public-routes.txt`, pinned
+  by `MHubPublicRoutesTest` against the `@RestController` endpoints (open: `@Controller` classes and plugins outside
+  the test class path, e.g. the CVE-Pilot's, refused with C4 anyway; better by `RequestMappingHandlerMapping` in a
+  Spring context). Not built yet: the routes of the API keys for a gate, and the machine API below `/api/v1/` over
+  `/api/v1/platform/` (change request H, or ProjectForge's API moved).
+- **No script runs** (`ScriptExecutor.disabled`, set at the start of the Hub mode): no script page, no execution, no
+  compilation of Groovy (`GroovyExecutor`: compiling runs code already, by AST transformations), the formulas of the
+  business assessment (`fibu.accounting`, editable by `PF_Finance`) not computed and refused when saved. The templates
+  of ProjectForge's own resources (pdf, mails) still render. Open point (2026-12-27, the user): scripts are an
+  important function; without a sandbox they stay off until ProjectForge runs isolated (see the open points). Simple
+  formulas of the business assessment could get an evaluator of their own (no Groovy).
+- **Done before** (from the reviews of 14.8): no password login and no emergency access, no OAuth2 client and no
   gateway beside the Hub (the start refused, `SsoLoginConfig.checkHubMode`), no stay-logged-in cookie taken
   (`LoginService`), the cookies never logged with their values (`RequestLog`), the handover cookie never passed on to
   the app (`AppAuthService`).
 - **`tenant_admin`** gives no `PF_Admin` (decided 2026-12-27 by the user): the connector passes only the roles of the
   role mapping (`projectforge_roles`).
+- With C4: the start refused with the CVE-Pilot's plugin (14.8, bundle); the setup of an empty database by the
+  operator or the connector (the public one is off).
 
 ### Plan of the connector
 
@@ -131,7 +142,7 @@ the review of 2026-12-27; not built yet):
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
-| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the daily reconciliation pushing the mirror | both |
+| C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
@@ -206,12 +217,18 @@ be excluded from it (phase 2).
     CSP and the security headers, `login.handlerClass`, the 2FA exemptions (`exemptUsers`), `m-hub.*` itself;
   - the configuration in the database (the admin page "Configuration");
   - what gives a `PF_Admin` code or access on the server: scripting (Groovy/Kotlin; `ScriptDao` lets `PF_Finance` and
-    `PF_Controlling` run scripts, code in the tenant's instance; an admin only by making itself a member; off in the
-    Hub mode with C3), plugins, the file store, imports and
-    exports.
+    `PF_Controlling` run scripts, code in the tenant's instance; off in the Hub mode since C3, the formulas of the
+    business assessment too), plugins, the file store, imports and exports.
 
   Proposal: in the Hub mode everything of `projectforge.properties` is the operator's; the customer changes only what
   is released explicitly; scripting off or in a sandbox.
+- **Scripts in the Hub mode** (2026-12-27, the user: an important function of ProjectForge): off for now. A script runs
+  as code in the instance and reads what it can: the secret of the internal interface (it could act as the connector:
+  make users, give itself any role), the credentials of its database, the operator's mail server, the network. Once an
+  instance is isolated (C4: a namespace of its own, a NetworkPolicy, no service account token, no secret shared with
+  other tenants, the internal interface unable to reach beyond the instance) a script endangers its own tenant only;
+  then scripts could be allowed again by the operator per instance, to `ADMIN` only (not `FINANCE`, `CONTROLLING`).
+  A sandbox (a restricted Groovy, a separate process) is the alternative.
 
 ## Change requests to the contract and the Hub
 

@@ -50,6 +50,9 @@ open class UserAuthenticationsService {
   @Autowired
   private lateinit var userAuthenticationsDao: UserAuthenticationsDao
 
+  @Autowired(required = false)
+  private var tokenLoginPolicy: TokenLoginPolicy? = null
+
   @Autowired
   private lateinit var userPrefService: UserPrefService
 
@@ -60,6 +63,7 @@ open class UserAuthenticationsService {
    */
   open fun getUserByToken(request: HttpServletRequest, userId: Long, type: UserTokenType, token: String?): PFUserDO? {
     val user = userAuthenticationsDao.getUserByToken(userId, type, token) ?: return null
+    if (tokenLoginPolicy?.allows(user, type.name) == false) return null
     registerLogAccess(request, type, userId)
     return user
   }
@@ -76,6 +80,7 @@ open class UserAuthenticationsService {
     token: String?
   ): PFUserDO? {
     val user = userAuthenticationsDao.getUserByToken(username, type, token) ?: return null
+    if (tokenLoginPolicy?.allows(user, type.name) == false) return null
     registerLogAccess(request, type, user.id)
     return user
   }

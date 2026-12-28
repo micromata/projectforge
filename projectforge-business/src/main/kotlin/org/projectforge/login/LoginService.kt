@@ -27,6 +27,7 @@ import jakarta.annotation.PostConstruct
 import jakarta.servlet.ServletRequest
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import jakarta.servlet.http.HttpSession
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.projectforge.business.ldap.LdapMasterLoginHandler
 import org.projectforge.business.ldap.LdapSlaveLoginHandler
@@ -522,6 +523,15 @@ open class LoginService {
         fun isAppWebSession(request: HttpServletRequest): Boolean {
             return request.getSession(false)?.getAttribute(SESSION_KEY_APP_DEVICE_ID) != null
         }
+
+        /** The user context of [session] as it is stored there (not refreshed), null if none is logged in. */
+        @JvmStatic
+        fun getUserContext(session: HttpSession): UserContext? =
+            try {
+                session.getAttribute(SESSION_KEY_USER) as? UserContext
+            } catch (ex: IllegalStateException) {
+                null // invalidated meanwhile
+            }
 
         @JvmStatic
         fun getUser(request: HttpServletRequest): PFUserDO? {

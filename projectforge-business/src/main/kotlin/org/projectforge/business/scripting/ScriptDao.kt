@@ -138,7 +138,7 @@ open class ScriptDao : AbstractScriptDao() {
     }
 
     /**
-     * User must be member of group controlling or finance.
+     * User must be member of group controlling or finance; nobody while scripts are off ([ScriptExecutor.disabled]).
      *
      * @see org.projectforge.framework.persistence.api.BaseDao.hasDeleteAccess
      */
@@ -147,6 +147,10 @@ open class ScriptDao : AbstractScriptDao() {
         operationType: OperationType,
         throwException: Boolean
     ): Boolean {
+        if (ScriptExecutor.disabled) {
+            if (throwException) ScriptExecutor.checkEnabled()
+            return false
+        }
         return accessChecker.isUserMemberOfGroup(
             user, throwException, ProjectForgeGroup.CONTROLLING_GROUP,
             ProjectForgeGroup.FINANCE_GROUP

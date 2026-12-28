@@ -34,10 +34,12 @@ import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Ends a session launched from the Hub (its attributes [SID], [USER], [LOGIN_AT]) once the Hub logged it out (event
- * `session.logout` of its sid, or of its user after the launch), or the tenant isn't active any more. A deactivated
- * user ends by the check of LoginService itself. The answer is cached for [CACHE_MILLIS] per session: an event acts
- * within that time.
+ * Ends a session of a user of the Hub (launched, its attributes [SID], [USER], [LOGIN_AT]; or a Hub user logged in
+ * otherwise, the app) once the Hub logged it out (event `session.logout` of its sid, or of its user after the launch),
+ * the tenant isn't active any more or it is over ([MHubSessions.expired]: the absolute timeout, in the mode connector
+ * not confirmed by the connector in time). In the mode connector a session of a local user ends as well. A deactivated
+ * user ends by the check of LoginService itself. The answer is cached for
+ * [CACHE_MILLIS] per session; the connector ends sessions at once besides ([MHubSessions.end]).
  */
 @Service
 class MHubSessionCheck : SessionValidityCheck {
@@ -47,6 +49,9 @@ class MHubSessionCheck : SessionValidityCheck {
     @Autowired
     private lateinit var store: MHubStore
 
+    @Autowired
+    private lateinit var sessions: MHubSessions
+
     private class Checked(val valid: Boolean, val at: Long)
 
     private val cache = ConcurrentHashMap<String, Checked>()
@@ -54,16 +59,18 @@ class MHubSessionCheck : SessionValidityCheck {
     override fun isValid(session: HttpSession, userContext: UserContext): Boolean {
         val launched = session.getAttribute(USER) as? String
         if (!service.enabled) return launched == null
-        // A user of the Hub by any login (a launch, the app, a cookie): its sessions end with the Hub's logout as well.
+        // A user of the Hub by any login (a launch, the app): its sessions end with the Hub's logout as well. In the
+        // mode connector nobody else has a session (no local account logs in, contract 14.8).
         val pfUser = userContext.user
-        val user = launched ?: pfUser?.idpExternalId?.takeIf { pfUser.localUser.not() } ?: return true
-        val now = System.currentTimeMillis()
+        val user = launched ?: pfUser?.idpExternalId?.takeIf { pfUser.localUser.not() } ?: return !service.connector
+        val now = sessions.clock()
         cache[session.id]?.let { if (now - it.at < CACHE_MILLIS) return it.valid }
         val sid = session.getAttribute(SID) as? String
-        val loginAt = Instant.ofEpochMilli(session.getAttribute(LOGIN_AT) as? Long ?: session.creationTime)
-        val valid = store.currentTenant()?.status == TenantStatus.ACTIVE &&
+        val loginAt = session.getAttribute(LOGIN_AT) as? Long ?: session.creationTime
+        val valid = !sessions.expired(session, now) &&
+                store.currentTenant()?.status == TenantStatus.ACTIVE &&
                 !store.isLoggedOut(sid, null, null) &&
-                !store.isLoggedOut(null, user, loginAt)
+                !store.isLoggedOut(null, user, Instant.ofEpochMilli(loginAt))
         if (cache.size > MAX_CACHED) cache.entries.removeIf { now - it.value.at >= CACHE_MILLIS }
         cache[session.id] = Checked(valid, now)
         return valid

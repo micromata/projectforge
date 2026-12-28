@@ -41,6 +41,7 @@ import org.projectforge.m_hub.persistence.MHubTenantDO
 import org.projectforge.rest.core.AccessChecked
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -62,6 +63,12 @@ private val log = KotlinLogging.logger {}
  * - `DELETE /internal/m-hub/users/{id}`: deleted (pseudonymized), its sessions ended.
  * - `PUT  /internal/m-hub/groups/{id}` `{"name"}`, `DELETE /internal/m-hub/groups/{id}`.
  * - `POST /internal/m-hub/sessions/end` `{"user"}` or `{"sid"}`: the sessions of a user or of a session of the Hub end.
+ *   Ended at once ([MHubSessions.end]), as are those of a user deactivated or deleted and all while the tenant isn't
+ *   active.
+ * - `GET  /internal/m-hub/sessions`: the users of the Hub with an open session (`{"users": [id, …]}`), for the
+ *   connector's refresh every 5 minutes (contract 14.8): it reads them from the directory and pushes a change at once,
+ * - `POST /internal/m-hub/sessions/confirm` `{"users": [id, …]}`: then confirms them; a session whose user wasn't
+ *   confirmed for 15 minutes ends (fail closed, [MHubSessionCheck]).
  * - `POST /internal/m-hub/tickets` `{"user", "sid", "target"}`: a ticket of the login handover (`{"ticket"}`).
  */
 @RestController
@@ -85,6 +92,9 @@ class MHubInternalRest {
 
     @Autowired
     private lateinit var sessionCheck: MHubSessionCheck
+
+    @Autowired
+    private lateinit var sessions: MHubSessions
 
     @Autowired
     private lateinit var userDao: UserDao
@@ -119,6 +129,7 @@ class MHubInternalRest {
             }
         }
         sessionCheck.invalidateCache()
+        if (status != TenantStatus.ACTIVE) sessions.endAll()
         MHubHttp.json(response, 200, mapOf("id" to id, "status" to status.name.lowercase()))
     }
 
@@ -146,6 +157,7 @@ class MHubInternalRest {
                 store.insertLogout(null, externalId)
                 sessionCheck.invalidateCache()
             }
+            if (user.deactivated || user.deleted) sessions.end(user = externalId)
             MHubHttp.json(
                 response, 200,
                 mapOf("username" to user.username, "active" to !user.deactivated, "deleted" to user.deleted),
@@ -158,6 +170,7 @@ class MHubInternalRest {
             if (!mirror.deleteUser(externalId)) return@handle MHubHttp.error(response, 404, "not_found")
             store.insertLogout(null, externalId)
             sessionCheck.invalidateCache()
+            sessions.end(user = externalId)
             MHubHttp.json(response, 204, null)
         }
 
@@ -183,6 +196,22 @@ class MHubInternalRest {
         if ((user == null) == (sid == null)) throw BadRequest("a user or a sid, exactly one")
         store.insertLogout(sid, user)
         sessionCheck.invalidateCache()
+        sessions.end(user = user, sid = sid)
+        MHubHttp.json(response, 204, null)
+    }
+
+    @GetMapping("/sessions")
+    fun openSessions(request: HttpServletRequest, response: HttpServletResponse) =
+        handle(request, response, body = false) { _ ->
+            MHubHttp.json(response, 200, mapOf("users" to sessions.openUsers().toList()))
+        }
+
+    @PostMapping("/sessions/confirm")
+    fun confirmSessions(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
+        val users = (body.array("users") ?: throw BadRequest("users")).map { value ->
+            (value as? JsonValue.Str)?.value?.takeIf { Rules.validId(it) } ?: throw BadRequest("a user")
+        }
+        sessions.confirm(users)
         MHubHttp.json(response, 204, null)
     }
 

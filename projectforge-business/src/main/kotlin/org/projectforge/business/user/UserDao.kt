@@ -58,6 +58,9 @@ open class UserDao : BaseDao<PFUserDO>(PFUserDO::class.java) {
     @Autowired
     private lateinit var userRightDao: UserRightDao
 
+    @Autowired(required = false)
+    private var managedDirectory: ManagedDirectory? = null
+
     private var userPasswordDao: UserPasswordDao? = null
 
     override val defaultSortProperties: Array<SortProperty>
@@ -140,6 +143,39 @@ open class UserDao : BaseDao<PFUserDO>(PFUserDO::class.java) {
         throwException: Boolean
     ): Boolean {
         return accessChecker.isUserMemberOfAdminGroup(user, throwException)
+    }
+
+    /**
+     * Besides [hasAccess]: the active state (deactivated, deleted) of a user managed outside ([ManagedDirectory]) is
+     * unchanged, and so is what makes it one (localUser, idpExternalId).
+     */
+    override fun hasUpdateAccess(user: PFUserDO, obj: PFUserDO, dbObj: PFUserDO?, throwException: Boolean): Boolean {
+        if (!super.hasUpdateAccess(user, obj, dbObj, throwException)) return false
+        if (dbObj == null || obj === dbObj) return true
+        if (obj.deactivated == dbObj.deactivated && obj.deleted == dbObj.deleted && obj.localUser == dbObj.localUser &&
+            obj.idpExternalId == dbObj.idpExternalId
+        ) {
+            return true
+        }
+        if (managedDirectory?.isManagedUser(dbObj) != true) return true
+        if (throwException) throw AccessException(AccessException.I18N_KEY_STANDARD, "PFUserDO", OperationType.UPDATE)
+        return false
+    }
+
+    /** Besides [hasAccess]: a user managed outside ([ManagedDirectory]) isn't undeleted here. */
+    override fun hasInsertAccess(user: PFUserDO, obj: PFUserDO?, throwException: Boolean): Boolean {
+        if (!super.hasInsertAccess(user, obj, throwException)) return false
+        if (obj?.id == null || managedDirectory?.isManagedUser(obj) != true) return true
+        if (throwException) throw AccessException(AccessException.I18N_KEY_STANDARD, "PFUserDO", OperationType.INSERT)
+        return false
+    }
+
+    /** Besides [hasAccess]: a user managed outside ([ManagedDirectory]) is deleted there only. */
+    override fun hasDeleteAccess(user: PFUserDO, obj: PFUserDO, dbObj: PFUserDO?, throwException: Boolean): Boolean {
+        if (!super.hasDeleteAccess(user, obj, dbObj, throwException)) return false
+        if (managedDirectory?.isManagedUser(dbObj ?: obj) != true) return true
+        if (throwException) throw AccessException(AccessException.I18N_KEY_STANDARD, "PFUserDO", OperationType.DELETE)
+        return false
     }
 
     /**

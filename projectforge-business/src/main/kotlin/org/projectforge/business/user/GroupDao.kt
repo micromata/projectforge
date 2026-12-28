@@ -50,6 +50,9 @@ open class GroupDao : BaseDao<GroupDO>(GroupDO::class.java) {
     @Autowired
     private lateinit var userDao: UserDao
 
+    @Autowired(required = false)
+    private var managedDirectory: ManagedDirectory? = null
+
     override val additionalSearchFields: Array<String>
         get() = ADDITIONAL_SEARCH_FIELDS
 
@@ -168,13 +171,24 @@ open class GroupDao : BaseDao<GroupDO>(GroupDO::class.java) {
         groupsToAssign: Collection<Long?>?,
         groupsToUnassign: Collection<Long?>?,
         updateUserGroupCache: Boolean = true,
+        checkManaged: Boolean = true,
     ) {
+        var toAssign = groupsToAssign
+        var toUnassign = groupsToUnassign
+        if (checkManaged) {
+            checkManagedChange(user, groupsToAssign, groupsToUnassign)
+            // Passed: the managed ones are unchanged, so they are left out (the mirror may change them meanwhile).
+            managedDirectory?.let { directory ->
+                toAssign = groupsToAssign?.filter { it == null || !directory.isManagedGroup(it) }
+                toUnassign = groupsToUnassign?.filter { it == null || !directory.isManagedGroup(it) }
+            }
+        }
         persistenceService.runInTransaction { context ->
             var assignedGroups: MutableList<GroupDO>? = null
             var unassignedGroups: MutableList<GroupDO>? = null
             val dbUser = context.find(PFUserDO::class.java, user.id, attached = true)
                 ?: throw RuntimeException("User with id ${user.id} not found.")
-            groupsToAssign?.filterNotNull()?.forEach { groupId ->
+            toAssign?.filterNotNull()?.forEach { groupId ->
                 val dbGroup = context.find(GroupDO::class.java, groupId, attached = true)
                     ?: throw RuntimeException("Group with id $groupId not found.")
                 dbGroup.assignedUsers = dbGroup.assignedUsers ?: mutableSetOf()
@@ -190,7 +204,7 @@ open class GroupDao : BaseDao<GroupDO>(GroupDO::class.java) {
                     }
                 }
             }
-            groupsToUnassign?.filterNotNull()?.forEach { groupId ->
+            toUnassign?.filterNotNull()?.forEach { groupId ->
                 val dbGroup = context.find(GroupDO::class.java, groupId, attached = true)
                     ?: throw RuntimeException("Group with id $groupId not found.")
                 dbGroup.assignedUsers?.let { assignedUsers ->
@@ -219,6 +233,29 @@ open class GroupDao : BaseDao<GroupDO>(GroupDO::class.java) {
             if (updateUserGroupCache) {
                 userGroupCache.setExpired()
             }
+        }
+    }
+
+    /**
+     * Throws an [AccessException] if assigning [groupsToAssign] to [user] and unassigning [groupsToUnassign] changes a
+     * membership of a group managed outside ([ManagedDirectory]); a membership as it is passes (the user edit sends all
+     * groups). Checked against the database (not the cache).
+     */
+    fun checkManagedChange(user: PFUserDO, groupsToAssign: Collection<Long?>?, groupsToUnassign: Collection<Long?>?) {
+        val directory = managedDirectory ?: return
+        val candidates = (groupsToAssign.orEmpty() + groupsToUnassign.orEmpty()).filterNotNull()
+            .filter { directory.isManagedGroup(it) }
+        if (candidates.isEmpty()) return
+        val current = persistenceService.runReadOnly { context ->
+            candidates.filter { groupId ->
+                context.find(GroupDO::class.java, groupId)?.assignedUsers.orEmpty().any { it.id == user.id }
+            }.toSet()
+        }
+        val changed = groupsToAssign.orEmpty().filterNotNull().filter { it in candidates && it !in current } +
+                groupsToUnassign.orEmpty().filterNotNull().filter { it in candidates && it in current }
+        changed.firstOrNull()?.let { groupId ->
+            log.warn { "Refused: the memberships of the group #$groupId are managed outside ProjectForge." }
+            throw AccessException(AccessType.GROUP, OperationType.UPDATE)
         }
     }
 
@@ -340,6 +377,44 @@ open class GroupDao : BaseDao<GroupDO>(GroupDO::class.java) {
         throwException: Boolean
     ): Boolean {
         return accessChecker.isUserMemberOfAdminGroup(user, throwException)
+    }
+
+    /**
+     * Besides [hasAccess]: the members, the name and the deleted flag of a group managed outside ([ManagedDirectory])
+     * are unchanged.
+     */
+    override fun hasUpdateAccess(user: PFUserDO, obj: GroupDO, dbObj: GroupDO?, throwException: Boolean): Boolean {
+        if (!super.hasUpdateAccess(user, obj, dbObj, throwException)) return false
+        // The same object: a check of the access in general (e.g. the history), no change to compare.
+        if (dbObj == null || obj === dbObj) return true
+        val groupId = dbObj.id ?: return true
+        if (managedDirectory?.isManagedGroup(groupId) != true) return true
+        val members = obj.assignedUsers.orEmpty().mapNotNull { it.id }.toSet()
+        if (obj.deleted == dbObj.deleted && obj.name == dbObj.name &&
+            members == dbObj.assignedUsers.orEmpty().mapNotNull { it.id }.toSet()
+        ) {
+            return true
+        }
+        if (throwException) throw AccessException(AccessType.GROUP, OperationType.UPDATE)
+        return false
+    }
+
+    /** Besides [hasAccess]: a group managed outside ([ManagedDirectory]) isn't undeleted here. */
+    override fun hasInsertAccess(user: PFUserDO, obj: GroupDO?, throwException: Boolean): Boolean {
+        if (!super.hasInsertAccess(user, obj, throwException)) return false
+        val groupId = obj?.id ?: return true
+        if (managedDirectory?.isManagedGroup(groupId) != true) return true
+        if (throwException) throw AccessException(AccessType.GROUP, OperationType.INSERT)
+        return false
+    }
+
+    /** Besides [hasAccess]: a group managed outside ([ManagedDirectory]) is deleted there only. */
+    override fun hasDeleteAccess(user: PFUserDO, obj: GroupDO, dbObj: GroupDO?, throwException: Boolean): Boolean {
+        if (!super.hasDeleteAccess(user, obj, dbObj, throwException)) return false
+        val groupId = dbObj?.id ?: obj.id ?: return true
+        if (managedDirectory?.isManagedGroup(groupId) != true) return true
+        if (throwException) throw AccessException(AccessType.GROUP, OperationType.DELETE)
+        return false
     }
 
     override fun hasHistoryAccess(user: PFUserDO, throwException: Boolean): Boolean {

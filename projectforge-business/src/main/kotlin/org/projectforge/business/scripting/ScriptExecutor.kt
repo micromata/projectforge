@@ -39,6 +39,8 @@ import org.projectforge.business.fibu.kost.reallocation.BuchungssatzKost2ShareSe
 import org.projectforge.business.fibu.kost.reporting.ReportGeneratorList
 import org.projectforge.business.scripting.support.Kost2ShareScriptingService
 import org.projectforge.business.task.ScriptingTaskTree
+import org.projectforge.framework.access.AccessException
+import org.projectforge.framework.access.OperationType
 import org.projectforge.framework.configuration.ApplicationContextProvider
 import org.projectforge.registry.Registry
 
@@ -298,7 +300,23 @@ abstract class ScriptExecutor(
             return sb.toString()
         }
 
+        /**
+         * No script runs (the Hub mode, contract 14.8 of the Micromata Hub: a script runs as code in the instance,
+         * beyond any right of its user); set once at the start.
+         */
+        @Volatile
+        @JvmStatic
+        var disabled: Boolean = false
+
+        /** Throws an [AccessException] if scripts are [disabled]. */
+        fun checkEnabled() {
+            if (disabled) {
+                throw AccessException(AccessException.I18N_KEY_STANDARD, "ScriptDO", OperationType.SELECT)
+            }
+        }
+
         fun createScriptExecutor(scriptDO: ScriptDO, scriptLogger: ScriptLogger = ScriptLogger()): ScriptExecutor {
+            checkEnabled()
             return if (getScriptType(scriptDO) == ScriptDO.ScriptType.GROOVY) {
                 GroovyScriptExecutor(scriptLogger)
             } else {

@@ -67,6 +67,10 @@ open class MyScriptDao : AbstractScriptDao() {
     operationType: OperationType,
     throwException: Boolean
   ): Boolean {
+    if (ScriptExecutor.disabled) {
+      if (throwException) ScriptExecutor.checkEnabled()
+      return false
+    }
     if (operationType != OperationType.SELECT) {
       if (throwException) {
         throw AccessException(AccessException.I18N_KEY_STANDARD, "ScriptDO", operationType)

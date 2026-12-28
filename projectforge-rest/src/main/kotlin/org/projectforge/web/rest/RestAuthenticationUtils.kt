@@ -30,6 +30,7 @@ import org.projectforge.Constants
 import org.projectforge.SystemStatus
 import org.projectforge.business.login.LoginProtection
 import org.projectforge.business.user.AppDeviceDao
+import org.projectforge.business.user.TokenLoginPolicy
 import org.projectforge.business.user.UserAccessLogEntries
 import org.projectforge.business.user.UserAuthenticationsService
 import org.projectforge.business.user.UserTokenType
@@ -72,6 +73,9 @@ private val log = KotlinLogging.logger {}
 open class RestAuthenticationUtils {
   @Autowired
   private lateinit var appDeviceDao: AppDeviceDao
+
+  @Autowired(required = false)
+  private var tokenLoginPolicy: TokenLoginPolicy? = null
 
   @Autowired
   private lateinit var loginService: LoginService
@@ -268,7 +272,9 @@ open class RestAuthenticationUtils {
     }
     val device = appDeviceDao.getValidDevice(token)
     val user = device?.user
-    if (device == null || user == null || !user.hasSystemAccess()) {
+    if (device == null || user == null || !user.hasSystemAccess() ||
+      tokenLoginPolicy?.allows(user, TokenLoginPolicy.APP) == false
+    ) {
       // Usually an app whose token was revoked (logout in the web, password change) or has expired.
       logWarn(authInfo, "App token unknown, expired or of a user without system access. Rest call denied.")
       authInfo.resultCode = HttpStatus.UNAUTHORIZED
