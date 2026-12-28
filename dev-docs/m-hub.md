@@ -143,7 +143,7 @@ for the ticket there) or the connector serves the launch at the instance's host 
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
 | C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | both (ProjectForge's part built 2026-12-27, see above) |
-| C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant | connector |
+| C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
 
@@ -229,6 +229,23 @@ be excluded from it (phase 2).
   other tenants, the internal interface unable to reach beyond the instance) a script endangers its own tenant only;
   then scripts could be allowed again by the operator per instance, to `ADMIN` only (not `FINANCE`, `CONTROLLING`).
   A sandbox (a restricted Groovy, a separate process) is the alternative.
+- **An instance with test data** (2026-12-28, the user): the setup of an instance offers "with test data" beside
+  "empty"; the test data can be dropped at any time and replaced by a production instance. Proposal (C4):
+  - The setup by the connector runs the existing setup of ProjectForge (`SetupService`, `SetupTarget.TEST_DATA` or
+    `EMPTY_DATABASE`), the regional settings from the provisioning; no password for the sample users (they are local
+    users, who can't log in in the Hub mode; they own the sample timesheets, leaves, orders). The Hub users log in as
+    always and see the data by their roles.
+  - **Replaced, not cleaned up:** "to production" means a new database (dropped, created, set up empty), then the
+    mirror pushed again; the role mapping is the platform's and stays. Deleting the test data selectively would leave
+    remains (history, attachments, the index, caches).
+  - **One way only:** the instance knows its mode (test data or production, set by the setup). Only an instance with
+    test data can be replaced this way; a production instance is never dropped by this action (that stays the
+    operator's: deprovisioning, B). The Hub asks before (the tenant's name typed in).
+  - Shown in ProjectForge as a test system (a banner), so test data isn't taken for real data.
+  - Still open:
+    - the mails of an instance with test data (the sample addresses aren't real ones): none, or only to Hub users;
+    - who chooses the test data: the tenant admin at booking, or the operator (change request J);
+    - the scale of the test data (`projectforge.testdata.scale`).
 
 ## Change requests to the contract and the Hub
 
@@ -259,6 +276,10 @@ be excluded from it (phase 2).
 - **H. The paths of the platform below a prefix of its own,** e.g. `/platform/v1/tenants/…` and
   `/platform/v1/outbox` like the events (`/platform/v1/events`): `/api/v1/…` is where a product has its own api.
 - **I. An error code for a deployment serving another tenant** (e.g. 409 `tenant_limit`), with B.
+- **J. Test data at the setup of an instance** (see the open point): a choice at booking or in the provisioning
+  (e.g. `"sample": true` at `PUT …/tenants/{id}`), and an action of the tenant admin "replace the test data by a
+  production instance", confirmed, offered only while the instance has test data; the product (connector) reports the
+  mode.
 
 **Hub**
 - A base url per tenant and product (today `HUB_PRODUCTS=<id>=<url>` for all tenants): provisioning, events, launch
