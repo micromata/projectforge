@@ -270,7 +270,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
      `projectforge.properties` of the operator from a Secret), the reconciler (template OpenProject: phases, upgrades
      with a backup before, the purge), a client of the internal interface per tenant (the events, the refresh and the
      reconciliation per tenant).
-  3. The thin proxy.
+  3. The thin proxy (built 2026-12-29, below).
   4. The chart of the connector and ProjectForge's image for the Hub.
 - **The setup** (`MHubSetupService`, block 1): `GET /internal/m-hub/setup` (`required`, `running`, `done` with its
   target, `failed`, `unknown`; ProjectForge's version) and `POST /internal/m-hub/setup` `{"target": "empty" |
@@ -334,8 +334,22 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   (`503` before). A tenant not active gets only the end of sessions and access. The refresh and the reconciliation
   run per tenant whose instance runs; one queue and one worker for all tenants (a flood of one tenant's pushes delays
   the others', the end of sessions always first; about 3000 users with an open session per round of the refresh for
-  all tenants together). The browser reaches ProjectForge's `/auth/m-hub/enter` at the tenant's host by the thin
-  proxy (block 3).
+  all tenants together).
+- **The thin proxy** (block 3, built 2026-12-29): at `<slug>.<domain>` every request but `/auth/launch` goes on to
+  the tenant's ProjectForge (the port of the application), bodies and WebSockets streamed (another upgrade, e.g.
+  `h2c`, as a plain request). ProjectForge's cookies and headers as they are, but: no `Domain` on a cookie (never one
+  for all tenants' hosts), the connector's `Strict-Transport-Security`, `X-Content-Type-Options` and `X-Request-Id`,
+  `frame-ancestors 'self'` and `SAMEORIGIN` where ProjectForge sends no policy or frame option (an error of Tomcat's
+  before the filters). The host the tenant's in one spelling; every `X-Forwarded-*`, `Forwarded` and `X-Real-Ip` of
+  the client dropped, the connector's set (ProjectForge takes them: `forward-headers-strategy=framework`; the client
+  by the kit's `TRUSTED_PROXIES`, which must never cover the tenants' pods). Refused: the internal interface and the
+  contract's paths of the direct mode (`404`, ProjectForge refuses them itself as well), a path Tomcat maps otherwise
+  than Go decodes it (`;`, an escaped slash, backslash, percent or period: `400`); a host of no tenant `404`, a tenant
+  not active `503`. The tenants' hosts are a table in memory (no query per request at the wildcard), loaded at most
+  every 30 s, one load at a time, the last table answering for 5 minutes while the database fails; a call of the
+  provisioning updates its tenant at once (another replica's within 30 s). A request has 30 minutes for its body and
+  its answer (the kit's server a minute); slow clients are the ingress's to end (its buffering and timeouts, chart,
+  block 4).
 - Open (block 2): a change of the configuration while a new instance sets up restarts its pod (its digest) and fails it (accepted:
   rare, the operator's change); the claim of the home created once (its class and size of the configuration for new
   instances only); **one key of S3 for the backups of every tenant in every tenant's namespace (H71): a blocker for
