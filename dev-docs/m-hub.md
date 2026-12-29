@@ -327,8 +327,16 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 - **ProjectForge** (2026-12-29, from the security review): the properties editor refuses to save a file it can't
   write before it takes its backup (`ProjectForgePropertiesFile.save`): a backup of the operator's file, with the
   pepper and the key of the tokens, would land in clear in the home.
-- Open (block 2): the launch, the events and the refresh per tenant (the client of each instance by its secret);
-  a change of the configuration while a new instance sets up restarts its pod (its digest) and fails it (accepted:
+- **Per tenant** (block 2b, built 2026-12-29): the launch, the events, the refresh and the reconciliation go to the
+  tenant's own instance, by its own secret. The connector's sessions are those of the tenants' hosts (the kit's
+  `SessionHosts`): a launch is taken only at `<slug>.<domain>` of its tenant (a token of another tenant, or at the
+  connector's own host, refused before ProjectForge is asked), handed over once the instance is set up and ready
+  (`503` before). A tenant not active gets only the end of sessions and access. The refresh and the reconciliation
+  run per tenant whose instance runs; one queue and one worker for all tenants (a flood of one tenant's pushes delays
+  the others', the end of sessions always first; about 3000 users with an open session per round of the refresh for
+  all tenants together). The browser reaches ProjectForge's `/auth/m-hub/enter` at the tenant's host by the thin
+  proxy (block 3).
+- Open (block 2): a change of the configuration while a new instance sets up restarts its pod (its digest) and fails it (accepted:
   rare, the operator's change); the claim of the home created once (its class and size of the configuration for new
   instances only); **one key of S3 for the backups of every tenant in every tenant's namespace (H71): a blocker for
   production** (a key per tenant, or the backups written by the platform);
