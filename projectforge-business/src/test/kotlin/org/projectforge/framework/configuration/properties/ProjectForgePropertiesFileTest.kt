@@ -200,4 +200,24 @@ class ProjectForgePropertiesFileTest {
         assertEquals("projectforge.properties.2026-10-20_09-30-15-2.bak", second!!.name)
         assertEquals(2, dir.listFiles()!!.count { it.name.endsWith(".bak") })
     }
+
+    @Test
+    fun `save refuses a file not writable before any backup`() {
+        val file = File(dir, ProjectForgePropertiesFile.FILENAME)
+        file.writeText("projectforge.security.passwordPepper=secret\n", Charsets.ISO_8859_1)
+        val pfFile = ProjectForgePropertiesFile(file, metadata) { LocalDateTime.of(2026, 10, 20, 9, 30, 15) }
+        val version = pfFile.read().version
+        assertTrue(file.setWritable(false))
+        try {
+            assertFalse(pfFile.read().writable)
+            assertThrows<java.io.IOException> {
+                pfFile.save(listOf(PropertyChange("projectforge.domain", "https://new")), version)
+            }
+            assertEquals(0, dir.listFiles()!!.count { it.name.endsWith(".bak") }, "no copy of the file")
+        } finally {
+            file.setWritable(true)
+        }
+        // Writable again: saved (the other half).
+        assertNotNull(pfFile.save(listOf(PropertyChange("projectforge.domain", "https://new")), version))
+    }
 }

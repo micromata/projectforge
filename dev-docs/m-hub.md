@@ -295,6 +295,46 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   refused at the start since the local slot servers of C6 use it.
 - Open: ProjectForge's mark of an instance with test data (a banner, the open point below); the time zone and the
   domain of the setup from the provisioning (the regional settings of a tenant aren't in the contract).
+- **The connector's instances** (block 2, its first part built 2026-12-29; `PROJECTFORGE_IMAGE`): a row and three
+  keys per tenant in the connector's store (the secret of the internal interface, the password pepper, the key of
+  the authentication tokens; random, made once, sealed). In the tenant's namespace: ProjectForge as **one pod**
+  (Recreate: its caches, the setup and the index are its own, its home a claim `ReadWriteOnce`), its home on the
+  claim (attachments, index, logs), `projectforge.properties` in a Secret, mounted read only (the operator's lines,
+  then the connector's: the Hub mode, the internal port, every address, the session cookie `__Host-pf_session`, the
+  database with its pool, the domain, the keys; the operator may set only the regional settings, an allow-list
+  compared as Spring binds a key, each value of its form (no `${…}` or `#{…}`: ProjectForge's `@Value` resolves
+  placeholders, a secret's too, and evaluates SpEL), no carriage return and no backslash: a denylist was bypassed by
+  Spring's relaxed spellings; characters beyond ASCII escaped, the file is read as ISO-8859-1), the password of the database CloudNativePG's
+  (`SPRING_DATASOURCE_PASSWORD`, an environment variable wins over the file), the Postgres by CloudNativePG with its
+  backups, NetworkPolicies: only the connector into ProjectForge (the port of the application for the proxy, the
+  internal port for its calls), out of ProjectForge only DNS and its Postgres. The secret of the internal interface
+  is copied by an init container into a file open to ProjectForge's user only (a Secret's volume is open to the group
+  of `fsGroup` too, which ProjectForge refuses).
+- **The reconciler** (template OpenProject): a new instance starts once its Postgres is ready (it migrates its empty
+  database itself), is set up by `POST /setup` once it is ready (the target and time zone of the deployment, the host
+  of the tenant), ready once `done`; `failed` or `unknown`, or `not_empty` refused: the instance failed (its pod
+  stopped), never set up again. A new instance runs until its setup is done even if its tenant is suspended or
+  deleted meanwhile (a setup interrupted would leave its database failed for good); its start and its setup have a
+  step's time each (45 minutes), decided after ProjectForge is asked. A pending instance stays pending on an error
+  for 10 minutes. The details in the answers of the provisioning name no error of the API about a Secret (the log
+  only its method, path and status: an admission webhook might quote it) and no message of a backup (the connector's
+  log has it). A
+  running instance whose setup isn't `done` (its database lost or replaced) fails after 10 minutes. An upgrade: a
+  backup, then the pod of the new version (Flyway migrates at its start; the downtime of a start): the database
+  counts as migrated from then on, a failure is never rolled back, an older image refused; the canaries first, a
+  failure stops the rollout. Suspended: no pod, the Postgres hibernated. Past the grace period: everything of
+  ProjectForge in the namespace deleted, its home and database with it.
+- **ProjectForge** (2026-12-29, from the security review): the properties editor refuses to save a file it can't
+  write before it takes its backup (`ProjectForgePropertiesFile.save`): a backup of the operator's file, with the
+  pepper and the key of the tokens, would land in clear in the home.
+- Open (block 2): the launch, the events and the refresh per tenant (the client of each instance by its secret);
+  a change of the configuration while a new instance sets up restarts its pod (its digest) and fails it (accepted:
+  rare, the operator's change); the claim of the home created once (its class and size of the configuration for new
+  instances only); **one key of S3 for the backups of every tenant in every tenant's namespace (H71): a blocker for
+  production** (a key per tenant, or the backups written by the platform);
+  the home isn't backed up (only the database: snapshots of the claim, or the files in S3); the user of the pod
+  (1001) and its read-only root file system to be checked with the image for the Hub (block 4); the chart's
+  ClusterRole (no read of a Secret) and its test.
 
 ### Plan of the connector
 

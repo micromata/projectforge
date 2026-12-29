@@ -73,12 +73,17 @@ class ProjectForgePropertiesFile(
     /**
      * Writes the changes. Returns the backup file (null, if the file didn't exist before).
      * @throws ConflictException if [expectedVersion] isn't the version of the file anymore.
+     * @throws IOException if the file (or its directory) isn't writable: refused before the backup, so a file mounted
+     * read only (e.g. of the operator in the Hub mode, with its keys) is never copied into the directory.
      */
     @Synchronized
     fun save(changes: List<PropertyChange>, expectedVersion: String): File? {
         val snapshot = read()
         if (snapshot.version != expectedVersion) {
             throw ConflictException()
+        }
+        if (!snapshot.writable) {
+            throw IOException("${file.name} isn't writable, nothing written.")
         }
         val newContent = ProjectForgePropertiesWriter(metadata).write(snapshot.content, changes)
         val newBytes = newContent.toByteArray(Charsets.ISO_8859_1)
