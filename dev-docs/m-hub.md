@@ -508,7 +508,7 @@ address, the next frontend through the router).
 | # | Content | Where |
 |---|---|---|
 | C1 | The internal interface of ProjectForge (users, groups, memberships, system groups, tickets, end of sessions), authenticated by the secret of the instance; the proof of concept's mirror and session check behind it; tests of both halves | ProjectForge, done |
-| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
+| C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod23): done 2026-12-27 |
 | C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | done (ProjectForge's part 2026-12-27; the connector's handover, provisioning, events, refresh and reconciliation 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant, the thin proxy; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector; begun 2026-12-28 (ProjectForge's part built, see above) |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D later) | both; begun 2026-12-30 (ProjectForge's part built, see above) |
@@ -578,6 +578,13 @@ be excluded from it (phase 2).
 
 ## Open points
 
+- **The hosts of the tenants tell nothing** (contract 4.1, new on the Hub's main 2026-12-29, Prod22 there): a product
+  with an instance per tenant answers a request without a valid credential of the host's tenant alike at every host of
+  its tenants, whether a tenant has the host and whatever its state, on every path; `Referrer-Policy: same-origin` or
+  stricter on every answer, those forwarded included. The connector's thin proxy answers today `404` for a host of no
+  tenant and `503` for a tenant not active or not ready, and ProjectForge's own answers without a session (its login
+  page, its public routes) differ from them: both to be made alike (an answer of the connector for every host without
+  a session of ProjectForge, its state only to a valid credential).
 - **The configuration of a hosted tenant.** Which settings belong to the operator and must not be changed by the
   customer, which ones its admin may change, and how? They are a possible way to attack the server:
   - `projectforge.properties`: paths (`logoFile`, resource directories), the mail server, external urls (SSRF), the
