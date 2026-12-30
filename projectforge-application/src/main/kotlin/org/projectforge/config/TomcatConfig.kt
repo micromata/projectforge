@@ -52,6 +52,7 @@ open class TomcatConfig {
                 connector.maxPartCount = 10000
             })
             if (mHubEnabled && mHubInternalPort > 0) {
+                internalPort = mHubInternalPort
                 // A port of its own for the connector of the instance, not routed by the ingress; MHubInternalPortFilter
                 // lets only the internal interface answer there.
                 factory.addAdditionalConnectors(Connector().also { connector ->
@@ -60,5 +61,16 @@ open class TomcatConfig {
                 })
             }
         }
+    }
+
+    companion object {
+        /**
+         * The port of the internal interface of the Micromata Hub's connector, once its connector is added; 0: none.
+         * For the [org.projectforge.security.LoggingFilter], which isn't a bean.
+         */
+        @Volatile
+        @JvmStatic
+        var internalPort: Int = 0
+            internal set
     }
 }

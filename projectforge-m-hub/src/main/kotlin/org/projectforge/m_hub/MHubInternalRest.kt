@@ -45,6 +45,7 @@ import org.projectforge.m_hub.persistence.MHubStore
 import org.projectforge.m_hub.persistence.MHubTenantDO
 import org.projectforge.framework.configuration.Configuration
 import org.projectforge.rest.core.AccessChecked
+import org.projectforge.security.SecurityLogging
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -530,8 +531,16 @@ class MHubInternalRest {
         val requestId = MHubHttp.requestId(request, response)
         val internalPort = service.config.internalPort
         if (!auth.isConnector(request) || (internalPort > 0 && request.localPort != internalPort)) {
-            // Debug only: anybody may knock, and the log isn't theirs to fill.
-            log.debug { "Internal interface [$requestId] ${request.method} ${request.requestURI} refused: not the connector." }
+            if (internalPort > 0 && request.localPort == internalPort) {
+                // On the internal port, where only the connector calls (LoggingFilter takes its calls as known): a
+                // wrong secret there is somebody inside the cluster trying (or the connector with a secret of
+                // before a rotation: a rule banning on this title needs the connector's address in its ignoreip).
+                SecurityLogging.logWarn(request, this::class.java, "M-HUB INTERNAL INTERFACE: NOT THE CONNECTOR",
+                    logAccess = true)
+            } else {
+                // Debug only: anybody may knock on the application's port, and the log isn't theirs to fill.
+                log.debug { "Internal interface [$requestId] ${request.method} ${request.requestURI} refused: not the connector." }
+            }
             return MHubHttp.error(response, 404, "not_found")
         }
         if (externalId != null && !Rules.validId(externalId)) return MHubHttp.error(response, 400, "invalid_request")

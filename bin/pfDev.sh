@@ -104,6 +104,17 @@ database.
                    :8080+slot); the first run after setup initializes the
                    database with test data and prints the admin login. With
                    PF_HOTSWAP_AGENT set: hot code replacement (see Env)
+  run-hub <slot> [args…]
+                   Like run, but ProjectForge in the Hub mode behind the ProjectForge
+                   Connector of a dev Hub (the Hub's bin/hub.sh run --projectforge <slot>,
+                   dev-docs/m-hub.md): no pinned or extra plugins (the Hub mode refuses the
+                   CVE-Pilot), the session cookie __Host-pf_session, the internal interface
+                   on 127.0.0.1:8180+slot, its secret in ~/ProjectForge-n/m-hub/instance.secret
+                   (made once, owner only), the domain the dev router's
+                   (http://127.0.0.1:8095), the port :8080+slot on the loopback only.
+                   Its database first by `run <slot>` (the setup is off in the Hub
+                   mode); it keeps the first tenant it gets: after a reset of the dev
+                   Hub (a new Demo GmbH) the slot anew (renew <slot>, run, run-hub)
   run-with <plugin checkout>[,…] [slot] [args…]
                    Like run, but with the external plugins of these checkouts instead of
                    the configured ones (e.g. a feature branch of a plugin in a worktree of
@@ -1123,9 +1134,41 @@ slot_reload() {
   fi
 }
 
+# `run-hub`: the slot in the Hub mode behind the connector of a dev Hub (the mode connector, dev-docs/m-hub.md). The
+# secret of the internal interface is made once and never printed; the Hub's hubdev reads it from the file.
+SLOT_JAVA_OPTS=""
+SLOT_GRADLE_ARGS=()
+PF_DOMAIN=""
+slot_run_hub() {
+  require_slot run-hub
+  if [[ ! -d "$PF_HOME" || -f "$PF_HOME/$SETUP_PENDING" ]]; then
+    echo "Slot $SLOT has no database yet: pfDev.sh setup $SLOT and pfDev.sh run $SLOT once (its test data), stop it," \
+      "then run-hub (the Hub mode has no setup page)." >&2
+    exit 1
+  fi
+  local secret="$PF_HOME/m-hub/instance.secret"
+  (
+    umask 077
+    mkdir -p "$PF_HOME/m-hub"
+    [[ -s "$secret" ]] || openssl rand -base64 48 | tr -d '\n' >"$secret"
+  )
+  chmod 600 "$secret"
+  # The origin of the dev router of the Hub's hubdev (its -projectforge-port, 8095 by bin/hub.sh).
+  PF_DOMAIN=http://127.0.0.1:8095
+  COOKIE=__Host-pf_session
+  # The application's port on the loopback only: the browser comes through the router.
+  SLOT_JAVA_OPTS=" -Dserver.address=127.0.0.1 -Dserver.servlet.session.cookie.secure=true -Dprojectforge.m-hub.enabled=true"
+  SLOT_JAVA_OPTS+=" -Dprojectforge.m-hub.mode=connector -Dprojectforge.m-hub.internal-secret-file=$secret"
+  SLOT_JAVA_OPTS+=" -Dprojectforge.m-hub.internal-port=$((8180 + SLOT)) -Dprojectforge.m-hub.internal-address=127.0.0.1"
+  SLOT_GRADLE_ARGS=(-Ppf.pinnedPlugins=false -Ppf.extraPlugins=)
+  echo "pfDev.sh: slot $SLOT in the Hub mode at $PF_DOMAIN (the dev router of the Hub), its internal interface at" \
+    "http://127.0.0.1:$((8180 + SLOT))." >&2
+  slot_run "$@"
+}
+
 # `run`: builds, then runs the app in dev mode in the foreground (replaces this shell); args go to bootRun.
 slot_run() {
-  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME$RUN_WITH_JAVA_OPTS"
+  local opts="-XX:ReservedCodeCacheSize=256m -Dprojectforge.base.dir=$PF_HOME$RUN_WITH_JAVA_OPTS$SLOT_JAVA_OPTS"
   if ((SLOT > 0)); then
     if [[ ! -d "$PF_HOME" ]]; then
       echo "Slot $SLOT isn't set up yet, run \`pfDev.sh setup $SLOT\` first." >&2
@@ -1136,10 +1179,10 @@ slot_run() {
       exit 1
     fi
     # The main instance keeps whatever its projectforge.properties says.
-    opts+=" -Dserver.port=$SPRING_PORT -Dprojectforge.domain=http://localhost:$SPRING_PORT -Dserver.servlet.session.cookie.name=$COOKIE"
+    opts+=" -Dserver.port=$SPRING_PORT -Dprojectforge.domain=${PF_DOMAIN:-http://localhost:$SPRING_PORT} -Dserver.servlet.session.cookie.name=$COOKIE"
   fi
   hotswap_setup
-  "$GRADLEW" -p "$ROOT" build -x test
+  "$GRADLEW" -p "$ROOT" build -x test ${SLOT_GRADLE_ARGS[@]+"${SLOT_GRADLE_ARGS[@]}"}
   if [[ -n "${PF_HOTSWAP_AGENT:-}" ]]; then
     mkdir -p "$PF_HOME" # Missing on the very first start.
     touch "$(hotswap_stamp)"
@@ -1147,7 +1190,8 @@ slot_run() {
   # First start after `setup`: fill the fresh database as soon as the instance answers.
   [[ -f "$PF_HOME/$SETUP_PENDING" ]] && init_database &
   JAVA_TOOL_OPTIONS="$opts" \
-    exec "$GRADLEW" -p "$ROOT" :projectforge-application:bootRun ${HOTSWAP_GRADLE_ARGS[@]+"${HOTSWAP_GRADLE_ARGS[@]}"} "$@"
+    exec "$GRADLEW" -p "$ROOT" :projectforge-application:bootRun ${SLOT_GRADLE_ARGS[@]+"${SLOT_GRADLE_ARGS[@]}"} \
+    ${HOTSWAP_GRADLE_ARGS[@]+"${HOTSWAP_GRADLE_ARGS[@]}"} "$@"
 }
 
 # `renew`: stops the Spring of a slot, deletes its home, sets it up again and starts it. The question comes
@@ -1182,6 +1226,9 @@ case "$cmd" in
   run)
     use_external_plugins
     slot_run "$@"
+    ;;
+  run-hub)
+    slot_run_hub "$@"
     ;;
   run-with)
     plugins="${1:-}"

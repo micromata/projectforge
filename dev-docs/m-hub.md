@@ -457,6 +457,52 @@ notification, a subject of at most 200 characters and a link, to users of the te
   - The vacationer is in `Cc` of every mail of a vacation, so they get each notification, without the body that told
     them apart.
 
+### C6, end to end with the dev Hub (built 2026-12-30)
+
+ProjectForge, its connector and the Hub on one machine, no containers:
+1. A slot of ProjectForge with a database: `bin/pfDev.sh setup 5`, `bin/pfDev.sh run 5` once (its test data), stopped.
+2. `bin/pfDev.sh run-hub 5`: the slot in the Hub mode (connector): no pinned or extra plugins (the CVE-Pilot refused),
+   the session cookie `__Host-pf_session`, secure; the internal interface on `127.0.0.1:8180+slot`, its secret made once
+   in `~/ProjectForge-5/m-hub/instance.secret` (owner only, never printed); the domain `http://127.0.0.1:8095`
+   (the router's port, 8095 by `bin/hub.sh`), the application's port on the loopback only. The setup page is off in this
+   mode, hence step 1; the database counts as one the connector didn't set up (`unknown`, a development instance) and
+   works. The slot keeps the first tenant it is given: after `bin/hub.sh reset` (a new Demo GmbH, another id) it refuses
+   every provisioning and launch (`409 tenant_conflict`), so the slot anew too (`pfDev.sh renew 5`, `run 5`, `run-hub 5`).
+3. In the Hub's repository: `bin/hub.sh run --projectforge 5` (`PROJECTFORGE_CONNECTOR_DIR` the connector's checkout).
+   It builds the connector with that checkout's kit (a `go.work` of its own), starts it in its single mode (an embedded
+   Postgres of its own, the one instance the slot's, serving Demo GmbH, which alone books `projectforge`) and a dev
+   router at `http://127.0.0.1:8095`, the ingress of operation: the connector's paths of 14.8 ("Base path") to the
+   connector, every other to ProjectForge. Slots 1 to 4 are refused: their ports are hubdev's.
+
+`127.0.0.1` and not `projectforge.localhost`: the kit takes plain http only at `localhost` or a loopback address, and
+`localhost`'s cookies are the Hub's (cookies don't tell ports apart).
+
+Run on 2026-12-30, by a script in place of the browser (the cookies `Secure` as a browser sends them to a loopback
+address): the provisioning (the Hub: `active`), the launch of Ann (the admin group, a second factor) through
+`/auth/launch`, `/auth/m-hub/enter` into `/next/` with a session of ProjectForge, her menus with the administration
+(configuration, system, plugins, job monitor), Bob's without; a poll of Ann with Bob as attendee: its invitation as two
+mails of the Hub (subject as text, the link by the Hub's `/open` to the poll's answer page); the logout at the Hub: the
+session of ProjectForge refused within 2 s (`session.logout` to the connector). Found and fixed: every call of the
+connector on the internal port was logged as a suspicious request (`LoggingFilter`, a warning every 30 s and read by
+fail2ban); known now on that port only (on the port of the application `MHubInternalPortFilter` answers `404` before
+the logging, unlogged as before).
+
+The kit also serves `PUT /api/v1/me/preferences`, which 14.8's row "Base path" doesn't name (it names `GET
+<base>/api/v1/me` only): the dev router takes everything below `/api/v1/me/` as the connector's, the contract's row is
+to be completed (with the change request on ProjectForge's own `/api/v1/me` there). A call of the internal interface with
+a wrong secret on the internal port is logged as a security warning (only there; on the application's port, where anybody
+may knock, it is refused unlogged). Checked in the run: the connector's calls no longer logged, a wrong secret on the
+internal port a warning of the security log.
+
+Open of the logging (a review, low): a probe below `/internal/m-hub/` on the internal port that never reaches the
+interface (a path not mapped, a wrong method) is no longer logged; the address logged for a wrong secret there can be
+forged by `X-Forwarded-For` if `projectforge.security.trustedProxies` covers the network of the pods (as every line of
+the security log).
+
+Open: the run by hand (no test of the Hub runs it; the dev router and the flags of hubdev are tested); the cluster mode
+(an instance per tenant) is the kind cluster's of the connector, not this; a run in a browser (the cookies on a loopback
+address, the next frontend through the router).
+
 ### Plan of the connector
 
 | # | Content | Where |
@@ -466,7 +512,7 @@ notification, a subject of at most 200 characters and a link, to users of the te
 | C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | done (ProjectForge's part 2026-12-27; the connector's handover, provisioning, events, refresh and reconciliation 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant, the thin proxy; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector; begun 2026-12-28 (ProjectForge's part built, see above) |
 | C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D later) | both; begun 2026-12-30 (ProjectForge's part built, see above) |
-| C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
+| C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub (`bin/hub.sh run --projectforge <slot>`) and ProjectForge (`bin/pfDev.sh run-hub <slot>`): done 2026-12-30, see above |
 
 ## Decisions (2026-12-13)
 

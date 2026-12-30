@@ -30,6 +30,7 @@ import org.mockito.Mockito
 import org.projectforge.security.LoggingFilter
 import jakarta.servlet.http.HttpServletRequest
 import org.projectforge.commons.test.TestUtils
+import org.projectforge.config.TomcatConfig
 
 class LoggingFilterTest {
 
@@ -62,6 +63,36 @@ class LoggingFilterTest {
         assertTrue(LoggingFilter.logSuspiciousURI(request, null), "uri '$it' shouldn't be accepted.")
         ++counter
       }
+    }
+  }
+
+  /**
+   * The connector's calls of the internal interface on its own port are known (one every few seconds); the same path
+   * on the port of the application, another path on the internal port and the path without a port configured are not.
+   */
+  @Test
+  fun mHubInternalTest() {
+    fun suspicious(uri: String, localPort: Int, servletPath: String = uri): Boolean {
+      val request = Mockito.mock(HttpServletRequest::class.java)
+      Mockito.`when`(request.requestURI).thenReturn(uri)
+      Mockito.`when`(request.servletPath).thenReturn(servletPath)
+      Mockito.`when`(request.localPort).thenReturn(localPort)
+      var result = false
+      TestUtils.suppressErrorLogs { result = LoggingFilter.logSuspiciousURI(request, null) }
+      return result
+    }
+    val before = TomcatConfig.internalPort
+    try {
+      TomcatConfig.internalPort = 8185
+      assertFalse(suspicious("/internal/m-hub/outbox", 8185))
+      assertTrue(suspicious("/internal/m-hub/outbox", 8080), "the path on the port of the application")
+      assertTrue(suspicious("/internal/other", 8185), "another path on the internal port")
+      assertTrue(suspicious("/internal/m-hub", 8185), "the prefix without its slash")
+      assertTrue(suspicious("/internal/m-hub/%2e%2e/rs/x", 8185, servletPath = "/rs/x"), "the path as Tomcat maps it")
+      TomcatConfig.internalPort = 0
+      assertTrue(suspicious("/internal/m-hub/outbox", 0), "no internal port configured")
+    } finally {
+      TomcatConfig.internalPort = before
     }
   }
 }

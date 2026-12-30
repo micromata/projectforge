@@ -37,6 +37,7 @@ import java.util.concurrent.ThreadLocalRandom
 import jakarta.servlet.*
 import jakarta.servlet.http.HttpServletRequest
 import org.projectforge.carddav.CardDavFilter
+import org.projectforge.config.TomcatConfig
 import org.projectforge.externalapps.ExternalAppRegistry
 
 private val log = KotlinLogging.logger {}
@@ -115,7 +116,8 @@ class LoggingFilter : Filter {
         KNOWN_PATHES.any { uri.startsWith(it) } ||
         KNOWN_URLS.any { uri == it } ||
         ExternalAppRegistry.isKnownPath(uri) || // The pages, the API and the machine API of the external apps.
-        CardDavFilter.handledByCardDavFilter(request)
+        CardDavFilter.handledByCardDavFilter(request) ||
+        isMHubInternal(request)
       ) {
         return false
       }
@@ -128,6 +130,22 @@ class LoggingFilter : Filter {
       SecurityLogging.logWarn(request, this::class.java, title, logAccess = true, logSecurity = true)
       return true
     }
+
+    /**
+     * A call of the Micromata Hub's connector to the internal interface of the instance, on its port of its own (the
+     * outbox every 30 s, the refresh of the sessions). Not on the port of the application (there MHubInternalPortFilter
+     * answers 404 before this filter runs, unlogged: anybody may knock), nor without a port configured (development:
+     * suspicious). The path as Tomcat decoded and normalized it (servlet path and path info), as
+     * MHubInternalPortFilter checks it: `/internal/m-hub/%2e%2e/rs/x` is `/rs/x`. A wrong secret on that port is
+     * logged by the interface itself.
+     */
+    internal fun isMHubInternal(request: HttpServletRequest): Boolean {
+      val port = TomcatConfig.internalPort
+      return port > 0 && request.localPort == port &&
+          ((request.servletPath ?: "") + (request.pathInfo ?: "")).startsWith(M_HUB_INTERNAL_PATH)
+    }
+
+    private const val M_HUB_INTERNAL_PATH = "/internal/m-hub/"
 
     private val KNOWN_PATHES = arrayOf(
       "/rs/", // Rest services
