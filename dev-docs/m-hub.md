@@ -404,8 +404,29 @@ notification, a subject of at most 200 characters and a link, to users of the te
     whose recipient is an active user of the Hub now (contract 9: entitled when fetched).
 
   There is no cursor: the keys come from a sequence, not in the order of the commits.
-- **The connector's part** (block 2, next): it copies the ids into the kit's outbox of the tenant, then
-  acknowledges them. Its `Resolve` asks ProjectForge (`/outbox/resolve`) when the platform fetches.
+- **The connector's part** (block 2, built 2026-12-30, `outbox.go` of the connector):
+  - **The copy:** every 30 s, for each active tenant whose instance runs, its pending rows are copied into the kit's
+    outbox of the tenant, then marked taken over. The kit's rows hold the key and the time of the row only, no user
+    text. `projectforge_data.outbox_taken` (key, time) copies a row once: a lost acknowledgement lists it again, two
+    replicas copy at once. A key given again after a restore has another time, so it is a mail of its own.
+  - **Bounds:** at most 50,000 mails of a tenant a day (the Hub's quota; the rest waits at ProjectForge). A round
+    gives each tenant 20 s, four at a time, so an instance that hangs holds up no other. Rows not of the rules are left
+    out and logged.
+  - **The resolution:** when the platform fetches, the tenant's own instance answers recipient, subject and link,
+    within 5 s. The platform's read transaction is open meanwhile, so the tenant's state and the slug and sealed
+    secret of its instance are read by it (no connection of the pool more). The rows of a tenant gone, or without an
+    instance or with one being made anew (its old mails are gone with its database), are passed over. A suspended or
+    deleting tenant's are resolved too, and the platform decides (contract 4.1 keeps its outbox read; the Hub mails
+    those of a product suspended while the tenant is active there, e.g. for an unpaid bill, and ends those of a
+    tenant suspended at the Hub). In the cluster its instance is stopped then, so they answer 503 until it runs again,
+    as does an instance not running for now (an upgrade, `failed`), one whose secret is missing or can't be opened, one
+    not reached, a deployment without its instance configured, and a read before the connector's start (asked again,
+    nothing passed over). With one instance of the deployment the tenant pinned must be the read's and the only one
+    of its external id not purged (not a bundle). An entry whose recipient or subject isn't of the rules, or whose
+    time differs (a restore), is passed over; a link not of them left out.
+  - **The acknowledgement** at ProjectForge names key and time (`{"rows": [{"id", "created"}]}`): after a restore a key
+    names another row, which stays pending.
+  - **Contract 14.8** (branch `projectforge` of the Hub): the type `projectforge.mail`, one recipient per entry.
 - **Open:**
   - Only the notifications, the vacation and the poll mails have a link so far; the others (orders, to-dos, booking
     grants, data transfer) open the start page.
@@ -423,6 +444,16 @@ notification, a subject of at most 200 characters and a link, to users of the te
   - A user of a production instance with an `idpExternalId` of another IdP (change request J) would count as a user
     of the Hub.
   - The link is the path below the url of the instance; one with a context path isn't supported (none in the Hub).
+  - The connector calls ProjectForge while the kit's read of the outbox holds a transaction (5 s at most): a hook of
+    the kit resolving after it would avoid that. Every replica copies (the key keeps it once; the daily bound may be
+    passed by a page per replica). A 503 for a tenant (its instance upgraded, failed, or stopped while it is suspended)
+    counts for the Hub's breaker of the whole product (5 in a row pause it 30 s, provisioning and events too): a
+    rollout of many instances, or many suspended tenants with mails waiting, may trip it. Each 503 is an error in the
+    kit's log too, and a suspended tenant's rows don't expire (the kit expires those of active tenants): one 503 an
+    hour (the Hub's backoff) for as long as it stays suspended in the cluster.
+  - With one instance of the deployment: a typo in `PROJECTFORGE_INSTANCE_TENANT` passes the real tenant's rows over
+    (lost), where a missing instance answers 503; the issuer isn't pinned either (another issuer's tenant of the same
+    external id, after the first one's purge, would get the instance's mails).
   - The vacationer is in `Cc` of every mail of a vacation, so they get each notification, without the body that told
     them apart.
 

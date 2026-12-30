@@ -272,20 +272,29 @@ class MHubInternalTest : AbstractTestBase() {
             assertEquals(400, call("GET", "/outbox?limit=$limit", null).status, "limit $limit")
         }
         assertEquals(404, call("GET", "/outbox", null, token = "wrong").status)
-        assertEquals(404, call("POST", "/outbox/ack", """{"ids":["${ids[0]}"]}""", token = null).status)
+        assertEquals(404, call("POST", "/outbox/ack", ackBody(listOf(ids[0])), token = null).status)
         assertEquals(404, call("POST", "/outbox/resolve", """{"ids":["${ids[0]}"]}""", token = null).status)
         assertEquals(ids, pendingIds(), "nothing taken by another")
 
-        assertEquals(204, call("POST", "/outbox/ack", """{"ids":["${ids[0]}","${ids[1]}","999999999"]}""").status)
+        // A key of another time (a restore since): not taken.
+        assertEquals(204, call("POST", "/outbox/ack", ackBody(listOf(ids[0]), mapOf(ids[0] to "1"))).status)
+        assertEquals(ids, pendingIds())
+        val body = ackBody(listOf(ids[0], ids[1], "999999999"))
+        assertEquals(204, call("POST", "/outbox/ack", body).status)
         assertEquals(listOf(ids[2]), pendingIds())
-        assertEquals(204, call("POST", "/outbox/ack", """{"ids":["${ids[0]}"]}""").status, "again: nothing changes")
+        assertEquals(204, call("POST", "/outbox/ack", body).status, "again: nothing changes")
         assertEquals(3, resolve(ids).size, "taken over, still resolved when fetched")
-        for (path in listOf("/outbox/ack", "/outbox/resolve")) {
-            for (bad in listOf("""[1]""", """["0"]""", """["-1"]""", """["1e3"]""", "\"1\"")) {
-                assertEquals(400, call("POST", path, """{"ids":$bad}""").status, "$path ids $bad")
-            }
-            val tooMany = (1..501).joinToString(",") { "\"$it\"" }
-            assertEquals(400, call("POST", path, """{"ids":[$tooMany]}""").status)
+        val created = entriesOfRaw(call("GET", "/outbox", null)).associate { it["id"].toString() to it["created"] }
+        assertEquals(created[ids[2]], resolveRaw(listOf(ids[2])).single()["created"], "the time of the row, as listed")
+        for (bad in listOf("""[1]""", """["0"]""", """["-1"]""", """["1e3"]""", "\"1\"")) {
+            assertEquals(400, call("POST", "/outbox/resolve", """{"ids":$bad}""").status, "resolve ids $bad")
+        }
+        val tooMany = (1..501).joinToString(",") { "\"$it\"" }
+        assertEquals(400, call("POST", "/outbox/resolve", """{"ids":[$tooMany]}""").status)
+        for (bad in listOf("""{"ids":["1"]}""", """{"rows":[{"id":"1"}]}""", """{"rows":[{"id":"0","created":1}]}""",
+            """{"rows":[{"id":"1","created":0}]}""", """{"rows":[{"id":1,"created":1}]}""", """{"rows":["1"]}""",
+            """{"rows":[${(1..501).joinToString(",") { """{"id":"$it","created":1}""" }}]}""")) {
+            assertEquals(400, call("POST", "/outbox/ack", bad).status, "ack $bad")
         }
         assertEquals(listOf(ids[2]), pendingIds())
 
@@ -327,12 +336,37 @@ class MHubInternalTest : AbstractTestBase() {
         assertNull(MHubMailOutbox.path("https://acme.pf.example/next/", "https://acme.pf.example"), "a base without /")
     }
 
+    /** The body of an acknowledgement of the rows [ids] as listed (their times), [times] instead where given. */
+    private fun ackBody(ids: List<String>, times: Map<String, String> = emptyMap()): String {
+        val listed = entriesOfRaw(call("GET", "/outbox?limit=500", null)).associate { it["id"]!! to it["created"]!! }
+        return """{"rows":[${ids.joinToString(",") { """{"id":"$it","created":${times[it] ?: listed[it] ?: "1"}}""" }}]}"""
+    }
+
     /** The ids of the rows of the outbox not taken over. */
     private fun pendingIds(query: String = ""): List<String> = entriesOf(call("GET", "/outbox$query", null)).map { it["id"]!! }
 
     /** The entries answered for [ids] when the platform fetches them. */
     private fun resolve(ids: List<String>): List<Map<String, String>> =
         entriesOf(call("POST", "/outbox/resolve", """{"ids":[${ids.joinToString(",") { "\"$it\"" }}]}"""))
+
+    /** The entries answered for [ids], their values as text (numbers too). */
+    private fun resolveRaw(ids: List<String>): List<Map<String, String>> =
+        entriesOfRaw(call("POST", "/outbox/resolve", """{"ids":[${ids.joinToString(",") { "\"$it\"" }}]}"""))
+
+    /** The entries of an answer of the outbox, their values as text (a string's value, a number's digits). */
+    private fun entriesOfRaw(response: MockHttpServletResponse): List<Map<String, String>> {
+        assertEquals(200, response.status)
+        val page = org.projectforge.m_hub.contract.StrictJson.parseObject(response.contentAsByteArray, 4)
+        return (page.members["entries"] as org.projectforge.m_hub.contract.JsonValue.Arr).elements.map { entry ->
+            (entry as org.projectforge.m_hub.contract.JsonValue.Obj).members.mapNotNull { (k, v) ->
+                when (v) {
+                    is org.projectforge.m_hub.contract.JsonValue.Str -> k to v.value
+                    is org.projectforge.m_hub.contract.JsonValue.Num -> k to v.text
+                    else -> null
+                }
+            }.toMap()
+        }
+    }
 
     /** The entries of an answer of the outbox, as maps of their strings. */
     private fun entriesOf(response: MockHttpServletResponse): List<Map<String, String>> {

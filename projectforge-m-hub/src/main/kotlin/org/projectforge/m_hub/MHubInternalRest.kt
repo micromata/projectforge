@@ -111,8 +111,9 @@ private val log = KotlinLogging.logger {}
  *   ([MHubMailOutbox], C5), at most `n` (1 to [MAX_OUTBOX_PAGE], default [DEFAULT_OUTBOX_PAGE]), by key: `{"entries":
  *   [{"id", "created"}]}` (`id` the key as a string, `created` epoch milliseconds), ids only: the connector keeps no
  *   text of a user. Only read.
- * - `POST /internal/m-hub/outbox/ack` `{"ids": [id, …]}` (at most [MAX_OUTBOX_PAGE]): the rows taken over (their ids
- *   into the platform's outbox of the tenant), not answered by `GET` again; an id unknown changes nothing.
+ * - `POST /internal/m-hub/outbox/ack` `{"rows": [{"id", "created"}, …]}` (at most [MAX_OUTBOX_PAGE], as listed by
+ *   `GET`): the rows taken over (their keys into the platform's outbox of the tenant), not answered by `GET` again; a
+ *   row unknown, or a key of another time (a restore since), changes nothing.
  * - `POST /internal/m-hub/outbox/resolve` `{"ids": [id, …]}` (at most [MAX_OUTBOX_PAGE]; a POST for the size of the
  *   list, it only reads): when the platform fetches the entries, `{"entries": [{"id", "user", "subject", "link"}]}`
  *   (`user` the external id of the recipient, `link` a path, absent for none) of the rows whose recipient is an
@@ -454,7 +455,15 @@ class MHubInternalRest {
 
     @PostMapping("/outbox/ack")
     fun ackOutbox(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
-        store.takeOutbox(outboxIds(body))
+        val rows = body.array("rows") ?: throw BadRequest("rows")
+        if (rows.size > MAX_OUTBOX_PAGE) throw BadRequest("${rows.size} rows")
+        val taken = rows.associate { value ->
+            val row = ClaimSet((value as? JsonValue.Obj)?.members ?: throw BadRequest("a row"))
+            val id = row.str("id")?.takeIf { OUTBOX_ID.matches(it) }?.toLong() ?: throw BadRequest("an id")
+            val created = row.numericDate("created")?.takeIf { it > 0 } ?: throw BadRequest("a time")
+            id to java.util.Date(created)
+        }
+        store.takeOutbox(taken)
         MHubHttp.json(response, 204, null)
     }
 
@@ -467,6 +476,7 @@ class MHubInternalRest {
         val entries = rows.filter { it.userExternalId in active }.map { row ->
             listOfNotNull(
                 "id" to row.id.toString(),
+                "created" to row.created!!.time,
                 "user" to row.userExternalId,
                 "subject" to row.subject,
                 row.link?.let { "link" to it },

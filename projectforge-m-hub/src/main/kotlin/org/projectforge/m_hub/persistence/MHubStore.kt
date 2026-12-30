@@ -265,14 +265,20 @@ class MHubStore {
         )
     }
 
-    /** Marks the rows [ids] of the outbox taken over (those marked before keep their time); the number marked. */
-    fun takeOutbox(ids: Collection<Long>, now: Instant = Instant.now()): Int {
-        if (ids.isEmpty()) return 0
+    /**
+     * Marks the rows of the outbox taken over, each by its key and the time it was written ([rows]: a key given again
+     * after a restore names another row then, which stays pending); those marked before keep their time. The number
+     * marked.
+     */
+    fun takeOutbox(rows: Map<Long, Date>, now: Instant = Instant.now()): Int {
+        if (rows.isEmpty()) return 0
         return persistenceService.runInTransaction { context ->
-            context.executeUpdate(
-                "update MHubOutboxDO o set o.taken = :now where o.id in (:ids) and o.taken is null",
-                Pair("now", Date.from(now)), Pair("ids", ids),
-            )
+            rows.entries.sumOf { (id, created) ->
+                context.executeUpdate(
+                    "update MHubOutboxDO o set o.taken = :now where o.id = :id and o.created = :created and o.taken is null",
+                    Pair("now", Date.from(now)), Pair("id", id), Pair("created", created),
+                )
+            }
         }
     }
 
