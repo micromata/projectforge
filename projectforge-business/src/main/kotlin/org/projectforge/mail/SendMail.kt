@@ -35,6 +35,7 @@ import org.projectforge.framework.configuration.properties.ReloadableProperties
 import org.projectforge.framework.i18n.I18nHelper.getLocalizedMessage
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.persistence.user.entities.PFUserDO
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.env.Environment
@@ -68,6 +69,13 @@ open class SendMail : ReloadableProperties {
 
   @Autowired
   private lateinit var domainService: DomainService
+
+  /** Takes the mails instead of the mail server while [MailOutbox.active] (the Micromata Hub); lazy, no cycle. */
+  @Autowired
+  private lateinit var outboxes: ObjectProvider<MailOutbox>
+
+  private val outbox: MailOutbox?
+    get() = outboxes.orderedStream().filter { it.active }.findFirst().orElse(null)
 
   enum class Protocol {
     Plain, StartTLS, SSL;
@@ -204,7 +212,24 @@ open class SendMail : ReloadableProperties {
       log.debug { "Sending of mails is suppressed in this thread. Mail is ignored: ${composedMessage.subject}" }
       return false
     }
-    if (!isConfigured) {
+    outbox?.let { outbox ->
+      val to = composedMessage.to
+      // A user without an address is a recipient of the outbox (it delivers to the user).
+      if ((to == null || to.size == 0) && composedMessage.recipientUserIds.isEmpty()) {
+        log.error(MailLogEvents.MISSING_RECIPIENT) { "No to address given. Mail not taken: $composedMessage" }
+        throw UserException("mail.error.missingToAddress")
+      }
+      // Synchronously, async or not: a row of the database, written after the caller's commit.
+      val start = System.currentTimeMillis()
+      return try {
+        outbox.take(composedMessage, icalContent, attachments).also { if (it) sendStats.recordSuccess(start) }
+      } catch (ex: Exception) {
+        sendStats.recordFailure(start, ex)
+        log.error(MailLogEvents.SEND_FAILED, ex) { "While writing the message to the outbox: $composedMessage" }
+        if (async) false else throw MailSendException(ex)
+      }
+    }
+    if (!smtpConfigured) {
       log.error(MailLogEvents.NOT_CONFIGURED) { "Sending of mails is not configured. Mail is ignored: $composedMessage" }
       return false
     }
@@ -224,7 +249,15 @@ open class SendMail : ReloadableProperties {
   /** The outcome of the mails sent since the start (problem dashboard). */
   val sendStats = MailSendStats()
 
+  /** Whether a [MailOutbox] takes the mails (the Micromata Hub): it delivers to the users, an address isn't needed. */
+  val outboxActive: Boolean
+    get() = outbox != null
+
+  /** Whether mails are sent: by the mail server, or taken by a [MailOutbox]. */
   val isConfigured: Boolean
+    get() = outbox != null || smtpConfigured
+
+  private val smtpConfigured: Boolean
     get() = this.mailingEnabled == "true" && !this.mailSmtpHost.isNullOrBlank()
 
   private val session: Session?
@@ -519,7 +552,7 @@ open class SendMail : ReloadableProperties {
 
   private val info: String
     get() {
-      if (!isConfigured) {
+      if (!smtpConfigured) {
         return "SendMail isn't configured. No host configured in projectforge.properties."
       }
       val sb = StringBuilder()

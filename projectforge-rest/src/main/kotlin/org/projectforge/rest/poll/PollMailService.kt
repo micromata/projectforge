@@ -158,6 +158,7 @@ class PollMailService {
             // Null: the standard sender of this installation.
             mail.from = PfCaches.instance.getUser(poll.owner?.id)?.email?.takeIf { it.isNotBlank() }
             mail.setTo(user)
+            mail.link = link(poll) // the notification of the Micromata Hub opens the poll
             sendMail.send(mail, attachments = attachments)
         } catch (ex: Exception) {
             log.error(ex) { "Mail of poll ${poll.id} to user $userId failed: ${ex.message}" }

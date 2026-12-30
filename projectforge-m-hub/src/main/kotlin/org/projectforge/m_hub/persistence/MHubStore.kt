@@ -234,11 +234,56 @@ class MHubStore {
         }
     }
 
+    // The outbox of the mails
+
+    /** Writes the mail of [rows] (one per recipient), in a transaction of its own; rows older than [OUTBOX_KEPT] dropped. */
+    fun insertOutbox(rows: List<MHubOutboxDO>, now: Instant = Instant.now()) {
+        persistenceService.runInNewTransaction { context ->
+            context.executeUpdate(
+                "delete from MHubOutboxDO o where o.created < :before",
+                Pair("before", Date.from(now.minus(OUTBOX_KEPT))),
+            )
+            rows.forEach {
+                it.created = Date.from(now)
+                context.em.persist(it)
+            }
+        }
+    }
+
+    /** The oldest [limit] rows of the outbox not taken over (by key), those older than [OUTBOX_KEPT] not. */
+    fun outboxPending(limit: Int, now: Instant = Instant.now()): List<MHubOutboxDO> = persistenceService.executeQuery(
+        "from MHubOutboxDO o where o.taken is null and o.created >= :after order by o.id",
+        MHubOutboxDO::class.java, Pair("after", Date.from(now.minus(OUTBOX_KEPT))), maxResults = limit,
+    )
+
+    /** The rows [ids] of the outbox (taken over or not), those older than [OUTBOX_KEPT] not. */
+    fun outboxRows(ids: Collection<Long>, now: Instant = Instant.now()): List<MHubOutboxDO> {
+        if (ids.isEmpty()) return emptyList()
+        return persistenceService.executeQuery(
+            "from MHubOutboxDO o where o.id in (:ids) and o.created >= :after order by o.id",
+            MHubOutboxDO::class.java, Pair("ids", ids), Pair("after", Date.from(now.minus(OUTBOX_KEPT))),
+        )
+    }
+
+    /** Marks the rows [ids] of the outbox taken over (those marked before keep their time); the number marked. */
+    fun takeOutbox(ids: Collection<Long>, now: Instant = Instant.now()): Int {
+        if (ids.isEmpty()) return 0
+        return persistenceService.runInTransaction { context ->
+            context.executeUpdate(
+                "update MHubOutboxDO o set o.taken = :now where o.id in (:ids) and o.taken is null",
+                Pair("now", Date.from(now)), Pair("ids", ids),
+            )
+        }
+    }
+
     companion object {
         /**
          * A logout is kept a day: longer than the session of the Hub it ends lasts (10 h at most). A session of
          * ProjectForge launched before lasts no longer either: in the Hub mode there is no stay-logged-in.
          */
         val LOGOUT_KEPT: Duration = Duration.ofDays(1)
+
+        /** A mail not taken over is kept so long (as the platform keeps an entry, contract 9). */
+        val OUTBOX_KEPT: Duration = Duration.ofDays(30)
     }
 }

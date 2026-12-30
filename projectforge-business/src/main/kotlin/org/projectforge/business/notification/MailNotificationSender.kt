@@ -57,7 +57,7 @@ class MailNotificationSender : NotificationChannelSender {
     internal fun buildMail(notification: NotificationDO, recipient: PFUserDO): Mail? {
         val mail = Mail()
         mail.setTo(recipient)
-        if (mail.to.isEmpty()) {
+        if (mail.to.isEmpty() && !sendMail.outboxActive) {
             return null
         }
         val subject = notification.title ?: ""
@@ -67,6 +67,7 @@ class MailNotificationSender : NotificationChannelSender {
         val data = mutableMapOf<String, Any?>("body" to body)
         // Rule handlers may embed their link in the body already (chat notifications don't).
         val linkUrl = notification.link?.takeIf { it.isNotBlank() }?.let { notificationLinks.absolute(it) }
+        mail.link = linkUrl
         if (linkUrl != null && !body.contains(linkUrl)) {
             data["linkUrl"] = linkUrl
             data["linkText"] = I18nHelper.getLocalizedMessage(recipient, "notification.open")

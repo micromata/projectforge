@@ -24,6 +24,7 @@
 package org.projectforge.m_hub
 
 import jakarta.servlet.http.Cookie
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -105,6 +106,18 @@ class MHubInternalTest : AbstractTestBase() {
     @Autowired
     private lateinit var setup: MHubSetupService
 
+    @Autowired
+    private lateinit var sendMail: org.projectforge.mail.SendMail
+
+    @Autowired
+    private lateinit var domainService: org.projectforge.business.configuration.DomainService
+
+    @Autowired
+    private lateinit var mailOutbox: MHubMailOutbox
+
+    @Autowired
+    private lateinit var my2FAService: org.projectforge.security.My2FAService
+
     private val secret = "s-" + UUID.randomUUID() + UUID.randomUUID()
 
     /** The test database is kept between runs: the ids of the users of this run are its own. */
@@ -113,7 +126,7 @@ class MHubInternalTest : AbstractTestBase() {
     @BeforeEach
     fun setUpConnector() {
         persistenceService.runInTransaction { context ->
-            listOf("MHubLogoutDO", "MHubJtiDO", "MHubTenantDO", "MHubSetupDO").forEach { context.executeUpdate("delete from $it") }
+            listOf("MHubLogoutDO", "MHubJtiDO", "MHubTenantDO", "MHubSetupDO", "MHubOutboxDO").forEach { context.executeUpdate("delete from $it") }
         }
         synchronized(tenantOrder) { tenantOrder.last = null } // a singleton: no order of another test
         val file = Files.createTempFile("m-hub", ".secret")
@@ -128,6 +141,212 @@ class MHubInternalTest : AbstractTestBase() {
         assertEquals(200, call("PUT", "/tenant", """{"id":"t-acme","name":"Acme","status":"active"}""").status)
         sessions.clearForTest()
         sessionCheck.invalidateCache()
+    }
+
+    @Test
+    fun `a mail goes to the outbox, to the users of the Hub only`() {
+        fun push(id: String, email: String, active: Boolean = true) = assertEquals(200, call("PUT", "/users/$id-$run",
+            """{"name":"$id","email":"$email","active":$active}""").status)
+        push("u-olga", "olga-$run@acme.example")
+        push("u-otto", "otto-$run@acme.example", active = false)
+        push("u-paula", "Paula-$run@acme.example")
+        push("u-sam1", "shared-$run@acme.example")
+        push("u-sam2", "shared-$run@acme.example")
+        assertTrue(sendMail.isConfigured, "the outbox takes the mails, no mail server needed")
+        val mail = org.projectforge.mail.Mail().also {
+            it.setTo(userDao.getUserByIdpExternalId("u-olga-$run")) // addressed as a user
+            it.setCC(userDao.getUserByIdpExternalId("u-otto-$run")) // deactivated
+            it.addCC("olga-$run@acme.example") // addressed as a user already: one row
+            it.addCC(" paula-$run@acme.example ") // the one user of this address, in another case
+            it.addCC("shared-$run@acme.example") // two users: neither
+            it.addCC("customer-$run@other.example") // not a user of the Hub
+            it.setProjectForgeSubject("Vacation\nof Olga")
+            it.content = "<p>the body, dropped</p>"
+            it.link = domainService.getDomain("next/vacation/edit/42")
+        }
+        assertTrue(sendMail.send(mail, "BEGIN:VCALENDAR", null, false))
+        val entries = resolve(pendingIds())
+        assertEquals(setOf("u-olga-$run", "u-paula-$run"), entries.map { it["user"] }.toSet())
+        entries.forEach {
+            assertEquals("Vacation of Olga", it["subject"])
+            assertEquals("/next/vacation/edit/42", it["link"])
+        }
+
+        // No recipient of the Hub: nothing written, not sent either.
+        val outside = org.projectforge.mail.Mail().also {
+            it.setTo("customer-$run@other.example")
+            it.subject = "Invoice"
+        }
+        assertFalse(sendMail.send(outside, null, null, false))
+        assertEquals(2, pendingIds().size)
+
+        // Within a transaction: written after its commit, never after a rollback.
+        val olga = org.projectforge.mail.Mail().also {
+            it.setTo(userDao.getUserByIdpExternalId("u-olga-$run"))
+            it.subject = "Within"
+        }
+        runCatching {
+            persistenceService.runInTransaction {
+                assertTrue(sendMail.send(olga, null, null, false))
+                throw IllegalStateException("rolled back")
+            }
+        }
+        assertEquals(2, pendingIds().size, "none after the rollback")
+        persistenceService.runInTransaction {
+            assertTrue(sendMail.send(olga, null, null, false))
+            assertEquals(2, pendingIds().size, "not before the commit")
+        }
+        assertEquals(3, pendingIds().size, "after the commit")
+
+        // A user created in the same transaction: read after the commit, so a recipient.
+        persistenceService.runInTransaction {
+            push("u-nina", "nina-$run@acme.example")
+            assertTrue(sendMail.send(org.projectforge.mail.Mail().also {
+                it.setTo(userDao.getUserByIdpExternalId("u-nina-$run"))
+                it.subject = "New"
+            }, null, null, false))
+        }
+        assertEquals(listOf("u-nina-$run"), resolve(pendingIds()).filter { it["subject"] == "New" }.map { it["user"] })
+
+        // A user of the Hub without an address: a recipient (the platform knows the user); a deleted one isn't.
+        assertEquals(200, call("PUT", "/users/u-nomail-$run", """{"name":"No Mail","active":true}""").status)
+        val nomail = userDao.getUserByIdpExternalId("u-nomail-$run")!!
+        assertNull(nomail.email)
+        assertTrue(sendMail.send(org.projectforge.mail.Mail().also {
+            it.setTo(nomail)
+            it.subject = "Without an address"
+        }, null, null, false))
+        assertEquals(listOf("u-nomail-$run"), resolve(pendingIds()).filter { it["subject"] == "Without an address" }.map { it["user"] })
+        call("DELETE", "/users/u-nomail-$run", null)
+        assertFalse(sendMail.send(org.projectforge.mail.Mail().also {
+            it.setTo(nomail)
+            it.subject = "Deleted"
+        }, null, null, false))
+        assertTrue(resolve(pendingIds()).none { it["subject"] == "Deleted" })
+    }
+
+    @Test
+    fun `the outbox only in the mode connector, and no code of a second factor by mail there`() {
+        assertEquals(200, call("PUT", "/users/u-mode-$run", """{"name":"Mo","email":"mode-$run@acme.example","active":true}""").status)
+        val modeUser = userDao.getUserByIdpExternalId("u-mode-$run")
+        assertTrue(mailOutbox.active)
+        assertTrue(my2FAService.isMail2FADisabledForUser(), "the outbox delivers no body")
+        service.enableForTest({ mode = MHubConfig.Mode.DIRECT }, null)
+        assertFalse(mailOutbox.active, "nobody takes the rows over in the mode direct")
+        // A user of the Hub mailed outside of the mode connector: nothing written.
+        runCatching { // the mail server of the tests, if any
+            sendMail.send(org.projectforge.mail.Mail().also {
+                it.setTo(modeUser)
+                it.subject = "Direct"
+            }, null, null, false)
+        }
+        service.enableForTest({ mode = MHubConfig.Mode.CONNECTOR; enabled = false }, null)
+        assertFalse(mailOutbox.active)
+        assertFalse(my2FAService.isMail2FADisabledForUser())
+        runCatching {
+            sendMail.send(org.projectforge.mail.Mail().also {
+                it.setTo(modeUser)
+                it.subject = "Not in the Hub mode"
+            }, null, null, false)
+        }
+        assertTrue(persistenceService.executeQuery("from MHubOutboxDO o", org.projectforge.m_hub.persistence.MHubOutboxDO::class.java).isEmpty())
+    }
+
+    @Test
+    fun `the connector takes the ids over and resolves them when the platform fetches`() {
+        assertEquals(200, call("PUT", "/users/u-paul-$run", """{"name":"Paul P","email":"paul-$run@acme.example","active":true}""").status)
+        val paul = userDao.getUserByIdpExternalId("u-paul-$run")
+        repeat(3) { n ->
+            assertTrue(sendMail.send(org.projectforge.mail.Mail().also {
+                it.setTo(paul)
+                it.subject = "Mail $n"
+                it.link = "https://elsewhere.example/next/" // another host: no link
+            }, null, null, false))
+        }
+        val ids = pendingIds()
+        assertEquals(3, ids.size)
+        assertEquals(listOf("Mail 0", "Mail 1", "Mail 2"), resolve(ids).map { it["subject"] }, "in order")
+        assertTrue(resolve(ids).none { it.containsKey("link") })
+        assertEquals(listOf(ids[0]), pendingIds("?limit=1"))
+        for (limit in listOf("0", "501", "x", "1&limit=2")) {
+            assertEquals(400, call("GET", "/outbox?limit=$limit", null).status, "limit $limit")
+        }
+        assertEquals(404, call("GET", "/outbox", null, token = "wrong").status)
+        assertEquals(404, call("POST", "/outbox/ack", """{"ids":["${ids[0]}"]}""", token = null).status)
+        assertEquals(404, call("POST", "/outbox/resolve", """{"ids":["${ids[0]}"]}""", token = null).status)
+        assertEquals(ids, pendingIds(), "nothing taken by another")
+
+        assertEquals(204, call("POST", "/outbox/ack", """{"ids":["${ids[0]}","${ids[1]}","999999999"]}""").status)
+        assertEquals(listOf(ids[2]), pendingIds())
+        assertEquals(204, call("POST", "/outbox/ack", """{"ids":["${ids[0]}"]}""").status, "again: nothing changes")
+        assertEquals(3, resolve(ids).size, "taken over, still resolved when fetched")
+        for (path in listOf("/outbox/ack", "/outbox/resolve")) {
+            for (bad in listOf("""[1]""", """["0"]""", """["-1"]""", """["1e3"]""", "\"1\"")) {
+                assertEquals(400, call("POST", path, """{"ids":$bad}""").status, "$path ids $bad")
+            }
+            val tooMany = (1..501).joinToString(",") { "\"$it\"" }
+            assertEquals(400, call("POST", path, """{"ids":[$tooMany]}""").status)
+        }
+        assertEquals(listOf(ids[2]), pendingIds())
+
+        // Entitled when fetched: Paul deactivated since, nothing answered; deleted neither.
+        assertEquals(200, call("POST", "/users/u-paul-$run/deactivate", """{}""").status)
+        assertTrue(resolve(ids).isEmpty())
+        assertEquals(200, call("PUT", "/users/u-paul-$run", """{"name":"Paul P","email":"paul-$run@acme.example","active":true}""").status)
+        assertEquals(3, resolve(ids).size)
+        call("DELETE", "/users/u-paul-$run", null)
+        assertTrue(resolve(ids).isEmpty())
+    }
+
+    @Test
+    fun `the subject and the link of an entry are the platform's`() {
+        assertEquals("Vacation", MHubMailOutbox.subject("[ProjectForge] Vacation"))
+        assertEquals("a b", MHubMailOutbox.subject(" a\u2028b\u200b "))
+        assertEquals("ProjectForge", MHubMailOutbox.subject("[ProjectForge] "))
+        assertEquals("ProjectForge", MHubMailOutbox.subject(null))
+        val long = MHubMailOutbox.subject("\uD83D\uDE00".repeat(300))
+        assertEquals(MHubMailOutbox.MAX_SUBJECT, long.codePointCount(0, long.length))
+        assertTrue(long.endsWith("…"))
+        val exact = "x".repeat(MHubMailOutbox.MAX_SUBJECT)
+        assertEquals(exact, MHubMailOutbox.subject(exact))
+        assertEquals("ab", MHubMailOutbox.subject("a\uD800b\uFFFD"), "broken text dropped")
+
+        val base = "https://acme.pf.example/"
+        assertEquals("/next/x?y=1", MHubMailOutbox.path("https://acme.pf.example/next/x?y=1", base))
+        assertEquals("/", MHubMailOutbox.path(base, base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example.evil/next/", base))
+        assertNull(MHubMailOutbox.path("https://other.example/next/", base))
+        assertNull(MHubMailOutbox.path("/next/x", base), "a path alone isn't taken")
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/next/../admin", base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/next/x?r=/../a", base), "nor in the query")
+        assertNull(MHubMailOutbox.path("https://acme.pf.example//evil.example/", base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/next/%2e%2e/", base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/next/ä", base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/" + "x".repeat(2048), base))
+        assertNull(MHubMailOutbox.path(null, base))
+        assertNull(MHubMailOutbox.path("https://acme.pf.example/next/", "https://acme.pf.example"), "a base without /")
+    }
+
+    /** The ids of the rows of the outbox not taken over. */
+    private fun pendingIds(query: String = ""): List<String> = entriesOf(call("GET", "/outbox$query", null)).map { it["id"]!! }
+
+    /** The entries answered for [ids] when the platform fetches them. */
+    private fun resolve(ids: List<String>): List<Map<String, String>> =
+        entriesOf(call("POST", "/outbox/resolve", """{"ids":[${ids.joinToString(",") { "\"$it\"" }}]}"""))
+
+    /** The entries of an answer of the outbox, as maps of their strings. */
+    private fun entriesOf(response: MockHttpServletResponse): List<Map<String, String>> {
+        assertEquals(200, response.status)
+        val page = org.projectforge.m_hub.contract.StrictJson.parseObject(response.contentAsByteArray, 4)
+        return (page.members["entries"] as org.projectforge.m_hub.contract.JsonValue.Arr).elements.map { entry ->
+            (entry as org.projectforge.m_hub.contract.JsonValue.Obj).members
+                .mapNotNull { (k, v) -> (v as? org.projectforge.m_hub.contract.JsonValue.Str)?.let { k to it.value } }.toMap()
+        }
+    }
+
+    @AfterEach
+    fun hubModeOff() {
+        service.enableForTest({ enabled = false }, null) // the context is shared by the other tests of the module
     }
 
     @Test
@@ -1156,6 +1375,9 @@ class MHubInternalTest : AbstractTestBase() {
             path == "/tickets" -> internal.ticket(request, response)
             path == "/setup" && method == "GET" -> internal.setupStatus(request, response)
             path == "/setup" && method == "POST" -> internal.startSetup(request, response)
+            path == "/outbox" -> internal.outbox(request, response)
+            path == "/outbox/ack" -> internal.ackOutbox(request, response)
+            path == "/outbox/resolve" -> internal.resolveOutbox(request, response)
         }
         return response
     }

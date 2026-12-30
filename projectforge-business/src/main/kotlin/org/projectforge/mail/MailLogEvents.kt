@@ -58,6 +58,16 @@ object MailLogEvents {
         action = "None; see mail.sendFailed for the cause. The location shows which function's mail failed.",
     )
 
+    /** A [MailOutbox] (the Micromata Hub) took none of the recipients of a mail. */
+    @JvmField
+    val OUTBOX_NO_RECIPIENT = LogEvent(
+        code = "mail.outboxNoRecipient",
+        category = LogCategory.CONFIG,
+        notify = LogNotify.DIGEST_IF_NEW,
+        explanation = "In the mode of the Micromata Hub the platform delivers the mails to its users only. A mail had none of them as a recipient (e.g. an alert to a mailbox) and is dropped.",
+        action = "Send such alerts to a user of the Hub, or watch them on the problem dashboard.",
+    )
+
     @JvmField
     val MISSING_RECIPIENT = LogEvent(
         code = "mail.missingRecipient",

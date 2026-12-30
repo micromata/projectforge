@@ -171,3 +171,37 @@ open class MHubSetupDO {
         const val ID = 1L
     }
 }
+
+/**
+ * A mail in the outbox (C5): one row per recipient, a user of the Hub by its external id; its subject (at most 200
+ * characters, as the platform takes it) and the path of its link (null: none). The connector takes its id over into
+ * the platform's outbox ([taken]) and reads subject, link and recipient when the platform fetches the entry; the
+ * order is the key's (a sequence, not the order of the commits: no cursor, rows are marked by id).
+ */
+@Entity
+@Table(
+    name = "T_PF_M_HUB_OUTBOX",
+    indexes = [Index(name = "idx_t_pf_m_hub_outbox_created", columnList = "created")],
+)
+open class MHubOutboxDO {
+    @get:Id
+    @get:GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "hibernate_sequence")
+    @get:Column(name = "pk")
+    open var id: Long? = null
+
+    @get:Column(nullable = false)
+    open var created: Date? = null
+
+    @get:Column(name = "user_external_id", length = 128, nullable = false)
+    open var userExternalId: String? = null
+
+    @get:Column(length = 1000, nullable = false)
+    open var subject: String? = null
+
+    @get:Column(length = 2048)
+    open var link: String? = null
+
+    /** When the connector took the row over (null: not yet). */
+    @get:Column
+    open var taken: Date? = null
+}

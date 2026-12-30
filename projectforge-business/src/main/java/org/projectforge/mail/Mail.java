@@ -77,6 +77,12 @@ public class Mail implements Comparable<Mail>
 
   private String charset = "UTF-8";
 
+  private String link;
+
+  private final List<Long> recipientUserIds = new ArrayList<>();
+
+  private final java.util.Set<String> recipientUserAddresses = new java.util.HashSet<>();
+
   public Mail()
   {
   }
@@ -199,6 +205,9 @@ public class Mail implements Comparable<Mail>
 
   public void setTo(PFUserDO user)
   {
+    if (user != null) {
+      addRecipientUser(user); // without an address too: a MailOutbox delivers to the user
+    }
     if (user == null || user.getEmail() == null) {
       log.warn("Could not set e-mail receiver for PFUserDO. User or e-mail is null.");
       return;
@@ -252,11 +261,42 @@ public class Mail implements Comparable<Mail>
 
   public void setCC(PFUserDO user)
   {
+    if (user != null) {
+      addRecipientUser(user);
+    }
     if (user == null || user.getEmail() == null) {
       log.warn("Could not set e-mail receiver for PFUserDO. User or e-mail is null.");
       return;
     }
     addCC(user.getEmail());
+  }
+
+  private void addRecipientUser(PFUserDO user)
+  {
+    if (user.getId() != null && !recipientUserIds.contains(user.getId())) {
+      recipientUserIds.add(user.getId());
+    }
+    if (user.getId() != null && user.getEmail() != null) {
+      recipientUserAddresses.add(user.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
+    }
+  }
+
+  /**
+   * The addresses (trimmed, lower case) put in by {@link #setTo(PFUserDO)} and {@link #setCC(PFUserDO)}: a
+   * {@link MailOutbox} never looks them up as plain addresses (the user may have another one by now).
+   */
+  public java.util.Set<String> getRecipientUserAddresses()
+  {
+    return recipientUserAddresses;
+  }
+
+  /**
+   * The ids of the users the mail is addressed to by {@link #setTo(PFUserDO)} and {@link #setCC(PFUserDO)}: a
+   * {@link MailOutbox} (the Micromata Hub) delivers to these users, not to whoever else has their address.
+   */
+  public List<Long> getRecipientUserIds()
+  {
+    return recipientUserIds;
   }
 
   public void setCC(String mailAdress)
@@ -320,6 +360,20 @@ public class Mail implements Comparable<Mail>
   public void setCharset(String charset)
   {
     this.charset = charset;
+  }
+
+  /**
+   * The page of ProjectForge the mail is about (an absolute url of this instance), optional. Not part of the message:
+   * a {@link MailOutbox} (the Micromata Hub) delivers the subject and this link only.
+   */
+  public String getLink()
+  {
+    return link;
+  }
+
+  public void setLink(String link)
+  {
+    this.link = link;
   }
 
   @Override

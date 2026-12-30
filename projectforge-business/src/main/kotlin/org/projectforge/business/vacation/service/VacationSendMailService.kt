@@ -168,6 +168,7 @@ open class VacationSendMailService {
         val mail = Mail()
         mail.subject = subject
         mail.contentType = Mail.CONTENTTYPE_HTML
+        mail.link = vacationInfo.link
         var vacationerAsCC = false
         if (recipient != null) {
             mail.setTo(recipient)
@@ -180,7 +181,7 @@ open class VacationSendMailService {
             vacationerAsCC = true
         }
         if (vacationerAsCC) {
-            mail.addCC(vacationer.email)
+            mail.setCC(vacationer) // as a user: the outbox of the Micromata Hub delivers to the user, not to its address
         }
         if (mail.to.isEmpty()) {
             log.error { "Oups, neither recipient nor VacationMode.HR is given to prepare mail. No notification is done." }

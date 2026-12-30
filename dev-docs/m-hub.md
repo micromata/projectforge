@@ -370,6 +370,62 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   both images not deployed yet (no environment's values, no registry, no CI); at the first install the admission
   policies may become active a moment after the connector's pod starts (Helm creates them last).
 
+### C5, the outbox (begun 2026-12-30)
+
+Decided 2026-12-30 by the user: on the contract as it is (section 9; change request D later). The platform mails a
+notification, a subject of at most 200 characters and a link, to users of the tenant only, in its own design.
+
+- **ProjectForge's part** (block 1, built 2026-12-30): in the Hub mode (the mode connector) `SendMail` sends nothing
+  itself. A mail goes to the `MailOutbox` of the core instead (`MHubMailOutbox`), and `isConfigured` is true without a
+  mail server. `T_PF_M_HUB_OUTBOX` (`V9.2.25.3`) gets one row per recipient that is an active user of the Hub. The
+  recipients are read and the rows written after the commit of the caller's transaction (none after a rollback; a
+  user created in it is found), on a connection of their own; a failure then is logged as `mail.sendFailed`.
+  - **Recipients:** the users the mail is addressed to (`Mail.setTo(user)`, `setCC(user)`: `Mail.recipientUserIds`,
+    a user without an address too). A plain address of `To` or `Cc` counts only if exactly one user that isn't
+    deleted has it (any case, trimmed) and that one is of the Hub. An address several users share names none of them,
+    so a user who sets a colleague's address gets none of the colleague's mails. The addresses put in by
+    `setTo(user)` are never looked up as plain ones (the user may have another one by now).
+  - **A row** holds the subject and the path of `Mail.link`. The subject loses `[ProjectForge]`, is cleaned as the Hub
+    does (broken text dropped) and is cut to 200 code points. `Mail.link` is set by the notifications and the vacation
+    mails; a link of another host, one the launch's rules (6.1) refuse or one with `..` anywhere (its query too)
+    becomes no link, and the Hub opens the start page then.
+  - **Dropped:** the body, the attachments, the invitation (ICS), and every recipient not an active user of the Hub
+    (customers, external attendees, a mailbox like HR's or an operator's). A mail without such a recipient isn't
+    written (`send` false; within a transaction `send` is true, the mail handed over) and is logged as
+    `mail.outboxNoRecipient` (problem dashboard): the alerts to an operator's mailbox (error digest, jobs, a session
+    mix-up) end there in this mode. Rows are kept 30 days.
+  - **No code of a second factor by mail** (`My2FAService.isMail2FADisabledForUser`): the outbox delivers no body, so
+    in the Hub mode the second factor is TOTP or WebAuthn, or the Hub's login (`trustedAmr`).
+- **The internal interface, ids only** (the kit's outbox keeps no text of a user, `outbox.Insert`):
+  - `GET /outbox?limit=` (1 to 500, default 100): the oldest rows not taken over, by key, with their `id` and
+    `created`. It only reads.
+  - `POST /outbox/ack` `{"ids"}`: marks the rows taken over (`taken`).
+  - `POST /outbox/resolve` `{"ids"}`: when the platform fetches the entries, `user`, `subject` and `link` of the rows
+    whose recipient is an active user of the Hub now (contract 9: entitled when fetched).
+
+  There is no cursor: the keys come from a sequence, not in the order of the commits.
+- **The connector's part** (block 2, next): it copies the ids into the kit's outbox of the tenant, then
+  acknowledges them. Its `Resolve` asks ProjectForge (`/outbox/resolve`) when the platform fetches.
+- **Open:**
+  - Only the notifications, the vacation and the poll mails have a link so far; the others (orders, to-dos, booking
+    grants, data transfer) open the start page.
+  - `send` is true within a transaction even if after the commit no recipient is left (logged only); a caller that
+    records "sent" (the delivery of a notification) would then record it too. None runs in a transaction today.
+  - Some callers give up on a recipient without an address before `send` (polls, the app's notice, data transfer),
+    and some address users by a plain address (data transfer, the birthday butler); these should address the user.
+  - A mail sent in a new transaction nested in one that created its recipient doesn't find the recipient after the
+    inner commit.
+  - The alerts to an operator's mailbox (the security alert of a session mix-up, the error digest, the cron check) are
+    dropped in this mode, reported once as `mail.outboxNoRecipient`: they need a way of their own (a platform's
+    alerting).
+  - Whether an object named in the subject may still be seen by the recipient is decided when the mail is written; at
+    the fetch only the recipient's active state is checked.
+  - A user of a production instance with an `idpExternalId` of another IdP (change request J) would count as a user
+    of the Hub.
+  - The link is the path below the url of the instance; one with a context path isn't supported (none in the Hub).
+  - The vacationer is in `Cc` of every mail of a vacation, so they get each notification, without the body that told
+    them apart.
+
 ### Plan of the connector
 
 | # | Content | Where |
@@ -378,7 +434,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
 | C2 | The connector's skeleton on the kit: product `projectforge` (contract 14.8 [Entwurf]), roles (the system groups, `ADMIN` = `PF_Admin` the admin role; the role mapping the platform's, by the admin manifest of contract 16), conformance A and B | connector (`Micromata-Hub-Products/ProjectForge`) and Hub (branch `projectforge`: 14.8, the product bookable, its module path in the lists of `internal/enforce` (H41), conformance, open point Prod19): done 2026-12-27 |
 | C3 | Launch and login handover (ticket in a cookie, `303` to `GET /auth/m-hub/enter`, 14.8), events to the internal interface, the refresh of the sessions, the daily reconciliation pushing the mirror | done (ProjectForge's part 2026-12-27; the connector's handover, provisioning, events, refresh and reconciliation 2026-12-28, see above) |
 | C4 | Instances per tenant: the reconciler (template OpenProject), ProjectForge's image and configuration (the operator's, see the open point on the configuration), Postgres per tenant, the thin proxy; the setup empty or with test data, the test data replaceable by a production instance (open point, change request J) | connector; begun 2026-12-28 (ProjectForge's part built, see above) |
-| C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D) | both |
+| C5 | The outbox: ProjectForge's mails as entries, the kit's resolver (change request D later) | both; begun 2026-12-30 (ProjectForge's part built, see above) |
 | C6 | `bin/hub.sh run` with ProjectForge (`hubdev`, `devenv`), end to end | Hub |
 
 ## Decisions (2026-12-13)
@@ -432,7 +488,7 @@ Learnings for the contract so far (see the change requests H and I):
 | 2 | Flyway (tenant binding, external ids of users and groups, jti, logouts, role mapping, outbox) with the entities; provisioning (`/api/v1/platform/tenants/…`) and events (`/platform/v1/events`); mirror; role mapping | open |
 | 3 | Launch (`/auth/launch`, origins and targets of `golden/launch-token.json`), the registry of sessions, logout, refresh by the directory (client token, `/.well-known/jwks.json`); full reconciliation | open |
 | 4 | OIDC (after change E), the login page in this mode, the app | open |
-| 5 | Outbox in place of SMTP (after change D and B12f of the Hub) | open |
+| 5 | Outbox in place of SMTP (B12f of the Hub; change D later) | C5 |
 
 The verifier is a port of the CVE-Pilot's (`service/internal/auth`: `jws.go`, `jwks.go`, `platform.go`, `event.go`),
 rule by rule; JSON by a strict reader of its own (no member twice, integers by their text, valid UTF-8, depth 8),

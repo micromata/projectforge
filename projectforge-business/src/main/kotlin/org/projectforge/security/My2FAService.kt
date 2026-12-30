@@ -64,6 +64,10 @@ open class My2FAService {
   @Autowired
   private lateinit var webAuthnSupport: WebAuthnSupport
 
+  /** A [org.projectforge.mail.MailOutbox] active (the Micromata Hub) delivers no body: no code by mail. */
+  @Autowired
+  private lateinit var mailOutboxes: org.springframework.beans.factory.ObjectProvider<org.projectforge.mail.MailOutbox>
+
   val smsConfigured
     get() = smsSenderConfig.isSmsConfigured() || SystemStatus.isDevelopmentMode()
 
@@ -236,9 +240,13 @@ open class My2FAService {
   }
 
   /**
-   * @return true if the logged in user is member of any group configured via [My2FARequestConfiguration.disableEmail2FAForGroups].
+   * @return true if the logged in user is member of any group configured via [My2FARequestConfiguration.disableEmail2FAForGroups],
+   * or if the mails go to a [org.projectforge.mail.MailOutbox] (the Micromata Hub).
    */
   fun isMail2FADisabledForUser(userContext: UserContext? = null): Boolean {
+    if (mailOutboxes.orderedStream().anyMatch { it.active }) {
+      return true // The outbox of the Micromata Hub delivers the subject only, never the code.
+    }
     val disabledGroupIds = mail2FADisabledGroupIds
     if (disabledGroupIds.isNullOrEmpty()) {
       return false

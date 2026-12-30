@@ -107,6 +107,17 @@ private val log = KotlinLogging.logger {}
  *   `target` `empty` or `test_data`, `time_zone` the default time zone (an IANA id), `domain` the calendar domain (the
  *   host of the instance). `409` `setup_running` while one runs, `not_empty` for a database with entries or set up,
  *   `setup_failed` after a setup failed or was interrupted (a new database needed).
+ * - `GET  /internal/m-hub/outbox?limit=<n>`: the oldest rows of the outbox of the mails not taken over yet
+ *   ([MHubMailOutbox], C5), at most `n` (1 to [MAX_OUTBOX_PAGE], default [DEFAULT_OUTBOX_PAGE]), by key: `{"entries":
+ *   [{"id", "created"}]}` (`id` the key as a string, `created` epoch milliseconds), ids only: the connector keeps no
+ *   text of a user. Only read.
+ * - `POST /internal/m-hub/outbox/ack` `{"ids": [id, …]}` (at most [MAX_OUTBOX_PAGE]): the rows taken over (their ids
+ *   into the platform's outbox of the tenant), not answered by `GET` again; an id unknown changes nothing.
+ * - `POST /internal/m-hub/outbox/resolve` `{"ids": [id, …]}` (at most [MAX_OUTBOX_PAGE]; a POST for the size of the
+ *   list, it only reads): when the platform fetches the entries, `{"entries": [{"id", "user", "subject", "link"}]}`
+ *   (`user` the external id of the recipient, `link` a path, absent for none) of the rows whose recipient is an
+ *   active user of the Hub now (contract 9: those entitled when it is fetched); a row gone, too old or of a user no
+ *   longer active isn't answered.
  *
  * While the setup is due or runs, every other call is refused (`409` `setup_required`): a user mirrored before would
  * make the database one with entries, which can't be set up any more; after a setup failed or was interrupted too
@@ -426,6 +437,53 @@ class MHubInternalRest {
         MHubHttp.json(response, 200, mapOf("ticket" to tickets.issue(externalId, sid, target, issued = since, now = requested)))
     }
 
+    @GetMapping("/outbox")
+    fun outbox(request: HttpServletRequest, response: HttpServletResponse) =
+        handle(request, response, body = false) { _ ->
+            val limits = request.getParameterValues("limit").orEmpty()
+            if (limits.size > 1) throw BadRequest("limit twice")
+            val limit = limits.firstOrNull()?.let { value ->
+                value.takeIf { OUTBOX_LIMIT.matches(it) }?.toInt()?.takeIf { it in 1..MAX_OUTBOX_PAGE }
+                    ?: throw BadRequest("limit")
+            } ?: DEFAULT_OUTBOX_PAGE
+            val entries = store.outboxPending(limit).map { row ->
+                mapOf("id" to row.id.toString(), "created" to row.created!!.time)
+            }
+            MHubHttp.json(response, 200, mapOf("entries" to entries))
+        }
+
+    @PostMapping("/outbox/ack")
+    fun ackOutbox(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
+        store.takeOutbox(outboxIds(body))
+        MHubHttp.json(response, 204, null)
+    }
+
+    @PostMapping("/outbox/resolve")
+    fun resolveOutbox(request: HttpServletRequest, response: HttpServletResponse) = handle(request, response) { body ->
+        val rows = store.outboxRows(outboxIds(body))
+        val active = rows.mapNotNull { it.userExternalId }.toSet().filter { id ->
+            userDao.getUserByIdpExternalId(id)?.let { !it.deleted && !it.deactivated && !it.localUser } == true
+        }.toSet()
+        val entries = rows.filter { it.userExternalId in active }.map { row ->
+            listOfNotNull(
+                "id" to row.id.toString(),
+                "user" to row.userExternalId,
+                "subject" to row.subject,
+                row.link?.let { "link" to it },
+            ).toMap()
+        }
+        MHubHttp.json(response, 200, mapOf("entries" to entries))
+    }
+
+    /** The ids of rows of the outbox in [body] (`ids`, at most [MAX_OUTBOX_PAGE] keys as strings). */
+    private fun outboxIds(body: ClaimSet): Set<Long> {
+        val ids = body.array("ids") ?: throw BadRequest("ids")
+        if (ids.size > MAX_OUTBOX_PAGE) throw BadRequest("${ids.size} ids")
+        return ids.map { value ->
+            (value as? JsonValue.Str)?.value?.takeIf { OUTBOX_ID.matches(it) }?.toLong() ?: throw BadRequest("an id")
+        }.toSet()
+    }
+
     /**
      * A user unknown deleted or deactivated at the Hub (404) at [at]: a logout row, so a first launch racing it is
      * neither made ([putUser]) nor gets a ticket. None if one since [since] is there (a deactivation told again: one at
@@ -547,6 +605,16 @@ class MHubInternalRest {
          * 5 minutes after its issue, the connector tries a call again for about 35 minutes.
          */
         val MAX_LOGOUT_AGE: Duration = Duration.ofHours(1)
+
+        /** The most rows of the outbox in a page and in an acknowledgement. */
+        const val MAX_OUTBOX_PAGE = 500
+
+        const val DEFAULT_OUTBOX_PAGE = 100
+
+        private val OUTBOX_LIMIT = Regex("^[1-9][0-9]{0,3}$")
+
+        /** The key of a row of the outbox: a positive long, as a string. */
+        private val OUTBOX_ID = Regex("^[1-9][0-9]{0,17}$")
 
         /** The groups of a user: those of the Hub's directory (contract 7.1 allows more than a token's 200). */
         private const val MAX_GROUPS = 10_000

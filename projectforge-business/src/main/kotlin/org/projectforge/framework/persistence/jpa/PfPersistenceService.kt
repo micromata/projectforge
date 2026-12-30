@@ -91,12 +91,24 @@ open class PfPersistenceService {
      *
      * @return false if no transaction is active: nothing is registered, the caller decides.
      */
-    fun runAfterTransactionCompletion(action: () -> Unit): Boolean {
+    fun runAfterTransactionCompletion(action: () -> Unit): Boolean = runAfterTransactionCompletion0 { action() }
+
+    /**
+     * Runs [action] after the active transaction of this thread is committed, never after a rollback (see
+     * [runAfterTransactionCompletion]).
+     *
+     * @return false if no transaction is active: nothing is registered, the caller decides.
+     */
+    fun runAfterTransactionCommit(action: () -> Unit): Boolean = runAfterTransactionCompletion0 { status ->
+        if (status == jakarta.transaction.Status.STATUS_COMMITTED) action()
+    }
+
+    private fun runAfterTransactionCompletion0(action: (status: Int) -> Unit): Boolean {
         val transaction = PfPersistenceContextThreadLocal.getTransactional()?.em?.unwrap(Session::class.java)
             ?.transaction?.takeIf { it.isActive } ?: return false
         transaction.registerSynchronization(object : jakarta.transaction.Synchronization {
             override fun beforeCompletion() {}
-            override fun afterCompletion(status: Int) = action()
+            override fun afterCompletion(status: Int) = action(status)
         })
         return true
     }
