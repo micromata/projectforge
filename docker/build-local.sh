@@ -129,6 +129,11 @@ echo "Using boot jar: $JAR_PATH"
 # therefore the jar has to be copied to the base directory temporarily:
 CONTEXT_JAR="${BASE_DIR}/${JAR_FILE}"
 CLEANUP_JAR=false
+if [ -f "$CONTEXT_JAR" ] && ! cmp -s "$JAR_PATH" "$CONTEXT_JAR"; then
+  # A leftover of another build (an interrupted run): the image would get it instead of the jar given.
+  echo "Error: $CONTEXT_JAR differs from $JAR_PATH; remove it first." >&2
+  exit 1
+fi
 if [ ! -f "$CONTEXT_JAR" ]; then
   echo "Copying jar to build context: $CONTEXT_JAR"
   cp "$JAR_PATH" "$CONTEXT_JAR"

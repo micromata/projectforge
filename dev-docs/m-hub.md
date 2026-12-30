@@ -271,7 +271,7 @@ doesn't serve the launch itself (as the OpenProject proxy does).
      with a backup before, the purge), a client of the internal interface per tenant (the events, the refresh and the
      reconciliation per tenant).
   3. The thin proxy (built 2026-12-29, below).
-  4. The chart of the connector and ProjectForge's image for the Hub.
+  4. The chart of the connector and ProjectForge's image for the Hub (built 2026-12-30, below).
 - **The setup** (`MHubSetupService`, block 1): `GET /internal/m-hub/setup` (`required`, `running`, `done` with its
   target, `failed`, `unknown`; ProjectForge's version) and `POST /internal/m-hub/setup` `{"target": "empty" |
   "test_data", "time_zone", "domain"}` (`202`, in the background: test data takes minutes); `SetupService.finish`
@@ -348,15 +348,27 @@ doesn't serve the launch itself (as the OpenProject proxy does).
   not active `503`. The tenants' hosts are a table in memory (no query per request at the wildcard), loaded at most
   every 30 s, one load at a time, the last table answering for 5 minutes while the database fails; a call of the
   provisioning updates its tenant at once (another replica's within 30 s). A request has 30 minutes for its body and
-  its answer (the kit's server a minute); slow clients are the ingress's to end (its buffering and timeouts, chart,
-  block 4).
+  its answer (the kit's server a minute); slow clients are the ingress's to end (block 4).
+- **The chart and the image** (block 4, built 2026-12-30): the connector's chart (`deploy/helm/projectforge-connector`
+  of its repository): its pods (one port for the API and the proxy), the wildcard Ingress of the tenants' hosts (or
+  one per slug), the API's paths for the Hub at the connector's own host (never below the domain: refused), its
+  NetworkPolicy, the kit's admission policies of the tenants' namespaces, and a ClusterRole of the kinds of an
+  instance only, Secrets created, patched and deleted by name, never read (pinned by tests, as is every variable the
+  chart sets). No buffering of the ingress (Traefik's holds an answer until it is complete: ProjectForge's event
+  streams, the chat's and the user's, never arrive); a slow client is ended by the read timeout of the ingress
+  controller's entry point (60 s in Traefik 3 by default), the platform's. ProjectForge's image for the Hub:
+  `docker/build-hub.sh` (the jar without the pinned plugins, refused with one), the Dockerfile unchanged: checked to
+  start, be set up by the internal interface and start again as user 1001 with a read-only root file system (its
+  home a volume, `/tmp` writable), its Postgres beside it.
 - Open (block 2): a change of the configuration while a new instance sets up restarts its pod (its digest) and fails it (accepted:
   rare, the operator's change); the claim of the home created once (its class and size of the configuration for new
   instances only); **one key of S3 for the backups of every tenant in every tenant's namespace (H71): a blocker for
   production** (a key per tenant, or the backups written by the platform);
-  the home isn't backed up (only the database: snapshots of the claim, or the files in S3); the user of the pod
-  (1001) and its read-only root file system to be checked with the image for the Hub (block 4); the chart's
-  ClusterRole (no read of a Secret) and its test.
+  the home isn't backed up (only the database: snapshots of the claim, or the files in S3).
+- Open (block 4): an upload must reach the ingress within its entry point's read timeout (110 MB in 60 s needs about
+  15 Mbit/s): a longer timeout of the platform's Traefik, or one for the tenants' hosts' entry point; the chart and
+  both images not deployed yet (no environment's values, no registry, no CI); at the first install the admission
+  policies may become active a moment after the connector's pod starts (Helm creates them last).
 
 ### Plan of the connector
 

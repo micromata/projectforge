@@ -16,6 +16,14 @@ Options worth knowing: `--platform linux/amd64` (cross build via buildx, needed 
 arm64), `--save` (writes `build/docker/projectforge-pentest.tar` for handing the image over),
 `--run` (starts the container right away), `--tag`, `--dir`, `--base-image`.
 
+=== The image for the Micromata Hub
+
+`docker/build-hub.sh` builds the boot jar without the pinned and the extra plugins (`-Ppf.pinnedPlugins=false
+-Ppf.extraPlugins=`; the Hub mode refuses the CVE-Pilot), refuses a jar that still contains one, and builds the
+image with `build-local.sh` (tag `projectforge-hub:<version>`, `--fresh` for current security updates). The Hub's
+connector runs it as user 1001 (the pod's, not the uid of the image's user) with a read-only root file system, the home on a
+volume of its own and `/tmp` writable (`dev-docs/m-hub.md`).
+
 === Test/pentest instance with the embedded HSQLDB
 
 The single container supports the embedded HSQLDB: `docker/entrypoint.sh` starts with `-Ddocker=single`
