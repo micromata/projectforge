@@ -515,8 +515,9 @@ check ProjectForge's sessions and tokens, so:
   as before (the state of the instance shown: `503`, `404`).
 - **Without a credential** the proxy answers before it looks the tenant up, alike at every host: a page `303` to the
   kit's `/auth/login` (on to the platform, 6.1 item 6), a client of CardDAV `401` with `Basic` (its `OPTIONS` and
-  discovery answered by the connector), anything else `401`; a path not in its one spelling `400`. So ProjectForge's
-  assets, logos, `systemStatus` and the external access of the data transfer need the gate (open points).
+  discovery answered by the connector), the status read by the app before its first login the connector's constant,
+  anything else `401`; a path not in its one spelling `400`. So ProjectForge's assets, logos and the external access
+  of the data transfer need the gate (open points).
 - **ProjectForge's tokens** (its API keys, the app, REST clients, CardDAV, the calendar subscriptions, the images of
   addresses, the code of the app) go on only on the routes where ProjectForge checks them. ProjectForge marks an
   answer to a credential it took with `X-Pf-M-Hub-Authenticated` (`CredentialMark`, in the mode connector only; at
@@ -608,10 +609,12 @@ be excluded from it (phase 2).
 - **The hosts of the tenants tell nothing, what is left** (contract 4.1; built 2026-12-30, see "Contract 4.1, the gate"
   above):
   - in the cluster mode, ProjectForge's routes without any credential are reachable only with the connector's gate
-    (decided 2026-12-30 by the user): the app reads `GET /rsPublic/systemStatus` before its first login, gets the
-    connector's `401` and can't log in for the first time (a renewal survives); the external access of the data
-    transfer (people outside the platform) doesn't work. Each needs a way of its own (e.g. the connector answering the
-    status itself, the same at every host; a credential for the external access);
+    (decided 2026-12-30 by the user): the external access of the data transfer (people outside the platform) doesn't
+    work, it needs a credential the connector can tell. The status the app reads before its first login
+    (`GET /rsPublic/systemStatus`) is the connector's own, the same at every host (`appname`, `appLoginPath`; decided
+    2026-12-30 by the user). The platform launches into the tenant of its own session (6.1 item 6): a user who typed
+    the host of tenant A in the app but has a platform session of tenant B gets a code of B, refused at A (fails
+    closed, but an unclear failure for the user);
   - timing beyond the floor of 250 ms (ProjectForge slower than it, a cold start, an instance's dial up to 5 s, one that
     hangs up to the deadline of 30 minutes) still tells; better: the host's entry not ready from the reconciler's
     state, refused at the floor without a dial;
