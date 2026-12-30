@@ -24,11 +24,13 @@
 package org.projectforge.rest.pub
 
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import org.projectforge.business.address.AddressImageDao
 import org.projectforge.business.address.ContactImageUrl
 import org.projectforge.business.address.ImageType
 import org.projectforge.business.login.LoginProtection
 import org.projectforge.rest.core.AccessChecked
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.SecurityLogging
 import org.projectforge.web.WebUtils
 import org.springframework.beans.factory.annotation.Autowired
@@ -55,7 +57,11 @@ open class ContactImagePublicRest {
 
     @AccessChecked("PUBLIC: token required")
     @GetMapping("${ContactImageUrl.PATH}{token}")
-    fun getImage(request: HttpServletRequest, @PathVariable token: String): ResponseEntity<ByteArray> {
+    fun getImage(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        @PathVariable token: String,
+    ): ResponseEntity<ByteArray> {
         val clientIp = WebUtils.getClientIp(request)
         val loginProtection = LoginProtection.instance()
         // The ip address is passed as the user key on purpose, see AuthenticationPublicServicesRest.
@@ -74,6 +80,7 @@ open class ContactImagePublicRest {
             return ResponseEntity.notFound().build()
         }
         loginProtection.clearLoginTimeOffset(clientIp, null, null, AUTHENTICATION_TYPE)
+        CredentialMark.authenticated(response)
         val imageType = image.imageType ?: ImageType.PNG
         return ResponseEntity.ok()
             .contentType(MediaType.parseMediaType(imageType.mimeType))

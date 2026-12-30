@@ -26,10 +26,12 @@ package org.projectforge.rest.app
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import org.projectforge.business.login.LoginProtection
 import org.projectforge.business.user.AppAuthService
 import org.projectforge.rest.config.Rest
 import org.projectforge.rest.core.AccessChecked
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.SecurityLogging
 import org.projectforge.web.WebUtils
 import org.springframework.beans.factory.annotation.Autowired
@@ -76,7 +78,11 @@ class AppAuthPublicRest {
      */
     @AccessChecked("PUBLIC: one-time code and PKCE code verifier required")
     @PostMapping("token")
-    fun token(request: HttpServletRequest, @RequestBody body: TokenRequest): ResponseEntity<*> {
+    fun token(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        @RequestBody body: TokenRequest,
+    ): ResponseEntity<*> {
         val clientIp = WebUtils.getClientIp(request)
         val loginProtection = LoginProtection.instance()
         // The ip address as user key, see AuthenticationPublicServicesRest.getAuthenticationCredentials.
@@ -98,6 +104,7 @@ class AppAuthPublicRest {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid call.")
         }
         loginProtection.clearLoginTimeOffset(clientIp, null, null, AUTHENTICATION_TYPE)
+        CredentialMark.authenticated(response)
         val user = exchanged.user
         log.info { "App device #${exchanged.device.id} of user '${user.username}' got its token." }
         return ResponseEntity.ok(

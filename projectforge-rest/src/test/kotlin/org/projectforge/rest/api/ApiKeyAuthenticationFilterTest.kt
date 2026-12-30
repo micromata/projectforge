@@ -39,6 +39,7 @@ import org.projectforge.business.user.apikey.ApiKeyScope
 import org.projectforge.business.user.apikey.ApiKeyService
 import org.projectforge.framework.configuration.ApplicationContextProvider
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
+import org.projectforge.security.CredentialMark
 import org.projectforge.web.TrustedProxies
 import org.projectforge.web.WebUtils
 import org.springframework.beans.factory.annotation.Autowired
@@ -117,6 +118,26 @@ class ApiKeyAuthenticationFilterTest : AbstractTestBase() {
         // E.g. a forgotten script polling with a revoked key: the counter of the ip is shared with the normal login.
         assertEquals(0, failedAttempts(), "Api key failures are not counted by the LoginProtection.")
         assertEquals(200, call(key).status)
+    }
+
+    @Test
+    fun `for the Hub's connector a valid key is marked, a refusal not`() {
+        val key = createKey()
+        try {
+            CredentialMark.marked = true
+            call(key).let {
+                assertEquals(200, it.status)
+                assertEquals("1", it.getHeader(CredentialMark.HEADER))
+            }
+            assertNull(call(null).getHeader(CredentialMark.HEADER))
+            suppressErrorLogs {
+                assertNull(call(ApiKeyService.generateKey()).getHeader(CredentialMark.HEADER))
+            }
+            CredentialMark.marked = false
+            assertNull(call(key).getHeader(CredentialMark.HEADER), "Never outside the Hub's mode connector.")
+        } finally {
+            CredentialMark.marked = false
+        }
     }
 
     @Test

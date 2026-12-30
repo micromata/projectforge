@@ -35,6 +35,7 @@ import org.projectforge.carddav.service.AddressService
 import org.projectforge.framework.persistence.user.entities.PFUserDO
 import org.projectforge.rest.utils.RequestLog
 import org.projectforge.rest.utils.ResponseUtils
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.SecurityLogging
 import org.projectforge.web.rest.RestAuthenticationInfo
 import org.projectforge.web.rest.RestAuthenticationUtils
@@ -96,6 +97,7 @@ class CardDavService {
             )
             return
         }
+        CredentialMark.authenticated(response)
         try {
             // Register user in thread local for further usage:
             restAuthenticationUtils.registerUser(request, authInfo, UserTokenType.DAV_TOKEN)

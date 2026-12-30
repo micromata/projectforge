@@ -503,6 +503,33 @@ Open: the run by hand (no test of the Hub runs it; the dev router and the flags 
 (an instance per tenant) is the kind cluster's of the connector, not this; a run in a browser (the cookies on a loopback
 address, the next frontend through the router).
 
+### Contract 4.1, the gate (built 2026-12-30)
+
+Rule 4.1 [Entwurf] of the contract, "the hosts of the tenants tell nothing": without a valid credential of the host's
+tenant every host of a tenant answers alike, whether a tenant has it and whatever its state. The connector can't
+check ProjectForge's sessions and tokens, so:
+
+- **The gate** (connector, `gate.go`): the cookie `__Host-pf_gate`, set at the handover of a launch and at the app's
+  web session (`POST /rs/appAuth/webSession`, for its WebView); an HMAC of the slug, the tenant's id and the expiry
+  (10 hours) by a key derived from the kit's `SESSION_KEY`, never passed on to ProjectForge. With it a request goes on
+  as before (the state of the instance shown: `503`, `404`).
+- **Without a credential** the proxy answers before it looks the tenant up, alike at every host: a page `303` to the
+  kit's `/auth/login` (on to the platform, 6.1 item 6), a client of CardDAV `401` with `Basic` (its `OPTIONS` and
+  discovery answered by the connector), anything else `401`; a path not in its one spelling `400`. So ProjectForge's
+  assets, logos, `systemStatus` and the external access of the data transfer need the gate (open points).
+- **ProjectForge's tokens** (its API keys, the app, REST clients, CardDAV, the calendar subscriptions, the images of
+  addresses, the code of the app) go on only on the routes where ProjectForge checks them. ProjectForge marks an
+  answer to a credential it took with `X-Pf-M-Hub-Authenticated` (`CredentialMark`, in the mode connector only; at
+  `RestAuthenticationUtils.doFilter`, `ApiKeyAuthenticationFilter`, `CardDavService`, `ContactImagePublicRest`,
+  `AppAuthPublicRest`); the connector passes on only a marked answer and answers any other by its own `401` (fail
+  closed: a refusal of the firewall, of a filter before the authentication or of the binding of a body is never
+  ProjectForge's to mark), not before 250 ms after the start.
+- **Reviews:** a review and a security review by fresh agents found that marking the refusals failed open (answers
+  before the authentication), the app's WebView without a gate, CardDAV's `PROPFIND /` and `/principals`, a slug given
+  again, 100-continue and the draining of a body, non-canonical paths, the calendar's key in a log line, timing; the
+  security review of the fixes a second `100 Continue` of ProjectForge's passed on, the size of the app's code in the
+  body, the deadlines set after the lookup, a `503` of an upstream not made; fixed, or listed as open below.
+
 ### Plan of the connector
 
 | # | Content | Where |
@@ -578,13 +605,30 @@ be excluded from it (phase 2).
 
 ## Open points
 
-- **The hosts of the tenants tell nothing** (contract 4.1, new on the Hub's main 2026-12-29, Prod22 there): a product
-  with an instance per tenant answers a request without a valid credential of the host's tenant alike at every host of
-  its tenants, whether a tenant has the host and whatever its state, on every path; `Referrer-Policy: same-origin` or
-  stricter on every answer, those forwarded included. The connector's thin proxy answers today `404` for a host of no
-  tenant and `503` for a tenant not active or not ready, and ProjectForge's own answers without a session (its login
-  page, its public routes) differ from them: both to be made alike (an answer of the connector for every host without
-  a session of ProjectForge, its state only to a valid credential).
+- **The hosts of the tenants tell nothing, what is left** (contract 4.1; built 2026-12-30, see "Contract 4.1, the gate"
+  above):
+  - in the cluster mode, ProjectForge's routes without any credential are reachable only with the connector's gate
+    (decided 2026-12-30 by the user): the app reads `GET /rsPublic/systemStatus` before its first login, gets the
+    connector's `401` and can't log in for the first time (a renewal survives); the external access of the data
+    transfer (people outside the platform) doesn't work. Each needs a way of its own (e.g. the connector answering the
+    status itself, the same at every host; a credential for the external access);
+  - timing beyond the floor of 250 ms (ProjectForge slower than it, a cold start, an instance's dial up to 5 s, one that
+    hangs up to the deadline of 30 minutes) still tells; better: the host's entry not ready from the reconciler's
+    state, refused at the floor without a dial;
+  - the app's WebView after the gate's 10 hours: its pages lead to `/auth/login` and on to the platform, which the app
+    doesn't take for its login page (it would renew its web session, a new gate with it): the app to treat the
+    host's `/auth/login` as its login;
+  - refused now by failing closed (no mark of ProjectForge's): CardDAV's `PUT` (ProjectForge's `503` before the
+    check, the client asks for its password again), REST clients with the token in the query, `HEAD` of an image of
+    an address;
+  - the connector and a ProjectForge that marks (`CredentialMark`) ship together: an older ProjectForge gets every
+    token refused;
+  - the gate is `SameSite=Lax` and the tenants' hosts are of one site: a page of another tenant's host may learn by
+    its loads (or timing) whether the visitor has a gate of a given host (a membership, not a customer list). A
+    registrable domain per tenant or the domain on the Public Suffix List would end it;
+  - the connector's own routes of 14.8 at the tenant's host (`/auth/logout`, `/auth/backchannel-logout`,
+    `/api/v1/me`, `…/navigation`, `…/logo/…`) are not served there (only the launch and the login);
+  - contract 14.8 names neither the gate's cookie nor the mark (`X-Pf-M-Hub-Authenticated`) yet.
 - **The configuration of a hosted tenant.** Which settings belong to the operator and must not be changed by the
   customer, which ones its admin may change, and how? They are a possible way to attack the server:
   - `projectforge.properties`: paths (`logoFile`, resource directories), the mail server, external urls (SSRF), the

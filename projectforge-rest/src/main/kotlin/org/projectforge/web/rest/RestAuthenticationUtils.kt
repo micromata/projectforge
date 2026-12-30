@@ -47,6 +47,7 @@ import org.projectforge.rest.core.RestCsrfProtection
 import org.projectforge.rest.pub.next.RestError
 import org.projectforge.rest.pub.next.TwoFactorRequired
 import org.projectforge.rest.utils.RequestLog
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.My2FARequestHandler
 import org.projectforge.security.RegisterUser4Thread
 import org.projectforge.security.SecurityLogging
@@ -336,6 +337,7 @@ open class RestAuthenticationUtils {
       )
       return
     }
+    CredentialMark.authenticated(response)
     try {
       registerUser(request, authInfo, userTokenType)
       if (!restCsrfProtection.checkRequest(request, response, authInfo)) {

@@ -29,6 +29,7 @@ import org.projectforge.business.scripting.ScriptExecutor
 import org.projectforge.m_hub.contract.PlatformVerifier
 import org.projectforge.m_hub.persistence.MHubStore
 import org.projectforge.plugins.core.PluginAdminService
+import org.projectforge.security.CredentialMark
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.web.server.autoconfigure.ServerProperties
@@ -105,6 +106,9 @@ class MHubService {
             // The secret checked at the start: a file the connector can't use (missing, short, open to others, as a
             // Kubernetes Secret mounted without defaultMode 0400) would refuse every call with 404 only.
             MHubInternalAuth.readSecret(java.nio.file.Path.of(config.internalSecretFile))
+            // The answers to a credential taken marked for the connector (CredentialMark): it answers any other alike
+            // at every host of a tenant (contract 4.1).
+            CredentialMark.marked = true
             sessionCookieErrors(serverProperties.servlet.session.cookie).takeIf { it.isNotEmpty() }?.let {
                 throw IllegalStateException("The session cookie of the Hub mode is invalid:\n${it.joinToString("\n")}")
             }

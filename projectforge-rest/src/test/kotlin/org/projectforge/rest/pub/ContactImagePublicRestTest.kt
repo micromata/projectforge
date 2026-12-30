@@ -37,12 +37,14 @@ import org.projectforge.business.address.AddressbookDao
 import org.projectforge.business.address.ImageType
 import org.projectforge.business.test.AbstractTestBase
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
+import org.projectforge.security.CredentialMark
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.mock.web.MockHttpServletRequest
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
+import org.springframework.mock.web.MockHttpServletResponse
 
 /**
  * The public url of a contact image: the random token is the only authorization, nothing else is guessable.
@@ -88,26 +90,47 @@ class ContactImagePublicRestTest : AbstractTestBase() {
     }
 
     @Test
+    fun `for the Hub's connector the image is marked, a refusal not`() {
+        val address = addressWithImage("Marked")
+        val token = addressImageDao.getOrCreatePublicToken(address.id!!)!!
+        try {
+            CredentialMark.marked = true
+            val delivered = MockHttpServletResponse()
+            assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.21"), delivered, token).statusCode)
+            assertEquals("1", delivered.getHeader(CredentialMark.HEADER))
+            val refused = MockHttpServletResponse()
+            assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.20"), refused, "x".repeat(20)).statusCode)
+            assertNull(refused.getHeader(CredentialMark.HEADER))
+            CredentialMark.marked = false
+            val unmarked = MockHttpServletResponse()
+            contactImagePublicRest.getImage(request("10.1.0.22"), unmarked, token)
+            assertNull(unmarked.getHeader(CredentialMark.HEADER), "Never outside the Hub's mode connector.")
+        } finally {
+            CredentialMark.marked = false
+        }
+    }
+
+    @Test
     fun `the image is delivered under its token without login, replacing or deleting the image keeps the token`() {
         val address = addressWithImage("Delivered")
         val token = addressImageDao.getOrCreatePublicToken(address.id!!)
         assertNotNull(token)
         assertEquals(token, addressImageDao.getOrCreatePublicToken(address.id!!)) // Stable.
-        val response = contactImagePublicRest.getImage(request("10.1.0.1"), token!!)
+        val response = contactImagePublicRest.getImage(request("10.1.0.1"), MockHttpServletResponse(), token!!)
         assertEquals(HttpStatus.OK, response.statusCode)
         assertNotNull(response.body)
         assertEquals("image", response.headers.contentType?.type)
         // A replaced image keeps its url, which delivers the new image.
         assertEquals(true, addressImageDao.saveOrUpdate(address.id!!, png(), ImageType.PNG))
         assertEquals(token, addressImageDao.getOrCreatePublicToken(address.id!!))
-        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.2"), token).statusCode)
+        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.2"), MockHttpServletResponse(), token).statusCode)
         // Without image the url answers 404, with a new image it works again: the token belongs to the address.
         addressImageDao.delete(address.id!!)
-        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.8"), token).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.8"), MockHttpServletResponse(), token).statusCode)
         assertNull(addressImageDao.getOrCreatePublicToken(address.id!!))
         assertEquals(true, addressImageDao.saveOrUpdate(address.id!!, png(), ImageType.PNG))
         assertEquals(token, addressImageDao.getOrCreatePublicToken(address.id!!))
-        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.2"), token).statusCode)
+        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.2"), MockHttpServletResponse(), token).statusCode)
     }
 
     @Test
@@ -117,8 +140,8 @@ class ContactImagePublicRestTest : AbstractTestBase() {
         val newToken = addressImageDao.renewPublicToken(address.id!!)
         assertNotNull(newToken)
         assertNotEquals(token, newToken)
-        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.4"), token).statusCode)
-        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.5"), newToken!!).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.4"), MockHttpServletResponse(), token).statusCode)
+        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.5"), MockHttpServletResponse(), newToken!!).statusCode)
         assertEquals(newToken, addressImageDao.getOrCreatePublicToken(address.id!!))
     }
 
@@ -133,8 +156,8 @@ class ContactImagePublicRestTest : AbstractTestBase() {
         }
         addressDao.update(posted, checkAccess = false)
         assertEquals(token, addressImageDao.getOrCreatePublicToken(address.id!!))
-        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.6"), token).statusCode)
-        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.7"), "chosen-by-the-poster").statusCode)
+        assertEquals(HttpStatus.OK, contactImagePublicRest.getImage(request("10.1.0.6"), MockHttpServletResponse(), token).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.7"), MockHttpServletResponse(), "chosen-by-the-poster").statusCode)
     }
 
     @Test
@@ -148,7 +171,7 @@ class ContactImagePublicRestTest : AbstractTestBase() {
         val withImage = addressWithImage("Deleted")
         val token = addressImageDao.getOrCreatePublicToken(withImage.id!!)!!
         addressImageDao.delete(withImage.id!!)
-        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.3"), token).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request("10.1.0.3"), MockHttpServletResponse(), token).statusCode)
     }
 
     @Test
@@ -157,13 +180,13 @@ class ContactImagePublicRestTest : AbstractTestBase() {
         val token = addressImageDao.getOrCreatePublicToken(address.id!!)!!
         val ip = "10.1.0.99"
         repeat(3) {
-            assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request(ip), "wrong-$it").statusCode)
+            assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request(ip), MockHttpServletResponse(), "wrong-$it").statusCode)
         }
         // Even the right token is refused for a while after failed attempts.
-        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request(ip), token).statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, contactImagePublicRest.getImage(request(ip), MockHttpServletResponse(), token).statusCode)
         assertArrayEquals(
             addressImageDao.findByPublicToken(token)?.image,
-            contactImagePublicRest.getImage(request("10.1.0.100"), token).body,
+            contactImagePublicRest.getImage(request("10.1.0.100"), MockHttpServletResponse(), token).body,
         )
     }
 }

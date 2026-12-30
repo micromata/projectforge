@@ -36,6 +36,7 @@ import org.projectforge.SystemStatus
 import org.projectforge.business.user.apikey.ApiKeyService
 import org.projectforge.framework.persistence.user.api.ThreadLocalUserContext
 import org.projectforge.framework.persistence.user.api.UserContext
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.RegisterUser4Thread
 import org.projectforge.security.SecurityLogging
 import org.projectforge.web.WebUtils
@@ -108,6 +109,7 @@ class ApiKeyAuthenticationFilter : Filter {
             }
 
             is ApiKeyService.AuthResult.Success -> {
+                CredentialMark.authenticated(response)
                 val userContext = UserContext(result.user)
                 userContext.apiKey = result.access
                 userContext.loggedInByAuthenticationToken = true

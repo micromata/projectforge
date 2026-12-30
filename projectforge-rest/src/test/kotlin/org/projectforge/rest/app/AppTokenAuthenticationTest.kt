@@ -38,6 +38,7 @@ import org.projectforge.business.user.AppDeviceDao
 import org.projectforge.framework.configuration.ApplicationContextProvider
 import org.projectforge.framework.time.TimeUnit
 import org.projectforge.rest.config.Rest
+import org.projectforge.security.CredentialMark
 import org.projectforge.security.My2FARequestConfiguration
 import org.projectforge.security.My2FARequestHandler
 import org.projectforge.web.rest.RestUserFilter
@@ -88,6 +89,25 @@ class AppTokenAuthenticationTest : AbstractTestBase() {
     @Test
     fun unknownAppTokenTest() {
         assertRefused(doFilter("a".repeat(40), "${Rest.URL}/myBusinessCards"), HttpServletResponse.SC_UNAUTHORIZED)
+    }
+
+    /** For the Hub's connector (contract 4.1) a valid token is marked, a refused one not; outside its mode none. */
+    @Test
+    fun authenticatedMarkedForTheHubTest() {
+        val (_, token) = appDeviceDao.createDevice(getUser(TEST_USER), "iPhone", "ios", Date(), null)
+        try {
+            CredentialMark.marked = true
+            val passed = doFilter(token, "${Rest.URL}/myBusinessCards")
+            assertPassed(passed)
+            Mockito.verify(passed.response).setHeader(CredentialMark.HEADER, "1")
+            val refused = doFilter("b".repeat(40), "${Rest.URL}/myBusinessCards")
+            Mockito.verify(refused.response, Mockito.never()).setHeader(Mockito.eq(CredentialMark.HEADER), Mockito.anyString())
+            CredentialMark.marked = false
+            val unmarked = doFilter(token, "${Rest.URL}/myBusinessCards")
+            Mockito.verify(unmarked.response, Mockito.never()).setHeader(Mockito.eq(CredentialMark.HEADER), Mockito.anyString())
+        } finally {
+            CredentialMark.marked = false
+        }
     }
 
     /**
