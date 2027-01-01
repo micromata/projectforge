@@ -16,7 +16,7 @@ Germany
 
 https://www.projectforge.org
 
-Copyright 2001-2026© Kai Reinhard. All rights reserved.
+Copyright 2001-2027© Kai Reinhard. All rights reserved.
 
 ProjectForge® is a registered trademark of Kai Reinhard.
 

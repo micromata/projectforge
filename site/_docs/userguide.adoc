@@ -10,7 +10,7 @@ tags: [userguide]
 :toc:
 :toclevels: 3
 
-:last-update-label: Copyright (C) 2001-2026, Last updated
+:last-update-label: Copyright (C) 2001-2027, Last updated
 
 :sectnums:
 
@@ -155,6 +155,8 @@ one by one and can be assigned to another phone, e-mail or address block.
 * While a new address is entered, addresses with the same name and first name are shown above the form.
 * Above the address list, a VCF file can be imported; each entry is compared field by field with an address already
 stored. *My business cards* lists the addresses of your own business cards.
+* A click on a phone number calls it directly or by your phone app; for mobile numbers a text message can be sent from
+there as well.
 * In the chat, kbd:[Shift+Return] starts a new line. Three backticks (```) start a code block, and pasted Markdown
 becomes formatting. A message not sent yet is kept per conversation and thread (on this device). In the picture view,
 kbd:[←] and kbd:[→] page through the pictures.
