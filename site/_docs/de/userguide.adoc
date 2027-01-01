@@ -161,6 +161,8 @@ Felder werden einzeln angeboten und lassen sich einem anderen Telefon-, E-Mail- 
 * Während eine neue Adresse erfasst wird, erscheinen über dem Formular Adressen mit gleichem Namen und Vornamen.
 * Über der Adressliste lässt sich eine VCF-Datei importieren; jeder Eintrag wird Feld für Feld mit einer schon
 gespeicherten Adresse verglichen. *Meine Visitenkarten* zeigt die Adressen der eigenen Visitenkarten.
+* Ein Klick auf eine Telefonnummer ruft direkt oder über die Telefon-App an; bei Mobilnummern lässt sich dort auch eine
+SMS senden.
 * Im Chat beginnt kbd:[Umschalt+Return] eine neue Zeile. Drei Backticks (```) beginnen einen Code-Block, und
 eingefügtes Markdown wird zu Formatierung. Eine noch nicht gesendete Nachricht bleibt je Unterhaltung und Thread erhalten
 (auf diesem Gerät). In der Bildansicht blättern kbd:[←] und kbd:[→] durch die Bilder.
