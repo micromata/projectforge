@@ -10,7 +10,7 @@ tags: [userguide]
 :toc:
 :toclevels: 3
 
-:last-update-label: Copyright (C) 2001-2026, Zuletzt aktualisiert
+:last-update-label: Copyright (C) 2001-2027, Zuletzt aktualisiert
 
 :sectnums:
 

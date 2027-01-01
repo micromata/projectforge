@@ -24,7 +24,7 @@ tags: [features]
 :imagesdir: /uploads/screenshots
 :page-liquid:
 
-:last-update-label: Copyright (C) 2001-2026, Zuletzt aktualisiert
+:last-update-label: Copyright (C) 2001-2027, Zuletzt aktualisiert
 
 ++++
 {% include boxes.html data="features_toc" columns="4" %}

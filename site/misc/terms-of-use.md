@@ -16,7 +16,7 @@ untranslated: true
 ProjectForge Community Edition<br>
 [www.projectforge.org](https://www.projectforge.org)
 
-Copyright &copy; 2001-2026 Kai Reinhard<br>
+Copyright &copy; 2001-2027 Kai Reinhard<br>
 Micromata GmbH<br>
 Marie-Calm-Str. 1-5<br>
 34131 Kassel

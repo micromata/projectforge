@@ -3,7 +3,7 @@
 // Project ProjectForge Community Edition
 //         www.projectforge.org
 //
-// Copyright (C) 2001-2026 Micromata GmbH, Germany (www.micromata.com)
+// Copyright (C) 2001-2027 Micromata GmbH, Germany (www.micromata.com)
 //
 // ProjectForge is dual-licensed.
 //
@@ -64,7 +64,9 @@ public class SourceFileHeadersMain {
     validateAndFixHeaders(new File(baseDir, "projectforge-carddav").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-common").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-commons-test").getAbsolutePath(), true, autoFixFiles);
+    validateAndFixHeaders(new File(baseDir, "projectforge-external-apps").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-files").getAbsolutePath(), true, autoFixFiles);
+    validateAndFixHeaders(new File(baseDir, "projectforge-idp").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-model").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-repository").getAbsolutePath(), true, autoFixFiles);
     validateAndFixHeaders(new File(baseDir, "projectforge-rest").getAbsolutePath(), true, autoFixFiles);
@@ -194,7 +196,7 @@ public class SourceFileHeadersMain {
             .append("// Project ProjectForge Enterprise Edition\n")
             .append("//         www.projectforge.org\n")
             .append("//\n")
-            .append("// Copyright (C) 2001-\").append(YEAR).append(\" Micromata GmbH, Germany (www.micromata.com)\n")
+            .append("// Copyright (C) 2001-").append(YEAR).append(" Micromata GmbH, Germany (www.micromata.com)\n")
             .append("//\n")
             .append("// All rights reserved.\n")
             .append("//\n")
